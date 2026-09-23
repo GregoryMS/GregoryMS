@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Greg’s bookmarks: useful websites, reading, science, technology and more, organised by folder.">
+  <title>Bookmarks · Gregle</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg">
+  <link rel="stylesheet" href="assets/tools.css">
+  <link rel="stylesheet" href="assets/bookmarks.css">
+  <script src="assets/theme.js" defer></script>
+  <script src="assets/bookmarks.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#bookmarks">Skip to bookmarks</a>
+  <header class="topbar">
+    <div class="brand-wrap"><a class="brand" href="index.html" aria-label="Gregle home">Gregle</a><span class="breadcrumb">Bookmarks</span></div>
+    <div class="top-actions"><a class="pill" href="links.html">← All tools</a><button class="pill theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode">◐</button></div>
+  </header>
+  <main class="page bookmarks-page">
+    <div class="hero">
+      <h1>Bookmarks</h1>
+      <p class="subtitle">Useful finds, things to read and places to come back to.</p>
+    </div>
+    <div class="bookmark-controls" hidden>
+      <label class="sr-only" for="bookmarkSearch">Search bookmarks</label>
+      <div class="search-row">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+        <input id="bookmarkSearch" type="search" placeholder="Search titles, websites or folders…" autocomplete="off" aria-controls="bookmarks">
+        <button class="pill" id="clearSearch" type="button">Clear</button>
+      </div>
+    </div>
+    <div class="bookmark-status">
+      <p id="bookmarkCount" role="status" aria-live="polite">0 bookmarks</p>
+      <div class="folder-actions" hidden><button class="text-button" id="expandFolders" type="button">Expand all</button><button class="text-button" id="collapseFolders" type="button">Collapse all</button></div>
+    </div>
+    <p class="empty" id="noBookmarks" hidden>No bookmarks found. Try another title, website or folder.</p>
+    <ul class="bookmark-tree" id="bookmarks" tabindex="-1">
+    </ul>
+    <footer><p>Saved links · 23 September 2026</p><a href="links.html">Back to tools</a></footer>
+  </main>
+</body>
+</html>
