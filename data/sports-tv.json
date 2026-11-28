@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-11-28T13:10:50.187299+00:00",
+      "checkedAt": "2026-11-28T20:55:17.048166+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -154,28 +154,8 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-11-28T13:10:50.187299+00:00",
+      "checkedAt": "2026-11-28T20:55:17.048166+00:00",
       "listings": [
-        {
-          "home": "Hamburger SV",
-          "away": "Bayern München",
-          "start": "2026-11-28T14:30:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "OneSoccer"
-          ]
-        },
-        {
-          "home": "Canada (W)",
-          "away": "Panama (W)",
-          "start": "2026-11-28T18:00:00+00:00",
-          "channels": [
-            "OneSoccer",
-            "TSN+",
-            "TSN1",
-            "TSN4"
-          ]
-        },
         {
           "home": "Brighton & Hove Albion",
           "away": "Newcastle United",
@@ -269,17 +249,8 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-11-28T13:10:50.187299+00:00",
+      "checkedAt": "2026-11-28T20:55:17.048166+00:00",
       "listings": [
-        {
-          "home": "Hamburger SV",
-          "away": "Bayern München",
-          "start": "2026-11-28T14:30:00+00:00",
-          "channels": [
-            "TV 2 Play (NO)",
-            "Viaplay NO"
-          ]
-        },
         {
           "home": "Brighton & Hove Albion",
           "away": "Newcastle United",
@@ -400,17 +371,8 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-11-28T13:10:50.187299+00:00",
+      "checkedAt": "2026-11-28T20:55:17.048166+00:00",
       "listings": [
-        {
-          "home": "Hamburger SV",
-          "away": "Bayern München",
-          "start": "2026-11-28T14:30:00+00:00",
-          "channels": [
-            "V Sport Extra",
-            "Viaplay SE"
-          ]
-        },
         {
           "home": "Brighton & Hove Albion",
           "away": "Newcastle United",
@@ -514,20 +476,8 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-11-28T13:10:50.187299+00:00",
+      "checkedAt": "2026-11-28T20:55:17.048166+00:00",
       "listings": [
-        {
-          "home": "Hamburger SV",
-          "away": "Bayern München",
-          "start": "2026-11-28T14:30:00+00:00",
-          "channels": [
-            "Sky Bundesliga",
-            "Sky Bundesliga 1",
-            "Sky Bundesliga UHD",
-            "Sky Top Event",
-            "WOW"
-          ]
-        },
         {
           "home": "Brighton & Hove Albion",
           "away": "Newcastle United",
