@@ -1,38 +1,30 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-11-28T10:55:00+00:00",
-  "fetchedAt": "2026-11-28T10:55:07.321875+00:00",
+  "feedUpdatedAt": "2026-11-28T18:46:26+00:00",
+  "fetchedAt": "2026-11-28T18:46:32.724275+00:00",
   "items": [
     {
-      "title": "Pensions and benefits services still down after 'cyber incident'",
-      "link": "https://www.bbc.co.uk/news/articles/cm1wrgqyq4d8o?at_medium=RSS&at_campaign=rss"
+      "title": "Argentina's bid to stop Falklands oil drilling rejected",
+      "link": "https://www.bbc.co.uk/news/articles/c84gnq3qq9rno?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Catherine's emotional cancer documentary strips away the stiff upper lip",
-      "link": "https://www.bbc.co.uk/news/articles/c6zxvy9j0wpjo?at_medium=RSS&at_campaign=rss"
+      "title": "Burnham's No 10 influencer row shows reach matters - but so does scrutiny",
+      "link": "https://www.bbc.co.uk/news/articles/c6074pyreg2eo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Dozens killed in Myanmar military strikes on wedding venue and school",
+      "link": "https://www.bbc.co.uk/news/articles/cm752q30q5leo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Swinney insists Scotland's NHS is safe despite hospital scandal",
+      "link": "https://www.bbc.co.uk/news/articles/c6p3ev43lkk3o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Two staff killed in Israeli strike on Gaza medical clinic, MSF says",
       "link": "https://www.bbc.co.uk/news/articles/cm5y10yydln3o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Seven students killed and nearly 100 injured in explosion in Afghanistan, official says",
-      "link": "https://www.bbc.co.uk/news/articles/ckp80jyz6dl8o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Pharmacies get new powers to swap prescriptions during shortages",
-      "link": "https://www.bbc.co.uk/news/articles/cw5y1pelzm8ro?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Set time aside for children to read for pleasure, schools to be told",
-      "link": "https://www.bbc.co.uk/news/articles/c65y1vp4ndqjo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "How a football team rebuilt after 19 players died in plane crash",
-      "link": "https://www.bbc.co.uk/sport/football/articles/ck0ev91zlwgpo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "'I don't know what I'd do without it': Why shoppers and staff fear losing Poundland",
+      "title": "'I don't know what I'd do without it': Is this the end for Poundland?",
       "link": "https://www.bbc.co.uk/news/articles/c65y1l9j7j9ko?at_medium=RSS&at_campaign=rss"
     },
     {
@@ -42,6 +34,14 @@
     {
       "title": "Carly Rae Jepsen's viral hit proves what fans knew all along",
       "link": "https://www.bbc.co.uk/news/articles/cq3dgp88p744o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "The AI-powered race to get GTA 6 onto PC before Rockstar",
+      "link": "https://www.bbc.co.uk/news/articles/c64gn8pe5eeqo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Flu cases are rising - should you get a vaccine now?",
+      "link": "https://www.bbc.co.uk/news/articles/cq8e018jyjngo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
