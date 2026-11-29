@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-11-28T20:55:17.048166+00:00",
+      "checkedAt": "2026-11-29T02:04:45.848803+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -149,12 +149,48 @@
             "BBC Sport online",
             "BBC iPlayer"
           ]
+        },
+        {
+          "home": "Chelsea",
+          "away": "Liverpool",
+          "start": "2026-12-05T12:30:00+00:00",
+          "channels": [
+            "HBO Max (UK)",
+            "TNT Sports 1",
+            "TNT Sports Ultimate"
+          ]
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Brighton & Hove Albion",
+          "start": "2026-12-05T17:30:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Main Event",
+            "Sky Sports Main Event UHD",
+            "Sky Sports Premier League",
+            "Sky Sports UHD 1",
+            "Sky Sports+ app"
+          ]
+        },
+        {
+          "home": "Brentford",
+          "away": "Manchester City",
+          "start": "2026-12-05T20:00:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Main Event",
+            "Sky Sports Main Event UHD",
+            "Sky Sports Premier League",
+            "Sky Sports UHD 1",
+            "Sky Sports+ app"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-11-28T20:55:17.048166+00:00",
+      "checkedAt": "2026-11-29T02:04:45.848803+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -244,12 +280,48 @@
             "DAZN Canada",
             "Fubo Sports CA"
           ]
+        },
+        {
+          "home": "Chelsea",
+          "away": "Liverpool",
+          "start": "2026-12-05T12:30:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
+        },
+        {
+          "home": "AFC Bournemouth",
+          "away": "Hull City",
+          "start": "2026-12-05T15:00:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Brighton & Hove Albion",
+          "start": "2026-12-05T17:30:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
+        },
+        {
+          "home": "Brentford",
+          "away": "Manchester City",
+          "start": "2026-12-05T20:00:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-11-28T20:55:17.048166+00:00",
+      "checkedAt": "2026-11-29T02:04:45.848803+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -366,12 +438,58 @@
             "TV 2 Play (NO)",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Chelsea",
+          "away": "Liverpool",
+          "start": "2026-12-05T12:30:00+00:00",
+          "channels": [
+            "V sport Premier League NO",
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "AFC Bournemouth",
+          "away": "Hull City",
+          "start": "2026-12-05T15:00:00+00:00",
+          "channels": [
+            "V sport Premier League 3 NO",
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "Norway (W)",
+          "away": "Wales (W)",
+          "start": "2026-12-05T16:00:00+00:00",
+          "channels": [
+            "NRK TV",
+            "NRK1"
+          ]
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Brighton & Hove Albion",
+          "start": "2026-12-05T17:30:00+00:00",
+          "channels": [
+            "V sport Premier League NO",
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "Brentford",
+          "away": "Manchester City",
+          "start": "2026-12-05T20:00:00+00:00",
+          "channels": [
+            "TV3+ NO",
+            "V sport Premier League NO",
+            "Viaplay NO"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-11-28T20:55:17.048166+00:00",
+      "checkedAt": "2026-11-29T02:04:45.848803+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -471,12 +589,48 @@
             "V Sport Premium",
             "Viaplay SE"
           ]
+        },
+        {
+          "home": "Chelsea",
+          "away": "Liverpool",
+          "start": "2026-12-05T12:30:00+00:00",
+          "channels": [
+            "Prime Video (SE)"
+          ]
+        },
+        {
+          "home": "AFC Bournemouth",
+          "away": "Hull City",
+          "start": "2026-12-05T15:00:00+00:00",
+          "channels": [
+            "V Sport Extra",
+            "Viaplay SE"
+          ]
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Brighton & Hove Albion",
+          "start": "2026-12-05T17:30:00+00:00",
+          "channels": [
+            "V Sport Premium",
+            "Viaplay SE"
+          ]
+        },
+        {
+          "home": "Brentford",
+          "away": "Manchester City",
+          "start": "2026-12-05T20:00:00+00:00",
+          "channels": [
+            "V Sport Premium",
+            "V Ultra HD",
+            "Viaplay SE"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-11-28T20:55:17.048166+00:00",
+      "checkedAt": "2026-11-29T02:04:45.848803+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -582,6 +736,43 @@
             "Sky Bundesliga UHD",
             "Sky Showcase",
             "Sky Top Event",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Chelsea",
+          "away": "Liverpool",
+          "start": "2026-12-05T12:30:00+00:00",
+          "channels": [
+            "Sky Sport Premier League",
+            "WOW"
+          ]
+        },
+        {
+          "home": "AFC Bournemouth",
+          "away": "Hull City",
+          "start": "2026-12-05T15:00:00+00:00",
+          "channels": [
+            "Sky Sport Mix",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Brighton & Hove Albion",
+          "start": "2026-12-05T17:30:00+00:00",
+          "channels": [
+            "Sky Sport Premier League",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Brentford",
+          "away": "Manchester City",
+          "start": "2026-12-05T20:00:00+00:00",
+          "channels": [
+            "RTL+",
+            "Sky Sport Premier League",
             "WOW"
           ]
         }
