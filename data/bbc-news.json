@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-11-29T16:10:26+00:00",
-  "fetchedAt": "2026-11-29T16:10:29.544655+00:00",
+  "feedUpdatedAt": "2026-11-29T22:42:31+00:00",
+  "fetchedAt": "2026-11-29T22:42:43.103475+00:00",
   "items": [
+    {
+      "title": "DWP deploys extra staff with services still offline after cyber attack",
+      "link": "https://www.bbc.co.uk/news/articles/cxvg275y9de8o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Huw Edwards documentary does him few favours - and leaves questions for Channel 4",
+      "link": "https://www.bbc.co.uk/news/articles/cqy7re6378k8o?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Man charged with 16-year-old girl's murder",
       "link": "https://www.bbc.co.uk/news/articles/cw7v21gpmer4o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Education secretary says curriculum shake-up will help teenagers 'find their passion'",
-      "link": "https://www.bbc.co.uk/news/articles/ckp80j72nry5o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Catherine wipes away tears listening to her children's messages during mountain challenge",
       "link": "https://www.bbc.co.uk/news/videos/cm205vl77x57o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Israeli leadership rivals discuss differences but no more talks planned, reports say",
-      "link": "https://www.bbc.co.uk/news/articles/c862pnqlx73wo?at_medium=RSS&at_campaign=rss"
+      "title": "Education secretary says curriculum shake-up will help teenagers 'find their passion'",
+      "link": "https://www.bbc.co.uk/news/articles/ckp80j72nry5o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Arsenal not at their best - but do they have realistic title rivals?",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cmq8l3xvp0vdo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Harry Styles fan injured after falling from balcony at concert",
+      "link": "https://www.bbc.co.uk/news/articles/c6174pld80rko?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Houthis say they targeted Saudi gas facilities and port of Jeddah",
+      "link": "https://www.bbc.co.uk/news/articles/cmx2rd4glgy0o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "No10 shelves immediate plans to strip Lord Mandelson of his peerage",
       "link": "https://www.bbc.co.uk/news/articles/cmqj5envp778o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "'They just kept killing': Ex-president's murder trial re-opens memories of violent drug war",
-      "link": "https://www.bbc.co.uk/news/articles/cqlym41jnezgo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Coming off the pill: Why it's no longer the automatic choice when it comes to contraception",
-      "link": "https://www.bbc.co.uk/news/articles/cm98x7ky84g7o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "The backlash over 'fake' assistance dogs",
-      "link": "https://www.bbc.co.uk/news/articles/ck1l0e2rdyd1o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "The return of the vol-au-vent: Britain's biggest Christmas food trends",
-      "link": "https://www.bbc.co.uk/food/articles/cxe89zqpepvvo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Channel 4 hit with fresh criticism ahead of Huw Edwards documentary",
-      "link": "https://www.bbc.co.uk/news/articles/cw62pqpzz2vzo?at_medium=RSS&at_campaign=rss"
+      "title": "About 2,000 migrants arrive in Crete by boat since Friday, Greek officials say",
+      "link": "https://www.bbc.co.uk/news/articles/c60rk0kgxklzo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
