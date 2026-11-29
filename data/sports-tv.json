@@ -3,42 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-11-29T10:24:09.051210+00:00",
+      "checkedAt": "2026-11-29T18:53:26.975073+00:00",
       "listings": [
-        {
-          "home": "Brighton & Hove Albion",
-          "away": "Newcastle United",
-          "start": "2026-11-29T14:05:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky Sports Premier League",
-            "Sky Sports UHD 1",
-            "Sky Sports+ app"
-          ]
-        },
-        {
-          "home": "Crystal Palace",
-          "away": "Hull City",
-          "start": "2026-11-29T14:05:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky Sports Cricket",
-            "Sky Sports+ app"
-          ]
-        },
-        {
-          "home": "Arsenal",
-          "away": "Manchester City",
-          "start": "2026-11-29T16:30:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky Sports Main Event",
-            "Sky Sports Main Event UHD",
-            "Sky Sports Premier League",
-            "Sky Sports UHD 1",
-            "Sky Sports+ app"
-          ]
-        },
         {
           "home": "Ukraine (W)",
           "away": "England (W)",
@@ -190,35 +156,8 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-11-29T10:24:09.051210+00:00",
+      "checkedAt": "2026-11-29T18:53:26.975073+00:00",
       "listings": [
-        {
-          "home": "Brighton & Hove Albion",
-          "away": "Newcastle United",
-          "start": "2026-11-29T14:05:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "Fubo Sports CA"
-          ]
-        },
-        {
-          "home": "Crystal Palace",
-          "away": "Hull City",
-          "start": "2026-11-29T14:05:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "Fubo Sports CA"
-          ]
-        },
-        {
-          "home": "Arsenal",
-          "away": "Manchester City",
-          "start": "2026-11-29T16:30:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "Fubo Sports CA"
-          ]
-        },
         {
           "home": "Bayern München",
           "away": "Hertha BSC",
@@ -321,35 +260,8 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-11-29T10:24:09.051210+00:00",
+      "checkedAt": "2026-11-29T18:53:26.975073+00:00",
       "listings": [
-        {
-          "home": "Brighton & Hove Albion",
-          "away": "Newcastle United",
-          "start": "2026-11-29T14:05:00+00:00",
-          "channels": [
-            "V sport Premier League 2 NO",
-            "Viaplay NO"
-          ]
-        },
-        {
-          "home": "Crystal Palace",
-          "away": "Hull City",
-          "start": "2026-11-29T14:05:00+00:00",
-          "channels": [
-            "V sport Premier League 4 NO",
-            "Viaplay NO"
-          ]
-        },
-        {
-          "home": "Arsenal",
-          "away": "Manchester City",
-          "start": "2026-11-29T16:30:00+00:00",
-          "channels": [
-            "V sport Premier League NO",
-            "Viaplay NO"
-          ]
-        },
         {
           "home": "Wales (W)",
           "away": "Norway (W)",
@@ -489,35 +401,8 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-11-29T10:24:09.051210+00:00",
+      "checkedAt": "2026-11-29T18:53:26.975073+00:00",
       "listings": [
-        {
-          "home": "Brighton & Hove Albion",
-          "away": "Newcastle United",
-          "start": "2026-11-29T14:05:00+00:00",
-          "channels": [
-            "V Sport 1",
-            "Viaplay SE"
-          ]
-        },
-        {
-          "home": "Crystal Palace",
-          "away": "Hull City",
-          "start": "2026-11-29T14:05:00+00:00",
-          "channels": [
-            "V Sport Extra",
-            "Viaplay SE"
-          ]
-        },
-        {
-          "home": "Arsenal",
-          "away": "Manchester City",
-          "start": "2026-11-29T16:30:00+00:00",
-          "channels": [
-            "V Sport Premium",
-            "Viaplay SE"
-          ]
-        },
         {
           "home": "Scotland (W)",
           "away": "Sweden (W)",
@@ -630,36 +515,8 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-11-29T10:24:09.051210+00:00",
+      "checkedAt": "2026-11-29T18:53:26.975073+00:00",
       "listings": [
-        {
-          "home": "Brighton & Hove Albion",
-          "away": "Newcastle United",
-          "start": "2026-11-29T14:05:00+00:00",
-          "channels": [
-            "Sky Sport 6",
-            "WOW"
-          ]
-        },
-        {
-          "home": "Crystal Palace",
-          "away": "Hull City",
-          "start": "2026-11-29T14:05:00+00:00",
-          "channels": [
-            "Sky Sport 8",
-            "WOW"
-          ]
-        },
-        {
-          "home": "Arsenal",
-          "away": "Manchester City",
-          "start": "2026-11-29T16:30:00+00:00",
-          "channels": [
-            "Sky Sport Premier League",
-            "Sky Top Event",
-            "WOW"
-          ]
-        },
         {
           "home": "Bayern München",
           "away": "Hertha BSC",
