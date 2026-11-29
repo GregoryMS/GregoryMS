@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-11-28T18:46:26+00:00",
-  "fetchedAt": "2026-11-28T18:46:32.724275+00:00",
+  "feedUpdatedAt": "2026-11-29T00:03:42+00:00",
+  "fetchedAt": "2026-11-29T00:03:50.728210+00:00",
   "items": [
     {
-      "title": "Argentina's bid to stop Falklands oil drilling rejected",
-      "link": "https://www.bbc.co.uk/news/articles/c84gnq3qq9rno?at_medium=RSS&at_campaign=rss"
+      "title": "DWP confirms cyber attack forced it to take pension and benefits systems offline",
+      "link": "https://www.bbc.co.uk/news/articles/cmlyeqd14d7qo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Netanyahu proposes Israeli unity government where rival Eisenkot becomes PM first",
+      "link": "https://www.bbc.co.uk/news/articles/cmd7122nrnygo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'No present quite like a book,' says Queen Camilla in open letter to nation",
+      "link": "https://www.bbc.co.uk/news/articles/cqm25dee40zxo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Burnham's No 10 influencer row shows reach matters - but so does scrutiny",
       "link": "https://www.bbc.co.uk/news/articles/c6074pyreg2eo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Dozens killed in Myanmar military strikes on wedding venue and school",
-      "link": "https://www.bbc.co.uk/news/articles/cm752q30q5leo?at_medium=RSS&at_campaign=rss"
+      "title": "Ministers consider new funding to support terror victims",
+      "link": "https://www.bbc.co.uk/news/articles/cmrlgzx8dw3jo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Swinney insists Scotland's NHS is safe despite hospital scandal",
-      "link": "https://www.bbc.co.uk/news/articles/c6p3ev43lkk3o?at_medium=RSS&at_campaign=rss"
+      "title": "Argentina's bid to stop Falklands oil drilling rejected",
+      "link": "https://www.bbc.co.uk/news/articles/c84gnq3qq9rno?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Two staff killed in Israeli strike on Gaza medical clinic, MSF says",
-      "link": "https://www.bbc.co.uk/news/articles/cm5y10yydln3o?at_medium=RSS&at_campaign=rss"
+      "title": "A defence fit for relegation - no Man Utd honeymoon for Pochettino",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cq62pz0ew2kno?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "'I don't know what I'd do without it': Is this the end for Poundland?",
       "link": "https://www.bbc.co.uk/news/articles/c65y1l9j7j9ko?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "Two staff killed in Israeli strike on Gaza medical clinic, MSF says",
+      "link": "https://www.bbc.co.uk/news/articles/cm5y10yydln3o?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "A clinic is offering to reassess ADHD and autism diagnoses - and hundreds of people are interested",
       "link": "https://www.bbc.co.uk/news/articles/cr9309nyg2vno?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Carly Rae Jepsen's viral hit proves what fans knew all along",
-      "link": "https://www.bbc.co.uk/news/articles/cq3dgp88p744o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "The AI-powered race to get GTA 6 onto PC before Rockstar",
-      "link": "https://www.bbc.co.uk/news/articles/c64gn8pe5eeqo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Flu cases are rising - should you get a vaccine now?",
-      "link": "https://www.bbc.co.uk/news/articles/cq8e018jyjngo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
