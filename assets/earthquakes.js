@@ -10,10 +10,29 @@
   const markers = new Map(), tsunamiCache = new Map();
   const colours = magnitude => magnitude >= 6 ? '#b94c3e' : magnitude >= 4.5 ? '#b38128' : '#6288a1';
 
+  function mapPosition(latitude, longitude, centre = map.getCenter().lng) {
+    return [latitude, longitude + 360 * Math.round((centre - longitude) / 360)];
+  }
+  function showOnMap(marker) {
+    map.setView(marker.getLatLng(), Math.max(5,map.getZoom()), { animate:false });
+    marker.openPopup();
+    $('quake-map').scrollIntoView({ block:'nearest' });
+  }
   function initialiseMap() {
     if (!window.L) { $('map-message').hidden = false; $('map-message').textContent = 'The map could not load. Earthquake details remain available in the list and on USGS.'; $('coast-view').disabled = true; $('world-view').disabled = true; return; }
-    map = L.map('quake-map', { scrollWheelZoom:true, worldCopyJump:true, minZoom:2 }).setView([46,-129],4);
+    map = L.map('quake-map', { scrollWheelZoom:true, worldCopyJump:true, minZoom:0, zoomSnap:.25 });
+    const showWorld = () => map.fitWorld({ padding:[16,16], animate:false });
+    showWorld();
     quakeLayer = L.layerGroup().addTo(map); tsunamiLayer = L.layerGroup().addTo(map);
+    map.on('moveend', () => {
+      const centre = map.getCenter().lng;
+      // Tiles wrap at the date line. Keep both overlays on the closest copy of the world.
+      for (const layer of [quakeLayer,tsunamiLayer]) layer.eachLayer(marker => {
+        const { lat, lng } = marker.getLatLng();
+        const position = mapPosition(lat,lng,centre);
+        if (position[1] !== lng) marker.setLatLng(position);
+      });
+    });
     function mapTheme() {
       if (tiles) map.removeLayer(tiles);
       tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -25,7 +44,7 @@
     }
     mapTheme();
     $('coast-view').addEventListener('click', () => map.setView([46,-129],4));
-    $('world-view').addEventListener('click', () => map.setView([18,0],2));
+    $('world-view').addEventListener('click',showWorld);
   }
   function quakeDetails(event) {
     const box = el('div'); box.append(el('strong', `M${event.magnitude.toFixed(1)} · ${event.place}`), el('p', `${date(event.time)} · ${event.depth === null ? 'Depth not reported' : `${event.depth.toFixed(1)} km deep`}`));
@@ -34,14 +53,14 @@
   function selectEvent(event) {
     state.selected = event.id;
     $('event-list').querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.id === event.id)));
-    if (map) { map.setView([event.latitude,event.longitude],Math.max(5,map.getZoom())); markers.get(event.id)?.openPopup(); }
+    if (map) showOnMap(markers.get(event.id));
     else window.location.assign(event.url);
   }
   function renderEarthquakes() {
     const events = core.filterEarthquakes(state.events,Number($('magnitude').value),state.period);
     quakeLayer?.clearLayers(); markers.clear();
     if (map) for (const event of events) {
-      const marker = L.circleMarker([event.latitude,event.longitude], { radius:Math.max(5,event.magnitude * 2), color:colours(event.magnitude), fillColor:colours(event.magnitude), fillOpacity:.55, weight:1.5 }).bindPopup(quakeDetails(event)).addTo(quakeLayer);
+      const marker = L.circleMarker(mapPosition(event.latitude,event.longitude), { radius:Math.max(5,event.magnitude * 2), color:colours(event.magnitude), fillColor:colours(event.magnitude), fillOpacity:.55, weight:1.5 }).bindPopup(quakeDetails(event)).addTo(quakeLayer);
       marker.on('click', () => { state.selected = event.id; $('event-list').querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.id === event.id))); });
       markers.set(event.id,marker);
     }
@@ -73,12 +92,14 @@
       const links = el('div',undefined,'alert-links');
       for (const b of bulletin.links) { const link = el('a',`${b.label} bulletin ↗`); link.href = b.url; links.append(link); }
       if (!bulletin.links.length) { const link = el('a','Read official affected areas and instructions ↗'); link.href = 'https://www.tsunami.gov/'; links.append(link); }
-      card.append(links); $('tsunami-alerts').append(card);
       if (map && bulletin.latitude !== null && bulletin.longitude !== null) {
         const popup = el('div'); popup.append(el('strong',`Tsunami ${bulletin.kind.toLowerCase()}`),el('p',`Source earthquake: ${bulletin.place}`));
         const link = el('a','Official bulletin ↗'); link.href = bulletin.links[0]?.url || 'https://www.tsunami.gov/'; popup.append(link);
-        L.marker([bulletin.latitude,bulletin.longitude], { icon:L.divIcon({ className:'tsunami-marker', html:'◆', iconSize:[28,28], iconAnchor:[14,14] }), title:`Tsunami ${bulletin.kind}: source earthquake`, keyboard:true }).bindPopup(popup).addTo(tsunamiLayer);
+        const marker = L.marker(mapPosition(bulletin.latitude,bulletin.longitude), { icon:L.divIcon({ className:'tsunami-marker', html:'◆', iconSize:[28,28], iconAnchor:[14,14] }), title:`Tsunami ${bulletin.kind}: source earthquake`, keyboard:true }).bindPopup(popup).addTo(tsunamiLayer);
+        const show = el('button','Show on map','pill'); show.type = 'button';
+        show.addEventListener('click',() => showOnMap(marker)); links.append(show);
       }
+      card.append(links); $('tsunami-alerts').append(card);
     }
     renderFreshness();
   }
@@ -86,11 +107,21 @@
     const quakeFresh = core.fresh(state.quakeChecked) && core.fresh(state.generated) && !state.quakeError;
     $('latest-heading').textContent = `Most recent earthquake · worldwide M2.5+${state.quakeChecked && !quakeFresh ? ' · updates delayed' : ''}`;
     $('quake-status').textContent = state.quakeChecked ? `${quakeFresh ? 'USGS updated' : 'Earthquake updates unavailable or delayed — showing last received reports'} · feed generated ${date(state.generated)} · last checked ${date(state.quakeChecked)}` : state.quakeError ? 'Could not load USGS. Try Refresh or open the USGS link above.' : 'Loading earthquakes…';
-    const tsunamiFresh = core.fresh(state.tsunamiChecked) && !state.tsunamiError;
+    const tsunamiFresh = core.fresh(state.tsunamiChecked);
     const active = state.tsunami?.active || [];
-    $('tsunami-panel').dataset.state = !tsunamiFresh ? 'unknown' : active.length ? 'active' : 'quiet';
-    $('tsunami-status').textContent = !tsunamiFresh ? (state.tsunamiChecked || state.tsunamiError ? 'Current tsunami status cannot be confirmed. Check NOAA for the latest warnings.' : 'Checking warning, advisory, watch and threat bulletins…') : active.length ? `${active.length} tsunami ${active.length === 1 ? 'bulletin requires' : 'bulletins require'} attention. Read the official bulletins for affected coasts and instructions.` : 'No tsunami warning, advisory, watch or threat listed by NOAA.';
-    if (!tsunamiFresh && active.length) $('tsunami-status').textContent += ' Previously received bulletins remain below; their status may have changed.';
+    const confirmed = tsunamiFresh ? state.tsunami.confirmed : 0;
+    const complete = tsunamiFresh && !state.tsunamiError;
+    $('tsunami-panel').dataset.state = confirmed ? 'active' : complete ? 'quiet' : 'unknown';
+    const status = $('tsunami-status');
+    if (confirmed) {
+      status.textContent = `${confirmed} tsunami ${confirmed === 1 ? 'bulletin requires' : 'bulletins require'} attention. Read the official bulletins for affected coasts and instructions.`;
+      if (!complete) status.textContent += ' Some regional bulletins could not be checked.';
+    } else if (complete) {
+      status.textContent = 'No tsunami warning, advisory, watch or threat listed by NOAA.';
+    } else {
+      status.textContent = state.tsunamiChecked ? 'Current tsunami status cannot be confirmed. Check NOAA for the latest warnings.' : 'Checking warning, advisory, watch and threat bulletins…';
+    }
+    if (active.length > confirmed) status.textContent += ' Previously received bulletins remain below and their status may have changed.';
     $('tsunami-checked').textContent = state.tsunamiChecked ? `Last checked ${date(state.tsunamiChecked)} · Canada, U.S. & international bulletins` : 'Canada, U.S. and international NOAA bulletins';
   }
   async function loadEarthquakes() {
@@ -137,10 +168,14 @@
     try {
       const results = await Promise.allSettled(core.tsunamiProducts.map(async product => {
         const bulletin = await tsunamiRequest(product); tsunamiCache.set(product,bulletin);
+        return bulletin;
       }));
       state.tsunamiError = results.some(result => result.status === 'rejected');
-      state.tsunami = { active:[...tsunamiCache.values()].filter(b => b.kind).sort((a,b) => b.issued - a.issued) };
-      if (!state.tsunamiError) state.tsunamiChecked = Date.now();
+      state.tsunami = {
+        active:[...tsunamiCache.values()].filter(b => b.kind).sort((a,b) => b.issued - a.issued),
+        confirmed:results.filter(result => result.status === 'fulfilled' && result.value.kind).length,
+      };
+      state.tsunamiChecked = Date.now();
     } finally { tsunamiPending = false; renderTsunamis(); }
   }
   async function refresh() {
