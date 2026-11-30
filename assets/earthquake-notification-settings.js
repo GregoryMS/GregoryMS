@@ -3,7 +3,7 @@
   const API = '/api/earthquake-notifications';
   const sharedOrigin = ['gregle.uk','www.gregle.uk'].includes(window.location?.hostname);
   const key = 'gregle-earthquake-notification-preferences-v1';
-  const defaults = {quakeNotifyEnabled:false, quakeNotifyRegional:true, quakeRegionalMagnitude:'3', quakeNotifyWorldwide:true, quakeWorldwideMagnitude:'6', quakeNotifyTsunami:true};
+  const defaults = {quakeNotifyEnabled:false, quakeNotifyRegional:true, quakeRegionalMagnitude:'3', quakeNotifyWorldwide:true, quakeWorldwideMagnitude:'6', quakeNotifyTsunami:true, quakeNotifyTsunamiStatements:true, quakeNotifyTsunamiCancellations:true};
   const bytes = value => Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/') + '='.repeat((4-value.length%4)%4)), c => c.charCodeAt(0));
   function init() {
     const $ = id => document.getElementById(id), panel = $('quakeSettingsPanel'), trigger = $('quakeSettingsTrigger');
@@ -25,6 +25,8 @@
       for (const id of Object.keys(defaults)) $(id).disabled = busy;
       $('quakeRegionalMagnitude').disabled = busy || !prefs.quakeNotifyRegional;
       $('quakeWorldwideMagnitude').disabled = busy || !prefs.quakeNotifyWorldwide;
+      $('quakeNotifyTsunamiStatements').disabled = busy || !prefs.quakeNotifyTsunami;
+      $('quakeNotifyTsunamiCancellations').disabled = busy || !prefs.quakeNotifyTsunami;
     }
     const persist = () => { try { localStorage.setItem(key, JSON.stringify(prefs)); } catch (_) {} };
     function position() { panel.style.setProperty('--quake-settings-top', Math.max(8, trigger.getBoundingClientRect().bottom + 10) + 'px'); }

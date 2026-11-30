@@ -91,11 +91,16 @@ async function page({failProduct,category='Information',failEarthquakes=false,tr
     addEventListener(key,fn) { this.listeners[key]=fn; }
     querySelectorAll() { return []; }
     scrollIntoView() { this.scrolledIntoView=true; }
+    focus() { this.focused=true; }
     remove() {}
   }
   const options={failProduct,category,failEarthquakes,transformBulletin};
   const nodes=new Map(), get=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);};
   get('period').value='day'; get('magnitude').value='2.5';
+  const dialog=get('map-fullscreen');
+  dialog.showModal=function(){this.open=true;};
+  dialog.close=function(){this.open=false;this.listeners.close();};
+  dialog.before=function(node){this.children=this.children.filter(child=>child!==node);};
   const context={ GregleEarthquakes:core, document:{getElementById:get,createElement:tag=>new Element(tag),head:new Element('head'),hidden:false,addEventListener(){}},
     Date, URL, AbortController, setTimeout:()=>1, clearTimeout(){},setInterval(){},
     fetch:async()=>{
@@ -114,6 +119,7 @@ async function page({failProduct,category='Information',failEarthquakes=false,tr
     getCenter() { return this.centre; },
     getZoom() { return this.zoom; },
     on(event,fn) { this.handlers[event]=fn; },
+    invalidateSize() { this.resized=(this.resized || 0)+1; },
   };
   const layer = () => ({markers:[], addTo(){return this;}, clearLayers(){this.markers=[];}, eachLayer(fn){this.markers.forEach(fn);}});
   const makeMarker = ([lat,lng]) => ({
@@ -189,6 +195,23 @@ test('world view fits the map and both marker layers follow the date line',async
   app.get('world-view').listeners.click();
   assert.equal(quake.getLatLng().lng,176);
   assert.equal(tsunami.getLatLng().lng,175);
+});
+test('fullscreen keeps the same map and recent list with compact live warning headings',async()=>{
+  const app=await page({withMap:true,category:'Warning'});
+  const dialog=app.get('map-fullscreen'), section=app.get('quake-map-section'), toggle=app.get('map-fullscreen-toggle');
+  toggle.listeners.click();
+  assert.equal(dialog.open,true);
+  assert.equal(dialog.children[0],section);
+  assert.equal(toggle.attributes['aria-label'],'Exit fullscreen');
+  assert.match(app.get('map-tsunami-headlines').textContent,/Tsunami warning.*Bulletin headline/);
+  assert.equal(app.get('event-list').children.length,1);
+  app.options.category='Cancellation'; await app.refresh();
+  assert.equal(app.get('map-tsunami-headlines').hidden,true);
+  toggle.listeners.click();
+  assert.equal(dialog.open,false);
+  assert.equal(dialog.children.length,0);
+  assert.equal(app.map.resized,2);
+  assert.equal(toggle.attributes['aria-label'],'Enter fullscreen');
 });
 test('failed refresh retains warnings and earthquake reports with explicit uncertainty',async()=>{
   const app=await page({category:'Warning'});
