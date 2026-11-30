@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-11-29T18:53:26.975073+00:00",
+      "checkedAt": "2026-11-30T01:21:17.972864+00:00",
       "listings": [
         {
           "home": "Ukraine (W)",
@@ -151,12 +151,28 @@
             "Sky Sports UHD 1",
             "Sky Sports+ app"
           ]
+        },
+        {
+          "home": "Tottenham Hotspur",
+          "away": "Arsenal",
+          "start": "2026-12-06T16:30:00+00:00",
+          "channels": [
+            "Sky Sports UHD 1"
+          ]
+        },
+        {
+          "home": "Vancouver Whitecaps",
+          "away": "San Jose Earthquakes/Houston Dynamo FC",
+          "start": "2026-12-06T21:00:00+00:00",
+          "channels": [
+            "Apple TV (UK)"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-11-29T18:53:26.975073+00:00",
+      "checkedAt": "2026-11-30T01:21:17.972864+00:00",
       "listings": [
         {
           "home": "Bayern München",
@@ -255,12 +271,30 @@
             "DAZN Canada",
             "Fubo Sports CA"
           ]
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Sunderland",
+          "start": "2026-12-06T14:00:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
+        },
+        {
+          "home": "Tottenham Hotspur",
+          "away": "Arsenal",
+          "start": "2026-12-06T16:30:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-11-29T18:53:26.975073+00:00",
+      "checkedAt": "2026-11-30T01:21:17.972864+00:00",
       "listings": [
         {
           "home": "Wales (W)",
@@ -396,12 +430,30 @@
             "V sport Premier League NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Sunderland",
+          "start": "2026-12-06T14:00:00+00:00",
+          "channels": [
+            "V sport Premier League 1 NO",
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "Tottenham Hotspur",
+          "away": "Arsenal",
+          "start": "2026-12-06T16:30:00+00:00",
+          "channels": [
+            "V sport Premier League NO",
+            "Viaplay NO"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-11-29T18:53:26.975073+00:00",
+      "checkedAt": "2026-11-30T01:21:17.972864+00:00",
       "listings": [
         {
           "home": "Scotland (W)",
@@ -510,12 +562,31 @@
             "V Ultra HD",
             "Viaplay SE"
           ]
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Sunderland",
+          "start": "2026-12-06T14:00:00+00:00",
+          "channels": [
+            "V Sport Football",
+            "Viaplay SE"
+          ]
+        },
+        {
+          "home": "Tottenham Hotspur",
+          "away": "Arsenal",
+          "start": "2026-12-06T16:30:00+00:00",
+          "channels": [
+            "V Sport Premium",
+            "V Ultra HD",
+            "Viaplay SE"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-11-29T18:53:26.975073+00:00",
+      "checkedAt": "2026-11-30T01:21:17.972864+00:00",
       "listings": [
         {
           "home": "Bayern München",
@@ -630,6 +701,26 @@
           "channels": [
             "RTL+",
             "Sky Sport Premier League",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Sunderland",
+          "start": "2026-12-06T14:00:00+00:00",
+          "channels": [
+            "Sky Sport Premier League",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Tottenham Hotspur",
+          "away": "Arsenal",
+          "start": "2026-12-06T16:30:00+00:00",
+          "channels": [
+            "Sky Sport Premier League",
+            "Sky Top Event",
+            "Sky Ultra HD",
             "WOW"
           ]
         }
