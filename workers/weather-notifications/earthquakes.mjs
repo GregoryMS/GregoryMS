@@ -5,6 +5,7 @@ const ORIGINS = ['https://earthquakes.gregle.uk', 'https://gregle.uk', 'https://
 const MINUTE = 60000;
 const DAY = 1440 * MINUTE;
 const defaults = {quakeNotifyEnabled:false, quakeNotifyRegional:true, quakeRegionalMagnitude:3, quakeNotifyWorldwide:true, quakeWorldwideMagnitude:6, quakeNotifyTsunami:true, quakeNotifyTsunamiStatements:true, quakeNotifyTsunamiCancellations:true};
+const regionIds = core.tsunamiRegions.map(region => region.id);
 export function preferences(input = {}, previous = {}) {
   const output = {...defaults};
   for (const name of Object.keys(defaults)) {
@@ -18,6 +19,9 @@ export function preferences(input = {}, previous = {}) {
       output[name] = setting;
     }
   }
+  const regions = input.quakeTsunamiRegions === undefined ? previous.quakeTsunamiRegions ?? regionIds : input.quakeTsunamiRegions;
+  if (!Array.isArray(regions) || regions.some(region => !regionIds.includes(region))) throw Error('Invalid tsunami regions');
+  output.quakeTsunamiRegions = regionIds.filter(id => regions.includes(id));
   return output;
 }
 export function inRegional(event) {
@@ -54,7 +58,10 @@ export function tsunamiEvents(bulletins, prefs, started, now) {
   if (!prefs.quakeNotifyEnabled || !prefs.quakeNotifyTsunami) return [];
   const statements = prefs.quakeNotifyTsunamiStatements !== false;
   const cancellations = prefs.quakeNotifyTsunamiCancellations !== false;
+  const regions = new Set(prefs.quakeTsunamiRegions ?? regionIds);
   return bulletins.flatMap(item => {
+    const region = core.tsunamiRegion(item.id);
+    if (!region || !regions.has(region.id)) return [];
     if (item.issued > now + MINUTE) return [];
     const active = item.notice && item.notice === item.kind;
     if (!active && item.issued < Math.max(started, now - DAY)) return [];
@@ -67,7 +74,7 @@ export function tsunamiEvents(bulletins, prefs, started, now) {
     const detail = !active && item.kind ? [`${item.kind} remains in effect for other areas`] : [];
     return [{
       id:`tsunami:${item.id}:${item.issued}:${active ? item.kind : 'bulletin'}`, title,
-      body:[item.place, ...detail, ...item.areas].join(' · ').slice(0,600), url:item.links[0]?.url || 'https://www.tsunami.gov/',
+      body:[region.label, item.place, ...detail, ...item.areas].join(' · ').slice(0,600), url:item.links[0]?.url || 'https://www.tsunami.gov/',
     }];
   });
 }
