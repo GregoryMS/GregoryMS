@@ -19,16 +19,16 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/earthquakes-app/icon-192.png?v=20261002-radio">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
   <link rel="stylesheet" href="assets/tools.css">
-  <link rel="stylesheet" href="assets/earthquakes.css?v=20261104-heading">
+  <link rel="stylesheet" href="assets/earthquakes.css?v=20261129-fullscreen">
   <script src="assets/theme.js?v=20261113-shared-device1" defer></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
   <script src="assets/earthquake-core.js?v=20261009-bulletin-text" defer></script>
-  <script src="assets/earthquakes.js?v=20261129-world-map" defer></script>
+  <script src="assets/earthquakes.js?v=20261129-fullscreen" defer></script>
   <link rel="stylesheet" href="assets/installed-app.css?v=20261002-radio">
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
   <script src="assets/site-menu.js?v=20261117-app-theme2" defer></script>
   <link rel="stylesheet" href="assets/earthquake-notification-settings.css?v=20261119-weather-style2">
-  <script src="assets/earthquake-notification-settings.js?v=20261119-connect3" defer></script>
+  <script src="assets/earthquake-notification-settings.js?v=20261129-bulletins" defer></script>
   <script src="assets/earthquake-theme-placement.js?v=20261119-push1" defer></script>
   <link rel="canonical" href="https://earthquakes.gregle.uk/">
 </head>
@@ -74,7 +74,9 @@
     <label class="quake-settings-line"><span>Worldwide earthquakes</span><input type="checkbox" id="quakeNotifyWorldwide" role="switch"></label>
     <div class="quake-settings-section"><label for="quakeWorldwideMagnitude">Minimum magnitude · worldwide</label><select id="quakeWorldwideMagnitude"><option value="1">M1.0 and above</option><option value="1.5">M1.5 and above</option><option value="2">M2.0 and above</option><option value="2.5">M2.5 and above</option><option value="3">M3.0 and above</option><option value="3.5">M3.5 and above</option><option value="4">M4.0 and above</option><option value="4.5">M4.5 and above</option><option value="5">M5.0 and above</option><option value="5.5">M5.5 and above</option><option value="6">M6.0 and above</option><option value="6.5">M6.5 and above</option><option value="7">M7.0 and above</option><option value="7.5">M7.5 and above</option><option value="8">M8.0 and above</option><option value="8.5">M8.5 and above</option><option value="9">M9.0 and above</option></select></div>
     <label class="quake-settings-line"><span>Global tsunami alerts</span><input type="checkbox" id="quakeNotifyTsunami" role="switch"></label>
-    <p class="quake-settings-note">NOAA warnings, watches, advisories and threat bulletins worldwide. Tsunami alerts are independent of earthquake magnitude settings.</p>
+    <label class="quake-settings-line"><span>Tsunami information statements</span><input type="checkbox" id="quakeNotifyTsunamiStatements" role="switch"></label>
+    <label class="quake-settings-line"><span>Tsunami cancellations</span><input type="checkbox" id="quakeNotifyTsunamiCancellations" role="switch"></label>
+    <p class="quake-settings-note">Warnings, watches, advisories and threats are included whenever global tsunami alerts are on.</p>
     <p class="quake-settings-note">USGS earthquakes and NOAA bulletins are checked every minute in the background. Reports and delivery can be delayed. Follow local authorities for emergency instructions.</p>
     <p class="quake-settings-note" id="quakePushActionStatus">Checking notification support…</p>
     <div class="quake-settings-buttons"><button class="pill quake-settings-enable" type="button" id="quakePushEnable" disabled>Enable notifications</button><button class="pill" type="button" id="quakePushRetry" hidden>Retry connection</button><button class="pill" type="button" id="quakePushTest" aria-describedby="quakePushActionStatus" disabled>Send test notification</button></div>
@@ -92,15 +94,17 @@
       <div id="tsunami-alerts"></div>
       <div class="tsunami-bottom"><p id="tsunami-checked" class="meta">Canada, U.S. and international NOAA bulletins</p><a href="https://www.tsunami.gov/">Official tsunami updates ↗</a></div>
     </section>
-    <section class="map-section" aria-labelledby="map-heading">
+    <section class="map-section" id="quake-map-section" aria-labelledby="map-heading">
       <div class="map-toolbar"><h2 id="map-heading">Earthquake map</h2><div class="map-filters"><label>Period <select id="period"><option value="day">Past 24 hours</option><option value="week">Past 7 days</option></select></label><label>Magnitude <select id="magnitude"><option value="2.5">M2.5+</option><option value="4.5">M4.5+</option><option value="6">M6.0+</option></select></label></div></div>
+      <div class="map-tsunami-headlines" id="map-tsunami-headlines" role="region" aria-label="Tsunami bulletins" hidden></div>
       <div class="map-layout panel">
-        <div class="map-wrap"><div id="quake-map" aria-label="Interactive earthquake map" tabindex="0"></div><div class="map-views" role="group" aria-label="Map view"><button class="pill" id="coast-view" type="button">West coast</button><button class="pill" id="world-view" type="button">World</button></div><p class="map-message" id="map-message" hidden></p></div>
+        <div class="map-wrap"><div id="quake-map" aria-label="Interactive earthquake map" tabindex="0"></div><div class="map-views" role="group" aria-label="Map view"><button class="pill" id="coast-view" type="button">West coast</button><button class="pill" id="world-view" type="button">World</button><button class="pill map-fullscreen-toggle" id="map-fullscreen-toggle" type="button" aria-label="Enter fullscreen" title="Enter fullscreen" aria-haspopup="dialog" aria-expanded="false" aria-controls="map-fullscreen" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="enter-fullscreen" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><path class="exit-fullscreen" d="M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6"/></svg></button></div><p class="map-message" id="map-message" hidden></p></div>
         <aside class="event-sidebar" aria-labelledby="events-heading"><div class="event-list-heading"><h3 id="events-heading">Recent earthquakes</h3><p id="event-count" class="meta">Loading…</p></div><ol id="event-list" class="event-list"></ol></aside>
       </div>
       <div class="map-caption"><div class="legend" aria-label="Magnitude legend"><span><i class="dot small"></i>2.5–4.4</span><span><i class="dot medium"></i>4.5–5.9</span><span><i class="dot large"></i>6.0+</span><span><i class="tsunami-key">◆</i>Tsunami bulletin epicentre</span></div><span class="meta">Select a marker or an earthquake</span></div>
       <p id="quake-status" class="meta" role="status">Loading earthquakes…</p>
     </section>
+    <dialog class="map-fullscreen" id="map-fullscreen" aria-label="Fullscreen earthquake map"></dialog>
     <footer class="seismic-footer"><div><p>Earthquakes: <a href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php">USGS</a> · Tsunamis: <a href="https://www.tsunami.gov/">NOAA</a> · Checks every minute while this page is visible.</p><p>Times are local to your device. Earthquake reports are preliminary. Smaller events may be missing outside the U.S.</p><p>This is a monitoring tool, not an emergency alert service. Follow local authorities and <a href="https://www.emergencyinfobc.gov/">EmergencyInfoBC</a>. Tsunami markers show source earthquakes, not inundation or evacuation areas.</p></div></footer>
   </main>
 </body>

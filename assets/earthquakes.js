@@ -6,7 +6,7 @@
   const relative = value => { const min = Math.max(0, Math.floor((Date.now() - value) / 60000)); return min < 1 ? 'Just now' : min < 60 ? `${min} min ago` : min < 1440 ? `${Math.floor(min / 60)} hr ago` : `${Math.floor(min / 1440)} days ago`; };
   function el(tag, text, className) { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; }
   const state = { events:[], period:'day', selected:null, quakeChecked:null, generated:null, tsunamiChecked:null, tsunami:null, quakeError:false, tsunamiError:false };
-  let map, quakeLayer, tsunamiLayer, tiles, controller, quakeRequest = 0, tsunamiPending = false;
+  let map, quakeLayer, tsunamiLayer, tiles, controller, quakeRequest = 0, tsunamiPending = false, worldView = false;
   const markers = new Map(), tsunamiCache = new Map();
   const colours = magnitude => magnitude >= 6 ? '#b94c3e' : magnitude >= 4.5 ? '#b38128' : '#6288a1';
 
@@ -14,16 +14,44 @@
     return [latitude, longitude + 360 * Math.round((centre - longitude) / 360)];
   }
   function showOnMap(marker) {
+    worldView = false;
     map.setView(marker.getLatLng(), Math.max(5,map.getZoom()), { animate:false });
     marker.openPopup();
     $('quake-map').scrollIntoView({ block:'nearest' });
   }
+  function initialiseFullscreen(showWorld) {
+    const dialog = $('map-fullscreen'), section = $('quake-map-section'), button = $('map-fullscreen-toggle');
+    if (typeof dialog.showModal !== 'function') return;
+    function update(open) {
+      const label = open ? 'Exit fullscreen' : 'Enter fullscreen';
+      button.setAttribute('aria-label',label); button.title = label;
+      button.setAttribute('aria-expanded',String(open));
+      map.invalidateSize({ pan:false });
+      if (worldView) showWorld();
+      button.focus({ preventScroll:true });
+    }
+    button.disabled = false;
+    button.addEventListener('click', () => {
+      if (dialog.open) { dialog.close(); return; }
+      dialog.append(section);
+      dialog.showModal();
+      update(true);
+    });
+    dialog.addEventListener('close', () => {
+      dialog.before(section);
+      update(false);
+    });
+  }
   function initialiseMap() {
     if (!window.L) { $('map-message').hidden = false; $('map-message').textContent = 'The map could not load. Earthquake details remain available in the list and on USGS.'; $('coast-view').disabled = true; $('world-view').disabled = true; return; }
     map = L.map('quake-map', { scrollWheelZoom:true, worldCopyJump:true, minZoom:0, zoomSnap:.25 });
-    const showWorld = () => map.fitWorld({ padding:[16,16], animate:false });
+    const showWorld = () => {
+      map.fitWorld({ padding:[16,16], animate:false });
+      worldView = true;
+    };
     showWorld();
     quakeLayer = L.layerGroup().addTo(map); tsunamiLayer = L.layerGroup().addTo(map);
+    map.on('dragstart zoomstart', () => { worldView = false; });
     map.on('moveend', () => {
       const centre = map.getCenter().lng;
       // Tiles wrap at the date line. Keep both overlays on the closest copy of the world.
@@ -43,8 +71,9 @@
       tiles.on('tileerror', () => { if (!loaded) { $('map-message').hidden = false; $('map-message').textContent = 'Map background unavailable. You can still use the earthquake list.'; } });
     }
     mapTheme();
-    $('coast-view').addEventListener('click', () => map.setView([46,-129],4));
+    $('coast-view').addEventListener('click', () => { worldView = false; map.setView([46,-129],4); });
     $('world-view').addEventListener('click',showWorld);
+    initialiseFullscreen(showWorld);
   }
   function quakeDetails(event) {
     const box = el('div'); box.append(el('strong', `M${event.magnitude.toFixed(1)} · ${event.place}`), el('p', `${date(event.time)} · ${event.depth === null ? 'Depth not reported' : `${event.depth.toFixed(1)} km deep`}`));
@@ -83,9 +112,17 @@
     renderFreshness();
   }
   function renderTsunamis() {
-    const data = state.tsunami; tsunamiLayer?.clearLayers(); $('tsunami-alerts').replaceChildren();
+    const data = state.tsunami, headlines = $('map-tsunami-headlines');
+    tsunamiLayer?.clearLayers(); $('tsunami-alerts').replaceChildren(); headlines.replaceChildren();
+    headlines.hidden = !data?.active.length;
     if (data) for (const bulletin of data.active) {
       const card = el('article',undefined,'alert-card'), heading = el('h3',`Tsunami ${bulletin.kind.toLowerCase()}`,'alert-kind');
+      const headline = el('div',undefined,'map-tsunami-headline');
+      const official = el('a','Official bulletin ↗'); official.href = bulletin.links[0]?.url || 'https://www.tsunami.gov/';
+      const warning = el('h3',heading.textContent,'alert-kind');
+      if (!data.current.has(bulletin.id)) warning.textContent += ' · last received';
+      headline.append(warning, el('p',bulletin.areas[0] || bulletin.place), official);
+      headlines.append(headline);
       card.append(heading,el('p',`Source earthquake: ${bulletin.place}`),el('p',`Bulletin issued ${date(bulletin.issued)}`,'meta'));
       for (const area of bulletin.areas) card.append(el('p',area));
       for (const instruction of bulletin.instructions) card.append(el('p',instruction));
@@ -109,7 +146,7 @@
     $('quake-status').textContent = state.quakeChecked ? `${quakeFresh ? 'USGS updated' : 'Earthquake updates unavailable or delayed — showing last received reports'} · feed generated ${date(state.generated)} · last checked ${date(state.quakeChecked)}` : state.quakeError ? 'Could not load USGS. Try Refresh or open the USGS link above.' : 'Loading earthquakes…';
     const tsunamiFresh = core.fresh(state.tsunamiChecked);
     const active = state.tsunami?.active || [];
-    const confirmed = tsunamiFresh ? state.tsunami.confirmed : 0;
+    const confirmed = tsunamiFresh ? state.tsunami.current.size : 0;
     const complete = tsunamiFresh && !state.tsunamiError;
     $('tsunami-panel').dataset.state = confirmed ? 'active' : complete ? 'quiet' : 'unknown';
     const status = $('tsunami-status');
@@ -173,7 +210,7 @@
       state.tsunamiError = results.some(result => result.status === 'rejected');
       state.tsunami = {
         active:[...tsunamiCache.values()].filter(b => b.kind).sort((a,b) => b.issued - a.issued),
-        confirmed:results.filter(result => result.status === 'fulfilled' && result.value.kind).length,
+        current:new Set(results.filter(result => result.status === 'fulfilled' && result.value.kind).map(result => result.value.id)),
       };
       state.tsunamiChecked = Date.now();
     } finally { tsunamiPending = false; renderTsunamis(); }
