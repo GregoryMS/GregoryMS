@@ -2,8 +2,10 @@
 import {readFile, writeFile} from 'node:fs/promises';
 const file = path => new URL(path, import.meta.url);
 let code = await readFile(file('./worker.mjs'), 'utf8');
-for (const [name, path] of [['SunCalc','../../assets/vendor/suncalc.js'], ['alerts','../../assets/weather-alerts.js'], ['weather','../../assets/weather-core.js']]) {
-  const source = await readFile(file(path), 'utf8');
+for (const [name, path] of [['SunCalc','../../assets/vendor/suncalc.js'], ['weather','../../assets/weather-core.js'], ['alerts','../../assets/weather-alerts.js']]) {
+  let source = await readFile(file(path), 'utf8');
+  // The bundled alert helper uses the already inlined weather module on Workers.
+  if (name === 'alerts') source = source.replace("require('./weather-core.js')", 'weather');
   code = code.replace(`import ${name} from '${path}';`, `const ${name} = (() => { const module = {exports:{}}; const exports = module.exports;\n${source}\nreturn module.exports; })();`);
 }
 code = code.replace("import {send, validateSubscription} from './webpush.mjs';", (await readFile(file('./webpush.mjs'), 'utf8')).replace(/export /g,''));

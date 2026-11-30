@@ -2,6 +2,9 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const {tmpdir} = require('node:os');
+const {execFileSync} = require('node:child_process');
+const {pathToFileURL} = require('node:url');
 const cryptoNode = require('node:crypto');
 const vm = require('node:vm');
 const {DatabaseSync} = require('node:sqlite');
@@ -19,6 +22,19 @@ async function setup() {
 }
 function request(route,data,origin='https://earthquakes.gregle.uk') {return new Request('https://push.example/earthquakes'+route,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(data)});}
 const bulletin=(kind='Warning',product='PHEBWEPA40')=>({TWCID:product.slice(0,4),WMOID:product.slice(4),bulletinIssueTime:'2026-11-19T12:00:00Z',eventDir:'/events/test/',quakeLocation:'Pacific',alerts:{areaList:[[{category:kind,headline:'Affected coast'}]]}});
+
+test('the standalone notification Worker loads without CommonJS dependencies', async()=>{
+  const directory=fs.mkdtempSync(path.join(tmpdir(),'gregle-notifications-'));
+  const bundle=path.join(directory,'worker.mjs');
+  try {
+    execFileSync(process.execPath,[require.resolve('../workers/weather-notifications/build.mjs'),bundle]);
+    const {default:worker}=await import(pathToFileURL(bundle));
+    assert.equal(typeof worker.fetch,'function');
+    assert.equal(typeof worker.scheduled,'function');
+  } finally {
+    fs.rmSync(directory,{recursive:true,force:true});
+  }
+});
 
 test('regional and worldwide thresholds independently match, with one event for overlapping regions',async()=>{
   const {earthquakeEvents,preferences,inRegional}=await import(modulePath),now=Date.now(),event={id:'bc',magnitude:3,latitude:49,longitude:-126,time:now,place:'Offshore BC',url:'https://earthquake.usgs.gov/earthquakes/eventpage/bc'};
