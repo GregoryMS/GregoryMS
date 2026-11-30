@@ -76,8 +76,8 @@ test('freshness becomes unknown after three minutes, including future timestamps
   assert.equal(core.fresh(now-60000,now),true); assert.equal(core.fresh(now+120000,now),false);
 });
 
-// Exercise the page's asynchronous feeds and failure states with no map library.
-async function page({failProduct,category='Information',failEarthquakes=false,transformBulletin=value=>value} = {}) {
+// Exercise the page's asynchronous feeds and map interaction without a browser.
+async function page({failProduct,category='Information',failEarthquakes=false,transformBulletin=value=>value,withMap=false,longitude=-129} = {}) {
   class Element {
     constructor(tag='div') { this.tag=tag; this.children=[]; this.dataset={}; this.listeners={}; this.attributes={}; this._text=''; this.value=''; }
     set textContent(value) { this._text=String(value); this.children=[]; }
@@ -90,6 +90,7 @@ async function page({failProduct,category='Information',failEarthquakes=false,tr
     setAttribute(key,value) { this.attributes[key]=value; }
     addEventListener(key,fn) { this.listeners[key]=fn; }
     querySelectorAll() { return []; }
+    scrollIntoView() { this.scrolledIntoView=true; }
     remove() {}
   }
   const options={failProduct,category,failEarthquakes,transformBulletin};
@@ -97,11 +98,43 @@ async function page({failProduct,category='Information',failEarthquakes=false,tr
   get('period').value='day'; get('magnitude').value='2.5';
   const context={ GregleEarthquakes:core, document:{getElementById:get,createElement:tag=>new Element(tag),head:new Element('head'),hidden:false,addEventListener(){}},
     Date, URL, AbortController, setTimeout:()=>1, clearTimeout(){},setInterval(){},
-    fetch:async()=>{if(options.failEarthquakes)throw Error('offline');return {ok:true,json:async()=>feed([quake('recent',4,Date.now()-10000)])};} };
+    fetch:async()=>{
+      if(options.failEarthquakes)throw Error('offline');
+      const recent=quake('recent',4,Date.now()-10000);
+      recent.geometry.coordinates[0]=longitude;
+      return {ok:true,json:async()=>feed([recent])};
+    } };
+  const map = {
+    handlers:{},
+    fitWorld(options) { this.worldOptions=options; return this.setView([0,0],1); },
+    setView(position,zoom) {
+      const [lat,lng]=Array.isArray(position) ? position : [position.lat,position.lng];
+      this.centre={lat,lng}; this.zoom=zoom; this.handlers.moveend?.(); return this;
+    },
+    getCenter() { return this.centre; },
+    getZoom() { return this.zoom; },
+    on(event,fn) { this.handlers[event]=fn; },
+  };
+  const layer = () => ({markers:[], addTo(){return this;}, clearLayers(){this.markers=[];}, eachLayer(fn){this.markers.forEach(fn);}});
+  const makeMarker = ([lat,lng]) => ({
+    position:{lat,lng},
+    getLatLng(){return this.position;},
+    setLatLng([lat,lng]){this.position={lat,lng};},
+    bindPopup(){return this;},
+    addTo(layer){layer.markers.push(this);return this;},
+    on(){},
+    openPopup(){this.popupOpen=true;},
+  });
+  const quakeMarkers = [], tsunamiMarkers = [];
+  if (withMap) context.L = {
+    map:() => map, layerGroup:layer, tileLayer:() => ({addTo(){return this;},on(){}}), divIcon:options=>options,
+    circleMarker:position=>{const marker=makeMarker(position);quakeMarkers.push(marker);return marker;},
+    marker:position=>{const marker=makeMarker(position);tsunamiMarkers.push(marker);return marker;},
+  };
   context.window=context; vm.createContext(context);
   vm.runInContext(fs.readFileSync(require.resolve('../assets/earthquakes.js'),'utf8'),context);
   await new Promise(resolve=>setImmediate(resolve));
-  return {get,options,refresh:async()=>{await get('refresh').listeners.click();}};
+  return {get,options,map,quakeMarkers,tsunamiMarkers,refresh:async()=>{await get('refresh').listeners.click();}};
 }
 test('live warning rendering includes affected coasts, instructions and source links',async()=>{
   const app=await page({category:'Warning'});
@@ -127,11 +160,35 @@ test('decoded markup stays literal text instead of becoming executable HTML',asy
   const headline=card.children.find(node=>node.textContent==='<img src=x onerror=alert(1)>');
   assert.ok(headline);assert.equal(headline.tag,'p');assert.equal(headline.innerHTML,undefined);
 });
-test('a single missing regional feed prevents a false all-clear while preserving known warnings',async()=>{
+test('a valid warning stays active when a different regional feed fails',async()=>{
   const app=await page({category:'Warning',failProduct:'PHEBWEPA40'});
+  assert.equal(app.get('tsunami-panel').dataset.state,'active');
+  assert.match(app.get('tsunami-status').textContent,/1 tsunami bulletin requires attention.*Some regional bulletins could not be checked/);
+  assert.match(app.get('tsunami-alerts').textContent,/Tsunami warning/);
+});
+test('a missing regional feed prevents an all-clear when no warning is confirmed',async()=>{
+  const app=await page({failProduct:'PHEBWEPA40'});
   assert.equal(app.get('tsunami-panel').dataset.state,'unknown');
   assert.match(app.get('tsunami-status').textContent,/cannot be confirmed/);
-  assert.match(app.get('tsunami-alerts').textContent,/Tsunami warning/);
+});
+test('world view fits the map and both marker layers follow the date line',async()=>{
+  const app=await page({withMap:true,longitude:176,category:'Warning',transformBulletin:value=>({...value,eventLon:175})});
+  const [quake]=app.quakeMarkers, [tsunami]=app.tsunamiMarkers;
+  assert.ok(app.map.worldOptions.padding[0] >= 14);
+  assert.equal(quake.getLatLng().lng,176);
+  assert.equal(tsunami.getLatLng().lng,175);
+  app.get('coast-view').listeners.click();
+  assert.equal(quake.getLatLng().lng,-184);
+  assert.equal(tsunami.getLatLng().lng,-185);
+  const card=app.get('tsunami-alerts').children[0];
+  const show=card.children.at(-1).children.find(node=>node.tag==='button');
+  show.listeners.click();
+  assert.equal(app.map.getCenter().lng,-185);
+  assert.equal(tsunami.popupOpen,true);
+  assert.equal(app.get('quake-map').scrolledIntoView,true);
+  app.get('world-view').listeners.click();
+  assert.equal(quake.getLatLng().lng,176);
+  assert.equal(tsunami.getLatLng().lng,175);
 });
 test('failed refresh retains warnings and earthquake reports with explicit uncertainty',async()=>{
   const app=await page({category:'Warning'});
