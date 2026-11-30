@@ -1,6 +1,6 @@
 import SunCalc from '../../assets/vendor/suncalc.js';
-import alerts from '../../assets/weather-alerts.js';
 import weather from '../../assets/weather-core.js';
+import alerts from '../../assets/weather-alerts.js';
 import {send, validateSubscription} from './webpush.mjs';
 import seismic from './earthquakes.mjs';
 
