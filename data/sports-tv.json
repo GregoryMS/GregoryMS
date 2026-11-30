@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-11-30T10:37:32.129304+00:00",
+      "checkedAt": "2026-11-30T23:42:33.303693+00:00",
       "listings": [
         {
           "home": "Ukraine (W)",
@@ -202,7 +202,8 @@
             "Sky Sports Main Event",
             "Sky Sports Main Event UHD",
             "Sky Sports Premier League",
-            "Sky Sports UHD 1"
+            "Sky Sports UHD 1",
+            "Sky Sports+ app"
           ]
         },
         {
@@ -217,7 +218,7 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-11-30T10:37:32.129304+00:00",
+      "checkedAt": "2026-11-30T23:42:33.303693+00:00",
       "listings": [
         {
           "home": "Bayern München",
@@ -282,6 +283,14 @@
           ]
         },
         {
+          "home": "Bayern München",
+          "away": "Paderborn",
+          "start": "2026-12-04T19:30:00+00:00",
+          "channels": [
+            "OneSoccer"
+          ]
+        },
+        {
           "home": "Chelsea",
           "away": "Liverpool",
           "start": "2026-12-05T12:30:00+00:00",
@@ -339,7 +348,7 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-11-30T10:37:32.129304+00:00",
+      "checkedAt": "2026-11-30T23:42:33.303693+00:00",
       "listings": [
         {
           "home": "Wales (W)",
@@ -498,7 +507,7 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-11-30T10:37:32.129304+00:00",
+      "checkedAt": "2026-11-30T23:42:33.303693+00:00",
       "listings": [
         {
           "home": "Scotland (W)",
@@ -631,7 +640,7 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-11-30T10:37:32.129304+00:00",
+      "checkedAt": "2026-11-30T23:42:33.303693+00:00",
       "listings": [
         {
           "home": "Bayern München",
