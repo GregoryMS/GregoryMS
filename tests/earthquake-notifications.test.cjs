@@ -8,6 +8,7 @@ const {pathToFileURL} = require('node:url');
 const cryptoNode = require('node:crypto');
 const vm = require('node:vm');
 const {DatabaseSync} = require('node:sqlite');
+const core = require('../assets/earthquake-core.js');
 const modulePath = '../workers/weather-notifications/earthquakes.mjs';
 const basePrefs = {quakeNotifyEnabled:true,quakeNotifyRegional:true,quakeRegionalMagnitude:3,quakeNotifyWorldwide:true,quakeWorldwideMagnitude:6,quakeNotifyTsunami:true};
 async function setup() {
@@ -78,14 +79,37 @@ test('statement and cancellation switches are independent and apply only to new 
   assert.equal(events(basePrefs,issued+1).length,0);
   assert.equal(events(basePrefs,issued,issued+86400001).length,0);
 });
+test('all bulletin types are filtered by NOAA product region, regardless of the earthquake location',async()=>{
+  const {preferences,parseBulletinScript,tsunamiEvents}=await import(modulePath);
+  const sources = [bulletin('Warning','PAAQWEAK51'),bulletin('Information','PAAQWEAK53'),bulletin('Cancellation','PHEBWECA40'),bulletin('Threat','PHEBWECA41')];
+  const bulletins = sources.map(source => {
+    const product=source.TWCID+source.WMOID;
+    return parseBulletinScript(`var ${product} = ${JSON.stringify({...source,quakeLocation:'Across the Pacific'})};`,product);
+  });
+  const now=bulletins[0].issued;
+  const notify = prefs => tsunamiEvents(bulletins,prefs,now,now);
+  assert.equal(notify(basePrefs).length,4);
+  const local = preferences({...basePrefs,quakeTsunamiRegions:['north-american-pacific','north-american-pacific']});
+  assert.deepEqual(local.quakeTsunamiRegions,['north-american-pacific']);
+  assert.deepEqual(notify(local).map(x=>x.title),['Tsunami warning','Tsunami information statement']);
+  assert.match(notify(local)[0].body,/BC, Alaska & U\.S\. West Coast/);
+  assert.deepEqual(notify({...local,quakeNotifyTsunamiStatements:false}).map(x=>x.title),['Tsunami warning']);
+  assert.deepEqual(notify({...basePrefs,quakeTsunamiRegions:['us-caribbean']}).map(x=>x.title),['Tsunami cancellation']);
+  assert.deepEqual(notify({...basePrefs,quakeTsunamiRegions:[]}),[]);
+  assert.throws(()=>preferences({quakeTsunamiRegions:['unknown']}),/Invalid tsunami regions/);
+  assert.throws(()=>preferences({quakeTsunamiRegions:null}),/Invalid tsunami regions/);
+  assert.equal(new Set(core.tsunamiProducts).size,15);
+});
 test('subscription routes validate origin and auth, preserve activation date, and remove disabled devices',async()=>{
   const {env,sub,sql}=await setup(),{default:worker}=await import('../workers/weather-notifications/worker.mjs');
   assert.equal((await worker.fetch(request('/subscribe',{subscription:sub,preferences:basePrefs}),env)).status,200);
   assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM subscriptions').get().n,0);
   const started=sql.prepare('SELECT started_at FROM quake_subscriptions').get().started_at;
-  assert.equal((await worker.fetch(request('/subscribe',{subscription:sub,preferences:{...basePrefs,quakeRegionalMagnitude:4,quakeNotifyTsunamiStatements:false}}),env)).status,200);
+  assert.equal((await worker.fetch(request('/subscribe',{subscription:sub,preferences:{...basePrefs,quakeRegionalMagnitude:4,quakeNotifyTsunamiStatements:false,quakeTsunamiRegions:['hawaii']}}),env)).status,200);
   await worker.fetch(request('/subscribe',{subscription:sub,preferences:basePrefs}),env);
-  assert.equal(JSON.parse(sql.prepare('SELECT prefs FROM quake_subscriptions').get().prefs).quakeNotifyTsunamiStatements,false);
+  const prefs=JSON.parse(sql.prepare('SELECT prefs FROM quake_subscriptions').get().prefs);
+  assert.equal(prefs.quakeNotifyTsunamiStatements,false);
+  assert.deepEqual(prefs.quakeTsunamiRegions,['hawaii']);
   assert.equal(sql.prepare('SELECT started_at FROM quake_subscriptions').get().started_at,started);
   assert.equal((await worker.fetch(request('/subscribe',{subscription:sub,preferences:basePrefs},'https://evil.example'),env)).status,403);
   const wrong={...sub,keys:{...sub.keys,auth:cryptoNode.randomBytes(16).toString('base64url')}};
@@ -113,14 +137,15 @@ test('background checks deduplicate earthquake alerts, retry delivery failures, 
   } finally {global.fetch=native;}
 });
 function settingsPage({ios=false, granted=false, installed=false, savedEnabled=false, failFirst=false, failTest=false, hostname='earthquakes.gregle.uk', failConfigOnce=false}={}) {
-  const ids=['quakeSettingsPanel','quakeSettingsTrigger','quakeSettingsClose','quakeSettingsTitle','quakePushStatus','quakePushActionStatus','quakePushEnable','quakePushRetry','quakePushTest','gregleAppMenu','quakeNotifyEnabled','quakeNotifyRegional','quakeRegionalMagnitude','quakeNotifyWorldwide','quakeWorldwideMagnitude','quakeNotifyTsunami','quakeNotifyTsunamiStatements','quakeNotifyTsunamiCancellations'];
-  const nodes=Object.fromEntries(ids.map(id=>[id,{id,hidden:['quakeSettingsPanel','quakePushRetry'].includes(id),type:id.startsWith('quakeNotify')?'checkbox':'select',value:'',listeners:{},style:{setProperty(){}},setAttribute(name,value){this[name]=value;},addEventListener(name,fn){this.listeners[name]=fn;},contains(target){return target===this;},focus(){},getBoundingClientRect(){return {bottom:60};}}]));
+  const ids=['quakeSettingsPanel','quakeSettingsTrigger','quakeSettingsClose','quakeSettingsTitle','quakePushStatus','quakePushActionStatus','quakePushEnable','quakePushRetry','quakePushTest','gregleAppMenu','quakeNotifyEnabled','quakeNotifyRegional','quakeRegionalMagnitude','quakeNotifyWorldwide','quakeWorldwideMagnitude','quakeNotifyTsunami','quakeNotifyTsunamiStatements','quakeNotifyTsunamiCancellations','quakeTsunamiRegionSettings','quakeTsunamiRegionFields','quakeTsunamiRegionCount','quakeTsunamiRegionOptions','quakeTsunamiSelectAll','quakeTsunamiClearAll'];
+  const makeElement = (id='') => ({id,hidden:['quakeSettingsPanel','quakePushRetry'].includes(id),type:id.startsWith('quakeNotify')?'checkbox':'select',value:'',listeners:{},children:[],append(...children){this.children.push(...children);},style:{setProperty(){}},setAttribute(name,value){this[name]=value;},addEventListener(name,fn){this.listeners[name]=fn;},contains(target){return target===this;},focus(){},getBoundingClientRect(){return {bottom:60};}});
+  const nodes=Object.fromEntries(ids.map(id=>[id,makeElement(id)]));
   const events={},requests=[],permissions=[]; let sub=null, gesture=false, attempts=0,unsubscriptions=0;const registrations=[],registrationOptions=[];
   const publicKey=Buffer.concat([Buffer.from([4]),Buffer.alloc(64,1)]).toString('base64url');
   const Notification={permission:granted?'granted':'default',requestPermission(){permissions.push(gesture); Notification.permission='granted';return Promise.resolve('granted');}};
   const manager={async getSubscription(){return sub;},async subscribe(){permissions.push(gesture);if(!gesture)throw Error('subscribe requires a user gesture');if(failFirst && attempts++===0)throw Error('Push service unavailable');Notification.permission='granted';sub={options:{applicationServerKey:Buffer.from(publicKey,'base64url')},toJSON(){return {endpoint:'https://fcm.googleapis.com/fake',keys:{p256dh:'test',auth:'test'}};},async unsubscribe(){unsubscriptions++;sub=null;return true;}};return sub;}};
-  const window={location:{hostname},isSecureContext:true,PushManager:{},Notification,matchMedia(){return {matches:false};},addEventListener(name,fn){events[name]=fn;},};
-  const document={readyState:'complete',getElementById(id){return nodes[id];},addEventListener(){}};
+  const window={location:{hostname},GregleEarthquakes:core,isSecureContext:true,PushManager:{},Notification,matchMedia(){return {matches:false};},addEventListener(name,fn){events[name]=fn;},};
+  const document={readyState:'complete',getElementById(id){return nodes[id];},createElement(){return makeElement();},addEventListener(){}};
   const context={window,globalThis:window,document,navigator:{standalone:installed,userAgent:ios?'iPhone':'Chrome',platform:ios?'iPhone':'Linux',serviceWorker:{async register(script,options){registrations.push(script);registrationOptions.push(options);return {active:{state:'activated'},pushManager:manager};},ready:new Promise(()=>{})}},Notification,localStorage:{getItem(){return savedEnabled?JSON.stringify({quakeNotifyEnabled:true}):null;},setItem(){}},fetch:async(url,options)=>{if(failConfigOnce && url.endsWith('/public-key')){failConfigOnce=false;throw new TypeError('Load failed');}requests.push({url,data:options.body?JSON.parse(options.body):null});if(failTest && url.endsWith('/test'))return Response.json({error:'Test delivery unavailable',code:'PUSH_DELIVERY_FAILED'},{status:503});return Response.json({ready:true,publicKey,ok:true});},AbortSignal,setTimeout,clearTimeout,atob,Uint8Array};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../assets/earthquake-notification-settings.js'),'utf8'),context);
   return {nodes,events,requests,permissions,window,registrations,registrationOptions,unsubscriptions:()=>unsubscriptions,async click(id){gesture=true;nodes[id].listeners.click();gesture=false;await new Promise(resolve=>setImmediate(resolve));},async change(id,value){gesture=true;if(nodes[id].type==='checkbox')nodes[id].checked=value;else nodes[id].value=value;nodes[id].listeners.change();gesture=false;await new Promise(resolve=>setImmediate(resolve));},async flush(){await new Promise(resolve=>setImmediate(resolve));}};
@@ -141,6 +166,19 @@ test('settings subscribes from an iPhone tap, saves independent thresholds, and 
   await page.change('quakeNotifyTsunami',false);assert.equal(page.nodes.quakeNotifyTsunamiCancellations.disabled,true);
   await page.change('quakeNotifyRegional',false);assert.equal(page.nodes.quakeRegionalMagnitude.disabled,true);
   await page.change('quakeNotifyEnabled',false);assert.ok(page.requests.some(r=>r.url.endsWith('/unsubscribe')));assert.equal(page.nodes.quakePushTest.disabled,true);
+});
+test('region settings save empty, single, and worldwide selections',async()=>{
+  const page=settingsPage();await page.flush();
+  const inputs=page.nodes.quakeTsunamiRegionOptions.children.map(row=>row.children[0]);
+  assert.ok(inputs.every(input=>input.checked));
+  await page.click('quakePushEnable');
+  const selection=()=>page.requests.filter(r=>r.url.endsWith('/subscribe')).at(-1).data.preferences.quakeTsunamiRegions;
+  await page.click('quakeTsunamiClearAll');assert.deepEqual(selection(),[]);
+  inputs[0].checked=true;inputs[0].listeners.change();await page.flush();
+  assert.deepEqual(selection(),['north-american-pacific']);
+  assert.equal(page.nodes.quakeTsunamiRegionCount.textContent,'1 of 8 selected');
+  await page.click('quakeTsunamiSelectAll');assert.equal(selection().length,8);
+  await page.change('quakeNotifyTsunami',false);assert.equal(page.nodes.quakeTsunamiRegionFields.disabled,true);
 });
 test('iPhone browser explains installation without requesting notification permission',async()=>{
   const page=settingsPage({ios:true});await page.flush();await page.change('quakeNotifyEnabled',true);

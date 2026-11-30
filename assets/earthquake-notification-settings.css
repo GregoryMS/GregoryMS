@@ -38,3 +38,13 @@
 .quake-settings-panel,.quake-settings-trigger{--soft:#eef1f5;--line:rgba(0,0,0,.09)}
 .dark-mode .quake-settings-panel,.dark-mode .quake-settings-trigger{--soft:#353535;--line:rgba(255,255,255,.1)}
 .quake-settings-buttons .pill{min-height:42px}
+
+.quake-tsunami-regions{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;font-size:.88rem}
+.quake-tsunami-regions summary{padding:10px 12px;cursor:pointer;font-weight:500}
+.quake-tsunami-regions summary span{float:right;margin-left:8px;font-size:.8rem;font-weight:400;color:var(--muted)}
+.quake-tsunami-regions fieldset{min-width:0;margin:0;padding:0 12px 6px;border:0}
+.quake-tsunami-regions fieldset:disabled{opacity:.65}
+.quake-tsunami-region-buttons{display:flex;gap:8px;margin:0 0 4px}
+.quake-tsunami-region-buttons .pill{min-height:36px;padding:4px 12px;font-size:.8rem}
+.quake-tsunami-region-options label{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 0}
+.quake-tsunami-region-options input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--quake-accent)}

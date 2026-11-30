@@ -11,6 +11,35 @@
     let saved;
     try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch (_) {}
     const prefs = {...defaults, ...(saved && typeof saved === 'object' ? saved : {})};
+    const regions = window.GregleEarthquakes?.tsunamiRegions || [];
+    const regionSettings = $('quakeTsunamiRegionSettings');
+    const regionFields = $('quakeTsunamiRegionFields');
+    if (regions.length) {
+      const savedRegions = Array.isArray(prefs.quakeTsunamiRegions) ? prefs.quakeTsunamiRegions : regions.map(region => region.id);
+      const checkboxes = regions.map(({id,label}) => {
+        const row = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'checkbox'; input.value = id; input.checked = savedRegions.includes(id);
+        row.append(input, label);
+        $('quakeTsunamiRegionOptions').append(row);
+        return input;
+      });
+      function updateRegions() {
+        prefs.quakeTsunamiRegions = checkboxes.filter(input => input.checked).map(input => input.value);
+        const count = prefs.quakeTsunamiRegions.length;
+        $('quakeTsunamiRegionCount').textContent = count === regions.length ? 'All selected' : `${count} of ${regions.length} selected`;
+      }
+      function saveRegions() { updateRegions(); persist(); enqueue(() => sync()); }
+      for (const input of checkboxes) input.addEventListener('change',saveRegions);
+      for (const [button,checked] of [['quakeTsunamiSelectAll',true],['quakeTsunamiClearAll',false]]) {
+        $(button).addEventListener('click',() => {
+          for (const input of checkboxes) input.checked = checked;
+          saveRegions();
+        });
+      }
+      updateRegions();
+      regionSettings.hidden = false;
+    }
     let registration, publicKey, subscription, busy = false, connected = false;
     let queue = Promise.resolve(), subscriptionTask;
     const status = message => {
@@ -27,6 +56,7 @@
       $('quakeWorldwideMagnitude').disabled = busy || !prefs.quakeNotifyWorldwide;
       $('quakeNotifyTsunamiStatements').disabled = busy || !prefs.quakeNotifyTsunami;
       $('quakeNotifyTsunamiCancellations').disabled = busy || !prefs.quakeNotifyTsunami;
+      if (regionFields) regionFields.disabled = !prefs.quakeNotifyTsunami;
     }
     const persist = () => { try { localStorage.setItem(key, JSON.stringify(prefs)); } catch (_) {} };
     function position() { panel.style.setProperty('--quake-settings-top', Math.max(8, trigger.getBoundingClientRect().bottom + 10) + 'px'); }
