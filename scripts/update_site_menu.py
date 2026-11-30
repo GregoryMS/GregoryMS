@@ -42,7 +42,7 @@ EXTRAS = [
     ('Music', 'https://music.apple.com'),
     ('Web', 'https://42.gsuth.uk'), ('SpaceWeather', 'https://spaceweather.com'),
     ('Hacker News', 'https://news.ycombinator.com'), ('xkcd', 'https://xkcd.com'),
-    ('Contact', 'https://gsuth.uk'),
+    ('Contact', 'https://gsuth.net'),
 ]
 MAP_EXTRAS = [
     ('OpenStreetMap', 'https://www.openstreetmap.org/'),
