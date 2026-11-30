@@ -22,13 +22,13 @@
   <link rel="stylesheet" href="assets/earthquakes.css?v=20261129-fullscreen">
   <script src="assets/theme.js?v=20261113-shared-device1" defer></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
-  <script src="assets/earthquake-core.js?v=20261009-bulletin-text" defer></script>
+  <script src="assets/earthquake-core.js?v=20261129-tsunami-regions" defer></script>
   <script src="assets/earthquakes.js?v=20261129-fullscreen" defer></script>
   <link rel="stylesheet" href="assets/installed-app.css?v=20261002-radio">
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
   <script src="assets/site-menu.js?v=20261117-app-theme2" defer></script>
-  <link rel="stylesheet" href="assets/earthquake-notification-settings.css?v=20261119-weather-style2">
-  <script src="assets/earthquake-notification-settings.js?v=20261129-bulletins" defer></script>
+  <link rel="stylesheet" href="assets/earthquake-notification-settings.css?v=20261129-tsunami-regions">
+  <script src="assets/earthquake-notification-settings.js?v=20261129-tsunami-regions" defer></script>
   <script src="assets/earthquake-theme-placement.js?v=20261119-push1" defer></script>
   <link rel="canonical" href="https://earthquakes.gregle.uk/">
 </head>
@@ -73,10 +73,20 @@
     <p class="quake-settings-note">BC and the northeast Pacific coast: 40–65°N, 115–160°W.</p>
     <label class="quake-settings-line"><span>Worldwide earthquakes</span><input type="checkbox" id="quakeNotifyWorldwide" role="switch"></label>
     <div class="quake-settings-section"><label for="quakeWorldwideMagnitude">Minimum magnitude · worldwide</label><select id="quakeWorldwideMagnitude"><option value="1">M1.0 and above</option><option value="1.5">M1.5 and above</option><option value="2">M2.0 and above</option><option value="2.5">M2.5 and above</option><option value="3">M3.0 and above</option><option value="3.5">M3.5 and above</option><option value="4">M4.0 and above</option><option value="4.5">M4.5 and above</option><option value="5">M5.0 and above</option><option value="5.5">M5.5 and above</option><option value="6">M6.0 and above</option><option value="6.5">M6.5 and above</option><option value="7">M7.0 and above</option><option value="7.5">M7.5 and above</option><option value="8">M8.0 and above</option><option value="8.5">M8.5 and above</option><option value="9">M9.0 and above</option></select></div>
-    <label class="quake-settings-line"><span>Global tsunami alerts</span><input type="checkbox" id="quakeNotifyTsunami" role="switch"></label>
+    <label class="quake-settings-line"><span>Tsunami notifications</span><input type="checkbox" id="quakeNotifyTsunami" role="switch"></label>
+    <details class="quake-tsunami-regions" id="quakeTsunamiRegionSettings" hidden>
+      <summary>Tsunami regions <span id="quakeTsunamiRegionCount"></span></summary>
+      <fieldset id="quakeTsunamiRegionFields" aria-label="Tsunami notification regions">
+        <div class="quake-tsunami-region-buttons">
+          <button class="pill" type="button" id="quakeTsunamiSelectAll">Select all</button>
+          <button class="pill" type="button" id="quakeTsunamiClearAll">Clear all</button>
+        </div>
+        <div class="quake-tsunami-region-options" id="quakeTsunamiRegionOptions"></div>
+      </fieldset>
+    </details>
     <label class="quake-settings-line"><span>Tsunami information statements</span><input type="checkbox" id="quakeNotifyTsunamiStatements" role="switch"></label>
     <label class="quake-settings-line"><span>Tsunami cancellations</span><input type="checkbox" id="quakeNotifyTsunamiCancellations" role="switch"></label>
-    <p class="quake-settings-note">Warnings, watches, advisories and threats are included whenever global tsunami alerts are on.</p>
+    <p class="quake-settings-note">Regions follow the coverage of NOAA bulletins. Your selection applies to warnings, watches, advisories, threats, statements and cancellations.</p>
     <p class="quake-settings-note">USGS earthquakes and NOAA bulletins are checked every minute in the background. Reports and delivery can be delayed. Follow local authorities for emergency instructions.</p>
     <p class="quake-settings-note" id="quakePushActionStatus">Checking notification support…</p>
     <div class="quake-settings-buttons"><button class="pill quake-settings-enable" type="button" id="quakePushEnable" disabled>Enable notifications</button><button class="pill" type="button" id="quakePushRetry" hidden>Retry connection</button><button class="pill" type="button" id="quakePushTest" aria-describedby="quakePushActionStatus" disabled>Send test notification</button></div>

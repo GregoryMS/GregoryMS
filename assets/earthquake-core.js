@@ -31,7 +31,19 @@
     if (/^(Potential Threat|Threat|>3\.0 meters|1-3 meters|0\.3-1 meters|0-0\.3 meters)$/i.test(category)) return 'Threat';
     throw new Error('Unrecognised tsunami status');
   }
-  const tsunamiProducts = ['PAAQWEAK51','PAAQWEAK53','PAAQWEXX32','PHEBWEPA40','PHEBWEPA42','PHEBWEHW40','PHEBWEHW42','PHEBWEZS40','PHEBWEZS42','PHEBWEGM40','PHEBWEGM42','PHEBWECA40','PHEBWECA41','PHEBWECA42','PHEBWECA43'];
+  // NOAA product coverage can differ from the earthquake's location.
+  const tsunamiRegions = [
+    { id:'north-american-pacific', label:'BC, Alaska & U.S. West Coast', products:['PAAQWEAK51','PAAQWEAK53'] },
+    { id:'north-american-atlantic', label:'Eastern Canada, U.S. Atlantic & Gulf Coast', products:['PAAQWEXX32'] },
+    { id:'hawaii', label:'Hawaii', products:['PHEBWEHW40','PHEBWEHW42'] },
+    { id:'guam-northern-marianas', label:'Guam & Northern Mariana Islands', products:['PHEBWEGM40','PHEBWEGM42'] },
+    { id:'american-samoa', label:'American Samoa', products:['PHEBWEZS40','PHEBWEZS42'] },
+    { id:'us-caribbean', label:'Puerto Rico & U.S. Virgin Islands', products:['PHEBWECA40','PHEBWECA42'] },
+    { id:'international-pacific', label:'International Pacific', products:['PHEBWEPA40','PHEBWEPA42'] },
+    { id:'international-caribbean', label:'International Caribbean', products:['PHEBWECA41','PHEBWECA43'] },
+  ];
+  const tsunamiProducts = tsunamiRegions.flatMap(region => region.products);
+  const tsunamiRegion = product => tsunamiRegions.find(region => region.products.includes(product));
   function bulletinText(value) {
     if (typeof value !== 'string') return '';
     const entities = { amp:'&', lt:'<', gt:'>', quot:'"', apos:"'", nbsp:' ' };
@@ -71,7 +83,7 @@
       links:[{ label:item.WMOID, url }] };
   }
   function fresh(checked, now = Date.now()) { return Number.isFinite(checked) && now >= checked - 60000 && now - checked <= 180000; }
-  const api = { earthquakes, filterEarthquakes, tsunamiBulletin, tsunamiProducts, tsunamiKind, officialURL, fresh };
+  const api = { earthquakes, filterEarthquakes, tsunamiBulletin, tsunamiProducts, tsunamiRegions, tsunamiRegion, tsunamiKind, officialURL, fresh };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GregleEarthquakes = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
