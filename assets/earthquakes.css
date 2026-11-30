@@ -34,7 +34,13 @@ select { font:inherit; color:var(--text); background:var(--panel); border:1px so
 .dark-mode #quake-map { background:#202b32; }
 .dark-mode #quake-map .leaflet-tile-pane { filter:invert(1) hue-rotate(180deg) brightness(.8) contrast(.85); }
 .map-views { position:absolute; z-index:401; top:16px; right:16px; display:flex; gap:8px; }
+.map-views .pill, #quake-map .leaflet-control-zoom a { background:color-mix(in srgb, var(--panel) 76%, transparent); color:var(--text); backdrop-filter:blur(8px); }
+.map-views .pill:hover, #quake-map .leaflet-control-zoom a:hover { background:color-mix(in srgb, var(--panel) 94%, transparent); }
 .map-views .pill { box-shadow:0 2px 10px #0001; }
+#quake-map .leaflet-control-zoom a.leaflet-disabled { color:var(--muted); }
+.map-views .map-fullscreen-toggle { padding-inline:10px; }
+.map-fullscreen-toggle[aria-expanded="false"] .exit-fullscreen, .map-fullscreen-toggle[aria-expanded="true"] .enter-fullscreen { display:none; }
+.map-tsunami-headlines { display:none; }
 .map-message { position:absolute; bottom:25px; left:15px; right:15px; z-index:401; background:var(--panel); padding:12px 16px; border-radius:12px; font-size:14px; }
 .event-sidebar { height:510px; display:flex; flex-direction:column; border-left:1px solid var(--line); min-width:0; }
 .event-list-heading { padding:22px 22px 14px; border-bottom:1px solid var(--line); }
@@ -63,6 +69,31 @@ select { font:inherit; color:var(--text); background:var(--panel); border:1px so
 button:disabled { cursor:wait; opacity:.55; }
 @media(max-width:900px) { .map-layout { grid-template-columns:minmax(0,1fr) 270px; } .seismic-heading { align-items:flex-start; } .map-toolbar { align-items:flex-start; flex-direction:column; } }
 @media(max-width:680px) { .seismic-heading { margin-top:18px; gap:12px; flex-direction:column; } .latest { align-items:flex-start; flex-direction:column; gap:16px; padding:20px; } .latest-reading { gap:12px; align-items:flex-start; } .latest-place { font-size:16px; } .tsunami { padding:20px; } .section-heading,.tsunami-bottom { align-items:flex-start; flex-direction:column; gap:6px; } .map-layout { grid-template-columns:1fr; } #quake-map { height:380px; } .event-sidebar { height:310px; border-left:0; border-top:1px solid var(--line); } .map-filters { flex-wrap:wrap; gap:10px; } .map-filters label { flex-direction:column; align-items:flex-start; gap:4px; } .map-views { top:12px; right:12px; } .map-views .pill { padding:8px 12px; } .legend { gap:12px; } .seismic-heading h1 { letter-spacing:-1px; } }
+
+body:has(.map-fullscreen[open]) { overflow:hidden; }
+.map-fullscreen {
+  position:fixed; inset:0; margin:0; border:0; width:100%; height:100%; height:100dvh; max-width:none; max-height:none;
+  box-sizing:border-box; color:var(--text); background:var(--panel);
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+}
+.map-fullscreen .map-section { display:flex; flex-direction:column; height:100%; }
+.map-fullscreen .map-toolbar { margin-bottom:10px; flex-direction:row; align-items:center; flex-wrap:wrap; gap:8px 16px; }
+.map-fullscreen .map-layout { flex:1; min-height:0; }
+.map-fullscreen #quake-map, .map-fullscreen .event-sidebar { height:100%; }
+.map-fullscreen .event-sidebar { min-height:0; }
+.map-fullscreen .map-caption { margin:8px 0 2px; }
+.map-fullscreen .map-tsunami-headlines:not([hidden]) { display:grid; gap:4px; max-height:16dvh; overflow:auto; margin-bottom:8px; }
+.map-tsunami-headline { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:6px 10px; border:1px solid var(--line); border-left:3px solid #b44a3d; border-radius:10px; }
+.map-tsunami-headline h3 { font-size:14px; margin:0; }
+.map-tsunami-headline p, .map-tsunami-headline a { font-size:13px; margin:0; }
+.map-tsunami-headline a { margin-left:auto; }
+@media(max-width:680px) {
+  .map-fullscreen .map-layout { grid-template-rows:minmax(0,1fr) minmax(0,min(26dvh,185px)); }
+  .map-fullscreen .map-filters label { flex-direction:row; align-items:center; }
+  .map-fullscreen .event-list-heading { padding:8px 12px; }
+  .map-fullscreen .event-button { padding:8px 12px; }
+  .map-fullscreen .map-caption > .meta { display:none; }
+}
 
 .weather-shortcut { width:44px; min-height:44px; padding:10px; flex-shrink:0; }
 

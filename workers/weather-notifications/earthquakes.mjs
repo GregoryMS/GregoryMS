@@ -3,17 +3,19 @@ import {send, validateSubscription} from './webpush.mjs';
 
 const ORIGINS = ['https://earthquakes.gregle.uk', 'https://gregle.uk', 'https://www.gregle.uk'];
 const MINUTE = 60000;
-const defaults = {quakeNotifyEnabled:false, quakeNotifyRegional:true, quakeRegionalMagnitude:3, quakeNotifyWorldwide:true, quakeWorldwideMagnitude:6, quakeNotifyTsunami:true};
-export function preferences(input = {}) {
+const DAY = 1440 * MINUTE;
+const defaults = {quakeNotifyEnabled:false, quakeNotifyRegional:true, quakeRegionalMagnitude:3, quakeNotifyWorldwide:true, quakeWorldwideMagnitude:6, quakeNotifyTsunami:true, quakeNotifyTsunamiStatements:true, quakeNotifyTsunamiCancellations:true};
+export function preferences(input = {}, previous = {}) {
   const output = {...defaults};
   for (const name of Object.keys(defaults)) {
+    const setting = input[name] === undefined ? previous[name] ?? defaults[name] : input[name];
     if (name.endsWith('Magnitude')) {
-      const value = Number(input[name] ?? defaults[name]);
+      const value = Number(setting ?? defaults[name]);
       if (!Number.isFinite(value) || value < 1 || value > 9 || value * 2 !== Math.round(value * 2)) throw Error('Invalid minimum magnitude');
       output[name] = value;
     } else {
-      if (input[name] !== undefined && typeof input[name] !== 'boolean') throw Error('Invalid notification preference');
-      output[name] = input[name] ?? defaults[name];
+      if (typeof setting !== 'boolean') throw Error('Invalid notification preference');
+      output[name] = setting;
     }
   }
   return output;
@@ -23,7 +25,7 @@ export function inRegional(event) {
 }
 export function earthquakeEvents(events, prefs, started, now) {
   if (!prefs.quakeNotifyEnabled) return [];
-  return events.filter(event => event.time >= started && event.time >= now - 86400000 && event.time <= now + MINUTE && (
+  return events.filter(event => event.time >= started && event.time >= now - DAY && event.time <= now + MINUTE && (
     (prefs.quakeNotifyRegional && inRegional(event) && event.magnitude >= prefs.quakeRegionalMagnitude) ||
     (prefs.quakeNotifyWorldwide && event.magnitude >= prefs.quakeWorldwideMagnitude)
   )).map(event => ({id:'quake:' + event.id, title:`M${event.magnitude.toFixed(1)} earthquake`, body:`${event.place} · ${new Date(event.time).toISOString().replace('T',' ').slice(0,16)} UTC`.slice(0,500), url:event.url}));
@@ -36,14 +38,45 @@ export function parseBulletinScript(text, product) {
   // NOAA publishes JavaScript numeric literals such as 28. in coordinate fields.
   // Normalise those tokens outside strings, leaving the rest strict JSON.
   const json = match[1].replace(/"(?:\\.|[^"\\])*"|(-?\d+)\.(?=\s*[,}\]])/g, (token, integer) => integer === undefined ? token : integer + '.0');
-  return core.tsunamiBulletin(JSON.parse(json), product);
+  const sourceBulletin = JSON.parse(json);
+  const bulletin = core.tsunamiBulletin(sourceBulletin, product);
+  const entries = sourceBulletin.segments?.length ? sourceBulletin.segments : sourceBulletin.alerts.areaList.flat();
+  const categories = entries.map(({category}) => category.trim().toLowerCase());
+  // A cancellation can leave an earlier warning in effect for a different coast.
+  let notice = bulletin.kind;
+  if (!categories.some(core.tsunamiKind)) {
+    if (categories.includes('cancellation')) notice = 'Cancellation';
+    else if (categories.some(category => category === 'information' || category === 'no threat')) notice = 'Information';
+  }
+  return {...bulletin, notice};
 }
-export function tsunamiEvents(bulletins, prefs) {
+export function tsunamiEvents(bulletins, prefs, started, now) {
   if (!prefs.quakeNotifyEnabled || !prefs.quakeNotifyTsunami) return [];
-  return bulletins.filter(item => item.kind).map(item => ({
-    id:`tsunami:${item.id}:${item.issued}:${item.kind}`, title:`Tsunami ${item.kind.toLowerCase()}`,
-    body:[item.place, ...item.areas].join(' · ').slice(0,600), url:item.links[0]?.url || 'https://www.tsunami.gov/',
-  }));
+  const statements = prefs.quakeNotifyTsunamiStatements !== false;
+  const cancellations = prefs.quakeNotifyTsunamiCancellations !== false;
+  return bulletins.flatMap(item => {
+    if (item.issued > now + MINUTE) return [];
+    const active = item.notice && item.notice === item.kind;
+    if (!active && item.issued < Math.max(started, now - DAY)) return [];
+    if (item.notice === 'Information' && !statements) return [];
+    if (item.notice === 'Cancellation' && !cancellations) return [];
+    if (!item.notice && !(statements && cancellations)) return [];
+    let title = 'Tsunami bulletin';
+    if (item.notice === 'Information') title = 'Tsunami information statement';
+    else if (item.notice) title = `Tsunami ${item.notice.toLowerCase()}`;
+    const detail = !active && item.kind ? [`${item.kind} remains in effect for other areas`] : [];
+    return [{
+      id:`tsunami:${item.id}:${item.issued}:${active ? item.kind : 'bulletin'}`, title,
+      body:[item.place, ...detail, ...item.areas].join(' · ').slice(0,600), url:item.links[0]?.url || 'https://www.tsunami.gov/',
+    }];
+  });
+}
+export function tsunamiNotice(text) {
+  // International final threat messages can omit all structured categories.
+  const normalized = text.replace(/\s+/g, ' ');
+  if (/\bFINAL TSUNAMI THREAT MESSAGE\b|\bTHERE IS NO LONGER A TSUNAMI THREAT\b/i.test(normalized)) return 'Cancellation';
+  if (/\bTSUNAMI INFORMATION STATEMENT\b/i.test(normalized)) return 'Information';
+  return null;
 }
 async function readFeed(url, json = true) {
   const response = await fetch(url, {headers:{'User-Agent':'GregleEarthquakeNotifications/1.0 (https://earthquakes.gregle.uk/)'},signal:AbortSignal.timeout(12000), cf:{cacheTtl:30, cacheEverything:true}});
@@ -92,8 +125,14 @@ export async function tick(env, now = Date.now()) {
     if (data.metadata?.generated < now - 10*MINUTE || data.metadata?.generated > now + MINUTE) throw Error('Stale USGS feed');
     earthquakes = core.earthquakes(data);
   } catch (_) { failures++; console.warn(JSON.stringify({event:'earthquake_feed_unavailable'})); }
-  // Check every regional NOAA product, including international threat bulletins.
-  const results = await Promise.allSettled(core.tsunamiProducts.map(async product => parseBulletinScript(await readFeed(`https://www.tsunami.gov/events/js/${product}.js`,false),product)));
+  const results = await Promise.allSettled(core.tsunamiProducts.map(async product => {
+    const bulletin = parseBulletinScript(await readFeed(`https://www.tsunami.gov/events/js/${product}.js`,false),product);
+    if (!bulletin.notice && bulletin.issued >= now - DAY && bulletin.issued <= now + MINUTE) {
+      try { bulletin.notice = tsunamiNotice(await readFeed(bulletin.links[0].url,false)); }
+      catch (_) { failures++; }
+    }
+    return bulletin;
+  }));
   for (const result of results) {
     if (result.status === 'fulfilled') bulletins.push(result.value);
     else failures++;
@@ -106,7 +145,7 @@ export async function tick(env, now = Date.now()) {
       after = row.endpoint; checked++;
       try {
         const prefs = preferences(JSON.parse(row.prefs));
-        const events = [...earthquakeEvents(earthquakes,prefs,row.started_at,now), ...tsunamiEvents(bulletins,prefs)];
+        const events = [...earthquakeEvents(earthquakes,prefs,row.started_at,now), ...tsunamiEvents(bulletins,prefs,row.started_at,now)];
         for (const event of events) if (!await deliver(env,row,event,now)) break;
       } catch (_) { failures++; console.error(JSON.stringify({event:'earthquake_notification_failed'})); }
     }
@@ -161,7 +200,7 @@ async function handle(req, env) {
       return reply({ok:true});
     }
     let prefs;
-    try { prefs = preferences(data.preferences); } catch (error) { return reply({error:error.message},400); }
+    try { prefs = preferences(data.preferences, row ? JSON.parse(row.prefs) : undefined); } catch (error) { return reply({error:error.message},400); }
     if (!row && await env.DB.prepare('SELECT endpoint FROM quake_subscriptions WHERE endpoint=?').bind(sub.endpoint).first()) return reply({error:'Subscription does not match this device'},403);
     if (!prefs.quakeNotifyEnabled) { if (row) await remove(env,row.endpoint); return reply({ok:true}); }
     const now = Date.now();

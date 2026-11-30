@@ -2,6 +2,9 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const {tmpdir} = require('node:os');
+const {execFileSync} = require('node:child_process');
+const {pathToFileURL} = require('node:url');
 const cryptoNode = require('node:crypto');
 const vm = require('node:vm');
 const {DatabaseSync} = require('node:sqlite');
@@ -19,6 +22,19 @@ async function setup() {
 }
 function request(route,data,origin='https://earthquakes.gregle.uk') {return new Request('https://push.example/earthquakes'+route,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(data)});}
 const bulletin=(kind='Warning',product='PHEBWEPA40')=>({TWCID:product.slice(0,4),WMOID:product.slice(4),bulletinIssueTime:'2026-11-19T12:00:00Z',eventDir:'/events/test/',quakeLocation:'Pacific',alerts:{areaList:[[{category:kind,headline:'Affected coast'}]]}});
+
+test('the standalone notification Worker loads without CommonJS dependencies', async()=>{
+  const directory=fs.mkdtempSync(path.join(tmpdir(),'gregle-notifications-'));
+  const bundle=path.join(directory,'worker.mjs');
+  try {
+    execFileSync(process.execPath,[require.resolve('../workers/weather-notifications/build.mjs'),bundle]);
+    const {default:worker}=await import(pathToFileURL(bundle));
+    assert.equal(typeof worker.fetch,'function');
+    assert.equal(typeof worker.scheduled,'function');
+  } finally {
+    fs.rmSync(directory,{recursive:true,force:true});
+  }
+});
 
 test('regional and worldwide thresholds independently match, with one event for overlapping regions',async()=>{
   const {earthquakeEvents,preferences,inRegional}=await import(modulePath),now=Date.now(),event={id:'bc',magnitude:3,latitude:49,longitude:-126,time:now,place:'Offshore BC',url:'https://earthquake.usgs.gov/earthquakes/eventpage/bc'};
@@ -38,20 +54,38 @@ test('NOAA data assignments are parsed without executing code; tsunami alerts ig
   const {parseBulletinScript,tsunamiEvents}=await import(modulePath);
   const script='// Generated bulletin\nvar PHEBWEPA40 = '+JSON.stringify(bulletin())+';\n';
   const active=parseBulletinScript(script,'PHEBWEPA40');
-  assert.equal(tsunamiEvents([active],{...basePrefs,quakeNotifyRegional:false,quakeNotifyWorldwide:false}).length,1);
-  assert.equal(tsunamiEvents([active],{...basePrefs,quakeNotifyTsunami:false}).length,0);
+  assert.equal(tsunamiEvents([active],{...basePrefs,quakeNotifyRegional:false,quakeNotifyWorldwide:false},active.issued,active.issued).length,1);
+  assert.equal(tsunamiEvents([active],{...basePrefs,quakeNotifyTsunami:false},active.issued,active.issued).length,0);
   const numeric = JSON.stringify({...bulletin(),eventLat:28,quakeLocation:'Text 28. stays literal'}).replace('\"eventLat\":28','\"eventLat\":28.');
   const parsed = parseBulletinScript('var PHEBWEPA40 = '+numeric+';','PHEBWEPA40');
   assert.equal(parsed.latitude,28);assert.equal(parsed.place,'Text 28. stays literal');
-  assert.equal(tsunamiEvents([parseBulletinScript('var PHEBWEPA40 = '+JSON.stringify(bulletin('Cancellation'))+';','PHEBWEPA40')],basePrefs).length,0);
   for(const bad of ['alert(1);'+script,script+'fetch("https://evil.example")','var PHEBWEPA40 = (()=>({}))();'])assert.throws(()=>parseBulletinScript(bad,'PHEBWEPA40'));
+});
+test('statement and cancellation switches are independent and apply only to new bulletins',async()=>{
+  const {parseBulletinScript,tsunamiEvents,tsunamiNotice}=await import(modulePath);
+  const parse = input => parseBulletinScript(`var ${input.TWCID+input.WMOID} = ${JSON.stringify(input)};`,input.TWCID+input.WMOID);
+  const statement=parse(bulletin('Information','PHEBWEPA42'));
+  const partialCancellation=parse({...bulletin('Warning'),segments:[{category:'Cancellation'}]});
+  const internationalFinal=parse({...bulletin('Cancellation','PHEBWECA41'),alerts:{areaList:[[]]}});
+  assert.equal(internationalFinal.notice,null);
+  internationalFinal.notice=tsunamiNotice('...PTWC FINAL\n TSUNAMI THREAT MESSAGE...');
+  const issued=statement.issued;
+  const events=(prefs=basePrefs,started=issued,now=issued)=>tsunamiEvents([statement,partialCancellation,internationalFinal],prefs,started,now);
+  assert.deepEqual(events().map(x=>x.title),['Tsunami information statement','Tsunami cancellation','Tsunami cancellation']);
+  assert.match(events()[1].body,/Warning remains in effect/);
+  assert.equal(events({...basePrefs,quakeNotifyTsunamiStatements:false}).length,2);
+  assert.deepEqual(events({...basePrefs,quakeNotifyTsunamiCancellations:false}).map(x=>x.title),['Tsunami information statement']);
+  assert.equal(events(basePrefs,issued+1).length,0);
+  assert.equal(events(basePrefs,issued,issued+86400001).length,0);
 });
 test('subscription routes validate origin and auth, preserve activation date, and remove disabled devices',async()=>{
   const {env,sub,sql}=await setup(),{default:worker}=await import('../workers/weather-notifications/worker.mjs');
   assert.equal((await worker.fetch(request('/subscribe',{subscription:sub,preferences:basePrefs}),env)).status,200);
   assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM subscriptions').get().n,0);
   const started=sql.prepare('SELECT started_at FROM quake_subscriptions').get().started_at;
-  assert.equal((await worker.fetch(request('/subscribe',{subscription:sub,preferences:{...basePrefs,quakeRegionalMagnitude:4}}),env)).status,200);
+  assert.equal((await worker.fetch(request('/subscribe',{subscription:sub,preferences:{...basePrefs,quakeRegionalMagnitude:4,quakeNotifyTsunamiStatements:false}}),env)).status,200);
+  await worker.fetch(request('/subscribe',{subscription:sub,preferences:basePrefs}),env);
+  assert.equal(JSON.parse(sql.prepare('SELECT prefs FROM quake_subscriptions').get().prefs).quakeNotifyTsunamiStatements,false);
   assert.equal(sql.prepare('SELECT started_at FROM quake_subscriptions').get().started_at,started);
   assert.equal((await worker.fetch(request('/subscribe',{subscription:sub,preferences:basePrefs},'https://evil.example'),env)).status,403);
   const wrong={...sub,keys:{...sub.keys,auth:cryptoNode.randomBytes(16).toString('base64url')}};
@@ -79,8 +113,8 @@ test('background checks deduplicate earthquake alerts, retry delivery failures, 
   } finally {global.fetch=native;}
 });
 function settingsPage({ios=false, granted=false, installed=false, savedEnabled=false, failFirst=false, failTest=false, hostname='earthquakes.gregle.uk', failConfigOnce=false}={}) {
-  const ids=['quakeSettingsPanel','quakeSettingsTrigger','quakeSettingsClose','quakeSettingsTitle','quakePushStatus','quakePushActionStatus','quakePushEnable','quakePushRetry','quakePushTest','gregleAppMenu','quakeNotifyEnabled','quakeNotifyRegional','quakeRegionalMagnitude','quakeNotifyWorldwide','quakeWorldwideMagnitude','quakeNotifyTsunami'];
-  const nodes=Object.fromEntries(ids.map(id=>[id,{id,hidden:['quakeSettingsPanel','quakePushRetry'].includes(id),type:/quakeNotify(Enabled|Regional|Worldwide|Tsunami)$/.test(id)?'checkbox':'select',value:'',listeners:{},style:{setProperty(){}},setAttribute(name,value){this[name]=value;},addEventListener(name,fn){this.listeners[name]=fn;},contains(target){return target===this;},focus(){},getBoundingClientRect(){return {bottom:60};}}]));
+  const ids=['quakeSettingsPanel','quakeSettingsTrigger','quakeSettingsClose','quakeSettingsTitle','quakePushStatus','quakePushActionStatus','quakePushEnable','quakePushRetry','quakePushTest','gregleAppMenu','quakeNotifyEnabled','quakeNotifyRegional','quakeRegionalMagnitude','quakeNotifyWorldwide','quakeWorldwideMagnitude','quakeNotifyTsunami','quakeNotifyTsunamiStatements','quakeNotifyTsunamiCancellations'];
+  const nodes=Object.fromEntries(ids.map(id=>[id,{id,hidden:['quakeSettingsPanel','quakePushRetry'].includes(id),type:id.startsWith('quakeNotify')?'checkbox':'select',value:'',listeners:{},style:{setProperty(){}},setAttribute(name,value){this[name]=value;},addEventListener(name,fn){this.listeners[name]=fn;},contains(target){return target===this;},focus(){},getBoundingClientRect(){return {bottom:60};}}]));
   const events={},requests=[],permissions=[]; let sub=null, gesture=false, attempts=0,unsubscriptions=0;const registrations=[],registrationOptions=[];
   const publicKey=Buffer.concat([Buffer.from([4]),Buffer.alloc(64,1)]).toString('base64url');
   const Notification={permission:granted?'granted':'default',requestPermission(){permissions.push(gesture); Notification.permission='granted';return Promise.resolve('granted');}};
@@ -100,6 +134,11 @@ test('settings subscribes from an iPhone tap, saves independent thresholds, and 
   await page.change('quakeRegionalMagnitude','4.5');await page.change('quakeWorldwideMagnitude','7');
   const data=page.requests.filter(r=>r.url.endsWith('/subscribe')).at(-1).data;
   assert.equal(data.preferences.quakeRegionalMagnitude,'4.5');assert.equal(data.preferences.quakeWorldwideMagnitude,'7');
+  assert.equal(page.nodes.quakeNotifyTsunamiStatements.checked,true);
+  await page.change('quakeNotifyTsunamiStatements',false);
+  const tsunami=page.requests.filter(r=>r.url.endsWith('/subscribe')).at(-1).data.preferences;
+  assert.equal(tsunami.quakeNotifyTsunamiStatements,false);assert.equal(tsunami.quakeNotifyTsunamiCancellations,true);
+  await page.change('quakeNotifyTsunami',false);assert.equal(page.nodes.quakeNotifyTsunamiCancellations.disabled,true);
   await page.change('quakeNotifyRegional',false);assert.equal(page.nodes.quakeRegionalMagnitude.disabled,true);
   await page.change('quakeNotifyEnabled',false);assert.ok(page.requests.some(r=>r.url.endsWith('/unsubscribe')));assert.equal(page.nodes.quakePushTest.disabled,true);
 });
@@ -119,11 +158,16 @@ test('theme control moves between desktop app menu and mobile settings without r
   menu.hidden=false;mobile.change();assert.equal(toggle.parentElement,menuHome);
 });
 test('earthquake SW is isolated on its origin and shows earthquake icons with a safe click URL',async()=>{
-  const listeners={},notifications=[];
-  const self={location:{origin:'https://earthquakes.gregle.uk',hostname:'earthquakes.gregle.uk'},addEventListener(name,fn){listeners[name]=fn;},registration:{async showNotification(title,options){notifications.push({title,...options});}}};
+  const listeners={},notifications=[],windows=[];
+  const self={location:{origin:'https://earthquakes.gregle.uk',hostname:'earthquakes.gregle.uk'},addEventListener(name,fn){listeners[name]=fn;},registration:{async showNotification(title,options){notifications.push({title,...options});}},clients:{async openWindow(url){windows.push(url);}}};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../earthquakes-sw.js'),'utf8'),{self,URL});
   await new Promise((resolve,reject)=>listeners.push({data:{json:()=>({title:'M6 earthquake',url:'https://evil.example/'})},waitUntil:p=>p.then(resolve,reject)}));
   assert.equal(notifications[0].icon,'/assets/earthquakes-app/icon-192.png');assert.equal(notifications[0].data.url,'https://earthquakes.gregle.uk/');
+  const url='https://www.tsunami.gov/events/PAAQ/2026/11/13/togrrv/1/WEAK53/WEAK53.txt';
+  await new Promise((resolve,reject)=>listeners.push({data:{json:()=>({title:'Tsunami information statement',url})},waitUntil:p=>p.then(resolve,reject)}));
+  assert.equal(notifications[1].data.url,url);
+  await new Promise((resolve,reject)=>listeners.notificationclick({notification:{data:notifications[1].data,close(){}},waitUntil:p=>p.then(resolve,reject)}));
+  assert.deepEqual(windows,[url]);
 });
 test('combined scheduler checks earthquakes each minute and preserves the five-minute weather cadence',async()=>{
   const {env,sql}=await setup(),{default:worker}=await import('../workers/weather-notifications/worker.mjs');
