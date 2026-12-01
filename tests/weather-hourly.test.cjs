@@ -61,6 +61,47 @@ test('hourly failures offer retry and switching back cancels pending work',async
   h.api.setLocation({name:'London',latitude:51.5,longitude:-.12});h.api.setActive(false);await h.respond(2);assert.equal(h.el('hourlyGrid').children.length,0);assert(h.el('hourlyPanel').hidden);
 });
 
+test('an overloaded Open-Meteo request uses the shared Canadian station forecast',async()=>{
+  const h=setup();
+  const hour=(offset,temperature)=>({
+    timestamp:new Date(now-1800000+offset*3600000).toISOString(),
+    temperature:{value:{en:temperature}},
+    condition:{en:'Partly cloudy'},iconCode:{value:32},
+    wind:{speed:{value:{en:0}}},lop:{value:{en:0}},
+  });
+  const canadian=Promise.resolve({station:{name:'Victoria Harbour'},weather:{
+    hourlyForecastGroup:{hourlyForecasts:[hour(-1,8),hour(1,0),hour(2,2)]},
+    riseSet:{sunrise:{en:new Date(now+3600000).toISOString()}},
+  }});
+  h.api.setLocation({name:'Victoria',latitude:48.42,longitude:-123.39,timezone:'America/Vancouver'},canadian);
+  h.api.setActive(true);
+  h.requests[0].resolve({ok:false,status:503});
+  await h.flush();
+  const cards=h.el('hourlyGrid').children;
+  assert.equal(cards.length,3);
+  assert.match(h.el('hourlyStatus').textContent,/2 hours · Victoria Harbour.*Environment and Climate Change Canada/);
+  assert.equal(cards[0].children[3].textContent,'0°C');
+  assert.equal(cards[0].children[5].children[1].children[1].textContent,'0%');
+  assert.match(cards[1].attrs['aria-label'],/^Sunrise ·/);
+  assert(h.el('hourlyRetry').hidden);
+});
+
+test('a pending Canadian fallback cannot overwrite the newly selected location',async()=>{
+  const h=setup();
+  let finishCanada;
+  const canadian=new Promise(resolve=>{finishCanada=resolve;});
+  h.api.setLocation({name:'Victoria',latitude:48.42,longitude:-123.39,timezone:'America/Vancouver'},canadian);
+  h.api.setActive(true);
+  h.requests[0].resolve({ok:false,status:503});
+  await h.flush();
+  h.api.setLocation({name:'London',latitude:51.5,longitude:-.12});
+  await h.respond(1);
+  finishCanada({});
+  await h.flush();
+  assert.match(h.el('hourlyStatus').textContent,/24 hours · London/);
+  assert(h.el('hourlyRetry').hidden);
+});
+
 
 test('hourly feels-like preserves zero and missing values',()=>{
   const data=fixture();data.hourly.apparent_temperature=data.hourly.time.map((_,i)=>i===0?0:null);
