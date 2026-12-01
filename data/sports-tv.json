@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-11-30T23:42:33.303693+00:00",
+      "checkedAt": "2026-12-01T12:16:00.168477+00:00",
       "listings": [
         {
           "home": "Ukraine (W)",
@@ -190,7 +190,8 @@
           "channels": [
             "NOW",
             "Sky Sports Main Event",
-            "Sky Sports Main Event UHD"
+            "Sky Sports Main Event UHD",
+            "Sky Sports+ app"
           ]
         },
         {
@@ -218,7 +219,7 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-11-30T23:42:33.303693+00:00",
+      "checkedAt": "2026-12-01T12:16:00.168477+00:00",
       "listings": [
         {
           "home": "Bayern München",
@@ -226,6 +227,16 @@
           "start": "2026-12-01T19:45:00+00:00",
           "channels": [
             "DAZN Canada"
+          ]
+        },
+        {
+          "home": "Canada (W)",
+          "away": "Mexico (W)",
+          "start": "2026-12-01T22:00:00+00:00",
+          "channels": [
+            "OneSoccer",
+            "TSN+",
+            "TSN1"
           ]
         },
         {
@@ -287,6 +298,7 @@
           "away": "Paderborn",
           "start": "2026-12-04T19:30:00+00:00",
           "channels": [
+            "DAZN Canada",
             "OneSoccer"
           ]
         },
@@ -348,7 +360,7 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-11-30T23:42:33.303693+00:00",
+      "checkedAt": "2026-12-01T12:16:00.168477+00:00",
       "listings": [
         {
           "home": "Wales (W)",
@@ -436,6 +448,7 @@
           "start": "2026-12-04T19:30:00+00:00",
           "channels": [
             "TV 2 Play (NO)",
+            "V sport + NO",
             "Viaplay NO"
           ]
         },
@@ -507,7 +520,7 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-11-30T23:42:33.303693+00:00",
+      "checkedAt": "2026-12-01T12:16:00.168477+00:00",
       "listings": [
         {
           "home": "Scotland (W)",
@@ -640,7 +653,7 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-11-30T23:42:33.303693+00:00",
+      "checkedAt": "2026-12-01T12:16:00.168477+00:00",
       "listings": [
         {
           "home": "Bayern München",
