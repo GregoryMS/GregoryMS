@@ -143,7 +143,7 @@
           const timezone=location.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
           forecast=parseCanadianHours(weather,timezone,now());
           source='Environment and Climate Change Canada';
-          name=station.name;
+          name=weather.name?.en || station.name;
         }
         if(id!==version || !active) return;
         render(forecast,source,name);
