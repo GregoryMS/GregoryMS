@@ -8,28 +8,30 @@
   function init() {
     const $ = id => document.getElementById(id), panel = $('quakeSettingsPanel'), trigger = $('quakeSettingsTrigger');
     if (!panel || !trigger) return;
-    let saved;
-    try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch (_) {}
-    const prefs = {...defaults, ...(saved && typeof saved === 'object' ? saved : {})};
+    function readSaved() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key));
+        if (typeof saved?.quakeNotifyEnabled === 'boolean') return saved;
+      } catch (_) {}
+      return null;
+    }
+    let saved = readSaved();
+    const prefs = {...defaults, ...saved};
     const regions = window.GregleEarthquakes?.tsunamiRegions || [];
-    const regionSettings = $('quakeTsunamiRegionSettings');
     const regionFields = $('quakeTsunamiRegionFields');
-    if (regions.length) {
-      const savedRegions = Array.isArray(prefs.quakeTsunamiRegions) ? prefs.quakeTsunamiRegions : regions.map(region => region.id);
-      const checkboxes = regions.map(({id,label}) => {
-        const row = document.createElement('label');
-        const input = document.createElement('input');
-        input.type = 'checkbox'; input.value = id; input.checked = savedRegions.includes(id);
-        row.append(input, label);
-        $('quakeTsunamiRegionOptions').append(row);
-        return input;
-      });
-      function updateRegions() {
-        prefs.quakeTsunamiRegions = checkboxes.filter(input => input.checked).map(input => input.value);
-        const count = prefs.quakeTsunamiRegions.length;
-        $('quakeTsunamiRegionCount').textContent = count === regions.length ? 'All selected' : `${count} of ${regions.length} selected`;
+    const checkboxes = regions.map(({id,label}) => {
+      const row = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'checkbox'; input.value = id;
+      row.append(input, label);
+      $('quakeTsunamiRegionOptions').append(row);
+      return input;
+    });
+    if (checkboxes.length) {
+      function saveRegions() {
+        persist({quakeTsunamiRegions:checkboxes.filter(input => input.checked).map(input => input.value)});
+        enqueue(() => sync());
       }
-      function saveRegions() { updateRegions(); persist(); enqueue(() => sync()); }
       for (const input of checkboxes) input.addEventListener('change',saveRegions);
       for (const [button,checked] of [['quakeTsunamiSelectAll',true],['quakeTsunamiClearAll',false]]) {
         $(button).addEventListener('click',() => {
@@ -37,8 +39,7 @@
           saveRegions();
         });
       }
-      updateRegions();
-      regionSettings.hidden = false;
+      $('quakeTsunamiRegionSettings').hidden = false;
     }
     let registration, publicKey, subscription, busy = false, connected = false;
     let queue = Promise.resolve(), subscriptionTask;
@@ -58,7 +59,27 @@
       $('quakeNotifyTsunamiCancellations').disabled = busy || !prefs.quakeNotifyTsunami;
       if (regionFields) regionFields.disabled = !prefs.quakeNotifyTsunami;
     }
-    const persist = () => { try { localStorage.setItem(key, JSON.stringify(prefs)); } catch (_) {} };
+    function applyPreferences(values) {
+      Object.assign(prefs, values);
+      for (const id of Object.keys(defaults)) {
+        const el = $(id);
+        if (el.type === 'checkbox') el.checked = Boolean(prefs[id]);
+        else { el.value = String(prefs[id]); if (!el.value) el.value = defaults[id]; }
+        prefs[id] = el.type === 'checkbox' ? el.checked : el.value;
+      }
+      if (checkboxes.length) {
+        const selected = Array.isArray(prefs.quakeTsunamiRegions) ? prefs.quakeTsunamiRegions : checkboxes.map(input => input.value);
+        for (const input of checkboxes) input.checked = selected.includes(input.value);
+        prefs.quakeTsunamiRegions = checkboxes.filter(input => input.checked).map(input => input.value);
+        const count = prefs.quakeTsunamiRegions.length;
+        $('quakeTsunamiRegionCount').textContent = count === checkboxes.length ? 'All selected' : `${count} of ${checkboxes.length} selected`;
+      }
+    }
+    function persist(changes) {
+      applyPreferences({...readSaved(), ...changes});
+      saved = {...prefs};
+      try { localStorage.setItem(key, JSON.stringify(saved)); } catch (_) {}
+    }
     function position() { panel.style.setProperty('--quake-settings-top', Math.max(8, trigger.getBoundingClientRect().bottom + 10) + 'px'); }
     function close(focus = false) { panel.hidden = true; trigger.setAttribute('aria-expanded','false'); if (focus) trigger.focus(); }
     trigger.addEventListener('click', () => {
@@ -74,12 +95,9 @@
     window.addEventListener('scroll', () => { if (!panel.hidden) position(); }, {passive:true});
     for (const id of Object.keys(defaults)) {
       const el = $(id);
-      if (el.type === 'checkbox') el.checked = Boolean(prefs[id]); else { el.value = String(prefs[id]); if (!el.value) el.value = defaults[id]; }
-      prefs[id] = el.type === 'checkbox' ? el.checked : el.value;
       el.addEventListener('change', () => {
-        prefs[id] = el.type === 'checkbox' ? el.checked : el.value;
-        persist();
-        if (id === 'quakeNotifyEnabled' && prefs[id]) return enable();
+        if (id === 'quakeNotifyEnabled' && el.checked) return enable();
+        persist({[id]:el.type === 'checkbox' ? el.checked : el.value});
         enqueue(() => sync());
       });
     }
@@ -103,10 +121,10 @@
     function enable() {
       const reason = unsupported();
       if (reason || !registration || !publicKey) {
-        prefs.quakeNotifyEnabled = $('quakeNotifyEnabled').checked = false; persist();
+        $('quakeNotifyEnabled').checked = Boolean(prefs.quakeNotifyEnabled);
         status(reason || 'Notification service is connecting. Try Enable notifications again in a moment.'); updateActions(); return;
       }
-      prefs.quakeNotifyEnabled = $('quakeNotifyEnabled').checked = true; persist();
+      persist({quakeNotifyEnabled:true});
       const pending = beginSubscription();
       enqueue(() => sync(pending));
     }
@@ -134,7 +152,7 @@
         const result = await pending; subscriptionTask = null;
         if (result.error) {
           if (result.error.name === 'NotAllowedError') {
-            prefs.quakeNotifyEnabled = $('quakeNotifyEnabled').checked = false; persist();
+            persist({quakeNotifyEnabled:false});
             throw Error('Notifications were not allowed. Check this app’s notification permission in device settings, then enable notifications again.');
           }
           throw result.error;
@@ -142,14 +160,33 @@
         subscription = result.subscription;
       }
       if (!registration) return;
-      subscription = await registration.pushManager.getSubscription();
+      const scoped = await registration.pushManager.getSubscription();
+      const root = sharedOrigin ? await navigator.serviceWorker.getRegistration('/') : null;
+      const rootSubscription = await root?.pushManager.getSubscription();
+      const legacy = rootSubscription?.endpoint !== scoped?.endpoint ? rootSubscription : null;
+      subscription = scoped;
+      const latest = readSaved();
+      if (latest) {
+        saved = latest;
+        applyPreferences(latest);
+      }
+      // Older Earthquakes installs could subscribe through the shared root worker.
+      // Read its Earthquakes record before using that endpoint, since Weather can also use it.
+      let serverPreferences;
+      if (!saved && scoped) {
+        ({preferences:serverPreferences} = await request('/preferences', {subscription:scoped.toJSON()}));
+      }
+      if (legacy && !serverPreferences && (!saved || (!scoped && prefs.quakeNotifyEnabled))) {
+        ({preferences:serverPreferences} = await request('/preferences', {subscription:legacy.toJSON()}));
+        if (!scoped && serverPreferences) subscription = legacy;
+      }
+      if (!saved && serverPreferences) persist({...serverPreferences, ...readSaved()});
       if (!prefs.quakeNotifyEnabled) {
-        if (subscription) {
-          const existing = subscription;
-          let serverError;
-          try { await request('/unsubscribe', {subscription:existing.toJSON()}); } catch (error) { serverError = error; }
-          await existing.unsubscribe(); subscription = null;
-          if (serverError) throw Error('Notifications are off on this device. Retry connection to check the service.');
+        try {
+          await Promise.all([scoped, legacy].filter(Boolean).map(existing => request('/unsubscribe', {subscription:existing.toJSON()})));
+        } finally {
+          if (scoped) await scoped.unsubscribe();
+          subscription = null;
         }
         $('quakePushRetry').hidden = true;
         status('Notifications are off. Turn on Enable notifications to send a test.'); return;
@@ -160,6 +197,7 @@
       }
       status('Saving notification preferences…');
       await request('/subscribe', {subscription:subscription.toJSON(), preferences:{...prefs}});
+      if (scoped && legacy) await request('/unsubscribe', {subscription:legacy.toJSON()});
       connected = true; $('quakePushRetry').hidden = true;
       status('Notifications are on. Your alert preferences are saved for this device.');
     }
@@ -211,7 +249,11 @@
         status('Test notification sent. Check this device’s notifications.');
       } catch (error) {
         if (error.status === 404 || error.status === 410) {
-          if (error.status === 410) { await subscription.unsubscribe(); subscription = null; }
+          if (error.status === 410) {
+            const scoped = await registration.pushManager.getSubscription();
+            if (scoped?.endpoint === subscription.endpoint) await scoped.unsubscribe();
+            subscription = null;
+          }
           connected = false; $('quakePushRetry').hidden = false;
           status('This notification subscription needs reconnecting. Tap Retry connection.');
         } else {
@@ -220,7 +262,10 @@
         }
       }
     }));
-    window.addEventListener('online', () => enqueue(() => publicKey && registration ? sync() : prepare()));
+    function reconnect() { enqueue(() => publicKey && registration ? sync() : prepare()); }
+    window.addEventListener('online', reconnect);
+    window.addEventListener('storage', event => { if (event.key === key) reconnect(); });
+    applyPreferences(prefs);
     updateActions(); enqueue(prepare);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true}); else init();
