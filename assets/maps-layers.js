@@ -17,6 +17,7 @@
     const cameras = window.GregleDriveBCCameras({ map, config, notify });
     const signs = window.GregleDriveBCSigns({ map, config, notify });
     const ferries = window.GregleDriveBCFerries({ map, config, notify });
+    const bcFerries = window.GregleBCFerries?.({ map });
     const fuel = window.GregleFuel({map, config});
     const ev = window.GregleEVCharging({ map, config: {...config,evSource:state.evSource}, notify });
     const googleTraffic = window.GregleGoogleTraffic({ map, config, notify });
@@ -139,6 +140,8 @@
       $('map-drivebc-speed').checked = state.speed;
       $('map-drivebc-messages').checked = state.messages;
       $('map-drivebc-ferries').checked = state.ferries;
+      $('map-bc-ferries').checked = state.bcferries;
+      $('bc-ferries-options').hidden = !state.bcferries;
       $('map-traffic').checked = state.traffic;
       $('map-google-traffic').checked = state.google;
       $('maritime-layer-status').hidden = !state.maritime;
@@ -333,6 +336,7 @@
       if (first || previous.speed !== active.speed) signs.setEnabled('speed', active.speed);
       if (first || previous.messages !== active.messages) signs.setEnabled('messages', active.messages);
       if (first || previous.ferries !== active.ferries) ferries.setEnabled(active.ferries);
+      if (first || previous.bcferries !== active.bcferries) bcFerries?.setEnabled(active.bcferries);
       if (first || previous.webcams !== active.webcams) cameras.setEnabled(active.webcams);
       if (first || previous.google !== active.google) googleTraffic.setEnabled(active.google);
       if (first || previous.traffic !== active.traffic || (active.traffic && hasTrafficAccess() && !trafficLayer && !trafficPaused)) {
@@ -381,6 +385,11 @@
     $('map-drivebc-future').addEventListener('change', () => setState({ ...state, future: $('map-drivebc-future').checked }, true));
     $('map-drivebc-speed').addEventListener('change', () => setState({ ...state, speed: $('map-drivebc-speed').checked }, true));
     $('map-drivebc-messages').addEventListener('change', () => setState({ ...state, messages: $('map-drivebc-messages').checked }, true));
+    $('map-bc-ferries').addEventListener('change', event => {
+      const bcferries = event.currentTarget.checked;
+      setState({ ...state, bcferries }, true);
+      if (applied.bcferries) bcFerries?.fit(true);
+    });
     $('map-drivebc-ferries').addEventListener('change', () => setState({ ...state, ferries: $('map-drivebc-ferries').checked }, true));
     $('map-google-traffic').addEventListener('change', () => setState({ ...state, google: $('map-google-traffic').checked }, true));
     $('map-traffic').addEventListener('change', () => {
