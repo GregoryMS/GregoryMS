@@ -1,17 +1,16 @@
-.bc-ferry-terminal, .bc-ferry-vessel {
+.bc-ferry-terminal {
   display: grid;
   place-items: center;
   border: 2px solid #fff;
   border-radius: 8px;
-  background: #5329a0;
+  background: #0079a5;
   color: #fff;
   box-shadow: 0 1px 4px #15102080;
 }
 .bc-ferry-vessel {
-  border-radius: 50%;
-  background: #007783;
+  filter: drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px #092541a6);
 }
-.bc-ferry-terminal svg, .bc-ferry-vessel svg {
+.bc-ferry-terminal svg {
   width: 17px;
   height: 17px;
   fill: none;
@@ -20,8 +19,12 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.bc-ferry-vessel svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bc-ferry-superstructure { fill: #fff; stroke: #003366; stroke-width: 1.6; stroke-linejoin: round; }
+.bc-ferry-hull { fill: #003366; }
+.bc-ferry-windows { fill: none; stroke: #0079a5; stroke-width: 1.7; stroke-linecap: round; }
 .bc-ferry-terminal.bc-ferry-selected, .bc-ferry-terminal:focus-visible, .bc-ferry-vessel:focus-visible {
-  outline: 3px solid var(--map-accent);
+  outline: 3px solid #0079a5;
   outline-offset: 2px;
 }
 .bc-ferries-popup .leaflet-popup-content-wrapper,
@@ -37,6 +40,7 @@
   overflow-wrap: anywhere;
 }
 .bc-ferry-card h3 { margin: 0 22px 8px 0; font-size: 17px; }
+.bc-ferry-card h3:focus { outline: none; }
 .bc-ferry-card p { margin: 6px 0; }
 .bc-ferry-card .bc-ferry-from, .bc-ferry-card .bc-ferry-meta, .bc-ferry-card small {
   font-size: 12px;
