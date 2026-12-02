@@ -17,10 +17,10 @@
     const popup = L.popup({ className: 'bc-ferries-popup', maxWidth: 340, closeOnClick: false, autoPanPadding: [18, 26] });
     const terminalIcon = L.divIcon({ className: 'bc-ferry-terminal', iconSize: [27, 27], iconAnchor: [13, 13],
       html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13V7h14v6m-10-6V4h6v3M3 14l9-4 9 4-3 5H6l-3-5Zm9-4v9M3 21h18"/></svg>' });
-    const vesselIcon = (size, body, hull, windows, funnel = '') => L.divIcon({
-      className: 'bc-ferry-vessel', iconSize: size, iconAnchor: [size[0] / 2, size[1] * 0.72],
+    const vesselIcon = (size, body, hull, windows, details = '', variant = '') => L.divIcon({
+      className: `bc-ferry-vessel ${variant}`.trim(), iconSize: size, iconAnchor: [size[0] / 2, size[1] * 0.72],
       html: `<svg viewBox="0 0 48 30" aria-hidden="true"><path class="bc-ferry-superstructure" d="${body}"/><path class="bc-ferry-hull" d="${hull}"/>
-        <path class="bc-ferry-windows" d="${windows}"/>${funnel}</svg>`
+        <path class="bc-ferry-windows" d="${windows}"/>${details}</svg>`
     });
     const vesselIcons = {
       large: vesselIcon([44, 28], 'M2 20h6l2-5h5l3-5h12V6h5v6l4 3h3l2 5h2l-6 7H10Z',
@@ -31,7 +31,25 @@
       local: vesselIcon([32, 23], 'M2 20l5-3h20l2-7h8l2 7h3l4 3-5 5H8Z',
         'M2 20h44l-5 5H8Z', 'M31 13h4m-5 3h6')
     };
+    const visitingFerries = new Map([
+      ['MV Coho', {
+        operator: 'Black Ball Ferry Line',
+        icon: vesselIcon([47, 30], 'M2 19h5l1-5h6v-3h18l2-3h6l3 6v4l3 1-6 8H9l-5-3Z',
+          'M2 19h44l-6 8H9l-5-3Z', 'M10 16h3m3 0h3m3 0h3m3 0h3m3 0h5M35 11h4',
+          '<path fill="#25282b" d="M19 4h7l-1 7h-7Z"/><path stroke="#d13c3e" stroke-width="1.8" d="M19 7h6"/><path stroke="#c32734" d="M7 25h34"/>',
+          'bc-ferry-vessel--coho')
+      }],
+      ['Victoria Clipper V', {
+        operator: 'FRS Clipper',
+        icon: vesselIcon([43, 26], 'M2 19h5l2-5h5l3-4h14l6 2 5 6 4 1-6 5H7Z',
+          'M2 19h44l-5 5H6ZM7 25h29l-3 1H9Z', 'M18 12.8h12l4 1.2M10 16.8h25l3 1',
+          '<path fill="#d82f45" d="M9 19h14l-4 2h-9Zm25 0h11l-2 2H31Z"/>',
+          'bc-ferry-vessel--clipper')
+      }]
+    ]);
     function iconForVessel(name) {
+      const visiting = visitingFerries.get(name);
+      if (visiting) return visiting.icon;
       if (/^(Coastal |Spirit of |Northern (Adventure|Expedition)|Queen of (Alberni|Coquitlam|Cowichan|New Westminster|Oak Bay|Surrey)$)/.test(name)) return vesselIcons.large;
       if (/^(Island |Salish |Northern Sea Wolf$|Malaspina Sky$|Skeena Queen$|Queen of )/.test(name)) return vesselIcons.island;
       return vesselIcons.local;
@@ -269,6 +287,8 @@
     function vesselPopup(vessel) {
       const box = make('div', '', 'bc-ferry-card');
       box.append(make('h3', vessel.name));
+      const visiting = visitingFerries.get(vessel.name);
+      if (visiting) box.append(make('p', visiting.operator, 'bc-ferry-meta'));
       if (vessel.speed !== null) box.append(make('p', `Speed ${vessel.speed.toFixed(1)} kn`));
       if (vessel.course !== null) box.append(make('p', `Course ${Math.round(vessel.course)}°`));
       const minutes = Math.floor((Date.now() - vessel.updated) / 60000);
