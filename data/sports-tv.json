@@ -3,48 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-01T12:16:00.168477+00:00",
+      "checkedAt": "2026-12-02T10:57:51.290988+00:00",
       "listings": [
-        {
-          "home": "Ukraine (W)",
-          "away": "England (W)",
-          "start": "2026-12-01T17:00:00+00:00",
-          "channels": [
-            "ITV1",
-            "ITVX",
-            "STV",
-            "STV Player"
-          ]
-        },
-        {
-          "home": "Wales (W)",
-          "away": "Norway (W)",
-          "start": "2026-12-01T19:15:00+00:00",
-          "channels": [
-            "BBC One Wales",
-            "BBC Sport online",
-            "BBC iPlayer"
-          ]
-        },
-        {
-          "home": "Scotland (W)",
-          "away": "Sweden (W)",
-          "start": "2026-12-01T19:25:00+00:00",
-          "channels": [
-            "BBC Scotland",
-            "BBC Sport online",
-            "BBC iPlayer"
-          ]
-        },
-        {
-          "home": "Bayern München",
-          "away": "Hertha BSC",
-          "start": "2026-12-01T19:45:00+00:00",
-          "channels": [
-            "Premier Sports 2 UK",
-            "Premier Sports Player"
-          ]
-        },
         {
           "home": "Chelsea",
           "away": "Crystal Palace",
@@ -210,35 +170,35 @@
         {
           "home": "Vancouver Whitecaps",
           "away": "San Jose Earthquakes/Houston Dynamo FC",
-          "start": "2026-12-06T21:00:00+00:00",
+          "start": "2026-12-06T23:30:00+00:00",
           "channels": [
             "Apple TV (UK)"
+          ]
+        },
+        {
+          "home": "Barcelona",
+          "away": "Manchester City",
+          "start": "2026-12-08T20:00:00+00:00",
+          "channels": [
+            "Amazon Prime UK"
+          ]
+        },
+        {
+          "home": "Bayern München",
+          "away": "Slavia Prague",
+          "start": "2026-12-08T20:00:00+00:00",
+          "channels": [
+            "HBO Max (UK)",
+            "TNT Sports 4",
+            "TNT Sports 9"
           ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-01T12:16:00.168477+00:00",
+      "checkedAt": "2026-12-02T10:57:51.290988+00:00",
       "listings": [
-        {
-          "home": "Bayern München",
-          "away": "Hertha BSC",
-          "start": "2026-12-01T19:45:00+00:00",
-          "channels": [
-            "DAZN Canada"
-          ]
-        },
-        {
-          "home": "Canada (W)",
-          "away": "Mexico (W)",
-          "start": "2026-12-01T22:00:00+00:00",
-          "channels": [
-            "OneSoccer",
-            "TSN+",
-            "TSN1"
-          ]
-        },
         {
           "home": "Chelsea",
           "away": "Crystal Palace",
@@ -355,39 +315,29 @@
             "DAZN Canada",
             "Fubo Sports CA"
           ]
+        },
+        {
+          "home": "Barcelona",
+          "away": "Manchester City",
+          "start": "2026-12-08T20:00:00+00:00",
+          "channels": [
+            "DAZN Canada"
+          ]
+        },
+        {
+          "home": "Bayern München",
+          "away": "Slavia Prague",
+          "start": "2026-12-08T20:00:00+00:00",
+          "channels": [
+            "DAZN Canada"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-01T12:16:00.168477+00:00",
+      "checkedAt": "2026-12-02T10:57:51.290988+00:00",
       "listings": [
-        {
-          "home": "Wales (W)",
-          "away": "Norway (W)",
-          "start": "2026-12-01T19:15:00+00:00",
-          "channels": [
-            "TV 2 Play (NO)",
-            "TV 2 Sport 1"
-          ]
-        },
-        {
-          "home": "Scotland (W)",
-          "away": "Sweden (W)",
-          "start": "2026-12-01T19:25:00+00:00",
-          "channels": [
-            "SVT1",
-            "SVT2"
-          ]
-        },
-        {
-          "home": "Bayern München",
-          "away": "Hertha BSC",
-          "start": "2026-12-01T19:45:00+00:00",
-          "channels": [
-            "VG TV"
-          ]
-        },
         {
           "home": "Chelsea",
           "away": "Crystal Palace",
@@ -471,6 +421,14 @@
           ]
         },
         {
+          "home": "Sweden (W)",
+          "away": "Scotland (W)",
+          "start": "2026-12-05T15:00:00+00:00",
+          "channels": [
+            "SVT1"
+          ]
+        },
+        {
           "home": "Norway (W)",
           "away": "Wales (W)",
           "start": "2026-12-05T16:00:00+00:00",
@@ -515,23 +473,29 @@
             "V sport Premier League NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Barcelona",
+          "away": "Manchester City",
+          "start": "2026-12-08T20:00:00+00:00",
+          "channels": [
+            "TV 2 Play (NO)"
+          ]
+        },
+        {
+          "home": "Bayern München",
+          "away": "Slavia Prague",
+          "start": "2026-12-08T20:00:00+00:00",
+          "channels": [
+            "TV 2 Play (NO)"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-01T12:16:00.168477+00:00",
+      "checkedAt": "2026-12-02T10:57:51.290988+00:00",
       "listings": [
-        {
-          "home": "Scotland (W)",
-          "away": "Sweden (W)",
-          "start": "2026-12-01T19:25:00+00:00",
-          "channels": [
-            "SVT Play",
-            "SVT1",
-            "SVT2"
-          ]
-        },
         {
           "home": "Chelsea",
           "away": "Crystal Palace",
@@ -612,6 +576,15 @@
           ]
         },
         {
+          "home": "Sweden (W)",
+          "away": "Scotland (W)",
+          "start": "2026-12-05T15:00:00+00:00",
+          "channels": [
+            "SVT Play",
+            "SVT1"
+          ]
+        },
+        {
           "home": "Nottingham Forest",
           "away": "Brighton & Hove Albion",
           "start": "2026-12-05T17:30:00+00:00",
@@ -648,27 +621,31 @@
             "V Ultra HD",
             "Viaplay SE"
           ]
+        },
+        {
+          "home": "Barcelona",
+          "away": "Manchester City",
+          "start": "2026-12-08T20:00:00+00:00",
+          "channels": [
+            "V Sport Premium",
+            "V Ultra HD",
+            "Viaplay SE"
+          ]
+        },
+        {
+          "home": "Bayern München",
+          "away": "Slavia Prague",
+          "start": "2026-12-08T20:00:00+00:00",
+          "channels": [
+            "Viaplay SE"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-01T12:16:00.168477+00:00",
+      "checkedAt": "2026-12-02T10:57:51.290988+00:00",
       "listings": [
-        {
-          "home": "Bayern München",
-          "away": "Hertha BSC",
-          "start": "2026-12-01T19:45:00+00:00",
-          "channels": [
-            "OneFootball Deutschland",
-            "RTL",
-            "RTL+",
-            "Sky Sport 2",
-            "Sky Sport News",
-            "Sky Ultra HD",
-            "WOW"
-          ]
-        },
         {
           "home": "Chelsea",
           "away": "Crystal Palace",
@@ -789,6 +766,22 @@
             "Sky Top Event",
             "Sky Ultra HD",
             "WOW"
+          ]
+        },
+        {
+          "home": "Barcelona",
+          "away": "Manchester City",
+          "start": "2026-12-08T20:00:00+00:00",
+          "channels": [
+            "DAZN Deutschland"
+          ]
+        },
+        {
+          "home": "Bayern München",
+          "away": "Slavia Prague",
+          "start": "2026-12-08T20:00:00+00:00",
+          "channels": [
+            "Prime Video (DE)"
           ]
         }
       ],
