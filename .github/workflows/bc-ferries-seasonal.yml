@@ -1,0 +1,52 @@
+name: Refresh BC Ferries seasonal timetables
+
+on:
+  schedule:
+    - cron: '27 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - assets/maps-bc-ferries-core.js
+      - scripts/collect_bc_ferries_seasonal.js
+      - scripts/update_bc_ferries_seasonal.mjs
+      - .github/workflows/bc-ferries-seasonal.yml
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: bc-ferries-seasonal
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - id: refresh
+        run: node scripts/update_bc_ferries_seasonal.mjs
+        continue-on-error: true
+      - name: Publish schedule changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --short -- data/bc-ferries-seasonal.json)" ]; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/bc-ferries-seasonal.json
+          git commit -m "Refresh BC Ferries seasonal timetables"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+      - name: Report incomplete refresh
+        if: steps.refresh.outcome != 'success'
+        run: exit 1

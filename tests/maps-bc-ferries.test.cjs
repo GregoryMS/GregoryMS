@@ -1,0 +1,42 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+const core = require('../assets/maps-bc-ferries-core.js');
+
+const tables = {
+  stops: 'stop_id,stop_name,stop_lat,stop_lon,parent_station\nA,Origin,49,-123,\nberth,Origin berth,49,-123,A\nB,Intermediate,49,-124,\nC,Destination,49,-125,',
+  routes: 'route_id,route_type,route_long_name\nR,4,"Ferry, north"',
+  trips: 'trip_id,route_id,service_id\nT,R,D\nU,R,N',
+  stop_times: 'trip_id,stop_id,stop_sequence,departure_time,arrival_time,pickup_type,drop_off_type\nT,berth,1,07:45:00,07:45:00,0,1\nT,B,2,08:05:00,08:04:00,0,0\nT,C,3,09:00:00,09:00:00,1,0\nU,berth,1,25:00:00,25:00:00,0,1\nU,C,2,27:00:00,27:00:00,1,0',
+  calendar: 'service_id,start_date,end_date,sunday,monday,tuesday,wednesday,thursday,friday,saturday\nD,20261201,20261231,1,1,1,1,1,1,1\nN,20261201,20261231,0,0,1,0,0,0,0',
+  calendar_dates: 'service_id,date,exception_type\nD,20261203,2',
+  feed_info: 'feed_start_date,feed_end_date\n20261201,20261231'
+};
+test('ferry transfers by berth use terminal IDs and route schedules include intermediate stops', () => {
+  const schedule = core.read(tables);
+  assert.deepEqual([...schedule.terminals.keys()], ['A', 'B', 'C']);
+  assert.deepEqual([...core.destinations(schedule, 'A')], ['B', 'C']);
+  const rows = core.departures(schedule, 'A', 'C', '2026-12-02');
+  assert.deepEqual(rows.map(row => core.timeLabel(row.departure)), ['01:00', '07:45']);
+  assert.deepEqual(rows[1].stops, ['B']);
+  assert.equal(rows[1].route.name, 'Ferry, north');
+  assert.equal(core.timeLabel(core.departures(schedule, 'A', 'B', '2026-12-02')[0].arrival), '08:04');
+  assert.equal(core.departures(schedule, 'A', 'C', '2026-12-03').length, 0);
+  assert.equal(core.departures(schedule, 'C', 'A', '2026-12-02').length, 0);
+});
+test('published seasonal notes limit or exclude sailings by date', () => {
+  const aside = [['20261202-20270203', [
+    ['monday', 59400, 66600, '', 'Only on Dec 21, 28'],
+    ['monday', 32400, 34200, 'Via Shearwater', 'Not Available on: 21 Dec']
+  ]]];
+  assert.deepEqual(core.officialRows(aside, '2026-12-21', 'C', core.timetableURL).map(row => row.departure), [59400]);
+  assert.deepEqual(core.officialRows(aside, '2026-12-07', 'C', core.timetableURL).map(row => row.departure), [32400]);
+  assert.equal(core.officialRows(aside, '2027-02-05', 'C', core.timetableURL), null);
+  assert.equal(core.supplemental('2505783').includes('2505789'), false);
+});
+test('BC Ferries AIS identifies truncated names by MMSI and filters other operators', () => {
+  assert.equal(core.ferryName({ id: '316030644', name: 'BAYNES SOUND CONNECT' }), 'Baynes Sound Connector');
+  assert.equal(core.ferryName({ id: '316059032', name: '' }), 'Island Gwa̲’ya̲m');
+  assert.equal(core.ferryName({ id: '316001999', name: 'SPIRIT OF BC' }), '');
+  assert.equal(core.ferryName({ id: '366929710', name: 'COHO' }), '');
+  assert.equal(core.today(Date.parse('2026-12-02T06:59Z')), '2026-12-01');
+});
