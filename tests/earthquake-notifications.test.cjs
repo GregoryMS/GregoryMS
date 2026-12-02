@@ -114,6 +114,8 @@ test('subscription routes validate origin and auth, preserve activation date, an
   assert.equal((await worker.fetch(request('/subscribe',{subscription:sub,preferences:basePrefs},'https://evil.example'),env)).status,403);
   const wrong={...sub,keys:{...sub.keys,auth:cryptoNode.randomBytes(16).toString('base64url')}};
   assert.equal((await worker.fetch(request('/subscribe',{subscription:wrong,preferences:basePrefs}),env)).status,403);
+  assert.deepEqual(await (await worker.fetch(request('/preferences',{subscription:wrong}),env)).json(),{preferences:null});
+  assert.deepEqual(await (await worker.fetch(request('/preferences',{subscription:sub}),env)).json(),{preferences:prefs});
   await worker.fetch(request('/unsubscribe',{subscription:wrong}),env);assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM quake_subscriptions').get().n,1);
   await worker.fetch(request('/subscribe',{subscription:sub,preferences:{...basePrefs,quakeNotifyEnabled:false}}),env);
   assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM quake_subscriptions').get().n,0);
@@ -136,17 +138,25 @@ test('background checks deduplicate earthquake alerts, retry delivery failures, 
     sql.prepare('DELETE FROM quake_deliveries').run();status=410;await tick(env,now);assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM quake_subscriptions').get().n,0);
   } finally {global.fetch=native;}
 });
-function settingsPage({ios=false, granted=false, installed=false, savedEnabled=false, failFirst=false, failTest=false, hostname='earthquakes.gregle.uk', failConfigOnce=false}={}) {
+function settingsPage({ios=false, granted=false, installed=false, savedEnabled=false, failFirst=false, failTest=false, hostname='earthquakes.gregle.uk', failConfigOnce=false, legacyPreferences, scoped=false}={}) {
   const ids=['quakeSettingsPanel','quakeSettingsTrigger','quakeSettingsClose','quakeSettingsTitle','quakePushStatus','quakePushActionStatus','quakePushEnable','quakePushRetry','quakePushTest','gregleAppMenu','quakeNotifyEnabled','quakeNotifyRegional','quakeRegionalMagnitude','quakeNotifyWorldwide','quakeWorldwideMagnitude','quakeNotifyTsunami','quakeNotifyTsunamiStatements','quakeNotifyTsunamiCancellations','quakeTsunamiRegionSettings','quakeTsunamiRegionFields','quakeTsunamiRegionCount','quakeTsunamiRegionOptions','quakeTsunamiSelectAll','quakeTsunamiClearAll'];
   const makeElement = (id='') => ({id,hidden:['quakeSettingsPanel','quakePushRetry'].includes(id),type:id.startsWith('quakeNotify')?'checkbox':'select',value:'',listeners:{},children:[],append(...children){this.children.push(...children);},style:{setProperty(){}},setAttribute(name,value){this[name]=value;},addEventListener(name,fn){this.listeners[name]=fn;},contains(target){return target===this;},focus(){},getBoundingClientRect(){return {bottom:60};}});
   const nodes=Object.fromEntries(ids.map(id=>[id,makeElement(id)]));
   const events={},requests=[],permissions=[]; let sub=null, gesture=false, attempts=0,unsubscriptions=0;const registrations=[],registrationOptions=[];
   const publicKey=Buffer.concat([Buffer.from([4]),Buffer.alloc(64,1)]).toString('base64url');
   const Notification={permission:granted?'granted':'default',requestPermission(){permissions.push(gesture); Notification.permission='granted';return Promise.resolve('granted');}};
-  const manager={async getSubscription(){return sub;},async subscribe(){permissions.push(gesture);if(!gesture)throw Error('subscribe requires a user gesture');if(failFirst && attempts++===0)throw Error('Push service unavailable');Notification.permission='granted';sub={options:{applicationServerKey:Buffer.from(publicKey,'base64url')},toJSON(){return {endpoint:'https://fcm.googleapis.com/fake',keys:{p256dh:'test',auth:'test'}};},async unsubscribe(){unsubscriptions++;sub=null;return true;}};return sub;}};
+  const pushSubscription = (endpoint, unsubscribe) => ({
+    endpoint, options:{applicationServerKey:Buffer.from(publicKey,'base64url')},
+    toJSON(){return {endpoint,keys:{p256dh:'test',auth:'test'}};}, unsubscribe,
+  });
+  const makeScoped = () => pushSubscription('https://fcm.googleapis.com/scoped', async () => { unsubscriptions++; sub=null; return true; });
+  if (scoped) sub=makeScoped();
+  const legacy = legacyPreferences !== undefined ? pushSubscription('https://fcm.googleapis.com/legacy', async () => { throw Error('The shared root subscription must stay active'); }) : null;
+  const manager={async getSubscription(){return sub;},async subscribe(){permissions.push(gesture);if(!gesture)throw Error('subscribe requires a user gesture');if(failFirst && attempts++===0)throw Error('Push service unavailable');Notification.permission='granted';sub=makeScoped();return sub;}};
   const window={location:{hostname},GregleEarthquakes:core,isSecureContext:true,PushManager:{},Notification,matchMedia(){return {matches:false};},addEventListener(name,fn){events[name]=fn;},};
   const document={readyState:'complete',getElementById(id){return nodes[id];},createElement(){return makeElement();},addEventListener(){}};
-  const context={window,globalThis:window,document,navigator:{standalone:installed,userAgent:ios?'iPhone':'Chrome',platform:ios?'iPhone':'Linux',serviceWorker:{async register(script,options){registrations.push(script);registrationOptions.push(options);return {active:{state:'activated'},pushManager:manager};},ready:new Promise(()=>{})}},Notification,localStorage:{getItem(){return savedEnabled?JSON.stringify({quakeNotifyEnabled:true}):null;},setItem(){}},fetch:async(url,options)=>{if(failConfigOnce && url.endsWith('/public-key')){failConfigOnce=false;throw new TypeError('Load failed');}requests.push({url,data:options.body?JSON.parse(options.body):null});if(failTest && url.endsWith('/test'))return Response.json({error:'Test delivery unavailable',code:'PUSH_DELIVERY_FAILED'},{status:503});return Response.json({ready:true,publicKey,ok:true});},AbortSignal,setTimeout,clearTimeout,atob,Uint8Array};
+  let saved = savedEnabled ? JSON.stringify({quakeNotifyEnabled:true}) : null;
+  const context={window,globalThis:window,document,navigator:{standalone:installed,userAgent:ios?'iPhone':'Chrome',platform:ios?'iPhone':'Linux',serviceWorker:{async register(script,options){registrations.push(script);registrationOptions.push(options);return {active:{state:'activated'},pushManager:manager};},async getRegistration(scope){assert.equal(scope,'/'); return legacy && {pushManager:{getSubscription:async()=>legacy}};},ready:new Promise(()=>{})}},Notification,localStorage:{getItem(){return saved;},setItem(key,value){saved=value;}},fetch:async(url,options)=>{if(failConfigOnce && url.endsWith('/public-key')){failConfigOnce=false;throw new TypeError('Load failed');}const data=options.body?JSON.parse(options.body):null;requests.push({url,data});if(url.endsWith('/preferences'))return Response.json({preferences:data.subscription.endpoint===legacy?.endpoint?legacyPreferences:null});if(failTest && url.endsWith('/test'))return Response.json({error:'Test delivery unavailable',code:'PUSH_DELIVERY_FAILED'},{status:503});return Response.json({ready:true,publicKey,ok:true});},AbortSignal,setTimeout,clearTimeout,atob,Uint8Array};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../assets/earthquake-notification-settings.js'),'utf8'),context);
   return {nodes,events,requests,permissions,window,registrations,registrationOptions,unsubscriptions:()=>unsubscriptions,async click(id){gesture=true;nodes[id].listeners.click();gesture=false;await new Promise(resolve=>setImmediate(resolve));},async change(id,value){gesture=true;if(nodes[id].type==='checkbox')nodes[id].checked=value;else nodes[id].value=value;nodes[id].listeners.change();gesture=false;await new Promise(resolve=>setImmediate(resolve));},async flush(){await new Promise(resolve=>setImmediate(resolve));}};
 }
@@ -228,6 +238,36 @@ test('older installed apps get a page-scoped registration without waiting for th
   assert.equal(page.requests[0].url,'/api/earthquake-notifications/public-key');
   await page.click('quakePushEnable');await page.change('quakeNotifyEnabled',false);
   assert.equal(page.unsubscriptions(),1);assert.ok(page.requests.some(r=>r.url.endsWith('/unsubscribe')));
+});
+test('legacy root registrations use recovered earthquake settings and are removed when turned off',async()=>{
+  const page=settingsPage({hostname:'gregle.uk',legacyPreferences:{...basePrefs,quakeNotifyTsunamiStatements:false,quakeTsunamiRegions:[]}});
+  await page.flush();
+  assert.equal(page.nodes.quakeNotifyEnabled.checked,true);
+  assert.equal(page.nodes.quakeNotifyTsunamiStatements.checked,false);
+  assert.equal(page.nodes.quakeTsunamiRegionCount.textContent,'0 of 8 selected');
+  await page.change('quakeWorldwideMagnitude','7');
+  const save=page.requests.filter(r=>r.url.endsWith('/subscribe')).at(-1).data;
+  assert.match(save.subscription.endpoint,/legacy$/);
+  assert.equal(save.preferences.quakeWorldwideMagnitude,'7');
+  assert.deepEqual(save.preferences.quakeTsunamiRegions,[]);
+  await page.change('quakeNotifyEnabled',false);
+  assert.match(page.requests.at(-1).data.subscription.endpoint,/legacy$/);
+  assert.match(page.requests.at(-1).url,/unsubscribe$/);
+  assert.equal(page.unsubscriptions(),0);
+  await page.click('quakePushEnable');
+  assert.match(page.requests.filter(r=>r.url.endsWith('/subscribe')).at(-1).data.subscription.endpoint,/scoped$/);
+});
+test('a scoped earthquake subscription supersedes the old root record without unsubscribing Weather',async()=>{
+  const page=settingsPage({hostname:'gregle.uk',scoped:true,savedEnabled:true,legacyPreferences:basePrefs});
+  await page.flush();
+  assert.deepEqual(page.requests.slice(1).map(r=>[r.url.split('/').at(-1),r.data.subscription.endpoint.split('/').at(-1)]),[['subscribe','scoped'],['unsubscribe','legacy']]);
+  assert.equal(page.unsubscriptions(),0);
+});
+test('a root registration used only by Weather does not acquire earthquake alerts',async()=>{
+  const page=settingsPage({hostname:'gregle.uk',legacyPreferences:null});
+  await page.flush();
+  assert.equal(page.nodes.quakeNotifyEnabled.checked,false);
+  assert.equal(page.requests.some(r=>r.url.endsWith('/subscribe')),false);
 });
 test('a failed service connection recovers through Retry without prompting outside a tap',async()=>{
   const page=settingsPage({ios:true,installed:true,failConfigOnce:true});await page.flush();
