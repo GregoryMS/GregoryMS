@@ -70,7 +70,7 @@
   <script src="assets/maps-native-3d.js?v=20261113-dark-buildings" defer></script>
   <script src="assets/maps-bc-ferries-core.js?v=20261202-bc-ferries" defer></script>
   <script src="assets/maps-bc-ferries.js?v=20261202-ferry-markers" defer></script>
-  <script src="assets/maps-layers.js?v=20261202-bc-ferries" defer></script>
+  <script src="assets/maps-layers.js?v=20261202-ferries-more" defer></script>
   <script src="assets/maps-display.js?v=20261022-car-layers" defer></script>
   <script src="assets/maps-navigation-core.js?v=20261113-four-stops" defer></script>
   <script src="assets/maps-routing.js?v=20261115-offline1" defer></script>
@@ -318,11 +318,6 @@
         </div>
         <div id="aircraft-options" hidden><label><span><strong>Aircraft history</strong><small>Show past flight paths</small></span><input id="aircraft-history" type="checkbox" checked></label><p class="layer-status" id="aircraft-layer-status" role="status"></p><div class="aircraft-altitude-key" aria-label="Aircraft altitude colours: yellow at 0 feet, green at 10,000, cyan at 20,000, blue at 30,000, purple at 40,000 feet and above. Grey means on the ground or altitude not reported."><strong>Altitude · feet</strong><div class="aircraft-altitude-bar" id="aircraft-altitude-gradient" aria-hidden="true"></div><div class="aircraft-altitude-labels" aria-hidden="true"><span>0</span><span>10k</span><span>20k</span><span>30k</span><span>40k+</span></div><p><i id="aircraft-altitude-neutral" aria-hidden="true"></i>Ground / altitude not reported</p></div><div class="traffic-options"><button id="aircraft-refresh" type="button">Refresh aircraft</button></div><details class="aircraft-sources"><summary>Data sources</summary><p>Aircraft observations: <a href="https://pocketworld.org/api" target="_blank" rel="noopener">PocketWorld</a>, <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a>, <a href="https://adsb.lol" target="_blank" rel="noopener">ADSB.lol</a> and <a href="https://opensky-network.org" target="_blank" rel="noopener">OpenSky Network</a>. Coverage and delays vary.</p><p>OpenSky: Matthias Schäfer, Martin Strohmeier, Vincent Lenders, Ivan Martinovic and Matthias Wilhelm. <a href="https://doi.org/10.1109/IPSN.2014.6846743" target="_blank" rel="noopener">Bringing Up OpenSky: A Large-scale ADS-B Sensor Network for Research</a>. IPSN, 2014, pp. 83–94.</p></details></div>
         <div id="vessels-options" hidden><p class="layer-status" id="vessels-layer-status" role="status"></p><div class="traffic-options"><button id="vessels-refresh" type="button">Refresh vessels</button></div><details class="aircraft-sources"><summary>Data sources &amp; coverage</summary><p>Recent position reports from <a href="https://openwaters.io/api/ais/" target="_blank" rel="noopener">Open Waters AIS</a>, combining public feeds and community receivers. Requests cover this map area. Coverage varies; reports older than ten minutes are hidden. Refreshes each minute while enabled and visible, with recent cached reports during brief interruptions. For information only; not for navigation.</p><div id="vessels-source-credits"><p>Open Waters AIS · <a href="https://www.aishub.net/" target="_blank" rel="noopener">AISHub contributors</a> · <a href="https://aisstream.io/" target="_blank" rel="noopener">AISStream.io</a> · Kystverket / BarentsWatch · Fintraffic Digitraffic · community receivers.</p></div></details></div>
-        <label><span><strong>BC Ferries</strong><small>Live ferry positions and terminal schedules</small></span><input id="map-bc-ferries" type="checkbox" aria-describedby="bc-ferries-layer-status"></label>
-        <div id="bc-ferries-options" hidden>
-          <p class="layer-status" id="bc-ferries-layer-status" role="status"></p>
-          <div class="traffic-options"><button id="bc-ferries-fit" type="button">Show all terminals</button></div>
-        </div>
         <div class="map-layer-heading">
           <button class="map-options-toggle" id="google-options-toggle" type="button" aria-label="Google traffic options" aria-expanded="false" aria-controls="google-traffic-options"><span><strong id="google-layer-label">Google traffic</strong><small>Experimental · no key</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           <label class="map-layer-check"><input id="map-google-traffic" type="checkbox" aria-labelledby="google-layer-label" aria-describedby="google-traffic-help"></label>
@@ -382,6 +377,11 @@
           </div>
           <label class="map-layer-row"><span><strong>Maritime</strong><small>OpenSeaMap · buoys, lights &amp; harbour marks</small></span><span class="map-layer-check"><input id="map-maritime" type="checkbox"></span></label>
           <p class="layer-status" id="maritime-layer-status" role="status" hidden></p>
+          <label><span><strong>BC Ferries</strong><small>Live ferry positions and terminal schedules</small></span><input id="map-bc-ferries" type="checkbox" aria-describedby="bc-ferries-layer-status"></label>
+          <div id="bc-ferries-options" hidden>
+            <p class="layer-status" id="bc-ferries-layer-status" role="status"></p>
+            <div class="traffic-options"><button id="bc-ferries-fit" type="button">Show all terminals</button></div>
+          </div>
           <label class="map-layer-row"><span><strong>Aviation</strong><small>OpenAIP · airports, airspace &amp; navigation aids</small></span><span class="map-layer-check"><input id="map-aviation" type="checkbox"></span></label>
           <p class="layer-status" id="aviation-layer-status" role="status" hidden></p>
           <div id="aviation-options" hidden>
