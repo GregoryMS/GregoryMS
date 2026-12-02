@@ -33,10 +33,13 @@ test('published seasonal notes limit or exclude sailings by date', () => {
   assert.equal(core.officialRows(aside, '2027-02-05', 'C', core.timetableURL), null);
   assert.equal(core.supplemental('2505783').includes('2505789'), false);
 });
-test('BC Ferries AIS identifies truncated names by MMSI and filters other operators', () => {
+test('ferry AIS matches the registered vessels by MMSI and ignores namesakes', () => {
   assert.equal(core.ferryName({ id: '316030644', name: 'BAYNES SOUND CONNECT' }), 'Baynes Sound Connector');
   assert.equal(core.ferryName({ id: '316059032', name: '' }), 'Island Gwa̲’ya̲m');
   assert.equal(core.ferryName({ id: '316001999', name: 'SPIRIT OF BC' }), '');
-  assert.equal(core.ferryName({ id: '366929710', name: 'COHO' }), '');
+  assert.equal(core.ferryName({ id: '366929710', name: 'COHO' }), 'MV Coho');
+  assert.equal(core.ferryName({ id: '311001249', name: 'VICTORIA CLIPPER V' }), 'Victoria Clipper V');
+  assert.equal(core.ferryName({ id: '316099001', name: 'COHO' }), '');
+  assert.equal(core.ferryName({ id: '316099002', name: 'VICTORIA CLIPPER V' }), '');
   assert.equal(core.today(Date.parse('2026-12-02T06:59Z')), '2026-12-01');
 });

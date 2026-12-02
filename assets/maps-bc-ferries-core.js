@@ -43,7 +43,8 @@
     ['Salish Raven', '316030628'], ['Skeena Queen', '316001267'],
     ['Spirit of British Columbia', '316001268', 'SPIRIT OF BC'],
     ['Spirit of Vancouver Island', '316001269', 'SPIRIT OF VI', 'SPIRIT OF VANCOUVER'],
-    ['Ava Sarah'], ['Bowen Arrow', '316053465'], ['Lucille Julia'], ['Midcoaster']
+    ['Ava Sarah'], ['Bowen Arrow', '316053465'], ['Lucille Julia'], ['Midcoaster'],
+    ['MV Coho', '366929710'], ['Victoria Clipper V', '311001249']
   ];
   const vesselKey = value => String(value ?? '').normalize('NFKD').toUpperCase().replace(/^M\/?V\s+/, '').replace(/[^A-Z0-9]/g, '');
   const fleetNames = new Map();
