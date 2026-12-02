@@ -17,13 +17,30 @@
     const popup = L.popup({ className: 'bc-ferries-popup', maxWidth: 340, closeOnClick: false, autoPanPadding: [18, 26] });
     const terminalIcon = L.divIcon({ className: 'bc-ferry-terminal', iconSize: [27, 27], iconAnchor: [13, 13],
       html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13V7h14v6m-10-6V4h6v3M3 14l9-4 9 4-3 5H6l-3-5Zm9-4v9M3 21h18"/></svg>' });
-    const vesselIcon = L.divIcon({ className: 'bc-ferry-vessel', iconSize: [24, 24], iconAnchor: [12, 12],
-      html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13V7h14v6m-10-6V4h6v3M3 14l9-4 9 4-3 5H6l-3-5Z"/></svg>' });
+    const vesselIcon = (size, body, hull, windows, funnel = '') => L.divIcon({
+      className: 'bc-ferry-vessel', iconSize: size, iconAnchor: [size[0] / 2, size[1] * 0.72],
+      html: `<svg viewBox="0 0 48 30" aria-hidden="true"><path class="bc-ferry-superstructure" d="${body}"/><path class="bc-ferry-hull" d="${hull}"/>
+        <path class="bc-ferry-windows" d="${windows}"/>${funnel}</svg>`
+    });
+    const vesselIcons = {
+      large: vesselIcon([44, 28], 'M2 20h6l2-5h5l3-5h12V6h5v6l4 3h3l2 5h2l-6 7H10Z',
+        'M2 20h44l-6 7H10Z', 'M20 13h8m5 0h3M12 17h3m2 0h3m2 0h3m2 0h3m2 0h3m2 0h4',
+        '<path class="bc-ferry-hull" d="M30 6h5v4h-5z"/>'),
+      island: vesselIcon([37, 24], 'M2 20l4-3h8l3-5h4V8h9v4h4l3 5h5l4 3-6 6H8Z',
+        'M2 20h44l-6 6H8Z', 'M23 10.5h5m-10 5h3m3 0h3m3 0h3M8 18h5m25 0h3'),
+      local: vesselIcon([32, 23], 'M2 20l5-3h20l2-7h8l2 7h3l4 3-5 5H8Z',
+        'M2 20h44l-5 5H8Z', 'M31 13h4m-5 3h6')
+    };
+    function iconForVessel(name) {
+      if (/^(Coastal |Spirit of |Northern (Adventure|Expedition)|Queen of (Alberni|Coquitlam|Cowichan|New Westminster|Oak Bay|Surrey)$)/.test(name)) return vesselIcons.large;
+      if (/^(Island |Salish |Northern Sea Wolf$|Malaspina Sky$|Skeena Queen$|Queen of )/.test(name)) return vesselIcons.island;
+      return vesselIcons.local;
+    }
     const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Etc/GMT+7', hour: '2-digit', minute: '2-digit' });
     const stamp = new Intl.DateTimeFormat('en-GB', { timeZone: 'Etc/GMT+7', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     let enabled = false, generation = 0, controller, aisTimer, timetableTimer, schedule, seasonal, fetchedAt;
     let scheduleTask, aisTask, scheduleError = false, aisError = false, scheduleNext = 0, aisNext = 0;
-    let from = '', to = '', day = core.today();
+    let from = '', to = '', popupAnchor = '', day = core.today();
     const make = (tag, text, className) => {
       const node = document.createElement(tag);
       if (text) node.textContent = text;
@@ -127,16 +144,17 @@
       })();
     }
 
-    function select(id) {
+    function select(id, { anchor = id, focusHeading = false } = {}) {
       if (!from) from = id;
       else to = id === from ? '' : id;
-      renderSchedule(true);
+      popupAnchor = anchor;
+      renderSchedule(true, focusHeading);
     }
     popup.on('remove', () => {
-      from = ''; to = '';
+      from = ''; to = ''; popupAnchor = '';
       syncSelection();
     });
-    function renderSchedule(open = false) {
+    function renderSchedule(open = false, focusHeading = false) {
       if (!from || !terminals.has(from)) return;
       const origin = from, destination = to, date = day;
       const fallback = core.supplemental(origin).filter(id => terminals.has(id));
@@ -173,7 +191,9 @@
         chooser.setAttribute('aria-label', 'Destination terminal');
         chooser.append(new Option('Choose or tap a destination', ''));
         for (const terminal of related) chooser.append(new Option(terminal.name, terminal.id));
-        chooser.addEventListener('change', () => { if (chooser.value) select(chooser.value); });
+        chooser.addEventListener('change', () => {
+          if (chooser.value) select(chooser.value, { anchor: popupAnchor, focusHeading: true });
+        });
         if (related.length) routeActions.append(chooser);
       }
       wrapper.append(routeActions);
@@ -234,9 +254,14 @@
         else other.push(...rows);
       }
       display([...base, ...other].sort((a, b) => a.departure - b.departure), gaps);
-      const point = terminals.get(destination || origin).point;
-      popup.setLatLng(point).setContent(wrapper);
+      const point = terminals.get(popupAnchor)?.point || terminals.get(origin).point;
+      if (!popup.getLatLng()?.equals(point)) popup.setLatLng(point);
+      popup.setContent(wrapper);
       if (open && !map.hasLayer(popup)) popup.openOn(map);
+      if (focusHeading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
       syncSelection();
 
     }
@@ -267,7 +292,7 @@
           if (marker.isPopupOpen()) marker.setPopupContent(vesselPopup(ship));
           continue;
         }
-        const next = L.marker(ship.point, { title: ship.name, alt: ship.name, icon: vesselIcon, zIndexOffset: 400 });
+        const next = L.marker(ship.point, { title: ship.name, alt: ship.name, icon: iconForVessel(ship.name), zIndexOffset: 400 });
         next.bindPopup(() => vesselPopup(ships.get(id)), { className: 'bc-ferries-popup', maxWidth: 290 });
         next.addTo(vesselLayer);
         shipMarkers.set(id, next);
