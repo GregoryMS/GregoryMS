@@ -81,7 +81,7 @@
     const openPanel = (keyForm = false, routingOnly = false) => {
       closeBasePanel();
       panel.hidden = false; toggle.setAttribute('aria-expanded', 'true');
-      if (state.aviation || state.maritime || state.fuel) layersMore.setOpen(true);
+      if (state.aviation || state.maritime || state.fuel || state.bcferries) layersMore.setOpen(true);
       onOpen();
       if (keyForm) {
         connectForRouting = routingOnly;
