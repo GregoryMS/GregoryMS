@@ -161,11 +161,14 @@
       await store.cleanup();
       await reload();
       registration=await navigator.serviceWorker.register('/gregle-sw.js?v=20261116-offline-vector1',{scope:'/',updateViaCache:'none'});
+      // A standalone app can return from the background without a navigation.
+      const checkForUpdate=()=>{if(!document.hidden&&navigator.onLine)registration.update().catch(()=>{});};
+      window.addEventListener('online',checkForUpdate);
+      document.addEventListener('visibilitychange',checkForUpdate);
       const ready=await navigator.serviceWorker.ready;
       const channel=new MessageChannel();
-      channel.port1.onmessage=event=>{if(event.data.ready)$('offline-shell-status').textContent='Maps is saved for offline opening. Close and reopen Maps after an app update.';};
+      channel.port1.onmessage=event=>{if(event.data.ready)$('offline-shell-status').textContent='Maps is saved for offline opening. Reopen Maps online to load updates.';};
       ready.active?.postMessage({type:'maps-offline-status'},[channel.port2]);
-      if(registration.waiting)$('offline-shell-status').textContent='An app update is ready. Close all Maps tabs and reopen to finish.';
       sync();
     }catch(e){message('Offline setup could not finish: '+e.message);}
   };
