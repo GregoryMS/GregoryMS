@@ -1,0 +1,74 @@
+.bc-ferry-terminal, .bc-ferry-vessel {
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  background: #5329a0;
+  color: #fff;
+  box-shadow: 0 1px 4px #15102080;
+}
+.bc-ferry-vessel {
+  border-radius: 50%;
+  background: #007783;
+}
+.bc-ferry-terminal svg, .bc-ferry-vessel svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bc-ferry-terminal.bc-ferry-selected, .bc-ferry-terminal:focus-visible, .bc-ferry-vessel:focus-visible {
+  outline: 3px solid var(--map-accent);
+  outline-offset: 2px;
+}
+.bc-ferries-popup .leaflet-popup-content-wrapper,
+.bc-ferries-popup .leaflet-popup-tip {
+  background: var(--map-surface);
+  color: var(--text);
+}
+.bc-ferries-popup .leaflet-popup-content { margin: 16px; }
+.bc-ferry-card {
+  width: min(300px, calc(100vw - 94px));
+  font: 13px/1.4 system-ui, sans-serif;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.bc-ferry-card h3 { margin: 0 22px 8px 0; font-size: 17px; }
+.bc-ferry-card p { margin: 6px 0; }
+.bc-ferry-card .bc-ferry-from, .bc-ferry-card .bc-ferry-meta, .bc-ferry-card small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.bc-ferry-card a { color: var(--map-accent); }
+.bc-ferry-controls, .bc-ferry-route-actions, .bc-ferry-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 7px 0;
+}
+.bc-ferry-controls { flex-wrap: nowrap; }
+.bc-ferry-card :is(button, input, select) {
+  min-height: 38px;
+  min-width: 38px;
+  box-sizing: border-box;
+  padding: 5px 8px;
+  border: 1px solid var(--map-border);
+  border-radius: 7px;
+  background: var(--map-surface);
+  color: var(--text);
+  font: inherit;
+}
+.bc-ferry-card :is(input, select) { flex: 1; }
+.bc-ferry-card select { width: 100%; }
+.bc-ferry-card button { color: var(--map-accent); cursor: pointer; }
+.bc-ferry-card button:disabled { opacity: .45; cursor: default; }
+.bc-ferry-footer { justify-content: space-between; }
+.bc-ferry-departures { max-height: min(232px, 28dvh); overflow: auto; overscroll-behavior: contain; }
+.bc-ferry-departures table { width: 100%; border-collapse: collapse; }
+.bc-ferry-departures :is(th, td) { padding: 6px 7px 6px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--map-border); }
+.bc-ferry-departures :is(th, td):nth-child(-n+2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bc-ferry-departures th { position: sticky; top: 0; background: var(--map-surface); }
+.bc-ferry-departures small { display: block; }
