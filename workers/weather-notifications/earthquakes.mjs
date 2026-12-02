@@ -191,7 +191,7 @@ async function handle(req, env) {
     const state = await env.DB.prepare("SELECT value FROM service_state WHERE key='earthquake_check'").first();
     return reply({ok:ready,ready,lastCheck:state ? JSON.parse(state.value) : null},ready?200:503);
   }
-  if (req.method !== 'POST' || !['/subscribe','/unsubscribe','/test'].includes(path)) return reply({error:'Not found'},404);
+  if (req.method !== 'POST' || !['/subscribe','/unsubscribe','/preferences','/test'].includes(path)) return reply({error:'Not found'},404);
   if (!ready) return reply({error:'Notification service is not configured'},503);
   let data;
   try { data = await body(req); } catch (_) { return reply({error:'Invalid request body'},400); }
@@ -199,6 +199,7 @@ async function handle(req, env) {
   if (!await validateSubscription(sub)) return reply({error:'Invalid push subscription'},400);
   try {
     const row = await env.DB.prepare('SELECT * FROM quake_subscriptions WHERE endpoint=? AND auth=? AND p256dh=?').bind(sub.endpoint,sub.keys.auth,sub.keys.p256dh).first();
+    if (path === '/preferences') return reply({preferences:row ? preferences(JSON.parse(row.prefs)) : null});
     if (path === '/unsubscribe') { if (row) await remove(env,row.endpoint); return reply({ok:true}); }
     if (path === '/test') {
       if (!row) return reply({error:'Enable notifications before sending a test'},404);
