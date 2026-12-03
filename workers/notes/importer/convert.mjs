@@ -7,6 +7,22 @@ export function sourceURL(value,base) {
   if(typeof value!=='string'||!value.trim())return null;
   try { const u=new URL(value,base); return u.protocol==='https:'&&!u.username&&!u.password?u.href:null; } catch { return null; }
 }
+function imageFromSrcset(value,base) {
+  const candidates=[...String(value??'').matchAll(/(?:^|,\s*)(\S+)\s+(\d+(?:\.\d+)?)(w|x)(?=\s*(?:,|$))/g)].slice(0,30)
+    .map(([,src,size,unit])=>({url:sourceURL(src,base),width:Number(size)*(unit==='x'?600:1)})).filter(c=>c.url&&c.width>0).sort((a,b)=>a.width-b.width);
+  return candidates.filter(c=>c.width<=1200).at(-1)?.url||candidates[0]?.url||sourceURL(String(value??'').split(',')[0].trim(),base);
+}
+function imageIdentity(value) {
+  const url=new URL(value);
+  // WordPress image proxies wrap the original hostname and add sizing parameters.
+  if (/^i[0-3]\.wp\.com$/.test(url.hostname)) {
+    const [,hostname,...path]=url.pathname.split('/');
+    if(hostname.includes('.')){url.hostname=hostname;url.pathname='/'+path.join('/');}
+  }
+  if (/\.(?:jpe?g|png|webp|gif|avif)$/i.test(url.pathname))
+    for(const key of ['w','h','width','height','fit','resize','crop','quality','q','zoom','ssl','auto','format'])url.searchParams.delete(key);
+  url.hash='';return url.href;
+}
 export function convertClip(window, input, mode='article') {
   const url=sourceURL(input.url);
   if (!url) throw new Error('Enter a valid HTTPS source URL.');
@@ -14,7 +30,22 @@ export function convertClip(window, input, mode='article') {
   clean.addHook('uponSanitizeElement',(node,data)=>{
     if(data.tagName==='meta'){
       const key=node.getAttribute('name')||node.getAttribute('property');
-      if(['author','article:published_time','og:title'].includes(key)&&!metadataFields.has(key))metadataFields.set(key,(node.getAttribute('content')||'').slice(0,500));
+      if(['author','article:published_time','og:title','og:image','og:image:secure_url','og:image:alt','twitter:image','twitter:image:src','twitter:image:alt'].includes(key)&&!metadataFields.has(key))metadataFields.set(key,(node.getAttribute('content')||'').slice(0,4096));
+    }
+    if(data.tagName==='img'){
+      // Promote deferred sources before sanitisation removes the data attributes.
+      const deferred=['data-src','data-lazy-src','data-original'].map(attr=>sourceURL(node.getAttribute(attr),url)).find(Boolean);
+      const responsive=imageFromSrcset(node.getAttribute('data-srcset')||node.getAttribute('data-lazy-srcset'),url);
+      const current=sourceURL(node.getAttribute('src'),url);
+      const src=deferred||responsive||current||imageFromSrcset(node.getAttribute('srcset'),url);
+      if(src)node.setAttribute('src',src);
+    }
+    if(data.tagName==='picture'){
+      const img=node.querySelector('img');
+      if(img&&!sourceURL(img.getAttribute('src'),url)){
+        const src=Array.from(node.querySelectorAll('source')).map(el=>imageFromSrcset(el.getAttribute('data-srcset')||el.getAttribute('srcset'),url)).find(Boolean);
+        if(src)img.setAttribute('src',src);
+      }
     }
   });
   const sanitize=html=>clean.sanitize(html,{WHOLE_DOCUMENT:true,ADD_TAGS:['meta'],FORBID_TAGS:['script','style','iframe','object','embed','form','input','button','textarea','select','svg','math','template','link','base','video','audio','source'],
@@ -38,6 +69,19 @@ export function convertClip(window, input, mode='article') {
     if (!article?.textContent?.trim()) throw new Error('No readable article found. Try Full page or Link.');
     title=article.title||title; author=article.byline||author;published=article.publishedTime||published;
     content=new window.DOMParser().parseFromString(sanitize(article.content),'text/html').body;
+    if(input.images){
+      const featured=sourceURL(meta('og:image:secure_url')||meta('og:image')||meta('twitter:image')||meta('twitter:image:src'),url);
+      const pageImages=Array.from(doc.querySelectorAll('img[src]'));
+      const original=featured?pageImages.find(img=>imageIdentity(img.src)===imageIdentity(featured)):
+        doc.querySelector('main > figure img,article > figure img,img.wp-post-image,[itemprop="image"] img,img[itemprop="image"]');
+      const src=sourceURL(original?.getAttribute('src')||featured,url);
+      if(src&&!Array.from(content.querySelectorAll('img[src]')).some(img=>imageIdentity(img.src)===imageIdentity(src))){
+        const figure=doc.createElement('figure'),img=doc.createElement('img');img.src=src;
+        const caption=original?.closest('figure')?.querySelector('figcaption');
+        img.alt=original?.getAttribute('alt')||meta('og:image:alt')||meta('twitter:image:alt')||caption?.textContent.trim()||title;
+        figure.append(img);if(caption)figure.append(caption.cloneNode(true));content.prepend(figure);
+      }
+    }
   }
   if (mode==='selection') {
     if (!input.text?.trim()) throw new Error('No selected text was shared.');
@@ -45,12 +89,12 @@ export function convertClip(window, input, mode='article') {
     for (const line of input.text.split('\n')) { const p=doc.createElement('p');p.textContent=line;content.append(p); }
   }
   if (mode==='link') content=doc.createElement('div');
-  const images=[];
+  const images=[],imageTokens=new Map();
   for (const img of content.querySelectorAll('img')) {
     const src=sourceURL(img.getAttribute('src'),url);
-    if (src && input.images && images.length<6) {
-      const token=`GREGLECLIPIMAGE${crypto.randomUUID().replaceAll('-','')}END`;
-      images.push({url:src,alt:escapeMD(img.getAttribute('alt')||'Image'),token});
+    if (src && input.images && (images.length<6||imageTokens.has(imageIdentity(src)))) {
+      const token=imageTokens.get(imageIdentity(src))||`GREGLECLIPIMAGE${crypto.randomUUID().replaceAll('-','')}END`;
+      if(!imageTokens.has(imageIdentity(src))){images.push({url:src,alt:escapeMD(img.getAttribute('alt')||'Image'),token});imageTokens.set(imageIdentity(src),token);}
       img.replaceWith(doc.createTextNode(token));
     } else img.replaceWith(doc.createTextNode(img.getAttribute('alt')?'['+img.getAttribute('alt')+']':''));
   }
@@ -61,10 +105,10 @@ export function convertClip(window, input, mode='article') {
   }});
   // Metadata is ordinary Markdown so it survives WebDAV and exports.
   const imported=new Date().toISOString();
-  const metadata=[`Source: [${escapeMD(new URL(url).hostname)}](<${url.replace(/[<>\s]/g,c=>encodeURIComponent(c))}>)`,
-    author?`Author: ${escapeMD(author)}`:'',published?`Published: ${escapeMD(published)}`:'',`Imported: ${imported}`].filter(Boolean).join('  \n');
+  const sourceLine=`Source: [${escapeMD(url)}](<${url.replace(/[<>\s]/g,c=>encodeURIComponent(c))}>)`;
+  const metadata=[author?`Author: ${escapeMD(author)}`:'',published?`Published: ${escapeMD(published)}`:'',`Imported: ${imported}`].filter(Boolean).join('  \n');
   const tags=[...new Set(String(input.tags??'WebClippings').split(/[,\s]+/).map(t=>t.replace(/^#+/,'').replace(/[^\p{L}\p{N}_/-]/gu,'')).filter(Boolean))].slice(0,20);
-  const markdown=`# ${escapeMD(title).slice(0,500)}\n\n${metadata}\n\n${mode==='selection'?input.text.split('\n').map(line=>escapeMD(line)).join('\n'):td.turndown(content)}\n\n${tags.map(t=>'#'+t).join(' ')}\n`;
+  const markdown=`${sourceLine}\n\n# ${escapeMD(title).slice(0,500)}\n\n${metadata}\n\n${mode==='selection'?input.text.split('\n').map(line=>escapeMD(line)).join('\n'):td.turndown(content)}\n\n${tags.map(t=>'#'+t).join(' ')}\n`;
   return {markdown,images,title:String(title).slice(0,500),source:{url,title,author,published,imported,mode}};
 }
 export async function storeClip(db,clip,attachments,account) {
