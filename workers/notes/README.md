@@ -2,7 +2,7 @@
 
 The existing app is a built React editor served from the `gregle-notes` Worker's ASSETS binding. It uses Dexie database `gregle-notes` (notes and attachments), Markdown and an authenticated Nextcloud WebDAV proxy. The full Worker source recovered from the deployed version on 3 December 2026 is now tracked here; its previous editor, tag icons, offline revisions and sync patches are retained.
 
-The importer adds an **Import webpage** item beside **Import notes** in the library drawer. Preview article, full page, link or shared selected text, add tags, optionally save images, then choose **Save note**. The Markdown preview is editable. Nothing is saved just by opening a share link or extension message.
+The importer adds an **Add Webpage** item beside **Import notes** in the library drawer. Preview article, full page, link or shared selected text, add tags, optionally save images, then choose **Save note**. The Markdown preview is editable. Nothing is saved just by opening a share link or extension message.
 
 Notes and attachments are committed together through the app's existing Dexie instance, marked dirty, and picked up by the existing sync engine. Each new clipping starts with `Source:` and the full clickable page URL above its title. Source URL, title, available author/publication date and import timestamp are ordinary Markdown, so they survive exports and WebDAV. Images are regular `attachments/<uuid>-webclip.ext` records, with relative Markdown links. The existing heading-based filename sync names imported notes after their titles.
 
