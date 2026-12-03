@@ -1,4 +1,4 @@
-import {extensionZip,installHTML,licenses} from './generated/downloads.mjs';
+import {extensionZip,iosShortcut,installHTML,licenses} from './generated/downloads.mjs';
 import clipperClient from './generated/client-source.mjs';
 import {patchWebClipper,patchClipperPrecache} from './clipper-patch.mjs';
 import {boundedBytes} from './importer/fetcher.mjs';
@@ -2317,6 +2317,7 @@ function patchNotesEditMenuRich(source) {
 }
 
 async function notesAsset(req, env, path) {
+  if(path==='/clipper/save-to-gregle-notes.shortcut')return new Response(req.method==='HEAD'?null:Uint8Array.from(atob(iosShortcut),c=>c.charCodeAt(0)),{headers:{'Content-Type':'application/x-apple-shortcut','Content-Disposition':'attachment; filename="Save to Gregle Notes.shortcut"','Cache-Control':'no-cache'}});
   if(path==='/clipper/chromium.zip')return new Response(req.method==='HEAD'?null:Uint8Array.from(atob(extensionZip),c=>c.charCodeAt(0)),{headers:{'Content-Type':'application/zip','Content-Disposition':'attachment; filename=gregle-notes-web-clipper.zip','Cache-Control':'no-cache'}});
   if(path==='/clipper/install')return new Response(req.method==='HEAD'?null:installHTML,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
   if(path==='/clipper/licenses.txt')return new Response(req.method==='HEAD'?null:licenses,{headers:{'Content-Type':'text/plain; charset=utf-8'}});
