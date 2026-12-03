@@ -11,8 +11,8 @@ import Dexie from 'dexie';
 test('rejects local, encoded IP, non-HTTPS, credentials, ports and own-service URLs',()=>{
  for(const u of ['file:///etc/passwd','http://example.com','https://127.1','https://2130706433','https://0x7f000001','https://[::1]','https://a@public.com','https://example.com:444','https://localhost','https://foo.local','https://notes.gregle.uk','https://cloud.gregle.uk'])assert.throws(()=>publicURL(u),u);
  assert.equal(publicURL('https://example.com/a#b').href,'https://example.com/a');
- for(const ip of ['127.0.0.1','10.0.0.2','169.254.169.254','100.64.0.1','192.168.1.1','198.18.0.1','224.0.0.1','::1','::ffff:127.0.0.1','fc00::1','fe80::1','2001:db8::1','2002:7f00:1::'])assert.equal(publicAddress(ip),false,ip);
- for(const ip of ['1.1.1.1','8.8.8.8','2606:4700:4700::1111','2001:4860:4860::8888'])assert.equal(publicAddress(ip),true,ip);
+ for(const ip of ['127.0.0.1','10.0.0.2','169.254.169.254','100.64.0.1','192.168.1.1','198.18.0.1','192.0.0.1','192.0.2.1','192.88.99.1','198.51.100.1','203.0.113.1','224.0.0.1','::1','::ffff:127.0.0.1','fc00::1','fe80::1','2001:db8::1','2002:7f00:1::'])assert.equal(publicAddress(ip),false,ip);
+ for(const ip of ['1.1.1.1','8.8.8.8','192.0.78.221','192.0.78.139','198.51.101.1','203.0.114.1','2606:4700:4700::1111','2001:4860:4860::8888'])assert.equal(publicAddress(ip),true,ip);
 });
 test('bounded body reading rejects streamed data and cancels the stream',async()=>{
  let canceled=false;const r=new Response(new ReadableStream({pull(c){c.enqueue(new Uint8Array(8));},cancel(){canceled=true;}}));
@@ -54,5 +54,5 @@ test('saves note and attachment together, using sync-compatible dirty records; r
 });
 test('app patch fails closed when integration changes, and offline precache includes the importer',()=>{
  assert.throws(()=>patchWebClipper('changed app'),/no longer matches/);
- const sw=patchClipperPrecache('[{url:"assets/index-DhCJPDTI.js",revision:"old"}]');assert.match(sw,/clipper\/client.js/);assert.match(sw,/webclip-v1-old/);
+ const sw=patchClipperPrecache('[{url:"assets/index-DhCJPDTI.js",revision:"old"}]');assert.match(sw,/clipper\/client.js/);assert.match(sw,/webclip-v1-install-links-old/);
 });
