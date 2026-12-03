@@ -69,5 +69,5 @@ test('saves note and attachment together, using sync-compatible dirty records; r
 });
 test('app patch fails closed when integration changes, and offline precache includes the importer',()=>{
  assert.throws(()=>patchWebClipper('changed app'),/no longer matches/);
- const sw=patchClipperPrecache('[{url:"assets/index-DhCJPDTI.js",revision:"old"}];denylist:[/^\\/api\\//]');assert.match(sw,/clipper\/client.js/);assert.match(sw,/webclip-v6-shortcut-download-old/);assert.ok(sw.includes('denylist:[/^\\/api\\//,/^\\/clipper\\//]'));assert.ok(sw.includes('url:"clipper/install",revision:"'+createHash('sha256').update(installHTML).digest('hex')+'"'));
+ const sw=patchClipperPrecache('[{url:"assets/index-DhCJPDTI.js",revision:"old"}];denylist:[/^\\/api\\//]');assert.match(sw,/clipper\/client.js/);assert.match(sw,/webclip-v7-shortcut-setup-old/);assert.ok(sw.includes('denylist:[/^\\/api\\//,/^\\/clipper\\//]'));assert.ok(sw.includes('url:"clipper/install",revision:"'+createHash('sha256').update(installHTML).digest('hex')+'"'));
 });
