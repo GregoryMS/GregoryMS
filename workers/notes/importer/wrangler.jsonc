@@ -1,0 +1,10 @@
+{
+  "name": "gregle-notes-import",
+  "main": "fetcher.mjs",
+  "compatibility_date": "2026-12-03",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "ratelimits": [{"name":"IMPORT_LIMITER","namespace_id":"1007","simple":{"limit":30,"period":60}}],
+  "observability": {"enabled":true,"head_sampling_rate":0.1,"redact_query_string":true,"logs":{"invocation_logs":false},"traces":{"enabled":true}}
+}
