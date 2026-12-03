@@ -111,12 +111,15 @@ export function convertClip(window, input, mode='article') {
   const markdown=`${sourceLine}\n\n# ${escapeMD(title).slice(0,500)}\n\n${metadata}\n\n${mode==='selection'?input.text.split('\n').map(line=>escapeMD(line)).join('\n'):td.turndown(content)}\n\n${tags.map(t=>'#'+t).join(' ')}\n`;
   return {markdown,images,title:String(title).slice(0,500),source:{url,title,author,published,imported,mode}};
 }
-export async function storeClip(db,clip,attachments,account) {
-  const id=crypto.randomUUID();
+export async function storeClip(db,clip,attachments,account,requestId) {
+  if(requestId&&!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(requestId))throw new Error('Invalid clipping request.');
+  const id=requestId||crypto.randomUUID();
   const note={id,path:`Webclip-${id}.md`,body:clip.markdown,updated:Date.now(),dirty:true,rev:1,titleBasedPath:true,...(account?{account}:{})};
-  await db.transaction('rw',db.notes,db.attachments,async()=>{
+  return db.transaction('rw',db.notes,db.attachments,async()=>{
+    const existing=requestId?await db.notes.get(id):null;
+    if(existing)return existing;
     for (const attachment of attachments) await db.attachments.add({...attachment,dirty:true,...(account?{account}:{})});
     await db.notes.add(note);
+    return note;
   });
-  return note;
 }

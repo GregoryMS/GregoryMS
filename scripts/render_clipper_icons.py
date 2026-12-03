@@ -33,5 +33,5 @@ mask = Image.new('L', image.size, 0)
 ImageDraw.Draw(mask).ellipse((0, 0, image.width - 1, image.height - 1), fill=255)
 toolbar = image.copy()
 toolbar.putalpha(mask)
-for size in (16, 32):
+for size in (16, 24, 32, 48):
  toolbar.resize((size, size), Image.Resampling.LANCZOS).save(OUT/f'toolbar-{size}.png', optimize=True)
