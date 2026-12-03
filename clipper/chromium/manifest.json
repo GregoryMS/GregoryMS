@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gregle Notes Web Clipper",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Clip the current webpage or selected text into an editable Gregle note.",
   "permissions": [
     "activeTab",
@@ -13,7 +13,9 @@
     "default_title": "Save to Gregle Notes",
     "default_icon": {
       "16": "toolbar-16.png",
-      "32": "toolbar-32.png"
+      "24": "toolbar-24.png",
+      "32": "toolbar-32.png",
+      "48": "toolbar-48.png"
     }
   },
   "background": {
