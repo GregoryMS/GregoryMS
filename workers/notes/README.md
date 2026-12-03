@@ -8,7 +8,9 @@ Notes and attachments are committed together through the app's existing Dexie in
 
 ## iPhone / iPad Shortcut installation
 
-Create the following Shortcut in Apple's **Shortcuts** app (manual creation; this repository does not claim to provide an Apple-signed Shortcut or an iCloud installation link):
+[Download Save to Gregle Notes Shortcut](https://notes.gregle.uk/clipper/save-to-gregle-notes.shortcut), open the downloaded file in **Shortcuts**, review it and add it. The download serves the supplied `.shortcut` file unchanged; it is also tracked in `clipper/shortcuts`. Device installation has not been verified here.
+
+For manual setup in Apple's **Shortcuts** app:
 
 1. Create a shortcut named **Save to Gregle Notes**.
 2. Open its details, enable **Show in Share Sheet**, and accept **URLs** and **Safari Web Pages**.
