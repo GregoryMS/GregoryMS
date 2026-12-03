@@ -7,6 +7,8 @@ import {patchWebClipper,patchClipperPrecache} from '../clipper-patch.mjs';
 import {readFile} from 'node:fs/promises';
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
+import {createHash} from 'node:crypto';
+import {installHTML} from '../generated/downloads.mjs';
 
 test('rejects local, encoded IP, non-HTTPS, credentials, ports and own-service URLs',()=>{
  for(const u of ['file:///etc/passwd','http://example.com','https://127.1','https://2130706433','https://0x7f000001','https://[::1]','https://a@public.com','https://example.com:444','https://localhost','https://foo.local','https://notes.gregle.uk','https://cloud.gregle.uk'])assert.throws(()=>publicURL(u),u);
@@ -67,5 +69,5 @@ test('saves note and attachment together, using sync-compatible dirty records; r
 });
 test('app patch fails closed when integration changes, and offline precache includes the importer',()=>{
  assert.throws(()=>patchWebClipper('changed app'),/no longer matches/);
- const sw=patchClipperPrecache('[{url:"assets/index-DhCJPDTI.js",revision:"old"}];denylist:[/^\\/api\\//]');assert.match(sw,/clipper\/client.js/);assert.match(sw,/webclip-v5-direct-save-old/);assert.ok(sw.includes('denylist:[/^\\/api\\//,/^\\/clipper\\//]'));assert.match(sw,/clipper\/install/);
+ const sw=patchClipperPrecache('[{url:"assets/index-DhCJPDTI.js",revision:"old"}];denylist:[/^\\/api\\//]');assert.match(sw,/clipper\/client.js/);assert.match(sw,/webclip-v6-shortcut-download-old/);assert.ok(sw.includes('denylist:[/^\\/api\\//,/^\\/clipper\\//]'));assert.ok(sw.includes('url:"clipper/install",revision:"'+createHash('sha256').update(installHTML).digest('hex')+'"'));
 });
