@@ -40,7 +40,7 @@ EXTRAS = [
     ('Portal', 'https://portal.gregle.uk'), ('Bear Notes', 'https://web.bear.app'),
     ('Apple Maps', 'https://maps.apple.com'), ('Dictionary', '/dictionary.html'),
     ('Music', 'https://music.apple.com'),
-    ('Web', 'https://42.gsuth.uk'), ('SpaceWeather', 'https://spaceweather.com'),
+    ('iCloud', 'https://icloud.com'), ('SpaceWeather', 'https://spaceweather.com'),
     ('Hacker News', 'https://news.ycombinator.com'), ('xkcd', 'https://xkcd.com'),
     ('Contact', 'https://gsuth.net'),
 ]
