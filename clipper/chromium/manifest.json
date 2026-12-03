@@ -1,0 +1,10 @@
+{
+  "manifest_version":3,
+  "name":"Gregle Notes Web Clipper",
+  "version":"1.0.0",
+  "description":"Clip the current webpage or selected text into an editable Gregle note.",
+  "permissions":["activeTab","scripting","storage"],
+  "action":{"default_popup":"popup.html","default_title":"Save to Gregle Notes"},
+  "background":{"service_worker":"background.js"},
+  "content_scripts":[{"matches":["https://notes.gregle.uk/*"],"js":["bridge.js"],"run_at":"document_idle"}]
+}
