@@ -1,0 +1,54 @@
+# Gregle Notes webpage importer
+
+The existing app is a built React editor served from the `gregle-notes` Worker's ASSETS binding. It uses Dexie database `gregle-notes` (notes and attachments), Markdown and an authenticated Nextcloud WebDAV proxy. The full Worker source recovered from the deployed version on 3 December 2026 is now tracked here; its previous editor, tag icons, offline revisions and sync patches are retained.
+
+The importer adds an **Import webpage** item beside **Import notes** in the library drawer. Preview article, full page, link or shared selected text, add tags, optionally save images, then choose **Save note**. The Markdown preview is editable. Nothing is saved just by opening a share link or extension message.
+
+Notes and attachments are committed together through the app's existing Dexie instance, marked dirty, and picked up by the existing sync engine. Source URL, title, available author/publication date and import timestamp are ordinary Markdown, so they survive exports and WebDAV. Images are regular `attachments/<uuid>-webclip.ext` records, with relative Markdown links. The existing heading-based filename sync names imported notes after their titles.
+
+## iPhone / iPad Shortcut installation
+
+Create the following Shortcut in Apple's **Shortcuts** app (manual creation; this repository does not claim to provide an Apple-signed Shortcut or an iCloud installation link):
+
+1. Create a shortcut named **Save to Gregle Notes**.
+2. Open its details, enable **Show in Share Sheet**, and accept **URLs** and **Safari Web Pages**.
+3. Add **Get URLs from Input**, with **Shortcut Input** as input.
+4. Add **Get Item from List**, choosing **First Item** from those URLs.
+5. Add **URL Encode** for that first URL (encode, not decode).
+6. Add **Text**: `https://notes.gregle.uk/#import?url=` followed by the **URL Encoded Text** variable. Keep the variable on the same line.
+7. Add **Open URLs** with that Text as input.
+8. In Safari, open an HTTPS article, tap **Share → Save to Gregle Notes**. In Notes, choose Article, Full page or Title and link, then Preview and Save note. Images are optional.
+
+The URL stays in a fragment, is removed when Notes receives it, and is not sent in the page request or a query string. Fetching a URL or image requires a connected Nextcloud session in the browser opening Notes. If Safari and your installed PWA use different website storage, connect Nextcloud in Safari too; they will meet through the same synced library. A new tab does not write directly to the PWA's separate local database.
+
+For a selected-text variant, accept **Text** in the share sheet, use **URL Encode** on the selected text, and build `https://notes.gregle.uk/#import?url=<encoded source URL>&text=<encoded selected text>`. Ask for the source URL when the sharing app supplies only text. Keep selected text below 32 KB. This opens Selected text mode. Plain text is retained, with Markdown characters escaped. The URL Shortcut fetches the public article; it does not receive Safari login cookies or bypass paywalls. Use the Chromium clipper for content already accessible in a signed-in desktop tab.
+
+## Chromium extension installation
+
+1. Download and unzip [Gregle Notes Web Clipper](https://notes.gregle.uk/clipper/chromium.zip), or use the repository's `clipper/chromium` directory.
+2. Open Chrome's `chrome://extensions`, Edge's `edge://extensions`, or the equivalent extension manager in another Chromium browser.
+3. Enable **Developer mode**, choose **Load unpacked**, and select the unzipped directory containing `manifest.json`.
+4. Pin **Gregle Notes Web Clipper**. Open an HTTPS webpage, optionally select text, click the extension, choose Article / Full page / Selected text / Title and link, and choose **Open import preview**.
+5. In Notes, choose tags and optional images, Preview, review/edit, and Save note.
+
+The extension asks for activeTab, scripting and session storage. Page capture happens only after a click. Its static content script runs only at `https://notes.gregle.uk/`; it has no all-sites host permission, cookies permission or Nextcloud credentials. Pending captures live in extension session storage, expire after ten minutes, are consumed once and are removed when the target tab closes. Captured page HTML never goes through the extraction Worker; optional images do. Restricted browser pages, PDFs, HTTP pages, cross-origin frames and pages above the capture limit cannot be clipped as full HTML. Use selected text or a link. Install on desktop Chromium; this package is not a Safari/iOS or Firefox extension and is not published in an extension store.
+
+## Extraction, sanitisation and cost
+
+`gregle-notes` authenticates `/api/import` using its existing encrypted session cookies and same-origin checks. It sends only the requested URL, kind and account username through the IMPORTER service binding. The separate `gregle-notes-import` Worker has no public route, preview URL or workers.dev endpoint, no Nextcloud binding/secret, and a 30/minute per-user rate limiter.
+
+Fetching allows HTTPS DNS names on the default port, rejects URL credentials, IP literals/alternate IP spellings, local/special-use names and all `gregle.uk` hosts. Both A and AAAA DNS responses must contain only allowed public addresses. Every redirect is revalidated; there are at most three. Fetch uses manual redirects, fresh headers (no Cookie/Authorization/Referer), no shared cache, and a 15-second deadline. The fetch Worker alone enables `global_fetch_strictly_public` so same-zone front-door semantics do not affect the DAV Worker. DNS checks are defense in depth, not DNS pinning; Cloudflare's public outbound fetch is the network boundary.
+
+HTML is capped at 1 MiB decompressed, stripped of active document elements by native HTMLRewriter, and returned as no-store JSON. Readability 0.6.0 runs on the device, with DOMPurify before/after article extraction and Turndown/GFM conversion. Imported HTML is never inserted into the editor or preview as HTML. Full page means cleaned page text/structure, not a pixel-identical archive; styles, forms, scripts, embeds, SVG/MathML and interactive widgets are discarded. Tables, lists, headings and links become Markdown. Equations are retained only where represented as readable text. Metadata depends on what the source supplies.
+
+Images default off. Enabled imports try at most six images, at most 2 MiB each and 12 MiB in total, limited to JPEG/PNG/WebP/GIF/AVIF response types. SVG and HTML responses are rejected. Original remote image URLs are removed from the saved Markdown; a failed image becomes its description and produces a visible warning. Optional downloads do not send login cookies, so protected images can fail.
+
+There is no server-side note store, cron, KV, D1, R2, headless browser or AI extraction call. A URL page import uses one app endpoint invocation and one service invocation, with two DNS subrequests plus a source fetch per redirect hop. Each image uses the same pattern. Captured extension HTML, selected text and link-only imports avoid extraction requests unless images are requested. Actual Cloudflare account usage and plan headroom have not been verified. Installed PWA offline caching includes the clipper module; internet is still needed for new URL/image fetches. Browser captures, link and selected-text conversion/save can run offline after the module is cached.
+
+## Build, check and deploy
+
+From `workers/notes`, run `npm ci --ignore-scripts`, `npm run build`, and `npm test`. The lockfile pins dependency versions. Generated browser code and third-party notices are committed so the Worker can be deployed without npm at runtime. Run the repository's existing Site checks too.
+
+Deploy `importer/fetcher.mjs` as `gregle-notes-import` with the configuration in `importer/wrangler.jsonc` (no public endpoint). Then upload `worker.mjs`, `tag-icons.mjs`, `clipper-patch.mjs`, `importer/fetcher.mjs` and the generated source modules to `gregle-notes`, **retaining existing assets and SESSION_KEY**, and add `{type:"service",name:"IMPORTER",service:"gregle-notes-import"}`. Keep the Notes Worker's existing compatibility date/flags, route, ASSETS binding and session key. Never put a session key or app password in source control.
+
+The Notes Worker has no full reproducible ASSETS build in this repository. For subsequent deployments use Cloudflare's module upload with `keep_assets:true` and `keep_bindings:["secret_text"]`, retaining ASSETS and importing the existing deployment. Do not run a bare Wrangler deploy of the Notes Worker with a new empty assets directory. The original live Worker is backed up locally before this change. The repository workflow runs checks; it does not deploy Notes automatically.
