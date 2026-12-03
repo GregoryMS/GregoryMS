@@ -44,6 +44,19 @@ test('full, link and selected-text modes retain source metadata and optional att
  assert.match(selected.markdown,/Selected words/);assert.doesNotMatch(selected.markdown,/<script>/);
  const link=convertClip(window,{url:'https://example.com',title:'Title'},'link');assert.match(link.markdown,/Source:/);assert.doesNotMatch(link.markdown,/Details/);
 });
+
+test('article imports retain featured and lazy images without duplicates, and source is first in every format',()=>{
+ const story=`<html><head><title>Photo story</title><meta property="og:image" content="https://example.com/lead.jpg"></head><body><main><figure class="post-thumbnail"><img src="https://i0.wp.com/example.com/lead.jpg?w=1200" width="1200" height="675"><figcaption>Lead photo caption</figcaption></figure><article><h1>Photo story</h1><div class="entry-content"><p>${'A detailed account of the event and its significance. '.repeat(30)}</p><figure><img src="data:image/gif;base64,AAAA" data-src="/inline.jpg" alt="Inline photo"></figure><p>${'Additional reporting with context and observations. '.repeat(20)}</p></div></article></main></body></html>`;
+ const input={url:'https://example.com/story',html:story,images:true,text:'Selected words'};
+ const article=convertClip(window,input,'article');
+ assert.equal(article.images.length,2);assert.equal(article.images.filter(i=>i.url.includes('lead.jpg')).length,1);assert.ok(article.images.some(i=>i.url==='https://example.com/inline.jpg'));assert.match(article.markdown,/Lead photo caption/);
+ const again=convertClip(window,{...input,html:story.replace('data:image/gif;base64,AAAA','https://example.com/inline.jpg').replace('data-src="/inline.jpg"','')},'article');assert.equal(again.images.length,2);
+ for(const mode of ['article','full','link','selection']){
+  const clip=convertClip(window,input,mode);assert.ok(clip.markdown.startsWith('Source: [https://example.com/story](<https://example.com/story>)\n\n# Photo story'));
+ }
+ assert.equal(convertClip(window,{...input,images:false},'article').images.length,0);
+ const unsafe=convertClip(window,{...input,html:story.replace('https://example.com/lead.jpg','javascript:alert(1)').replace('data-src="/inline.jpg"','data-src="javascript:alert(2)"')},'article');assert.doesNotMatch(unsafe.markdown,/javascript:/);assert.ok(unsafe.images.every(i=>i.url.startsWith('https:')));
+});
 test('saves note and attachment together, using sync-compatible dirty records; rolls back on failure',async()=>{
  const db=new Dexie('clip-test-'+crypto.randomUUID());db.version(1).stores({notes:'id,path,updated,account',attachments:'path,account'});
  const clip={markdown:'# Imported\n\n![Photo](attachments/photo.png)'};
@@ -54,5 +67,5 @@ test('saves note and attachment together, using sync-compatible dirty records; r
 });
 test('app patch fails closed when integration changes, and offline precache includes the importer',()=>{
  assert.throws(()=>patchWebClipper('changed app'),/no longer matches/);
- const sw=patchClipperPrecache('[{url:"assets/index-DhCJPDTI.js",revision:"old"}]');assert.match(sw,/clipper\/client.js/);assert.match(sw,/webclip-v1-install-links-old/);
+ const sw=patchClipperPrecache('[{url:"assets/index-DhCJPDTI.js",revision:"old"}];denylist:[/^\\/api\\//]');assert.match(sw,/clipper\/client.js/);assert.match(sw,/webclip-v2-images-old/);assert.ok(sw.includes('denylist:[/^\\/api\\//,/^\\/clipper\\//]'));assert.match(sw,/clipper\/install/);
 });
