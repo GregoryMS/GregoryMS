@@ -71,8 +71,8 @@ test('the app patch installs the picker and precaches its routes and dependencie
   assert.match(patched, /M.jsx\(NotesIconSetting,{}/);
 
   const precache = patchAppIconPrecache('{url:"assets/main.js",revision:"old"},{url:"assets/styles.css",revision:"old"}', bundle, styles);
-  assert.match(precache, /assets\/main\.js",revision:"notes-app-icons-v1-/);
-  assert.match(precache, /assets\/styles\.css",revision:"notes-app-icons-v1-/);
+  assert.match(precache, /assets\/main\.js",revision:"notes-app-icons-v\d+-/);
+  assert.match(precache, /assets\/styles\.css",revision:"notes-app-icons-v\d+-/);
   for (const key of Object.keys(appIconOptions)) {
     assert.ok(precache.includes(`"app-icon/${key}"`));
     assert.ok(precache.includes(`"app-icon/${key}/manifest.webmanifest"`));

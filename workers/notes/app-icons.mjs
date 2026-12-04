@@ -4,7 +4,7 @@ import {appIconAssets, appIconAssetRevision} from './generated/app-icons.mjs';
 
 const keys = Object.keys(appIconOptions);
 const clientPath = appIconPrefix + 'client.js';
-const revision = 'notes-app-icons-v1-' + appIconAssetRevision;
+const revision = 'notes-app-icons-v2-' + appIconAssetRevision;
 
 function reply(request, body, type) {
   return new Response(request.method === 'HEAD' ? null : body, {
