@@ -1,0 +1,43 @@
+name: Refresh Hullo sailing schedule
+
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/update_hullo_schedule.mjs
+      - .github/workflows/hullo-schedule.yml
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: hullo-schedule
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/update_hullo_schedule.mjs
+      - name: Publish schedule changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- data/hullo-schedule.json; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/hullo-schedule.json
+          git commit -m "Refresh Hullo sailing schedule"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
