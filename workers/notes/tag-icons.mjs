@@ -96,44 +96,54 @@ const extraTagIcons = {
     paths: '<path d="M20.5 4.5 17 8l-2-1-1-2 3.5-3.5a6 6 0 0 0-7.2 7.2l-6.8 6.8a2.5 2.5 0 0 0 3.5 3.5l6.8-6.8a6 6 0 0 0 7.2-7.2Z"/>'
   },
   guitar: {
-    label: "Guitar",
-    paths: '<path d="m14 10 6-7 2 2-7 7M13 8c-3-2-5 0-5 3-4-1-7 3-5 7s7 5 10 2c2-2 1-4 1-5 3 0 4-3 1-5"/><circle cx="9" cy="15" r="2"/><path d="m5 17 2 2"/>'
+    label: 'Guitar',
+    keywords: 'music instrument acoustic',
+    paths: '<path d="m12 10 6-6 2 2-6 6m4-8 2-2 2 2-2 2M12 10c-2-2-5-1-5 2-4 0-6 4-3 7s7 2 8-2c3 0 4-3 2-5"/><circle cx="10" cy="14" r="1.5"/><path d="m6.5 16.5 1 1"/>'
   },
   trebleClef: {
-    label: "Treble clef",
-    paths: '<path d="M13 22c4 0 4-4 3-8L11 3c-3 4-1 8 3 12 3 3-1 7-5 4-5-3-2-8 2-9 6-2 9 4 5 7"/>'
+    label: 'Treble clef',
+    keywords: 'music clef notation score G clef',
+    paths: '<path d="M10 15c-2-2 0-5 3-4.5 3 .5 4 4 2 6-2 3-7.5 2-9-1.5-1.5-3.5 1-6 4.5-8.5 2-1.5 3-3 2-4.5-1.5.5-2 2.5-1.5 5l2.5 12c.5 2.5-1.5 3.5-3 2.5"/>'
   },
   starfleet: {
-    label: "Starfleet emblem",
-    paths: '<path d="M13 2c2 7 5 13 9 20l-10-5-10 5C7 14 10 8 13 2Z"/><path d="m12 8 1 4 4 1-4 1-1 3-1-3-4-1 4-1Z"/>'
+    label: 'Starfleet emblem',
+    keywords: 'Star Trek sci-fi badge delta',
+    paths: '<path d="M13.5 2c1.5 6.5 4 13 7.5 19l-9-4-9 4C7 15 10 9 13.5 2Z"/><path d="m12.5 8.5 1 3 3 .5-3 1-1 2.5-.8-2.5-2.7-1 2.7-.5Z" fill="currentColor" stroke="none"/>'
   },
   tardis: {
-    label: "TARDIS",
-    paths: '<path d="M10 4V2h4v2M5 7V4h14v3M3 7h18v3H3zM5 10v12h14V10M12 10v12M7 12h3v4H7zM14 12h3v4h-3zM7 18h3v2H7zM14 18h3v2h-3z"/>'
+    label: 'TARDIS',
+    keywords: 'Doctor Who sci-fi police box time machine',
+    paths: '<path d="M10 5V2h4v3M6 8V5h12v3M4 8h16v3H4zM6 11v10h12V11M12 11v10M8.5 14h1m5 0h1M8.5 17h1m5 0h1M4 21h16"/>'
   },
   starship: {
-    label: "Starship (side profile)",
-    paths: '<ellipse cx="7" cy="10" rx="6" ry="2"/><path d="m5 12 5 6h10l2-2H12l-3-4m5 4 4-8M12 5h10v3H12a1.5 1.5 0 0 1 0-3Z"/>'
+    label: 'Star Trek starship',
+    keywords: 'Enterprise sci-fi spaceship side profile',
+    paths: '<ellipse cx="7" cy="10" rx="5" ry="1.8"/><path d="m7 12 4 5h3l4-8m-4 8h7l-2 3h-8m2-14h9v3h-9a1.5 1.5 0 0 1 0-3Z"/>'
   },
   saturn: {
-    label: "Saturn",
-    paths: '<circle cx="12" cy="12" r="7"/><path d="M5 10C-2 15 1 20 13 15S26 5 19 7"/>'
+    label: 'Saturn',
+    keywords: 'ringed planet astronomy space',
+    paths: '<path d="M5.5 12A6.5 6.5 0 0 1 17 8m1.5 4A6.5 6.5 0 0 1 8 17m-2.5-5C.5 16.2 2 19 8 17s12.5-6 13.5-8.5C22 7 20 7 17 8"/>'
   },
   planets: {
-    label: "Planets",
-    paths: '<circle cx="8" cy="9" r="5"/><circle cx="18" cy="17" r="3"/><path d="M3 8c3 2 6 2 10 0M17 3v4m-2-2h4"/>'
+    label: 'Planets',
+    keywords: 'astronomy Solar System space',
+    paths: '<circle cx="8" cy="9" r="5"/><circle cx="18" cy="17" r="3"/><path d="M3 8c3 2 6 2 10 0m5-6v4m-2-2h4"/>'
   },
   physicsEquation: {
-    label: "Physics equation",
-    paths: '<path d="M6 8H2v8h4M2 12h3m3-1h4m-4 3h4m2 2v-5l2 2 2-2v5m4-5c-4-2-4 7 0 5m-2-9c0-2 3-2 3 0l-3 2h3" stroke-width="1.3"/>'
+    label: 'Physics equation',
+    keywords: 'E=mc² E=mc2 Einstein relativity formula science maths',
+    paths: '<path d="M5.5 9H2v6h3.5M2 12h3m2.5 0h3m-3 2h3m2 1v-4h3v4m-1.5-4v4m5-4h-2v4h2m.5-8c0-1.3 2.5-1.3 2.5 0 0 1-2.5 1.3-2.5 2.5H23" stroke-width="1.25"/>'
   },
   radio: {
-    label: "Radio",
-    paths: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="m5 8 13-5M6 12h12M14 16h4m-4 2h4"/><circle cx="8" cy="17" r="2"/>'
+    label: 'Radio',
+    keywords: 'broadcast FM AM wireless audio',
+    paths: '<rect x="3" y="8" width="18" height="13" rx="2"/><path d="m6 8 12-5M6 12h12m-3 4h3m-3 2.5h3"/><circle cx="8" cy="17" r="2"/>'
   },
   bowTie: {
-    label: "Bow tie",
-    paths: '<path d="m10 10-8-5v14l8-5m4-4 8-5v14l-8-5"/><rect x="10" y="9" width="4" height="6" rx="1"/>'
+    label: 'Bow tie',
+    keywords: 'bowtie clothing fashion formal Doctor Who',
+    paths: '<path d="M10 10 3 6v12l7-4m4-4 7-4v12l-7-4"/><rect x="10" y="9" width="4" height="6" rx="1"/>'
   },
   telescope: {
     label: "Telescope",
@@ -193,15 +203,75 @@ const extraTagIcons = {
   }
 };
 
+function findTagIcons(registry, search) {
+  const terms = search.toLowerCase().trim().split(/\s+/);
+  return Object.keys(registry).filter(key => {
+    const { label, keywords = '' } = registry[key];
+    const text = (label + ' ' + keywords).toLowerCase();
+    return terms.every(term => text.includes(term));
+  });
+}
+
 export function patchNotesTagIcons(source) {
   // Extend the same registry used by the picker, tag renderer and saved selections.
   const registryEnd = /(folder:\{label:"Folder",paths:'<path d="M2 5h7l2 3h11v13H2Z"\/>'\})(\},[$\w]+="notes-tag-icons")/;
   const entries = JSON.stringify(extraTagIcons).slice(1, -1);
-  return source.replace(registryEnd, (_, folder, storage) => `${folder},${entries}${storage}`);
+  const withIcons = source.replace(registryEnd, (_, folder, storage) => `${folder},${entries}${storage}`);
+
+  const picker = 'function hq({name:n,onClose:e})';
+  const pickerState = '[r,i]=Ce.useState(""),l=MS(n);';
+  const focusTargets = 'querySelectorAll("button")';
+  const automatic = 'M.jsxs("button",{className:"tag-icon-auto"';
+  const options = 'children:Object.keys(Co).map(o=>';
+  const hint = 'M.jsx("p",{className:"tag-icon-hint"';
+  const start = withIcons.indexOf(picker);
+  const end = withIcons.indexOf('const dq=', start);
+  if (start < 0 || end < 0) return withIcons;
+
+  const dialog = withIcons.slice(start, end);
+  if (![pickerState, focusTargets, automatic, options, hint].every(marker => dialog.includes(marker))) return withIcons;
+
+  const searchInput = 'M.jsx("input",{type:"search",className:"tag-icon-search","aria-label":"Search tag icons",' +
+    'placeholder:"Search icons",autoComplete:"off",autoCapitalize:"none",spellCheck:false,value:tagIconQuery,' +
+    'onChange:event=>setTagIconQuery(event.currentTarget.value)}),';
+  const noResults = 'visibleTagIcons.length===0&&M.jsx("p",{role:"status",className:"tag-icon-empty",children:"No icons found."}),';
+  const searchableDialog = dialog
+    .replace(pickerState, pickerState + 'const[tagIconQuery,setTagIconQuery]=Ce.useState(""),visibleTagIcons=findTagIcons(Co,tagIconQuery);')
+    .replace(focusTargets, 'querySelectorAll("button,input")')
+    .replace(automatic, searchInput + automatic)
+    .replace(options, 'children:visibleTagIcons.map(o=>')
+    .replace(hint, noResults + hint);
+  return withIcons.slice(0, start) + findTagIcons.toString() + '\n' + searchableDialog + withIcons.slice(end);
 }
 
-export function patchTagIconPrecache(source, bundlePath) {
-  const entry = `{url:${JSON.stringify(bundlePath.slice(1))},revision:"`;
-  // Workbox needs a new revision when the Worker changes a bundle at the same URL.
-  return source.replace(entry, `${entry}tag-icons-v2-`);
+export function patchTagIconPrecache(source, bundlePath, stylesPath) {
+  // Both assets are patched in the Worker and keep their original URLs.
+  for (const path of [bundlePath, stylesPath]) {
+    const entry = `{url:${JSON.stringify(path.slice(1))},revision:"`;
+    source = source.replace(entry, `${entry}tag-icons-v3-`);
+  }
+  return source;
 }
+
+export const tagIconStyles = `
+.tag-icon-search {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--subtle);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.tag-icon-search:focus-visible,
+.tag-icon-grid button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tag-icon-grid { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); }
+.tag-icon-grid button small { font-size: 10px; overflow-wrap: anywhere; }
+.tag-icon-empty { margin: 12px 0; color: var(--muted); font-size: 13px; }
+`;

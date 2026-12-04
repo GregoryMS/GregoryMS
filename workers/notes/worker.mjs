@@ -2,7 +2,7 @@ import {extensionZip,iosShortcut,installHTML,licenses} from './generated/downloa
 import clipperClient from './generated/client-source.mjs';
 import {patchWebClipper,patchClipperPrecache} from './clipper-patch.mjs';
 import {boundedBytes} from './importer/fetcher.mjs';
-import { patchNotesTagIcons, patchTagIconPrecache } from './tag-icons.mjs';
+import { patchNotesTagIcons, patchTagIconPrecache, tagIconStyles } from './tag-icons.mjs';
 import {appIconPage, appIconStyles, patchAppIconBundle, patchAppIconPrecache, serveAppIcon} from './app-icons.mjs';
 
 const ORIGIN='https://cloud.gregle.uk';
@@ -2356,11 +2356,11 @@ async function notesAsset(req, env, path) {
     case notesStylesPath:
       updated = source + '\n' + formattingStyles + '\n' + untitledPlaceholderStyles + '\n' +
         pullSyncStyles + '\n' + dateFormatStyles + '\n' + taskCompletionStyles + '\n' + notesEditMenuStyles +
-        '\n.typography-preview .prose p { font-size: inherit; line-height: inherit; margin-block: var(--notes-spacing); }' + appIconStyles;
+        '\n.typography-preview .prose p { font-size: inherit; line-height: inherit; margin-block: var(--notes-spacing); }' + appIconStyles + tagIconStyles;
       break;
     default:
       updated = patchAppIconPrecache(
-        patchClipperPrecache(patchTagIconPrecache(updateOfflineFormatting(source), notesBundlePath)), notesBundlePath, notesStylesPath
+        patchClipperPrecache(patchTagIconPrecache(updateOfflineFormatting(source), notesBundlePath, notesStylesPath)), notesBundlePath, notesStylesPath
       );
   }
   const headers = new Headers(asset.headers);
