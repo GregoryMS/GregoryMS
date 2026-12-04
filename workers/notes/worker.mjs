@@ -3,6 +3,7 @@ import clipperClient from './generated/client-source.mjs';
 import {patchWebClipper,patchClipperPrecache} from './clipper-patch.mjs';
 import {boundedBytes} from './importer/fetcher.mjs';
 import { patchNotesTagIcons, patchTagIconPrecache } from './tag-icons.mjs';
+import {appIconPage, appIconStyles, patchAppIconBundle, patchAppIconPrecache, serveAppIcon} from './app-icons.mjs';
 
 const ORIGIN='https://cloud.gregle.uk';
 const COOKIE='__Host-notes-session';
@@ -2317,6 +2318,9 @@ function patchNotesEditMenuRich(source) {
 }
 
 async function notesAsset(req, env, path) {
+  const icon = await serveAppIcon(req, env.ASSETS, path);
+  if (icon) return icon;
+
   if(path==='/clipper/save-to-gregle-notes.shortcut')return new Response(req.method==='HEAD'?null:Uint8Array.from(atob(iosShortcut),c=>c.charCodeAt(0)),{headers:{'Content-Type':'application/x-apple-shortcut','Content-Disposition':'attachment; filename="Save to Gregle Notes.shortcut"','Cache-Control':'no-cache'}});
   if(path==='/clipper/chromium.zip')return new Response(req.method==='HEAD'?null:Uint8Array.from(atob(extensionZip),c=>c.charCodeAt(0)),{headers:{'Content-Type':'application/zip','Content-Disposition':'attachment; filename=gregle-notes-web-clipper.zip','Cache-Control':'no-cache'}});
   if(path==='/clipper/install')return new Response(req.method==='HEAD'?null:installHTML,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
@@ -2341,7 +2345,7 @@ async function notesAsset(req, env, path) {
         .replace('["lineHeight","Line height",1.2,', '["lineHeight","Line height",' + minimumLineHeight + ',')
         .replace(previewSource, previewSource + normalisePreview)
         .replace(sidebarSettingsAvatar, '')))))));
-      updated = patchWebClipper(patchNotesTagIcons(updated));
+      updated = patchAppIconBundle(patchWebClipper(patchNotesTagIcons(updated)));
       break;
     case richEditorPath:
       updated = patchNotesEditMenuRich(patchTaskCompletionRich(patchDateTool(patchRichStarterHeading(updateFormattingEditor(source)))));
@@ -2352,10 +2356,12 @@ async function notesAsset(req, env, path) {
     case notesStylesPath:
       updated = source + '\n' + formattingStyles + '\n' + untitledPlaceholderStyles + '\n' +
         pullSyncStyles + '\n' + dateFormatStyles + '\n' + taskCompletionStyles + '\n' + notesEditMenuStyles +
-        '\n.typography-preview .prose p { font-size: inherit; line-height: inherit; margin-block: var(--notes-spacing); }';
+        '\n.typography-preview .prose p { font-size: inherit; line-height: inherit; margin-block: var(--notes-spacing); }' + appIconStyles;
       break;
     default:
-      updated = patchClipperPrecache(patchTagIconPrecache(updateOfflineFormatting(source), notesBundlePath));
+      updated = patchAppIconPrecache(
+        patchClipperPrecache(patchTagIconPrecache(updateOfflineFormatting(source), notesBundlePath)), notesBundlePath, notesStylesPath
+      );
   }
   const headers = new Headers(asset.headers);
   headers.delete('Content-Length');
@@ -2379,7 +2385,7 @@ export default {
 
     const headers = new Headers(response.headers);
     for (const [name, value] of Object.entries(security)) headers.set(name, value);
-    const editorPage = (pathname === '/' || pathname === '/index.html') &&
+    const editorPage = (pathname === '/' || pathname === '/index.html' || appIconPage(pathname)) &&
       (req.method === 'GET' || req.method === 'HEAD') && response.ok &&
       /^text\/html\b/i.test(headers.get('Content-Type') || '');
     if (editorPage) {
