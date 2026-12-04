@@ -80,16 +80,15 @@ test('webcams stay independently controlled even when the DriveBC group is toggl
   h.change('map-drivebc-cameras',false);assert.equal(h.api.getState().webcams,false);
 });
 
-test('both embedded maps pause all native data and restore the saved selections on return',()=>{
+test('embedded maps pause all native data and restore the saved selections on return',()=>{
   const initial=core.normalizeLayers({base:'street',streetview:true,fuel:true,ev:true,aircraft:true,vessels:true,aviation:true,drivebc:true,webcams:true,speed:true,messages:true,ferries:true,google:true,maritime:true});
   const h=setup({initial});
-  for(const base of ['adsbexchange','plugshare']){
+  for(const base of ['waze','adsbexchange','plugshare']){
+    h.api.setState(initial);
     h.calls.length=0;h.api.setState({...initial,base});
     assert(h.calls.some(c=>c[0]==='embed'&&c[1]===base));
-    if(base==='adsbexchange'){
-      for(const provider of ['fuel','ev','aircraft','vessels','aviation','drivebc','webcams','ferries','google','streetview']) assert(h.calls.some(c=>c[0]===provider&&c[1]===false),provider);
-      for(const key of ['speed','messages'])assert(h.calls.some(c=>c[0]==='signs'&&c[1]===key&&c[2]===false),key);
-    }
+    for(const provider of ['fuel','ev','aircraft','vessels','aviation','drivebc','webcams','ferries','google','streetview']) assert(h.calls.some(c=>c[0]===provider&&c[1]===false),provider);
+    for(const key of ['speed','messages'])assert(h.calls.some(c=>c[0]==='signs'&&c[1]===key&&c[2]===false),key);
     for(const key of ['fuel','ev','aircraft','vessels','google','maritime','streetview'])assert.equal(h.api.getState()[key],true,key);
     assert(h.get('.map-overlay-options').hidden);assert(h.get('.map-overlay-options').disabled);
   }
@@ -97,6 +96,18 @@ test('both embedded maps pause all native data and restore the saved selections 
   assert(h.calls.some(c=>c[0]==='embed'&&c[1]==='street'));
   for(const provider of ['fuel','ev','aircraft','vessels','aviation','drivebc','webcams','ferries','google','streetview'])assert(h.calls.some(c=>c[0]===provider&&c[1]===true),provider);
   assert(!h.get('.map-overlay-options').hidden);assert(!h.get('.map-overlay-options').disabled);
+});
+
+test('saved Waze selection survives dark mode and opens the More section in Change map', () => {
+  const h = setup({ storage: new Map([['gregle-maps-layers', JSON.stringify({ base: 'waze' })]]), dark: true });
+  assert.equal(h.api.getState().base, 'waze');
+  assert.match(h.get('base-layer-status').textContent, /^Waze opens/);
+  assert.equal(h.get('map-base-more-options').hidden, true);
+  h.get('embedded-layers-toggle').events.click();
+  assert.equal(h.get('map-base-more-options').hidden, false);
+  h.theme(false);
+  h.theme(true);
+  assert.equal(h.api.getState().base, 'waze');
 });
 
 test('saved and shared ADS-B Exchange mode can restore the embedded map while preserving native preferences',()=>{

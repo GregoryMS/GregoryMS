@@ -4,8 +4,21 @@
     const core = window.GregleMaps, $ = id => document.getElementById(id);
     const stage = document.querySelector('.map-stage'), host = $('embedded-frame'), status = $('embedded-status');
     const zoomHelp = $('embedded-zoom-help');
+    function wazeURL(endpoint, view) {
+      const url = new URL(endpoint);
+      const zoom = Math.max(3, Math.min(17, Math.round(view.zoom)));
+      url.searchParams.set('lat', view.lat.toFixed(5));
+      url.searchParams.set('lon', core.wrapLongitude(view.lng).toFixed(5));
+      url.searchParams.set('zoom', String(zoom));
+      return url.href;
+    }
     const providers = {
       '3d': { name: '3D', title: 'OpenFreeMap 3D map', full: view => '/assets/maps-3d.html?v=20261113-aircraft-card' + core.makeHash(view), embed: view => '/assets/maps-3d.html?v=20261113-aircraft-card' + core.makeHash(view), allow: 'geolocation; fullscreen' },
+      waze: {
+        name: 'Waze', title: 'Waze Live Map', allow: 'fullscreen',
+        full: view => wazeURL('https://www.waze.com/live-map', view),
+        embed: view => wazeURL('https://embed.waze.com/iframe', view)
+      },
       plugshare: { name: 'PlugShare', title: 'PlugShare EV charging stations', full: core.plugshareURL, embed: core.plugshareEmbedURL, allow: 'geolocation; fullscreen' },
       shademap: { name: 'ShadeMap', title: 'ShadeMap sunlight and shadow map', full: core.shadeMapURL, embed: core.shadeMapURL, allow: 'fullscreen' },
       trainsfyi: { name: 'Trains.fyi', title: 'Trains.fyi train map', full: () => 'https://trains.fyi/', embed: () => 'https://trains.fyi/', allow: 'fullscreen' },
