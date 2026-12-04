@@ -16,8 +16,10 @@
     const portCredit = 'Timetables: <a href="https://www.bcferries.com/routes-fares/schedules" target="_blank" rel="noopener">BC Ferries</a>, <a href="https://hullo.com/schedule/" target="_blank" rel="noopener">Hullo</a>';
     const aisCredit = 'Ferry AIS: <a href="https://openwaters.io/ais/" target="_blank" rel="noopener">Open Waters</a>';
     const popup = L.popup({ className: 'bc-ferries-popup', maxWidth: 340, closeOnClick: false, autoPanPadding: [18, 26] });
-    const terminalIcon = L.divIcon({ className: 'bc-ferry-terminal', iconSize: [27, 27], iconAnchor: [13, 13],
-      html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13V7h14v6m-10-6V4h6v3M3 14l9-4 9 4-3 5H6l-3-5Zm9-4v9M3 21h18"/></svg>' });
+    const terminalOptions = { className: 'bc-ferry-terminal', iconSize: [27, 27], iconAnchor: [13, 13],
+      html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13V7h14v6m-10-6V4h6v3M3 14l9-4 9 4-3 5H6l-3-5Zm9-4v9M3 21h18"/></svg>' };
+    const terminalIcon = L.divIcon(terminalOptions);
+    const hulloTerminalIcon = L.divIcon({ ...terminalOptions, className: 'bc-ferry-terminal bc-ferry-terminal--hullo' });
     const vesselIcon = (size, body, hull, windows, details = '', variant = '') => L.divIcon({
       className: `bc-ferry-vessel ${variant}`.trim(), iconSize: size, iconAnchor: [size[0] / 2, size[1] * 0.72],
       html: `<svg viewBox="0 0 48 30" aria-hidden="true"><path class="bc-ferry-superstructure" d="${body}"/><path class="bc-ferry-hull" d="${hull}"/>
@@ -105,7 +107,8 @@
       for (const terminal of ports.values()) {
         const existing = portMarkers.get(terminal.id);
         if (existing) { existing.setLatLng(terminal.point); continue; }
-        const marker = L.marker(terminal.point, { icon: terminalIcon, title: terminal.name, alt: terminal.name, zIndexOffset: 500 });
+        const icon = core.hulloTerminals.has(terminal.id) ? hulloTerminalIcon : terminalIcon;
+        const marker = L.marker(terminal.point, { icon, title: terminal.name, alt: terminal.name, zIndexOffset: 500 });
         marker.on('click', () => select(terminal.id));
         marker.addTo(terminalLayer);
         portMarkers.set(terminal.id, marker);

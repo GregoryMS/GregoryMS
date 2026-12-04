@@ -25,13 +25,15 @@
 .bc-ferry-windows { fill: none; stroke: var(--bc-ferry-window, #0079a5); stroke-width: 1.7; stroke-linecap: round; }
 .bc-ferry-vessel--coho { --bc-ferry-outline: #25282b; --bc-ferry-hull: #25282b; --bc-ferry-window: #48505a; }
 .bc-ferry-vessel--clipper { --bc-ferry-hull: #145b9d; --bc-ferry-window: #13395d; }
+.bc-ferry-terminal--hullo, .bc-ferry-vessel--hullo { --hullo-green: #008574; }
+.bc-ferry-terminal--hullo { background: var(--hullo-green); }
 .bc-ferry-vessel--hullo {
   --bc-ferry-outline: #0b5149;
-  --bc-ferry-hull: #008574;
+  --bc-ferry-hull: var(--hullo-green);
   --bc-ferry-window: #142938;
 }
 .bc-ferry-terminal.bc-ferry-selected, .bc-ferry-terminal:focus-visible, .bc-ferry-vessel:focus-visible {
-  outline: 3px solid #0079a5;
+  outline: 3px solid var(--hullo-green, #0079a5);
   outline-offset: 2px;
 }
 .bc-ferries-popup .leaflet-popup-content-wrapper,
