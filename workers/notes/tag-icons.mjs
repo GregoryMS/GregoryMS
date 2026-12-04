@@ -1,3 +1,5 @@
+const mapleLeafOutline = 'M12 2 13.7 5.4 15.75 4.45 14.65 9.85 17.4 7.7 18 9.15 21 8.55 20 11.7 21.4 12.35 16.55 16.4 17.15 18.25 12.6 17.45 12.45 17.65 12.65 22H11.35l.2-4.35-.15-.2L6.85 18.25 7.45 16.4 2.6 12.35 4 11.7 3 8.55 6 9.15 6.6 7.7 9.35 9.85 8.25 4.45 10.3 5.4Z';
+
 const extraTagIcons = {
   archive: {
     label: 'Archive',
@@ -107,18 +109,30 @@ const extraTagIcons = {
   },
   starfleet: {
     label: 'Starfleet emblem',
-    keywords: 'Star Trek sci-fi badge delta',
-    paths: '<path d="M13.5 2c1.5 6.5 4 13 7.5 19l-9-4-9 4C7 15 10 9 13.5 2Z"/><path d="m12.5 8.5 1 3 3 .5-3 1-1 2.5-.8-2.5-2.7-1 2.7-.5Z" fill="currentColor" stroke="none"/>'
+    keywords: 'Star Trek sci-fi badge delta command insignia',
+    paths: '<path d="M13.3 2.1C11.2 7.1 7.4 12.3 3.1 21.1c3-1.2 6.1-3.2 8.8-4.3 2.8.9 5.6 2.8 8.9 5.1-3.2-5.7-5.5-12.1-7.5-19.8Z" stroke-width="1.4"/>' +
+      '<path d="m12.6 6.9.8 4.5 3.4.7-3.5.8-1.3 3.3-.6-3.4-3.2-.8 3.3-.7Z" fill="currentColor" stroke="none"/>'
   },
   tardis: {
     label: 'TARDIS',
     keywords: 'Doctor Who sci-fi police box time machine',
-    paths: '<path d="M10 5V2h4v3M6 8V5h12v3M4 8h16v3H4zM6 11v10h12V11M12 11v10M8.5 14h1m5 0h1M8.5 17h1m5 0h1M4 21h16"/>'
+    paths: '<g stroke="none">' +
+      '<path d="M10.5 2h3v2.5H16L18 6h1v4h-1v11h1.5v1.5h-15V21H6V10H5V6h1l2-1.5h2.5Z" fill="#23558d"/>' +
+      '<path d="M6.4 6.8h11.2v2.3H6.4z" fill="#122d4e"/>' +
+      '<path d="M11.2 2.7h1.6v1.4h-1.6zM7.3 7.6h3v.7h-3zm3.7 0h2v.7h-2zm2.7 0h3v.7h-3z" fill="#e7f3ff"/>' +
+      '<path d="M7.35 10.1h3.8v3.1h-3.8zm5.5 0h3.8v3.1h-3.8zM7.75 14.4h2.8v2.8h-2.8z" fill="#e7f3ff"/>' +
+      '<path d="M8.5 10.1v3.1m1.4-3.1v3.1m4.3-3.1v3.1m1.4-3.1v3.1M7.35 11.65h3.8m1.7 0h3.8" stroke="#23558d" stroke-width=".5"/>' +
+      '<path d="M12 9.8V21m-4.6-2.8h3.5v1.9H7.4zm5.7 0h3.5v1.9h-3.5zm0-3.8h3.5v2.8h-3.5z" stroke="#9abfe4" stroke-width=".55"/>' +
+      '</g>'
   },
   starship: {
     label: 'Star Trek starship',
-    keywords: 'Enterprise sci-fi spaceship side profile',
-    paths: '<ellipse cx="7" cy="10" rx="5" ry="1.8"/><path d="m7 12 4 5h3l4-8m-4 8h7l-2 3h-8m2-14h9v3h-9a1.5 1.5 0 0 1 0-3Z"/>'
+    keywords: 'USS Enterprise NCC-1701 sci-fi spaceship side profile Constitution class original series',
+    // The original Enterprise has a low saucer, slanted neck and long aft nacelles.
+    paths: '<path d="M7.5 10.2 12.7 16m2.8.2 3.6-8.1" stroke-width="1.6"/>' +
+      '<path d="M15.5 5.2h6.2" stroke-width="1.25"/>' +
+      '<path d="M4.6 8.7c.5-.6 1.2-1.1 2.1-1.1h1.8c.9 0 1.5.3 2 1l2.6.6v.9c-1 .55-2.8.9-5.4.9-3.8 0-6.2-.5-6.7-1.25.35-.45 1.6-.8 3.6-1.05Z" fill="currentColor" stroke="none"/>' +
+      '<path d="M14.6 6.5h8.2v2h-8.2a1 1 0 0 1 0-2ZM11.1 15.4c2.1-.8 6-.9 9.9-.5l-2.8 2.5c-1.3 1.15-4.3 1.2-6.3.6-1.55-.5-2-1.8-.8-2.6Z" fill="currentColor" stroke="none"/>'
   },
   saturn: {
     label: 'Saturn',
@@ -200,6 +214,30 @@ const extraTagIcons = {
   ship: {
     label: "Ship",
     paths: '<path d="M3 14l9-4 9 4-4 6H7zM7 12V6h10v6M12 6V3M2 22c2-2 4-2 6 0 2-2 4-2 6 0 2-2 4-2 8 0"/>'
+  },
+  unionFlag: {
+    label: 'Union Flag',
+    keywords: 'Union Jack UK United Kingdom Britain British flag',
+    // The 50×30 construction gives the white diagonals the wider upper edge at the hoist.
+    paths: '<g transform="translate(1 5.4) scale(.44)" stroke="none">' +
+      '<path d="M0 0h50v30H0Z" fill="#012169"/>' +
+      '<path d="M0 0h5.83L50 26.5V30h-5.83L0 3.5ZM0 26.5 44.17 0H50v3.5L5.83 30H0Z" fill="#fff"/>' +
+      '<path d="M0 0 25 15v2.33L0 2.33ZM0 30 25 15v2.33L3.88 30ZM50 0 25 15v-2.33L46.12 0ZM50 30 25 15v-2.33L50 27.67Z" fill="#c8102e"/>' +
+      '<path d="M20 0h10v10h20v10H30v10H20V20H0V10h20Z" fill="#fff"/>' +
+      '<path d="M22 0h6v12h22v6H28v12h-6V18H0v-6h22Z" fill="#c8102e"/>' +
+      '</g>'
+  },
+  canadaFlag: {
+    label: 'Canadian flag',
+    keywords: 'Canada maple leaf flag national flag',
+    paths: '<path d="M1 6.5h22v11H1Z" fill="#d80621" stroke="none"/>' +
+      '<path d="M6.5 6.5h11v11h-11Z" fill="#fff" stroke="none"/>' +
+      `<path d="${mapleLeafOutline}" transform="translate(7.08 7.08) scale(.41)" fill="#d80621" stroke="none"/>`
+  },
+  mapleLeaf: {
+    label: 'Maple leaf',
+    keywords: 'Canada Canadian autumn fall foliage eleven point',
+    paths: `<path d="${mapleLeafOutline}" fill="currentColor" stroke="none"/>`
   }
 };
 
@@ -248,7 +286,7 @@ export function patchTagIconPrecache(source, bundlePath, stylesPath) {
   // Both assets are patched in the Worker and keep their original URLs.
   for (const path of [bundlePath, stylesPath]) {
     const entry = `{url:${JSON.stringify(path.slice(1))},revision:"`;
-    source = source.replace(entry, `${entry}tag-icons-v3-`);
+    source = source.replace(entry, `${entry}tag-icons-v4-`);
   }
   return source;
 }
