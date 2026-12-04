@@ -8,11 +8,12 @@
     const areas = ['-128,47,-121,52', '-134,50,-125,56'];
     const scheduleInterval = 30 * 60000;
     const serviceNotices = 'https://www.bcferries.com/current-conditions/service-notices';
+    const hulloNotices = 'https://hullo.com/current-conditions/';
     const output = document.getElementById('bc-ferries-layer-status');
     const show = document.getElementById('bc-ferries-fit');
     const terminalLayer = L.layerGroup(), vesselLayer = L.layerGroup();
     const terminals = new Map(), ships = new Map(), portMarkers = new Map(), shipMarkers = new Map();
-    const portCredit = 'Timetables: <a href="https://www.bcferries.com/routes-fares/schedules" target="_blank" rel="noopener">BC Ferries</a>';
+    const portCredit = 'Timetables: <a href="https://www.bcferries.com/routes-fares/schedules" target="_blank" rel="noopener">BC Ferries</a>, <a href="https://hullo.com/schedule/" target="_blank" rel="noopener">Hullo</a>';
     const aisCredit = 'Ferry AIS: <a href="https://openwaters.io/ais/" target="_blank" rel="noopener">Open Waters</a>';
     const popup = L.popup({ className: 'bc-ferries-popup', maxWidth: 340, closeOnClick: false, autoPanPadding: [18, 26] });
     const terminalIcon = L.divIcon({ className: 'bc-ferry-terminal', iconSize: [27, 27], iconAnchor: [13, 13],
@@ -31,7 +32,15 @@
       local: vesselIcon([32, 23], 'M2 20l5-3h20l2-7h8l2 7h3l4 3-5 5H8Z',
         'M2 20h44l-5 5H8Z', 'M31 13h4m-5 3h6')
     };
+    const hulloIcon = vesselIcon([43, 27],
+      'M2 21l4-4h5v-5h7l2-3h12l3-4h7l-1 4-2 2 5 4 3 5-5 5H7Z',
+      'M2 21l4-3h9v-3h23l6 3 3 2-5 5H7Z',
+      'M20 11.5h11m4-4h5M16 17.5h6m2 0h4m2 0h10',
+      '<path fill="#b32932" d="M6 23h38l-2 2H7Z"/><path stroke="#0b5149" stroke-width="1.1" d="M36 5V2h3"/><path stroke="#d7efe9" stroke-width=".8" d="M8 21h20"/>',
+      'bc-ferry-vessel--hullo');
     const visitingFerries = new Map([
+      ['Spuhéls', { operator: 'Hullo Ferries', icon: hulloIcon }],
+      ['Sthuqi’', { operator: 'Hullo Ferries', icon: hulloIcon }],
       ['MV Coho', {
         operator: 'Black Ball Ferry Line',
         icon: vesselIcon([47, 30], 'M2 19h5l1-5h6v-3h18l2-3h6l3 6v4l3 1-6 8H9l-5-3Z',
@@ -56,8 +65,8 @@
     }
     const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Etc/GMT+7', hour: '2-digit', minute: '2-digit' });
     const stamp = new Intl.DateTimeFormat('en-GB', { timeZone: 'Etc/GMT+7', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    let enabled = false, generation = 0, controller, aisTimer, timetableTimer, schedule, seasonal, fetchedAt;
-    let scheduleTask, aisTask, scheduleError = false, aisError = false, scheduleNext = 0, aisNext = 0;
+    let enabled = false, generation = 0, controller, aisTimer, timetableTimer, schedule, seasonal, hullo, fetchedAt;
+    let scheduleTask, aisTask, scheduleError = false, hulloError = false, aisError = false, scheduleNext = 0, aisNext = 0;
     let from = '', to = '', popupAnchor = '', day = core.today();
     const make = (tag, text, className) => {
       const node = document.createElement(tag);
@@ -85,12 +94,14 @@
       });
     }
     function report() {
-      const ports = terminals.size ? `${terminals.size} terminals` : scheduleError ? 'Terminals unavailable' : 'Loading terminals…';
+      const ports = terminals.size > core.hulloTerminals.size ? `${terminals.size} terminals`
+        : `2 Hullo terminals · ${scheduleError ? 'BC Ferries terminals unavailable' : 'Loading BC Ferries terminals…'}`;
       const fleet = aisError ? (ships.size ? `${ships.size} recent AIS positions · partial coverage` : 'AIS positions unavailable') :
         aisTask && !ships.size ? 'Loading AIS positions…' : `${ships.size} ferries reporting on AIS`;
       output.textContent = `${ports} · ${fleet}`;
     }
     function syncPorts(ports) {
+      ports = new Map([...ports, ...core.hulloTerminals]);
       for (const terminal of ports.values()) {
         const existing = portMarkers.get(terminal.id);
         if (existing) { existing.setLatLng(terminal.point); continue; }
@@ -132,6 +143,17 @@
       scheduleTask = (async () => {
         const supplemental = load('/data/bc-ferries-seasonal.json', 8000).then(response => response.json())
           .then(data => { if (version === generation && data.routes) seasonal = data.routes; }).catch(() => {});
+        const hulloTask = load('/data/hullo-schedule.json', 8000).then(response => response.json())
+          .then(data => {
+            if (!data?.start || !data?.end || !data?.ports) throw new Error('Incomplete Hullo schedule');
+            if (version !== generation) return;
+            hullo = data;
+            hulloError = false;
+          })
+          .catch(() => { if (version === generation) hulloError = true; })
+          .finally(() => {
+            if (version === generation && core.hulloTerminals.has(from) && map.hasLayer(popup)) renderSchedule();
+          });
         try {
           const response = await load(provider + '/timetable', 14000);
           const data = core.read(await core.unzip(await response.arrayBuffer()));
@@ -145,14 +167,14 @@
           if (version !== generation) return;
           scheduleError = true;
           scheduleNext = Date.now() + 60000;
-          if (!terminals.size) {
+          if (terminals.size === core.hulloTerminals.size) {
             try {
               const ports = await fallbackPorts();
               if (version === generation) syncPorts(ports);
             } catch {}
           }
         } finally {
-          await supplemental;
+          await Promise.all([supplemental, hulloTask]);
           if (version === generation) {
             scheduleTask = null;
             report();
@@ -175,8 +197,10 @@
     function renderSchedule(open = false, focusHeading = false) {
       if (!from || !terminals.has(from)) return;
       const origin = from, destination = to, date = day;
+      const isHullo = core.hulloTerminals.has(origin);
+      const published = isHullo ? hullo : schedule;
       const fallback = core.supplemental(origin).filter(id => terminals.has(id));
-      const known = schedule ? core.destinations(schedule, origin) : new Set();
+      const known = isHullo ? new Set([core.hulloDestination(origin)]) : schedule ? core.destinations(schedule, origin) : new Set();
       const related = [...new Set([...known, ...fallback])].map(id => terminals.get(id)).filter(Boolean)
         .sort((a, b) => a.name.localeCompare(b.name));
       const title = destination ? terminals.get(destination).name : terminals.get(origin).name;
@@ -187,9 +211,10 @@
       const controls = make('div', '', 'bc-ferry-controls');
       const calendar = make('input');
       calendar.type = 'date'; calendar.value = date; calendar.setAttribute('aria-label', 'Sailing date');
-      if (schedule?.start <= date && schedule?.end >= date) {
-        calendar.min = schedule.start;
-        calendar.max = schedule.end;
+      const covered = published && date >= published.start && date <= published.end;
+      if (covered) {
+        calendar.min = published.start;
+        calendar.max = published.end;
       }
       const changeDay = value => { if (value) { day = value; renderSchedule(); } };
       calendar.addEventListener('change', () => changeDay(calendar.value));
@@ -220,14 +245,14 @@
       L.DomEvent.disableScrollPropagation(body);
       wrapper.append(body);
       const footer = make('div', '', 'bc-ferry-footer');
-      const officialLink = destination && fallback.includes(destination) ? core.officialURL(origin, destination) : core.timetableURL;
-      footer.append(link('BC Ferries schedules', officialLink), link('Service notices', serviceNotices));
-      const freshness = Number.isFinite(fetchedAt) ? ` · timetable fetched ${stamp.format(fetchedAt)}` : '';
+      if (isHullo) footer.append(link('Hullo schedules', core.hulloURL), link('Current conditions', hulloNotices));
+      else {
+        const officialLink = destination && fallback.includes(destination) ? core.officialURL(origin, destination) : core.timetableURL;
+        footer.append(link('BC Ferries schedules', officialLink), link('Service notices', serviceNotices));
+      }
+      const freshness = !isHullo && Number.isFinite(fetchedAt) ? ` · timetable fetched ${stamp.format(fetchedAt)}` : '';
       wrapper.append(footer, make('p', `Scheduled times in Pacific Time${freshness}`, 'bc-ferry-meta'));
-      const covered = schedule && date >= schedule.start && date <= schedule.end;
-      const base = covered ? core.departures(schedule, origin, destination, date) : [];
-      const extras = fallback.filter(id => (!destination || destination === id) && (!known.has(id) || !covered));
-      function display(rows, gaps) {
+      function display(rows, gaps, emptyMessage) {
         const board = make('table');
         const titles = board.createTHead().insertRow();
         for (const label of ['Depart', 'Arrive', destination ? 'Sailing' : 'Destination']) {
@@ -236,14 +261,16 @@
         const listing = board.createTBody();
         for (const item of rows) {
           const row = listing.insertRow();
-          row.insertCell().textContent = core.timeLabel(item.departure);
-          row.insertCell().textContent = item.arrival === null ? '—' : core.timeLabel(item.arrival);
+          const depart = row.insertCell(), arrive = row.insertCell();
+          depart.textContent = core.timeLabel(item.departure);
+          arrive.textContent = item.arrival === null ? '—' : core.timeLabel(item.arrival);
+          if (item.status === 'not_sailing') depart.className = arrive.className = 'bc-ferry-cancelled';
           const details = row.insertCell();
           const via = item.stops.map(id => terminals.get(id)?.name).filter(Boolean).join(', ');
           details.append(link(destination ? item.route.name || 'BC Ferries' : terminals.get(item.to).name, item.route.url));
-          if (via || item.detail || item.request || item.note) {
-            details.append(make('small', [via && `Via ${via}`, item.detail, item.request && 'On request', item.note].filter(Boolean).join(' · ')));
-          }
+          const status = item.status === 'not_sailing' ? 'Cancelled' : item.status === 'warning' ? 'Advisory' : '';
+          const note = [via && `Via ${via}`, item.detail, item.request && 'On request', status, item.note].filter(Boolean).join(' · ');
+          if (note) details.append(make('small', note));
         }
         body.replaceChildren();
         if (rows.length) body.append(board);
@@ -256,22 +283,29 @@
           }
           body.append(list);
         }
-        if (!rows.length && !gaps.length) {
-          const message = destination && !known.has(destination) && !fallback.includes(destination) && schedule
-            ? 'No direct sailing between these terminals in the published timetable.'
-            : !schedule && scheduleError && !extras.length ? 'The timetable is temporarily unavailable.'
-              : !covered && !extras.length ? 'This date is outside the published timetable.'
-                : 'No sailings are scheduled for this date.';
-          body.append(make('p', message));
+        if (!rows.length && !gaps.length) body.append(make('p', emptyMessage || 'No sailings are scheduled for this date.'));
+      }
+      if (isHullo) {
+        const direct = !destination || known.has(destination);
+        const message = !direct ? 'Hullo sails between its Nanaimo and Vancouver terminals.'
+          : !hullo ? (hulloError ? 'The Hullo schedule is temporarily unavailable.' : 'Loading Hullo sailings…')
+            : !covered ? 'This date is outside Hullo’s published schedule.' : '';
+        display(direct && covered ? core.hulloDepartures(hullo, origin, date) : [], [], message);
+      } else {
+        const base = covered ? core.departures(schedule, origin, destination, date) : [];
+        const extras = fallback.filter(id => (!destination || destination === id) && (!known.has(id) || !covered));
+        const gaps = [], other = [];
+        for (const id of extras) {
+          const rows = core.officialRows(seasonal?.[core.officialRoute(origin, id)], date, id, core.officialURL(origin, id));
+          if (rows === null) gaps.push(id);
+          else other.push(...rows);
         }
+        const message = destination && !known.has(destination) && !fallback.includes(destination) && schedule
+          ? 'No direct sailing between these terminals in the published timetable.'
+          : !schedule && scheduleError && !extras.length ? 'The timetable is temporarily unavailable.'
+            : !covered && !extras.length ? 'This date is outside the published timetable.' : '';
+        display([...base, ...other].sort((a, b) => a.departure - b.departure), gaps, message);
       }
-      const gaps = [], other = [];
-      for (const id of extras) {
-        const rows = core.officialRows(seasonal?.[core.officialRoute(origin, id)], date, id, core.officialURL(origin, id));
-        if (rows === null) gaps.push(id);
-        else other.push(...rows);
-      }
-      display([...base, ...other].sort((a, b) => a.departure - b.departure), gaps);
       const point = terminals.get(popupAnchor)?.point || terminals.get(origin).point;
       if (!popup.getLatLng()?.equals(point)) popup.setLatLng(point);
       popup.setContent(wrapper);
@@ -364,6 +398,7 @@
           controller = new AbortController();
           terminalLayer.addTo(map);
           vesselLayer.addTo(map);
+          if (!terminals.size) syncPorts(new Map());
           map.attributionControl?.addAttribution(portCredit).addAttribution(aisCredit);
           scheduleNext = 0; aisNext = 0;
           refreshSchedules(); refreshAIS(); report();

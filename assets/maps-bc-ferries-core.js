@@ -6,6 +6,21 @@
   'use strict';
   const DAY = 86400000;
   const timetableURL = 'https://www.bcferries.com/routes-fares/schedules';
+  const hulloURL = 'https://hullo.com/schedule/';
+  const hulloTerminals = new Map([
+    ['hullo-nanaimo', { id: 'hullo-nanaimo', name: 'Nanaimo (Hullo)', point: [49.16162, -123.92365] }],
+    ['hullo-vancouver', { id: 'hullo-vancouver', name: 'Vancouver (Hullo)', point: [49.29014, -123.11659] }]
+  ]);
+  function hulloDestination(from) {
+    if (!hulloTerminals.has(from)) return;
+    return from === 'hullo-nanaimo' ? 'hullo-vancouver' : 'hullo-nanaimo';
+  }
+  function hulloDepartures(schedule, from, day) {
+    return (schedule?.ports[from]?.[day] ?? []).map(([departure, arrival, status, note]) => ({
+      departure, arrival, status, note, to: hulloDestination(from), stops: [],
+      route: { name: 'Hullo Ferries', url: hulloURL }
+    }));
+  }
   const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
   const files = ['stops', 'routes', 'trips', 'stop_times', 'calendar', 'calendar_dates', 'feed_info'];
   const decoder = new TextDecoder();
@@ -44,7 +59,8 @@
     ['Spirit of British Columbia', '316001268', 'SPIRIT OF BC'],
     ['Spirit of Vancouver Island', '316001269', 'SPIRIT OF VI', 'SPIRIT OF VANCOUVER'],
     ['Ava Sarah'], ['Bowen Arrow', '316053465'], ['Lucille Julia'], ['Midcoaster'],
-    ['MV Coho', '366929710'], ['Victoria Clipper V', '311001249']
+    ['MV Coho', '366929710'], ['Victoria Clipper V', '311001249'],
+    ['Spuhéls', '316052439'], ['Sthuqi’', '316052438']
   ];
   const vesselKey = value => String(value ?? '').normalize('NFKD').toUpperCase().replace(/^M\/?V\s+/, '').replace(/[^A-Z0-9]/g, '');
   const fleetNames = new Map();
@@ -301,5 +317,5 @@
       .map(([, departure, arrival, detail, note]) => ({ departure, arrival, detail, note, to, stops: [], route: { name: '', url } }));
   }
   const officialPairs = Object.keys(officialCodes).flatMap(from => supplemental(from).map(to => officialRoute(from, to)));
-  return { unzip, read, today, addDays, timeLabel, portName, departures, destinations, ferryName, timetableURL, supplemental, officialRoute, officialURL, officialTable, officialRows, readOfficialTimes, officialPairs, noteApplies };
+  return { unzip, read, today, addDays, timeLabel, portName, departures, destinations, ferryName, timetableURL, supplemental, officialRoute, officialURL, officialTable, officialRows, readOfficialTimes, officialPairs, noteApplies, hulloURL, hulloTerminals, hulloDestination, hulloDepartures };
 });

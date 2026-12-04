@@ -25,6 +25,11 @@
 .bc-ferry-windows { fill: none; stroke: var(--bc-ferry-window, #0079a5); stroke-width: 1.7; stroke-linecap: round; }
 .bc-ferry-vessel--coho { --bc-ferry-outline: #25282b; --bc-ferry-hull: #25282b; --bc-ferry-window: #48505a; }
 .bc-ferry-vessel--clipper { --bc-ferry-hull: #145b9d; --bc-ferry-window: #13395d; }
+.bc-ferry-vessel--hullo {
+  --bc-ferry-outline: #0b5149;
+  --bc-ferry-hull: #008574;
+  --bc-ferry-window: #142938;
+}
 .bc-ferry-terminal.bc-ferry-selected, .bc-ferry-terminal:focus-visible, .bc-ferry-vessel:focus-visible {
   outline: 3px solid #0079a5;
   outline-offset: 2px;
@@ -78,3 +83,4 @@
 .bc-ferry-departures :is(th, td):nth-child(-n+2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .bc-ferry-departures th { position: sticky; top: 0; background: var(--map-surface); }
 .bc-ferry-departures small { display: block; }
+.bc-ferry-departures .bc-ferry-cancelled { text-decoration: line-through; }

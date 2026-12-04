@@ -41,5 +41,31 @@ test('ferry AIS matches the registered vessels by MMSI and ignores namesakes', (
   assert.equal(core.ferryName({ id: '311001249', name: 'VICTORIA CLIPPER V' }), 'Victoria Clipper V');
   assert.equal(core.ferryName({ id: '316099001', name: 'COHO' }), '');
   assert.equal(core.ferryName({ id: '316099002', name: 'VICTORIA CLIPPER V' }), '');
+  assert.equal(core.ferryName({ id: '316052439', name: 'SPUHELS' }), 'Spuhéls');
+  assert.equal(core.ferryName({ id: '316052438', name: 'STHUQI' }), 'Sthuqi’');
+  assert.equal(core.ferryName({ id: '316099003', name: 'SPUHELS' }), '');
   assert.equal(core.today(Date.parse('2026-12-02T06:59Z')), '2026-12-01');
+});
+
+test('Hullo calendar supplies directional rows with cancellations and next-day arrivals', async () => {
+  const { readCalendar } = await import('../scripts/update_hullo_schedule.mjs');
+  const sailings = [
+    { port: 'Vancouver', date: '2026-12-04', time_departure: '23:00', time_return: '00:20', status: 'sailing' },
+    { port: 'Nanaimo', date: '2026-12-04', time_departure: '07:00', time_return: '08:20', status: 'not_sailing', info: 'Adverse weather' },
+    { port: 'Vancouver', date: '2026-12-04', time_departure: '09:00', time_return: '10:20', status: 'warning', info: 'Weather advisory' }
+  ];
+  const embed = rows => `<script>\nwindow.schedules = ${JSON.stringify(rows)};\n</script>`;
+  const schedule = readCalendar(embed(sailings));
+  const fromVancouver = core.hulloDepartures(schedule, 'hullo-vancouver', '2026-12-04');
+  assert.deepEqual(fromVancouver.map(row => core.timeLabel(row.departure)), ['09:00', '23:00']);
+  assert.equal(core.timeLabel(fromVancouver[1].arrival), '00:20 (+1d)');
+  assert.equal(fromVancouver[0].status, 'warning');
+  assert.equal(fromVancouver[1].to, 'hullo-nanaimo');
+  const [fromNanaimo] = core.hulloDepartures(schedule, 'hullo-nanaimo', '2026-12-04');
+  assert.equal(fromNanaimo.to, 'hullo-vancouver');
+  assert.equal(fromNanaimo.status, 'not_sailing');
+  assert.equal(fromNanaimo.note, 'Adverse weather');
+  assert.equal(fromNanaimo.route.url, core.hulloURL);
+  assert.deepEqual(core.hulloDepartures(schedule, 'hullo-nanaimo', '2026-12-05'), []);
+  assert.throws(() => readCalendar(embed(sailings.slice(0, 1))), /missing a direction/);
 });
