@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-04T08:24:11.315648+00:00",
+      "checkedAt": "2026-12-04T17:26:49.521801+00:00",
       "listings": [
         {
           "home": "Bayern München",
@@ -155,7 +155,7 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-04T08:24:11.315648+00:00",
+      "checkedAt": "2026-12-04T17:26:49.521801+00:00",
       "listings": [
         {
           "home": "Bayern München",
@@ -274,7 +274,7 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-04T08:24:11.315648+00:00",
+      "checkedAt": "2026-12-04T17:26:49.521801+00:00",
       "listings": [
         {
           "home": "Bayern München",
@@ -404,7 +404,7 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-04T08:24:11.315648+00:00",
+      "checkedAt": "2026-12-04T17:26:49.521801+00:00",
       "listings": [
         {
           "home": "Bayern München",
@@ -527,7 +527,7 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-04T08:24:11.315648+00:00",
+      "checkedAt": "2026-12-04T17:26:49.521801+00:00",
       "listings": [
         {
           "home": "Bayern München",
@@ -574,6 +574,7 @@
           "away": "Manchester City",
           "start": "2026-12-05T20:00:00+00:00",
           "channels": [
+            "RTL+",
             "Sky Sport Premier League",
             "WOW"
           ]
