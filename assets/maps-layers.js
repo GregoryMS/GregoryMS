@@ -11,7 +11,8 @@
     let state = core.normalizeLayers(initial || (saved?.ev === true && saved.teslaDefault !== true ? {...saved, tesla: true} : saved));
     let pageDark = document.documentElement.classList.contains('dark-mode');
     let lightBase = state.base === 'dark' ? 'street' : state.base;
-    const keepsOwnStyle = base => ['satellite', 'cycle', 'transit', 'trainsfyi', '3d'].includes(base);
+    const keepsOwnStyle = base => ['satellite', 'cycle', 'transit', 'trainsfyi', 'waze', '3d'].includes(base);
+    const embeddedNames = { plugshare: 'PlugShare', shademap: 'ShadeMap', trainsfyi: 'Trains.fyi', adsbexchange: 'ADS-B Exchange', waze: 'Waze' };
     if (pageDark && !keepsOwnStyle(state.base)) state.base = 'dark';
     const drivebc = window.GregleDriveBC({ map, notify });
     const cameras = window.GregleDriveBCCameras({ map, config, notify });
@@ -104,14 +105,14 @@
       basePanel.hidden = false;
       baseToggle.setAttribute('aria-expanded', 'true');
       embedToggle.setAttribute('aria-expanded', 'true');
-      if (['cycle', 'plugshare', 'shademap', 'adsbexchange', '3d'].includes(state.base)) baseMore.setOpen(true);
+      if (['cycle', 'plugshare', 'shademap', 'adsbexchange', 'waze', '3d'].includes(state.base)) baseMore.setOpen(true);
       onOpen('map-base-panel');
       basePanel.querySelector('input[name="map-base"]:checked')?.focus({ preventScroll: true });
     }
     const render = () => {
       const embedded = core.isEmbeddedBase(state.base), overlays = panel.querySelector('.map-overlay-options');
       overlays.hidden = embedded && state.base !== '3d'; overlays.disabled = embedded;
-      $('layers-footnote').textContent = state.base === '3d' ? 'OpenFreeMap 3D uses your Gregle controls. Extra layers are paused; your selections resume in 2D.' : embedded ? `Use ${state.base === '3d' ? 'OpenFreeMap 3D' : state.base === 'trainsfyi' ? 'Trains.fyi' : state.base === 'shademap' ? 'ShadeMap' : state.base === 'adsbexchange' ? 'ADS-B Exchange' : 'PlugShare'}’s map and controls. Your other layers resume when you switch back.` : 'Only enabled layers load. Your choices are included in copied map links.';
+      $('layers-footnote').textContent = state.base === '3d' ? 'OpenFreeMap 3D uses your Gregle controls. Extra layers are paused; your selections resume in 2D.' : embedded ? `Use ${embeddedNames[state.base]}’s map and controls. Your other layers resume when you switch back.` : 'Only enabled layers load. Your choices are included in copied map links.';
       basePanel.querySelectorAll('input[name="map-base"]').forEach(input => { input.checked = input.value === state.base; });
       $('map-maritime').checked = state.maritime;
       $('map-aviation').checked = state.aviation;
@@ -164,7 +165,13 @@
       map.setMaxZoom(state.base === 'satellite' ? 23 : 19);
       embed.setBase(state.base==='3d'?'street':state.base);
       if(state.base==='3d'){map.closePopup();status('base-layer-status','OpenFreeMap 3D · Gregle controls are available. Extra layers resume in 2D.');return;}
-      if (core.isEmbeddedBase(state.base)) { map.closePopup(); status('base-layer-status', state.base==='trainsfyi'?'Trains.fyi · independent train map. Use Change map to return to Gregle.':`${state.base === '3d' ? 'OpenFreeMap 3D' : state.base === 'trainsfyi' ? 'Trains.fyi' : state.base === 'shademap' ? 'ShadeMap' : state.base === 'adsbexchange' ? 'ADS-B Exchange' : 'PlugShare'} opens at your Gregle view. Switch back to return to this area.`); return; }
+      if (core.isEmbeddedBase(state.base)) {
+        map.closePopup();
+        status('base-layer-status', state.base === 'trainsfyi'
+          ? 'Trains.fyi · independent train map. Use Change map to return to Gregle.'
+          : `${embeddedNames[state.base]} opens at your Gregle view. Switch back to return to this area.`);
+        return;
+      }
       const satellite = state.base === 'satellite', topographic = state.base === 'topographic', dark = state.base === 'dark';
       const cycle = state.base === 'cycle', transit = state.base === 'transit';
       if(transit&&window.GregleTransitBasemap){baseLayer=window.GregleTransitBasemap({map,onStatus:message=>status('base-layer-status',message)});baseLayer.addTo(map);return;}

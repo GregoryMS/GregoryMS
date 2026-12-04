@@ -15,7 +15,7 @@ function setup(){
   const window={GregleMaps:core,addEventListener:(type,fn)=>events[type]=fn};
   const document={getElementById:get,querySelector:()=>get('stage'),createElement:()=>{const frame=new Element();created.push(frame);return frame;}};
   const map={setView:(point,zoom)=>{view={lat:point[0],lng:point[1],zoom};mapEvents.moveend();},getCenter:()=>({lat:view.lat,lng:view.lng}),getZoom:()=>view.zoom,getBounds:()=>({getWest:()=>-124,getEast:()=>-123,getNorth:()=>49,getSouth:()=>48}),on:(type,fn)=>mapEvents[type]=fn};
-  vm.runInNewContext(fs.readFileSync(require.resolve('../assets/maps-embed.js'),'utf8'),{window,document,location:{origin:'https://maps.gregle.uk'},setTimeout:(fn,ms)=>{timers.set(++next,{fn,ms});return next;},clearTimeout:id=>timers.delete(id)});
+  vm.runInNewContext(fs.readFileSync(require.resolve('../assets/maps-embed.js'),'utf8'),{window,document,URL,location:{origin:'https://maps.gregle.uk'},setTimeout:(fn,ms)=>{timers.set(++next,{fn,ms});return next;},clearTimeout:id=>timers.delete(id)});
   const api=window.GregleMapEmbed({map});
   return{api,get,events,mapEvents,timers,created,move:nextView=>{if(nextView)view=nextView;mapEvents.moveend();},fireTimers:ms=>{for(const [id,timer] of [...timers])if(timer.ms<=ms){timers.delete(id);timer.fn();}}};
 }
@@ -25,6 +25,25 @@ test('Trains.fyi is an opt-in embed with a full-site link and no automatic locat
  assert.equal(h.get('embedded-full-map').href,'https://trains.fyi/');assert.equal(h.get('embedded-title').textContent,'Trains.fyi');
  const layers=core.readLayers(core.makeHash(core.defaultView,null,{base:'trainsfyi'}));assert.equal(layers.base,'trainsfyi');
  h.api.setBase('street');assert.equal(h.get('embedded-frame').children.length,0);
+});
+test('Waze opens the current map area with a supported zoom and links to the full live map', () => {
+  const h = setup();
+  h.move({ lat: 48.4284, lng: 236.6344, zoom: 19 });
+  assert.equal(h.created.length, 0);
+  h.api.setBase('waze');
+  const frame = h.created[0];
+  const embed = new URL(frame.src), full = new URL(h.get('embedded-full-map').href);
+  assert.equal(embed.origin + embed.pathname, 'https://embed.waze.com/iframe');
+  assert.equal(full.origin + full.pathname, 'https://www.waze.com/live-map');
+  assert.deepEqual(Object.fromEntries(embed.searchParams), { lat: '48.42840', lon: '-123.36560', zoom: '17' });
+  assert.equal(full.search, embed.search);
+  assert.equal(frame.title, 'Waze Live Map');
+  assert.equal(frame.allow, 'fullscreen');
+  assert.equal(core.readLayers(core.makeHash(core.defaultView, null, { base: 'waze' })).base, 'waze');
+  h.move({ lat: 48.4284, lng: -123.3656, zoom: 2 });
+  assert.equal(new URL(h.created[1].src).searchParams.get('zoom'), '3');
+  h.api.setBase('street');
+  assert.equal(h.get('embedded-frame').children.length, 0);
 });
 test('embeds load only on selection, open at the Gregle view, and leave a direct full-map fallback',()=>{
   const h=setup();assert.equal(h.created.length,0);h.api.setBase('street');assert.equal(h.created.length,0);
