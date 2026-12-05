@@ -1,3 +1,6 @@
+import textBundleClient from './generated/textbundle-source.mjs';
+import {patchTextBundle, patchTextBundlePrecache, textBundleClientPath} from './textbundle/patch.mjs';
+import {mapMarkdownDestinations} from './textbundle/markdown.mjs';
 import {extensionZip,iosShortcut,installHTML,licenses} from './generated/downloads.mjs';
 import clipperClient from './generated/client-source.mjs';
 import {patchWebClipper,patchClipperPrecache} from './clipper-patch.mjs';
@@ -1116,63 +1119,7 @@ function rewriteAttachmentLinks(note, path, from, to) {
       encodedTitleMovePath(to ?? attachment).replace(/\(/g, '%28').replace(/\)/g, '%29') +
       (raw.match(/[?#].*$/)?.[0] ?? '');
   }
-  function rewriteText(text) {
-    // Consume code spans, escapes and image tags as units so their contents
-    // cannot be mistaken for independent Markdown destinations.
-    const marker = /\\[^\r\n]|`+|<img\b(?:[^"'<>]|"[^"]*"|'[^']*')*>|\]\([ \t]*|^[ \t]{0,3}\[[^\]\n]+\]:[ \t]*/gim;
-    const edits = [];
-    for (let match; (match = marker.exec(text));) {
-      const token = match[0];
-      if (token[0] === '\\') continue;
-      if (token[0] === '`') {
-        const close = /`+/g;
-        close.lastIndex = marker.lastIndex;
-        for (let run; (run = close.exec(text));) {
-          if (run[0].length !== token.length) continue;
-          marker.lastIndex = close.lastIndex;
-          break;
-        }
-        continue;
-      }
-      if (token[0] === '<') {
-        const tag = token.replace(/([\w:.-]+)(\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g,
-          (attr, name, equals, double, single, bare) => {
-            if (name.toLowerCase() !== 'src') return attr;
-            const quote = double !== undefined ? '"' : single !== undefined ? "'" : '';
-            return name + equals + quote + relocate(double ?? single ?? bare) + quote;
-          });
-        if (tag !== token) edits.push([match.index, marker.lastIndex, tag]);
-        continue;
-      }
-      const start = marker.lastIndex;
-      const dest = Ln.helpers.parseLinkDestination(text, start, text.length);
-      if (!dest.ok) continue;
-      const bracket = text[start] === '<' ? 1 : 0;
-      const raw = text.slice(start + bracket, dest.pos - bracket);
-      const replacement = relocate(raw);
-      if (raw !== replacement) edits.push([start + bracket, dest.pos - bracket, replacement]);
-      marker.lastIndex = dest.pos;
-    }
-    let end = 0;
-    return edits.map(([start, stop, value]) => {
-      const chunk = text.slice(end, start) + value;
-      end = stop;
-      return chunk;
-    }).join('') + text.slice(end);
-  }
-  const lines = note.body.match(/[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+$/g) ?? [];
-  const tokens = Ln.parse(note.body, {});
-  let result = '', line = 0;
-  for (const token of tokens) {
-    if (!token.map || !['inline', 'fence', 'code_block'].includes(token.type)) continue;
-    const [start, end] = token.map;
-    if (start < line) continue;
-    result += rewriteText(lines.slice(line, start).join(''));
-    const part = lines.slice(start, end).join('');
-    result += token.type === 'inline' ? rewriteText(part) : part;
-    line = end;
-  }
-  return result + rewriteText(lines.slice(line).join(''));
+  return mapMarkdownDestinations(note.body, Ln, relocate);
 }
 
 function davMetadataRequest() {
@@ -1830,7 +1777,7 @@ function patchBidirectionalSync(source) {
   const helpers = [
     conflictSuffixes, boundedConflictPath, newConflictPath, prepareQueuedConflict,
     markdownChanges, mergeMarkdown, isAttachmentPath, isSyncedNotePath, noteAttachmentPath, attachmentReferences,
-    rewriteAttachmentLinks, davMetadataRequest, NextcloudSyncLock, nextcloudSyncLocks, readDavProperties, readSyncListing,
+    mapMarkdownDestinations, rewriteAttachmentLinks, davMetadataRequest, NextcloudSyncLock, nextcloudSyncLocks, readDavProperties, readSyncListing,
     syncResponseETag, getSyncNoteMetadata, getSyncNote, sameNoteRevision, updateSyncNote,
     saveSyncedNote, keepNoteConflict, pushSyncNote, pullSyncNotes, newAttachmentPath,
     cacheSyncAttachment, pushSyncAttachment, refreshSyncAttachments, readNoteAttachment, GP, syncNotesOnce
@@ -2326,6 +2273,10 @@ async function notesAsset(req, env, path) {
   if(path==='/clipper/install')return new Response(req.method==='HEAD'?null:installHTML,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
   if(path==='/clipper/licenses.txt')return new Response(req.method==='HEAD'?null:licenses,{headers:{'Content-Type':'text/plain; charset=utf-8'}});
 
+  if (path === textBundleClientPath) return new Response(req.method === 'HEAD' ? null : textBundleClient, {headers: {
+    'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache'
+  }});
+
   if(path==='/clipper/client.js')return new Response(req.method==='HEAD'?null:clipperClient,{headers:{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-cache'}});
 
   if ((req.method !== 'GET' && req.method !== 'HEAD') ||
@@ -2345,7 +2296,7 @@ async function notesAsset(req, env, path) {
         .replace('["lineHeight","Line height",1.2,', '["lineHeight","Line height",' + minimumLineHeight + ',')
         .replace(previewSource, previewSource + normalisePreview)
         .replace(sidebarSettingsAvatar, '')))))));
-      updated = patchAppIconBundle(patchWebClipper(patchNotesTagIcons(updated)));
+      updated = patchTextBundle(patchAppIconBundle(patchWebClipper(patchNotesTagIcons(updated))));
       break;
     case richEditorPath:
       updated = patchNotesEditMenuRich(patchTaskCompletionRich(patchDateTool(patchRichStarterHeading(updateFormattingEditor(source)))));
@@ -2362,6 +2313,7 @@ async function notesAsset(req, env, path) {
       updated = patchAppIconPrecache(
         patchClipperPrecache(patchTagIconPrecache(updateOfflineFormatting(source), notesBundlePath, notesStylesPath)), notesBundlePath, notesStylesPath
       );
+      updated = patchTextBundlePrecache(updated, notesBundlePath);
   }
   const headers = new Headers(asset.headers);
   headers.delete('Content-Length');
