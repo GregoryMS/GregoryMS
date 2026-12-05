@@ -7,17 +7,18 @@ import urllib.error
 import urllib.request
 
 IDS = [25544, 48274, 20580, 25994, 27424]
-MAX_FALLBACK_AGE_SECONDS = 48 * 3600
+MAX_SNAPSHOT_AGE_SECONDS = 48 * 3600
+MAX_ORBIT_AGE_SECONDS = 7 * 86400  # Match the satellite tracker.
 TRANSIENT_HTTP_ERRORS = {500, 502, 503, 504}
 FIELDS = ["MEAN_MOTION", "ECCENTRICITY", "INCLINATION", "RA_OF_ASC_NODE",
           "ARG_OF_PERICENTER", "MEAN_ANOMALY", "BSTAR", "MEAN_MOTION_DOT", "MEAN_MOTION_DDOT"]
 
-def validate(row, catalog_id, now, max_age_seconds=7 * 86400):
+def validate(row, catalog_id, now):
     import math
     if row.get("NORAD_CAT_ID") != catalog_id:
         raise ValueError("Wrong satellite in response")
     epoch = dt.datetime.fromisoformat(row["EPOCH"]).replace(tzinfo=dt.timezone.utc)
-    if not -86400 <= (now - epoch).total_seconds() <= max_age_seconds:
+    if not -86400 <= (now - epoch).total_seconds() <= MAX_ORBIT_AGE_SECONDS:
         raise ValueError("Orbit data is stale or future-dated")
     if any(type(row.get(key)) not in (int, float) or not math.isfinite(row[key]) for key in FIELDS):
         raise ValueError("Malformed orbit")
@@ -47,13 +48,13 @@ def fetch_orbits(now):
     return rows
 
 def usable_snapshot(target, now):
-    """Allow a short outage only when every cached orbit is complete and recent."""
+    """Require a recent download and validate each orbit as the tracker does."""
     try:
         snapshot = json.loads(target.read_text())
         if not isinstance(snapshot, dict):
             return False
         retrieved = dt.datetime.fromisoformat(snapshot["retrieved_at"])
-        if retrieved.tzinfo is None or not 0 <= (now - retrieved).total_seconds() <= MAX_FALLBACK_AGE_SECONDS:
+        if retrieved.tzinfo is None or not 0 <= (now - retrieved).total_seconds() <= MAX_SNAPSHOT_AGE_SECONDS:
             return False
         rows = snapshot["satellites"]
         if not isinstance(rows, list) or len(rows) != len(IDS):
@@ -61,7 +62,7 @@ def usable_snapshot(target, now):
         for row, catalog_id in zip(rows, IDS):
             if not isinstance(row, dict):
                 return False
-            validate(row, catalog_id, now, MAX_FALLBACK_AGE_SECONDS)
+            validate(row, catalog_id, now)
         return True
     except (OSError, ValueError, KeyError, TypeError):
         return False
@@ -79,8 +80,8 @@ def main():
         if not usable_snapshot(target, now):
             raise
         reason = f"HTTP {error.code}" if isinstance(error, urllib.error.HTTPError) else "a network error"
-        print(f"::warning::CelesTrak refresh stopped after {reason}. Keeping the complete, validated snapshot "
-              "(retrieval and orbit ages within 48 hours) without changing its timestamps. "
+        print(f"::warning::CelesTrak refresh stopped after {reason}. Keeping the validated snapshot "
+              "downloaded within the last 48 hours without changing its timestamps. "
               "The next scheduled refresh will try again.")
         return
     old = json.loads(target.read_text()) if target.exists() else {}
