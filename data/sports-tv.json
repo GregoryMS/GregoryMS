@@ -3,17 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-04T17:26:49.521801+00:00",
+      "checkedAt": "2026-12-05T00:12:40.327480+00:00",
       "listings": [
-        {
-          "home": "Bayern München",
-          "away": "Paderborn",
-          "start": "2026-12-04T19:30:00+00:00",
-          "channels": [
-            "BBC Sport online",
-            "BBC iPlayer"
-          ]
-        },
         {
           "home": "Chelsea",
           "away": "Liverpool",
@@ -150,22 +141,33 @@
             "HBO Max (UK)",
             "TNT Sports 3"
           ]
+        },
+        {
+          "home": "Bayern München (W)",
+          "away": "Nürnberg (W)",
+          "start": "2026-12-11T17:30:00+00:00",
+          "channels": [
+            "DAZN UK"
+          ]
+        },
+        {
+          "home": "Everton (W)",
+          "away": "Arsenal (W)",
+          "start": "2026-12-11T19:00:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Mix",
+            "Sky Sports Premier League",
+            "Sky Sports UHD 1",
+            "Sky Sports+ app"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-04T17:26:49.521801+00:00",
+      "checkedAt": "2026-12-05T00:12:40.327480+00:00",
       "listings": [
-        {
-          "home": "Bayern München",
-          "away": "Paderborn",
-          "start": "2026-12-04T19:30:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "OneSoccer"
-          ]
-        },
         {
           "home": "Chelsea",
           "away": "Liverpool",
@@ -269,23 +271,30 @@
           "channels": [
             "DAZN Canada"
           ]
+        },
+        {
+          "home": "Bayern München (W)",
+          "away": "Nürnberg (W)",
+          "start": "2026-12-11T17:30:00+00:00",
+          "channels": [
+            "DAZN Canada"
+          ]
+        },
+        {
+          "home": "Everton (W)",
+          "away": "Arsenal (W)",
+          "start": "2026-12-11T19:00:00+00:00",
+          "channels": [
+            "Sportsnet NOW",
+            "Sportsnet One"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-04T17:26:49.521801+00:00",
+      "checkedAt": "2026-12-05T00:12:40.327480+00:00",
       "listings": [
-        {
-          "home": "Bayern München",
-          "away": "Paderborn",
-          "start": "2026-12-04T19:30:00+00:00",
-          "channels": [
-            "TV 2 Play (NO)",
-            "V sport + NO",
-            "Viaplay NO"
-          ]
-        },
         {
           "home": "Chelsea",
           "away": "Liverpool",
@@ -399,22 +408,29 @@
             "V sport 3 NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Bayern München (W)",
+          "away": "Nürnberg (W)",
+          "start": "2026-12-11T17:30:00+00:00",
+          "channels": [
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "Everton (W)",
+          "away": "Arsenal (W)",
+          "start": "2026-12-11T19:00:00+00:00",
+          "channels": [
+            "VG TV"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-04T17:26:49.521801+00:00",
+      "checkedAt": "2026-12-05T00:12:40.327480+00:00",
       "listings": [
-        {
-          "home": "Bayern München",
-          "away": "Paderborn",
-          "start": "2026-12-04T19:30:00+00:00",
-          "channels": [
-            "V Sport Premium",
-            "Viaplay SE"
-          ]
-        },
         {
           "home": "Chelsea",
           "away": "Liverpool",
@@ -522,26 +538,21 @@
           "channels": [
             "Disney+ Sverige"
           ]
+        },
+        {
+          "home": "Bayern München (W)",
+          "away": "Nürnberg (W)",
+          "start": "2026-12-11T17:30:00+00:00",
+          "channels": [
+            "Viaplay SE"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-04T17:26:49.521801+00:00",
+      "checkedAt": "2026-12-05T00:12:40.327480+00:00",
       "listings": [
-        {
-          "home": "Bayern München",
-          "away": "Paderborn",
-          "start": "2026-12-04T19:30:00+00:00",
-          "channels": [
-            "Sky Bundesliga",
-            "Sky Bundesliga 1",
-            "Sky Bundesliga UHD",
-            "Sky Showcase",
-            "Sky Top Event",
-            "WOW"
-          ]
-        },
         {
           "home": "Chelsea",
           "away": "Liverpool",
@@ -639,6 +650,25 @@
             "RTL+",
             "Sky Sport 2",
             "WOW"
+          ]
+        },
+        {
+          "home": "Bayern München (W)",
+          "away": "Nürnberg (W)",
+          "start": "2026-12-11T17:30:00+00:00",
+          "channels": [
+            "DAZN Deutschland",
+            "Magenta Sport",
+            "OneFootball Deutschland"
+          ]
+        },
+        {
+          "home": "Everton (W)",
+          "away": "Arsenal (W)",
+          "start": "2026-12-11T19:00:00+00:00",
+          "channels": [
+            "Sportdigital+",
+            "Sportdigital1+"
           ]
         }
       ],
