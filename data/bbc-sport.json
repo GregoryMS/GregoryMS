@@ -1,7 +1,7 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-04T23:32:28+00:00",
-  "fetchedAt": "2026-12-04T23:32:40.469516+00:00",
+  "feedUpdatedAt": "2026-12-05T04:43:49+00:00",
+  "fetchedAt": "2026-12-05T04:43:57.813836+00:00",
   "items": [
     {
       "title": "Fernandes needs to show calmness and manners with officials - Pochettino",
@@ -20,12 +20,16 @@
       "link": "https://www.bbc.co.uk/sport/football/articles/c6pw4ng7kg15o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Bristol hold off Bath to clinch impressive win",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cvp86y9zp360o?at_medium=RSS&at_campaign=rss"
+      "title": "MK Dons beat League One rivals Wycombe to reach FA Cup third round",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cjx2rx365g73o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Bradford beat seventh-tier Wimborne to book third-round spot",
-      "link": "https://www.bbc.co.uk/sport/football/videos/c5j9mrk027ywo?at_medium=RSS&at_campaign=rss"
+      "title": "Trump overcomes O'Sullivan to reach UK semi-finals",
+      "link": "https://www.bbc.co.uk/sport/snooker/articles/cwm2mymnzn7no?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Bristol hold off Bath to clinch impressive win",
+      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cvp86y9zp360o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Saudi official Alalshikh to revive interest in Derby takeover",
@@ -38,10 +42,6 @@
     {
       "title": "Norris heads Verstappen in Abu Dhabi practice",
       "link": "https://www.bbc.co.uk/sport/formula1/articles/cm3vgey1evpxo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Trump overcomes O'Sullivan to reach UK semi-finals",
-      "link": "https://www.bbc.co.uk/sport/snooker/articles/cwm2mymnzn7no?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
