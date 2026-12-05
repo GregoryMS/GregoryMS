@@ -1,15 +1,11 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-04T19:10:24+00:00",
-  "fetchedAt": "2026-12-04T19:10:32.346554+00:00",
+  "feedUpdatedAt": "2026-12-05T01:51:26+00:00",
+  "fetchedAt": "2026-12-05T01:51:34.148306+00:00",
   "items": [
     {
       "title": "Man jailed for murdering woman, 24, in attack copying Dexter TV show",
       "link": "https://www.bbc.co.uk/news/articles/c98r7mne5pxyo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "'Dexter' killer binge-watched every episode one summer - months later he murdered a woman",
-      "link": "https://www.bbc.co.uk/news/articles/cmdx1l9lze0zo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Five killed in explosion at Russian nuclear centre, officials say",
@@ -28,20 +24,24 @@
       "link": "https://www.bbc.co.uk/news/articles/cwvg2ryy4np3o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Dog-poo decoys and DIY detectives - parcel-theft victims tackle crimes police can't stop",
-      "link": "https://www.bbc.co.uk/news/articles/cm98xj189ly3o?at_medium=RSS&at_campaign=rss"
+      "title": "Pilot rescued after US fighter jet downed in Strait of Hormuz",
+      "link": "https://www.bbc.co.uk/news/articles/ck868y92xjy6o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Anthony Zurcher: Trump's total backing for Nvidia's boss comes with stark political risk",
+      "link": "https://www.bbc.co.uk/news/articles/cqm25j2dv11yo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Man, 28, denies killing politician Ann Widdecombe",
       "link": "https://www.bbc.co.uk/news/articles/cmpw4n9wyz2eo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Trump defends Jensen Huang day after Nvidia CEO's grilling in Congress",
-      "link": "https://www.bbc.co.uk/news/articles/cm4gn0k3yl1do?at_medium=RSS&at_campaign=rss"
+      "title": "Trump posthumously pardons jazz legend Billie Holiday",
+      "link": "https://www.bbc.co.uk/news/articles/cje39g12rprwo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Girl dies after Channel small boat crossing attempt",
-      "link": "https://www.bbc.co.uk/news/articles/cx4gn01ypemno?at_medium=RSS&at_campaign=rss"
+      "title": "Why is the US concerned about the TV licence fee?",
+      "link": "https://www.bbc.co.uk/news/videos/cme87w1wwly0o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
