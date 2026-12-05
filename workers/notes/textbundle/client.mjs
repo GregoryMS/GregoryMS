@@ -1,0 +1,94 @@
+import {exportTextBundles, importTextBundles, readAttachment} from './transfer.mjs';
+
+export function createTextBundleControls(React, M, {db, parser, dav, download}) {
+  const readAccount = () => localStorage.getItem('notes-account');
+  let exporting = false;
+
+  async function exportNotes(loadNotes, library, status, reportError) {
+    if (exporting) return;
+    exporting = true;
+    status('Preparing TextBundle export…');
+    try {
+      const account = readAccount();
+      const notes = await loadNotes();
+      if (!notes.length) throw new Error('There are no notes to export.');
+      const result = await exportTextBundles(notes, {
+        parser, library, loadAttachment: path => readAttachment(db, path, {account, readAccount, dav})
+      });
+      if (account !== readAccount()) throw new Error('The connected library changed. Try exporting again.');
+      download(result.blob, result.name);
+      status(library ? 'TextBundle library exported.' : 'TextPack exported.');
+    } catch (error) {
+      status('');
+      reportError(error instanceof Error ? error.message : String(error));
+    } finally {
+      exporting = false;
+    }
+  }
+
+  function TextBundleFiles({flush, selectNotes}) {
+    const [message, status] = React.useState('');
+    const [busy, setBusy] = React.useState(false);
+    const archive = React.useRef(null);
+    const folder = React.useRef(null);
+
+    async function run(operation) {
+      setBusy(true);
+      try {
+        await flush();
+        await operation();
+      } catch (error) {
+        status(error instanceof Error ? error.message : String(error));
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function importSelection(event) {
+      const files = Array.from(event.currentTarget.files ?? []);
+      event.currentTarget.value = '';
+      if (!files.length) return;
+      const account = readAccount();
+      status('Importing TextBundles…');
+      void run(async () => {
+        const notes = await importTextBundles(db, files, {parser, account, readAccount});
+        selectNotes(notes);
+        status(notes.length === 1 ? 'Imported 1 note.' : 'Imported ' + notes.length + ' notes.');
+      });
+    }
+
+    function exportLibrary() {
+      void run(() => exportNotes(async () => (await db.notes.toArray()).filter(note => !note.deleted),
+        true, status, status));
+    }
+
+    const button = (label, onClick) => M.jsx('button', {
+      type: 'button', className: 'secondary', disabled: busy, onClick, children: label
+    });
+    return M.jsxs('section', {
+      className: 'settings-section', children: [
+        M.jsx('h3', {children: 'TextBundle'}),
+        M.jsx('p', {children: 'Bring in Markdown notes with their original attachments.'}),
+        M.jsx('input', {ref: archive, hidden: true, type: 'file', multiple: true,
+          accept: '.textpack,.textbundle,.zip', onChange: importSelection}),
+        M.jsx('input', {ref: folder, hidden: true, type: 'file', webkitdirectory: '',
+          onChange: importSelection}),
+        M.jsxs('div', {className: 'button-row', children: [
+          button('Import TextPack or ZIP', () => archive.current.click()),
+          button('Import TextBundle folder', () => folder.current.click()),
+          button('Export library as TextBundles', exportLibrary)
+        ]}),
+        message && M.jsx('p', {role: 'status', children: message})
+      ]
+    });
+  }
+
+  function exportNote(id, status, reportError) {
+    return exportNotes(async () => {
+      const note = await db.notes.get(id);
+      return note ? [note] : [];
+    }, false, status, reportError);
+  }
+
+  return {TextBundleFiles, exportNote};
+}

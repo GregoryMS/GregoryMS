@@ -1,0 +1,148 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
+import MarkdownIt from 'markdown-it';
+import {BlobWriter, ZipWriter, TextReader} from '@zip.js/zip.js/lib/zip-core-custom.js';
+import {readArchive, writeArchive} from './archive.mjs';
+import {exportTextBundles, importTextBundles, readAttachment} from './transfer.mjs';
+
+const parser = new MarkdownIt({linkify: true});
+const account = 'test:Notes';
+const options = {parser, account, readAccount: () => account};
+const add = (name, value, type) => new File([value], name, {type});
+const bytes = (...items) => Uint8Array.from(items);
+const png = bytes(137, 80, 78, 71, 13, 10, 26, 10, 32, 0, 255);
+const pdf = bytes(37, 80, 68, 70, 45, 0, 255, 10);
+const video = bytes(0, 1, 2, 3, 4);
+const info = JSON.stringify({version: 2, type: 'net.daringfireball.markdown'});
+const root = 'Example.textbundle/';
+const body = [
+  '# Notes', '',
+  '![Picture](<assets/scans/Café (1).png> "Caption")',
+  '[Report][report]', '',
+  '[report]: assets/report.pdf#page=4', '',
+  '![Web image](https://example.org/image.jpg)',
+  '`![Literal](assets/report.pdf)`', '',
+  '~~~md', '[Example](assets/report.pdf)', '~~~', ''
+].join('\n');
+
+async function dbFor(t) {
+  const db = new Dexie(crypto.randomUUID());
+  db.version(1).stores({notes: 'id,path,account', attachments: 'path,account'});
+  await db.open();
+  t.after(() => db.delete());
+  return db;
+}
+
+async function makeBundle({name = 'Example.textpack', text = body, extra = false} = {}) {
+  const blob = await writeArchive(async write => {
+    await write(root + 'info.json', new Blob([info]));
+    await write(root + 'text.markdown', new Blob([text]));
+    await write(root + 'assets/scans/Café (1).png', new Blob([png]));
+    await write(root + 'assets/report.pdf', new Blob([pdf]));
+    if (extra) await write(root + 'assets/video.mov', new Blob([video]));
+  });
+  return new File([blob], name);
+}
+
+test('preserves bytes, names, nested paths, MIME and Markdown across import and export', async t => {
+  const db = await dbFor(t);
+  const [note] = await importTextBundles(db, [await makeBundle({extra: true})], options);
+  const files = await db.attachments.toArray();
+  assert.equal(note.path, 'Example.md');
+  assert.equal(note.account, account);
+  assert.equal(files.length, 3);
+  assert.ok(files.every(file => file.dirty && file.account === account));
+  assert.equal(files.find(file => file.name.endsWith('.png')).blob.type, 'image/png');
+  assert.equal(files.find(file => file.name.endsWith('.pdf')).blob.type, 'application/pdf');
+  assert.match(note.body, /\[report\]: attachments\/[a-f0-9-]+-report\.pdf#page=4/);
+  assert.match(note.body, /\`!\[Literal\]\(assets\/report.pdf\)\`/);
+  assert.match(note.body, /~~~md\n\[Example\]\(assets\/report.pdf\)\n~~~/);
+
+  const exported = await exportTextBundles([note], {parser, loadAttachment: path => db.attachments.get(path)});
+  assert.equal(exported.name, 'Example.textpack');
+  await readArchive(exported.blob, async entries => {
+    for (const [path, expected] of [
+      ['scans/Café (1).png', png], ['report.pdf', pdf], ['video.mov', video]
+    ]) {
+      const file = await entries.get(root + 'assets/' + path).blob();
+      assert.deepEqual(new Uint8Array(await file.arrayBuffer()), expected);
+    }
+    const markdown = await (await entries.get(root + 'text.markdown').blob()).text();
+    assert.equal(markdown, body.replace('Café (1).png', 'Caf%C3%A9%20%281%29.png'));
+  });
+
+  const imported = await importTextBundles(db, [new File([exported.blob], exported.name)], options);
+  assert.equal(imported[0].path, 'Example (2).md');
+  assert.equal(await db.attachments.count(), 6);
+  assert.notEqual(files[0].path, (await db.attachments.toArray())[5].path);
+});
+
+test('handles native deflate and directory selections', async t => {
+  const db = await dbFor(t);
+  const writer = new ZipWriter(new BlobWriter(), {useWebWorkers: false});
+  await writer.add('info.json', new TextReader(info), {level: 6});
+  await writer.add('text.md', new TextReader('# Compressed'), {level: 6});
+  const compressed = new File([await writer.close()], 'Compressed.textpack');
+  const [first] = await importTextBundles(db, [compressed], options);
+  assert.equal(first.body, '# Compressed');
+
+  const folder = [['info.json', info], ['text.md', '[Report](assets/report.pdf)'], ['assets/report.pdf', pdf]]
+    .map(([path, value]) => Object.defineProperty(add(path.split('/').at(-1), value), 'webkitRelativePath', {
+      value: 'Folder.textbundle/' + path
+    }));
+  const [second] = await importTextBundles(db, folder, options);
+  assert.equal(second.path, 'Folder.md');
+  assert.equal(await db.attachments.count(), 1);
+});
+
+test('exports colliding library note names with distinct folders and reimports their original paths', async t => {
+  const db = await dbFor(t);
+  const notes = [
+    {path: 'Folder A/Example.md', body: '![Photo](../attachments/one.png)'},
+    {path: 'Folder B/Example.md', body: '![Photo](../attachments/two.png)'}
+  ];
+  const library = await exportTextBundles(notes, {
+    parser, library: true, loadAttachment: async path => ({
+      name: 'same.png', blob: new Blob([path.endsWith('one.png') ? png : pdf], {type: 'image/png'})
+    })
+  });
+  const imported = await importTextBundles(db, [new File([library.blob], library.name)], options);
+  assert.deepEqual(imported.map(note => note.path), notes.map(note => note.path));
+  assert.ok(imported.every(note => /^!\[Photo\]\(\.\.\/attachments\//.test(note.body)));
+  assert.equal(await db.attachments.count(), 2);
+});
+
+test('rejects an incomplete selection atomically and reports missing attachments on export', async t => {
+  const db = await dbFor(t);
+  const bad = await makeBundle({text: '[File](assets/missing.zip)'});
+  await assert.rejects(importTextBundles(db, [await makeBundle(), bad], options), /missing.zip/);
+  assert.equal(await db.notes.count(), 0);
+  assert.equal(await db.attachments.count(), 0);
+  await assert.rejects(importTextBundles(db, [await makeBundle()], {
+    ...options, readAccount: () => 'switched'
+  }), /library changed/);
+  assert.equal(await db.notes.count(), 0);
+  await assert.rejects(exportTextBundles([{path: 'Test.md', body: '![File](attachments/missing.svg)'}], {
+    parser, loadAttachment: async () => { throw new Error('Offline'); }
+  }), /missing.svg/);
+});
+
+test('uses an on-device copy first and fetches an uncached attachment byte for byte', async t => {
+  const db = await dbFor(t);
+  const path = 'attachments/photo.png';
+  let requests = 0;
+  const dav = async key => {
+    requests++;
+    assert.equal(key, path);
+    return new Response(png, {headers: {'Content-Type': 'image/png'}});
+  };
+  const remote = await readAttachment(db, path, {...options, dav});
+  assert.deepEqual(new Uint8Array(await remote.blob.arrayBuffer()), png);
+  assert.equal(remote.blob.type, 'image/png');
+  await db.attachments.add({path, blob: new Blob([video]), dirty: true, account});
+  const local = await readAttachment(db, path, {...options, dav});
+  assert.deepEqual(new Uint8Array(await local.blob.arrayBuffer()), video);
+  assert.equal(requests, 1);
+});
