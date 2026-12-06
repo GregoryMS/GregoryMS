@@ -146,3 +146,26 @@
 .bc-ferry-departures th { position: sticky; top: 0; background: var(--map-surface); }
 .bc-ferry-departures small { display: block; }
 .bc-ferry-departures .bc-ferry-cancelled { text-decoration: line-through; }
+
+/* The shared mobile drawer supplies the gutters and scroll area. */
+@media (max-width: 700px) {
+  #map-feature-details .bc-ferry-card {
+    width: 100%;
+    min-width: 0;
+  }
+  #map-feature-details .bc-ferry-card h3 { margin-right: 0; }
+  #map-feature-details .bc-ferry-card :is(button, input, select) { min-height: 44px; }
+  #map-feature-details .bc-ferry-route-actions button { flex: 1 1 auto; }
+  #map-feature-details :is(.bc-ferry-advisories, .bc-ferry-departures) {
+    max-height: none;
+    overflow: visible;
+  }
+  #map-feature-details .bc-ferry-advisories { margin-top: 0; }
+  #map-feature-details .bc-ferry-advisories summary { padding: 10px 34px 10px 12px; }
+  #map-feature-details .bc-ferry-advisories summary::after {
+    top: calc(50% - 5px);
+    right: 15px;
+  }
+  .map-drawer:has(#map-feature-details.drawer-active-panel .bc-ferry-card) .map-drawer-bar { position: relative; }
+  .map-drawer:has(#map-feature-details.drawer-active-panel .bc-ferry-card) .map-drawer-resize { position: static; }
+}
