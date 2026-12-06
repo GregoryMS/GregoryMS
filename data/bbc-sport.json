@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-05T21:52:24+00:00",
-  "fetchedAt": "2026-12-05T21:52:27.823147+00:00",
+  "feedUpdatedAt": "2026-12-06T02:58:35+00:00",
+  "fetchedAt": "2026-12-06T02:58:48.589134+00:00",
   "items": [
+    {
+      "title": "Chaos, confusion and a game that nearly didn't happen",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cj62pdvd1zyeo?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Wiegman building England 2.0 as World Cup beckons",
       "link": "https://www.bbc.co.uk/sport/football/articles/ckge3z3j1y47o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Hamilton 'ecstatic' for Hadjar after stellar Abu Dhabi pole",
-      "link": "https://www.bbc.co.uk/sport/formula1/articles/c6vg2jdj55q4o?at_medium=RSS&at_campaign=rss"
+      "title": "The lowest-quality title race in years? Man City and Co stumble again",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c63rgz3wpz4ro?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Trump beats Chang to reach third UK final in a row",
+      "title": "Trump to face world champion Wu in UK final",
       "link": "https://www.bbc.co.uk/sport/snooker/articles/cve87wg8zgk6o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Man Utd v Coventry kicks off 95 minutes late after fan blockade",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cqn0de2xn63wo?at_medium=RSS&at_campaign=rss"
+      "title": "Frank stunned as Palace suffer late heartbreak twice in four days",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cm5y1gl3n5e4o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Stalwarts McGregor & Forrest 'massive' for Celtic - but where is Hassan?",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c6zjr1mw81rjo?at_medium=RSS&at_campaign=rss"
+      "title": "My senses are starting to come back - Woods",
+      "link": "https://www.bbc.co.uk/sport/golf/articles/cmge388p13ngo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Pochettino credits players after 'tough' day",
-      "link": "https://www.bbc.co.uk/sport/football/videos/crd61wdp85njo?at_medium=RSS&at_campaign=rss"
+      "title": "Man Utd claim first win under Pochettino against Coventry",
+      "link": "https://www.bbc.co.uk/sport/football/videos/c933g8x5jxmzo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Leicester put five past non-league Dover to reach third round",
-      "link": "https://www.bbc.co.uk/sport/football/videos/cqd01y9j92xno?at_medium=RSS&at_campaign=rss"
+      "title": "Brentford's Igor Thiago snatches late equaliser against Man City",
+      "link": "https://www.bbc.co.uk/sport/football/videos/c9kgmkj574rxo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "York put six past Carlisle to reach third round",
-      "link": "https://www.bbc.co.uk/sport/football/videos/cq3dgmj5gdxyo?at_medium=RSS&at_campaign=rss"
+      "title": "Chelsea impress in victory over 10-man Liverpool",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cwp802gmzl7qo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Former Stockport County player Stokes  hits double to send Reading through",
-      "link": "https://www.bbc.co.uk/sport/football/videos/c84gn017x573o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Exeter upset League One Stevenage to reach FA Cup third round",
-      "link": "https://www.bbc.co.uk/sport/football/videos/cwdd1g8639n1o?at_medium=RSS&at_campaign=rss"
+      "title": "Villa fight back from three goals down to earn draw against Palace",
+      "link": "https://www.bbc.co.uk/sport/football/videos/c68081zp1x78o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
