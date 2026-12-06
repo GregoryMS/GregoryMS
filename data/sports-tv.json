@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-06T03:59:58.299800+00:00",
+      "checkedAt": "2026-12-06T13:30:16.015264+00:00",
       "listings": [
         {
           "home": "Newcastle United",
@@ -116,6 +116,7 @@
             "Sky Sports Main Event",
             "Sky Sports Main Event UHD",
             "Sky Sports Premier League",
+            "Sky Sports UHD 1",
             "Sky Sports+ app"
           ]
         }
@@ -123,7 +124,7 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-06T03:59:58.299800+00:00",
+      "checkedAt": "2026-12-06T13:30:16.015264+00:00",
       "listings": [
         {
           "home": "Newcastle United",
@@ -232,7 +233,7 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-06T03:59:58.299800+00:00",
+      "checkedAt": "2026-12-06T13:30:16.015264+00:00",
       "listings": [
         {
           "home": "Newcastle United",
@@ -340,7 +341,7 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-06T03:59:58.299800+00:00",
+      "checkedAt": "2026-12-06T13:30:16.015264+00:00",
       "listings": [
         {
           "home": "Newcastle United",
@@ -452,7 +453,7 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-06T03:59:58.299800+00:00",
+      "checkedAt": "2026-12-06T13:30:16.015264+00:00",
       "listings": [
         {
           "home": "Newcastle United",
