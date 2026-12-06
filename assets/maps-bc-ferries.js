@@ -7,7 +7,6 @@
     const vesselsURL = 'https://gregle-vessels.square-rain-5ded.workers.dev/vessels';
     const areas = ['-128,47,-121,52', '-134,50,-125,56'];
     const scheduleInterval = 30 * 60000;
-    const serviceNotices = 'https://www.bcferries.com/current-conditions/service-notices';
     const hulloNotices = 'https://hullo.com/current-conditions/';
     const output = document.getElementById('bc-ferries-layer-status');
     const show = document.getElementById('bc-ferries-fit');
@@ -69,6 +68,7 @@
     const stamp = new Intl.DateTimeFormat('en-GB', { timeZone: 'Etc/GMT+7', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     let enabled = false, generation = 0, controller, aisTimer, timetableTimer, schedule, seasonal, hullo, fetchedAt;
     let scheduleTask, aisTask, scheduleError = false, hulloError = false, aisError = false, scheduleNext = 0, aisNext = 0;
+    let advisories = new Map(), advisorySnapshot, advisoryTask, advisoryNext = 0;
     let from = '', to = '', popupAnchor = '', day = core.today();
     const make = (tag, text, className) => {
       const node = document.createElement(tag);
@@ -89,8 +89,8 @@
       node.addEventListener('click', action);
       return node;
     }
-    function load(url, timeout) {
-      return fetch(url, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(timeout)]) }).then(response => {
+    function load(url, timeout, cache) {
+      return fetch(url, { cache, signal: AbortSignal.any([controller.signal, AbortSignal.timeout(timeout)]) }).then(response => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response;
       });
@@ -128,9 +128,61 @@
       for (const [id, marker] of portMarkers) {
         const element = marker.getElement();
         const selected = id === from || id === to;
+        const hasAdvisory = advisories.has(id);
         element?.classList.toggle('bc-ferry-selected', selected);
-        element?.setAttribute('aria-label', marker.options.title + (id === from ? ', origin terminal' : id === to ? ', destination terminal' : ''));
+        element?.classList.toggle('bc-ferry-has-advisory', hasAdvisory);
+        const label = marker.options.title + (hasAdvisory ? ', service advisory' : '');
+        element?.setAttribute('title', label);
+        element?.setAttribute('aria-label', label + (id === from ? ', origin terminal' : id === to ? ', destination terminal' : ''));
       }
+    }
+    function renderAdvisories(panel) {
+      const notices = core.advisoriesForRoute(advisories, from, to);
+      const expanded = new Set([...panel.querySelectorAll('details[open]')].map(item => item.dataset.notice));
+      panel.replaceChildren();
+      panel.hidden = !notices.length;
+      for (const notice of notices) {
+        const details = make('details');
+        details.dataset.notice = notice.id;
+        details.open = expanded.has(notice.id);
+        const summary = make('summary');
+        summary.append(make('span', 'BC Ferries advisory', 'bc-ferry-advisory-label'), make('strong', notice.title));
+        const body = make('div', '', 'bc-ferry-advisory-body');
+        for (const paragraph of notice.body) body.append(make('p', paragraph));
+        for (const route of notice.routes) {
+          const label = notice.routes.length === 1 ? 'View advisory on BC Ferries' : `BC Ferries advisory for ${route.label}`;
+          body.append(link(label, route.url));
+        }
+        details.append(summary, body);
+        details.addEventListener('toggle', () => {
+          if (!details.isConnected || !map.hasLayer(popup)) return;
+          const focused = document.activeElement === summary;
+          popup.update();
+          if (focused) summary.focus({ preventScroll: true });
+        });
+        panel.append(details);
+      }
+    }
+    function refreshAdvisories() {
+      if (!enabled || document.hidden || advisoryTask || Date.now() < advisoryNext) return;
+      const version = generation;
+      advisoryTask = load('/data/bc-ferries-advisories.json', 8000, 'no-cache').then(response => response.text())
+        .then(snapshot => {
+          if (version !== generation) return;
+          if (snapshot !== advisorySnapshot) {
+            advisories = core.indexAdvisories(JSON.parse(snapshot));
+            advisorySnapshot = snapshot;
+            syncSelection();
+            const panel = popup.getContent()?.querySelector('.bc-ferry-advisories');
+            if (map.hasLayer(popup) && panel) {
+              renderAdvisories(panel);
+              popup.update();
+            }
+          }
+          advisoryNext = Date.now() + 120000;
+        }).catch(() => {}).finally(() => {
+          if (version === generation) advisoryTask = null;
+        });
     }
     async function fallbackPorts() {
       const response = await load('/data/drivebc-ferries.json', 8000);
@@ -208,6 +260,12 @@
         .sort((a, b) => a.name.localeCompare(b.name));
       const title = destination ? terminals.get(destination).name : terminals.get(origin).name;
       const wrapper = make('section', '', 'bc-ferry-card');
+      if (!isHullo) {
+        const advisoryPanel = make('div', '', 'bc-ferry-advisories');
+        L.DomEvent.disableScrollPropagation(advisoryPanel);
+        renderAdvisories(advisoryPanel);
+        wrapper.append(advisoryPanel);
+      }
       const heading = make('h3', title);
       if (destination) wrapper.append(make('p', `From ${terminals.get(origin).name}`, 'bc-ferry-from'));
       wrapper.append(heading);
@@ -251,7 +309,7 @@
       if (isHullo) footer.append(link('Hullo schedules', core.hulloURL), link('Current conditions', hulloNotices));
       else {
         const officialLink = destination && fallback.includes(destination) ? core.officialURL(origin, destination) : core.timetableURL;
-        footer.append(link('BC Ferries schedules', officialLink), link('Service notices', serviceNotices));
+        footer.append(link('BC Ferries schedules', officialLink), link('Service notices', core.serviceNotices));
       }
       const freshness = !isHullo && Number.isFinite(fetchedAt) ? ` · timetable fetched ${stamp.format(fetchedAt)}` : '';
       wrapper.append(footer, make('p', `Scheduled times in Pacific Time${freshness}`, 'bc-ferry-meta'));
@@ -389,6 +447,7 @@
       if (!enabled || document.hidden) return;
       syncShips();
       refreshSchedules();
+      refreshAdvisories();
       refreshAIS();
     });
     return {
@@ -402,14 +461,15 @@
           terminalLayer.addTo(map);
           vesselLayer.addTo(map);
           if (!terminals.size) syncPorts(new Map());
+          else syncSelection();
           map.attributionControl?.addAttribution(portCredit).addAttribution(aisCredit);
-          scheduleNext = 0; aisNext = 0;
-          refreshSchedules(); refreshAIS(); report();
+          scheduleNext = 0; aisNext = 0; advisoryNext = 0;
+          refreshSchedules(); refreshAdvisories(); refreshAIS(); report();
           aisTimer = setInterval(() => { syncShips(); refreshAIS(); report(); }, 60000);
-          timetableTimer = setInterval(refreshSchedules, 60000);
+          timetableTimer = setInterval(() => { refreshSchedules(); refreshAdvisories(); }, 60000);
         } else {
           controller?.abort(); clearInterval(aisTimer); clearInterval(timetableTimer);
-          scheduleTask = null; aisTask = null;
+          scheduleTask = null; advisoryTask = null; aisTask = null;
           popup.remove(); terminalLayer.remove(); vesselLayer.remove(); vesselLayer.clearLayers(); shipMarkers.clear(); ships.clear();
           map.attributionControl?.removeAttribution(portCredit).removeAttribution(aisCredit);
         }

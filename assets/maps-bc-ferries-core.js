@@ -235,6 +235,52 @@
     return [...rows.values()].sort((a, b) => a.departure - b.departure || a.to.localeCompare(b.to));
   }
   const officialCodes = { 2505789: 'TSA', 2505783: 'NAN', 2505921: 'BEC', 2505924: 'PBB', 2505926: 'POF', 2505928: 'PPH', 2505932: 'SHW' };
+  const advisoryTerminalIDs = {
+    ...Object.fromEntries(Object.entries(officialCodes).map(([id, code]) => [code, id])),
+    ALF: '2505920', ALR: '2505814', BKY: '2505802', BOW: '2505796',
+    BTW: '2505859', CAM: '2505804', CFT: '2505866', CHM: '2505864', CMX: '2505800',
+    COR: '2505843', DEP: '2505783', DNE: '2505838', DNM: '2505835', DUK: '2505784',
+    ERL: '2505793', FUL: '2505845', GAB: '2505851', HRB: '2505808', HRN: '2505840',
+    HSB: '2505785', KLE: '2505923', LNG: '2505791', MCN: '2505810', MIL: '2505868',
+    NAH: '2505849', PEN: '2505914', PLH: '2505847', POB: '2505853', PPR: '2505930',
+    PSB: '2505857', PSK: '2505934', PST: '2505855', PVB: '2505918', PWR: '2505812',
+    QDR: '2505806', SLT: '2505936', SOI: '2505833', SWB: '2505787', TEX: '2505834',
+    THT: '2505869', VES: '2505916', VSE: '2505916'
+  };
+  const serviceNotices = 'https://www.bcferries.com/current-conditions/service-notices';
+  function advisoryTerminals(code, otherEnd) {
+    if (code === 'SGI') return ['PLH', 'POB', 'PSB', 'PST', 'PVB'].map(key => advisoryTerminalIDs[key]);
+    if (code === 'DEN') code = otherEnd === 'HRN' ? 'DNE' : 'DNM';
+    return advisoryTerminalIDs[code] ? [advisoryTerminalIDs[code]] : [];
+  }
+  function indexAdvisories(data) {
+    if (!Array.isArray(data?.notices)) throw new Error('BC Ferries service notices are unavailable');
+    const byPort = new Map();
+    for (const notice of data.notices) {
+      if (!/^\d+$/.test(notice?.id) || !notice.title || !Array.isArray(notice.body) || !Array.isArray(notice.routes)) continue;
+      const routes = notice.routes.flatMap(route => {
+        if (!/^[A-Z]{3}-[A-Z]{3}$/.test(route?.code)) return [];
+        const [from, to] = route.code.split('-');
+        const params = new URLSearchParams({ serviceNoticeCode: notice.id, subscriptionRoute: route.code });
+        return [{ from: advisoryTerminals(from, to), to: advisoryTerminals(to, from), label: route.label, url: serviceNotices + '?' + params }];
+      });
+      const ports = new Set(routes.flatMap(route => [...route.from, ...route.to]));
+      for (const id of ports) {
+        if (!byPort.has(id)) byPort.set(id, []);
+        byPort.get(id).push({ id: notice.id, title: notice.title, body: notice.body, routes });
+      }
+    }
+    return byPort;
+  }
+  function advisoriesForRoute(byPort, origin, destination) {
+    return (byPort.get(origin) ?? []).flatMap(notice => {
+      const routes = notice.routes.filter(({ from, to }) =>
+        (from.includes(origin) && (!destination || to.includes(destination))) ||
+        (to.includes(origin) && (!destination || from.includes(destination))));
+      return routes.length ? [{ ...notice, routes }] : [];
+    });
+  }
+
   const central = ['2505921', '2505924', '2505926', '2505928', '2505932'];
   const missing = new Set(['2505921', '2505926', '2505932']);
   function supplemental(from) {
@@ -317,5 +363,5 @@
       .map(([, departure, arrival, detail, note]) => ({ departure, arrival, detail, note, to, stops: [], route: { name: '', url } }));
   }
   const officialPairs = Object.keys(officialCodes).flatMap(from => supplemental(from).map(to => officialRoute(from, to)));
-  return { unzip, read, today, addDays, timeLabel, portName, departures, destinations, ferryName, timetableURL, supplemental, officialRoute, officialURL, officialTable, officialRows, readOfficialTimes, officialPairs, noteApplies, hulloURL, hulloTerminals, hulloDestination, hulloDepartures };
+  return { unzip, read, today, addDays, timeLabel, portName, departures, destinations, ferryName, timetableURL, supplemental, officialRoute, officialURL, officialTable, officialRows, readOfficialTimes, officialPairs, noteApplies, hulloURL, hulloTerminals, hulloDestination, hulloDepartures, serviceNotices, indexAdvisories, advisoriesForRoute };
 });
