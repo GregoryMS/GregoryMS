@@ -1,35 +1,31 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-05T18:27:55+00:00",
-  "fetchedAt": "2026-12-05T18:28:00.078379+00:00",
+  "feedUpdatedAt": "2026-12-06T00:28:40+00:00",
+  "fetchedAt": "2026-12-06T00:28:45.937228+00:00",
   "items": [
+    {
+      "title": "US military executes Fort Hood attacker by firing squad",
+      "link": "https://www.bbc.co.uk/news/articles/cv8e0507432jo?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "MI6 chief accuses Russia of sabotage, assassinations and cyber attacks",
       "link": "https://www.bbc.co.uk/news/articles/c63rgz4d957qo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Keep AI under human control or risk extinction, Anthropic investor warns",
-      "link": "https://www.bbc.co.uk/news/articles/c6wy48yv4xw7o?at_medium=RSS&at_campaign=rss"
+      "title": "Watch: What we know about attack on Pakistan mine",
+      "link": "https://www.bbc.co.uk/news/videos/cqy7rjm7gz73o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Man Utd game goes ahead after fan protest blocked team bus",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cqn0de2xn63wo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Heart surgeon linked to seven patient deaths sacked by NHS",
-      "link": "https://www.bbc.co.uk/news/articles/c6zxvp2z2ndlo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Three foreigners among eight killed in militant attack on Pakistan mine",
-      "link": "https://www.bbc.co.uk/news/articles/cm782xw1dw56o?at_medium=RSS&at_campaign=rss"
+      "title": "OpenAI and Anthropic say their discovery prompted US encryption warning",
+      "link": "https://www.bbc.co.uk/news/articles/ckreg03197ygo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "After the Burnham bounce, is this week the government's first wobble?",
       "link": "https://www.bbc.co.uk/news/articles/ckjwj1ew53x0o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "'There's no way to prepare': The Americans who have witnessed firing squad executions",
-      "link": "https://www.bbc.co.uk/news/articles/crp3eze24w1po?at_medium=RSS&at_campaign=rss"
+      "title": "Two men die in Channel crossing after girl's death",
+      "link": "https://www.bbc.co.uk/news/articles/c6x2eg3k37dvo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "15 pop culture moments that defined 2026 - from Bad Bunny to Brooklyn Beckham",
@@ -42,6 +38,10 @@
     {
       "title": "The air in our city is now so toxic, we limit our three-year-old's time outside",
       "link": "https://www.bbc.co.uk/news/articles/crgqxlq810glo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "From 'Signalgate' to White House press secretary: Who is Trump's new spokesman Mike Waltz?",
+      "link": "https://www.bbc.co.uk/news/articles/cwvg2vqem094o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
