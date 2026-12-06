@@ -4,11 +4,32 @@ window.collectBCFerriesSeasonal = async () => {
   const results = {};
   const failures = {};
   const pending = [...core.officialPairs];
+
+  async function fetchTimetable(path) {
+    const maxAttempts = 3;
+    for (let attempt = 1; ; attempt++) {
+      let failure;
+      let retryable;
+      try {
+        const response = await fetch(path, { signal: AbortSignal.timeout(30000) });
+        if (response.ok) return await response.text();
+        failure = new Error(`HTTP ${response.status}`);
+        retryable = response.status >= 500;
+      } catch (error) {
+        failure = error;
+        retryable = ['TimeoutError', 'AbortError'].includes(error.name) || error instanceof TypeError;
+      }
+
+      if (!retryable || attempt === maxAttempts) {
+        throw new Error(`${path}: ${failure.message}`, { cause: failure });
+      }
+      await new Promise(resolve => setTimeout(resolve, 1000 * 2 ** (attempt - 1)));
+    }
+  }
+
   async function table(path) {
-    const response = await fetch(path, { signal: AbortSignal.timeout(16000) });
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const template = document.createElement('template');
-    template.innerHTML = await response.text();
+    template.innerHTML = await fetchTimetable(path);
     return core.officialTable(template.content);
   }
   async function collect(pair) {
