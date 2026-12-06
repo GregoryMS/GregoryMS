@@ -1,8 +1,12 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-06T16:56:39+00:00",
-  "fetchedAt": "2026-12-06T16:56:49.477388+00:00",
+  "feedUpdatedAt": "2026-12-06T23:10:52+00:00",
+  "fetchedAt": "2026-12-06T23:10:56.055516+00:00",
   "items": [
+    {
+      "title": "'No doubt' Man City chairman knew of disguised funding, says new 958-page document",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c60rkx81qxg7o?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Criticism grows of potential BBC funding proposal as licence fee decision looms",
       "link": "https://www.bbc.co.uk/news/articles/cw8dv58jd8n6o?at_medium=RSS&at_campaign=rss"
@@ -20,28 +24,24 @@
       "link": "https://www.bbc.co.uk/news/articles/cqly42yxz4pro?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "New Yorkers march to honour immigrant chef killed in subway attack",
+      "link": "https://www.bbc.co.uk/news/articles/cr782l5pwg94o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Kevin Godley: 10cc star and music video pioneer dies aged 81",
+      "link": "https://www.bbc.co.uk/news/articles/cqrmg8m28gd2o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "French presidential hopeful Le Pen joins Italy's Meloni for right-wing festival",
+      "link": "https://www.bbc.co.uk/news/articles/c83vge4n64qyo?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "One year on from Bondi Beach shooting, Australia remembers",
       "link": "https://www.bbc.co.uk/news/videos/c893rw3wkpwxo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "I let an AI agent organise my life and it became weirdly protective of me",
-      "link": "https://www.bbc.co.uk/news/articles/cxvg21mzypyyo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Meet the teenager balancing Disney fame with a pop breakthrough",
-      "link": "https://www.bbc.co.uk/news/articles/cj4gn0xwxqx9o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "The games that made 2026 and the ones you might have missed",
-      "link": "https://www.bbc.co.uk/news/articles/cwm25d75l8gro?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Jensen Huang's Senate grilling may be just a preview for what big tech has coming",
-      "link": "https://www.bbc.co.uk/news/articles/cmlywz07290po?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Slopaganda, human and mogging - what we can read into the words of the year",
-      "link": "https://www.bbc.co.uk/news/articles/c3ewv8e1q2evo?at_medium=RSS&at_campaign=rss"
+      "title": "Body of missing child found in pond, say police",
+      "link": "https://www.bbc.co.uk/news/articles/c98r74lknvmgo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
