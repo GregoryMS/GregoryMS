@@ -3,32 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-06T13:30:16.015264+00:00",
+      "checkedAt": "2026-12-06T21:30:12.467001+00:00",
       "listings": [
-        {
-          "home": "Newcastle United",
-          "away": "Sunderland",
-          "start": "2026-12-06T14:00:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky Sports Main Event",
-            "Sky Sports Main Event UHD",
-            "Sky Sports+ app"
-          ]
-        },
-        {
-          "home": "Tottenham Hotspur",
-          "away": "Arsenal",
-          "start": "2026-12-06T16:30:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky Sports Main Event",
-            "Sky Sports Main Event UHD",
-            "Sky Sports Premier League",
-            "Sky Sports UHD 1",
-            "Sky Sports+ app"
-          ]
-        },
         {
           "home": "Vancouver Whitecaps",
           "away": "San Jose Earthquakes",
@@ -124,26 +100,8 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-06T13:30:16.015264+00:00",
+      "checkedAt": "2026-12-06T21:30:12.467001+00:00",
       "listings": [
-        {
-          "home": "Newcastle United",
-          "away": "Sunderland",
-          "start": "2026-12-06T14:00:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "Fubo Sports CA"
-          ]
-        },
-        {
-          "home": "Tottenham Hotspur",
-          "away": "Arsenal",
-          "start": "2026-12-06T16:30:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "Fubo Sports CA"
-          ]
-        },
         {
           "home": "Vancouver Whitecaps",
           "away": "San Jose Earthquakes",
@@ -233,26 +191,8 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-06T13:30:16.015264+00:00",
+      "checkedAt": "2026-12-06T21:30:12.467001+00:00",
       "listings": [
-        {
-          "home": "Newcastle United",
-          "away": "Sunderland",
-          "start": "2026-12-06T14:00:00+00:00",
-          "channels": [
-            "V sport Premier League 1 NO",
-            "Viaplay NO"
-          ]
-        },
-        {
-          "home": "Tottenham Hotspur",
-          "away": "Arsenal",
-          "start": "2026-12-06T16:30:00+00:00",
-          "channels": [
-            "V sport Premier League NO",
-            "Viaplay NO"
-          ]
-        },
         {
           "home": "Vancouver Whitecaps",
           "away": "San Jose Earthquakes",
@@ -341,27 +281,8 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-06T13:30:16.015264+00:00",
+      "checkedAt": "2026-12-06T21:30:12.467001+00:00",
       "listings": [
-        {
-          "home": "Newcastle United",
-          "away": "Sunderland",
-          "start": "2026-12-06T14:00:00+00:00",
-          "channels": [
-            "V Sport Football",
-            "Viaplay SE"
-          ]
-        },
-        {
-          "home": "Tottenham Hotspur",
-          "away": "Arsenal",
-          "start": "2026-12-06T16:30:00+00:00",
-          "channels": [
-            "V Sport Premium",
-            "V Ultra HD",
-            "Viaplay SE"
-          ]
-        },
         {
           "home": "Vancouver Whitecaps",
           "away": "San Jose Earthquakes",
@@ -453,28 +374,8 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-06T13:30:16.015264+00:00",
+      "checkedAt": "2026-12-06T21:30:12.467001+00:00",
       "listings": [
-        {
-          "home": "Newcastle United",
-          "away": "Sunderland",
-          "start": "2026-12-06T14:00:00+00:00",
-          "channels": [
-            "Sky Sport Premier League",
-            "WOW"
-          ]
-        },
-        {
-          "home": "Tottenham Hotspur",
-          "away": "Arsenal",
-          "start": "2026-12-06T16:30:00+00:00",
-          "channels": [
-            "Sky Sport Premier League",
-            "Sky Top Event",
-            "Sky Ultra HD",
-            "WOW"
-          ]
-        },
         {
           "home": "Vancouver Whitecaps",
           "away": "San Jose Earthquakes",
