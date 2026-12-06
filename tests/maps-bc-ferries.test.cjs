@@ -33,6 +33,31 @@ test('published seasonal notes limit or exclude sailings by date', () => {
   assert.equal(core.officialRows(aside, '2027-02-05', 'C', core.timetableURL), null);
   assert.equal(core.supplemental('2505783').includes('2505789'), false);
 });
+test('service notices flag affected terminals and match either direction of a selected route', () => {
+  const notices = core.indexAdvisories({ notices: [
+    { id: '101', title: 'Berth maintenance', body: ['Expect a changed boarding location.'], routes: [
+      { code: 'HSB-DEP', label: 'Horseshoe Bay – Departure Bay' },
+      { code: 'HSB-BOW', label: 'Horseshoe Bay – Snug Cove' }
+    ] },
+    { id: '102', title: 'Ramp work', body: ['A temporary ramp is in use.'], routes: [
+      { code: 'HRN-DEN', label: 'Hornby Island – Denman Island East' }
+    ] },
+    { id: '103', title: 'Schedule change', body: ['Consult the revised timetable.'], routes: [
+      { code: 'TSA-SGI', label: 'Tsawwassen – Southern Gulf Islands' }
+    ] }
+  ] });
+  assert.deepEqual([...notices.get('2505785')].map(note => note.id), ['101']);
+  assert.equal(core.advisoriesForRoute(notices, '2505785')[0].routes.length, 2);
+  const [advisory] = core.advisoriesForRoute(notices, '2505783', '2505785');
+  assert.deepEqual(advisory.body, ['Expect a changed boarding location.']);
+  assert.equal(advisory.routes[0].url, core.serviceNotices + '?serviceNoticeCode=101&subscriptionRoute=HSB-DEP');
+  assert.deepEqual(core.advisoriesForRoute(notices, '2505783', '2505796'), []);
+  assert.equal(notices.has('2505838'), true);
+  assert.equal(notices.has('2505835'), false);
+  assert.equal(core.advisoriesForRoute(notices, '2505789', '2505918')[0].id, '103');
+  assert.equal(notices.has('hullo-nanaimo'), false);
+  assert.equal(core.indexAdvisories({ notices: [] }).size, 0);
+});
 test('ferry AIS matches the registered vessels by MMSI and ignores namesakes', () => {
   assert.equal(core.ferryName({ id: '316030644', name: 'BAYNES SOUND CONNECT' }), 'Baynes Sound Connector');
   assert.equal(core.ferryName({ id: '316059032', name: '' }), 'Island Gwa̲’ya̲m');

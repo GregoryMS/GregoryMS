@@ -27,6 +27,25 @@
 .bc-ferry-vessel--clipper { --bc-ferry-hull: #145b9d; --bc-ferry-window: #13395d; }
 .bc-ferry-terminal--hullo, .bc-ferry-vessel--hullo { --hullo-green: #008574; }
 .bc-ferry-terminal--hullo { background: var(--hullo-green); }
+.bc-ferry-terminal.bc-ferry-has-advisory {
+  background: #ffd34d;
+  color: #302200;
+}
+.bc-ferry-terminal.bc-ferry-has-advisory::after {
+  content: '!';
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  display: grid;
+  width: 13px;
+  height: 13px;
+  place-items: center;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #523900;
+  color: #fff;
+  font: 700 10px/1 system-ui, sans-serif;
+}
 .bc-ferry-vessel--hullo {
   --bc-ferry-outline: #0b5149;
   --bc-ferry-hull: var(--hullo-green);
@@ -56,6 +75,47 @@
   color: var(--muted);
 }
 .bc-ferry-card a { color: var(--map-accent); }
+.bc-ferry-advisories {
+  display: grid;
+  gap: 6px;
+  max-height: min(260px, 34dvh);
+  margin: 5px 0 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.bc-ferry-advisories[hidden] { display: none; }
+.bc-ferry-advisories details {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #b38621;
+  border-radius: 8px;
+}
+.bc-ferry-advisories summary {
+  position: relative;
+  display: block;
+  padding: 8px 31px 8px 10px;
+  background: #ffe493;
+  color: #302200;
+  cursor: pointer;
+  list-style: none;
+}
+.bc-ferry-advisories summary::-webkit-details-marker { display: none; }
+.bc-ferry-advisories summary::after {
+  content: '';
+  position: absolute;
+  top: 17px;
+  right: 13px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.bc-ferry-advisories details[open] summary::after { transform: rotate(225deg); }
+.bc-ferry-advisories summary:focus-visible { outline: 2px solid #523900; outline-offset: -3px; }
+.bc-ferry-advisory-label { display: block; font-size: 11px; font-weight: 650; }
+.bc-ferry-advisory-body { padding: 4px 10px 10px; }
+.bc-ferry-advisory-body a { display: block; margin-top: 8px; text-decoration: underline; }
 .bc-ferry-controls, .bc-ferry-route-actions, .bc-ferry-footer {
   display: flex;
   flex-wrap: wrap;
