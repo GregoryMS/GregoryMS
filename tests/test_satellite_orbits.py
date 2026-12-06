@@ -73,7 +73,7 @@ class RefreshTests(unittest.TestCase):
         now = dt.datetime.now(dt.timezone.utc)
         fresh = self.recent_snapshot(now)
         bad_rows = [[], fresh["satellites"][:-1], [fresh["satellites"][0]] * 5]
-        for changes in ({"EPOCH": (now - dt.timedelta(hours=49)).isoformat()},
+        for changes in ({"EPOCH": (now - dt.timedelta(seconds=UPDATER.MAX_ORBIT_AGE_SECONDS + 1)).isoformat()},
                         {"MEAN_MOTION": "invalid"}, {"ECCENTRICITY": 2}, {"EPOCH": "invalid"}):
             bad_rows.append([dict(fresh["satellites"][0], **changes), *fresh["satellites"][1:]])
         snapshots = [None, "invalid JSON", "null", "{}"]
