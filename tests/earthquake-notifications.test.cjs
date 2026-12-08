@@ -217,7 +217,7 @@ test('earthquake SW is isolated on its origin and shows earthquake icons with a 
   await new Promise((resolve,reject)=>listeners.notificationclick({notification:{data:notifications[1].data,close(){}},waitUntil:p=>p.then(resolve,reject)}));
   assert.deepEqual(windows,[url]);
 });
-test('combined scheduler checks earthquakes each minute and preserves the five-minute weather cadence',async()=>{
+test('combined scheduler checks earthquakes and weather every minute without rewinding weather health',async()=>{
   const {env,sql}=await setup(),{default:worker}=await import('../workers/weather-notifications/worker.mjs');
   const now=Math.floor(Date.now()/300000)*300000,original=global.fetch;
   global.fetch=async url=>{
@@ -226,9 +226,11 @@ test('combined scheduler checks earthquakes each minute and preserves the five-m
   };
   try{
     let tasks=[];await worker.scheduled({scheduledTime:now+60000},env,{waitUntil:p=>tasks.push(p)});await Promise.all(tasks);
-    assert.equal(tasks.length,1);assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM service_state WHERE key='last_check'").get().n,0);
+    assert.equal(tasks.length,2);
+    const check=()=>JSON.parse(sql.prepare("SELECT value FROM service_state WHERE key='last_check'").get().value);
+    assert.equal(check().at,now+60000);
     tasks=[];await worker.scheduled({scheduledTime:now},env,{waitUntil:p=>tasks.push(p)});await Promise.all(tasks);assert.equal(tasks.length,2);
-    assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM service_state WHERE key='last_check'").get().n,1);
+    assert.equal(check().at,now+60000);
   }finally{global.fetch=original;}
 });
 

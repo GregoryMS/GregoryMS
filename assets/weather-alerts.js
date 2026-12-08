@@ -8,8 +8,8 @@
 })(typeof window === 'object' ? window : globalThis, function (weatherCore) {
   'use strict';
   const {formatTimestamp} = weatherCore;
-  const REFRESH_MS = 5 * 60 * 1000;
-  const UK_REFRESH_MS = 2 * 60 * 1000;
+  const REFRESH_MS = 60 * 1000;
+  const UK_REFRESH_MS = REFRESH_MS;
   const UK_WARNINGS_URL = 'https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings';
   const UK_SERVICE = 'https://services.arcgis.com/Lq3V5RFuTBC9I7kv/arcgis/rest/services/Met_Office_National_Severe_Weather_Warning_Service_Live/FeatureServer/0/query';
   const UK_FIELDS = ['OBJECTID', 'weathertype', 'warninglevel', 'warningheadline', 'issuedDate', 'validfromdate', 'validtodate', 'affectedAreas', 'whatToExpect', 'warningFurtherDetails', 'warningUpdateDescription'];
@@ -238,6 +238,10 @@
       timer = win.setTimeout(refresh, Math.max(1, Math.min(period, untilExpiry)));
     }
     async function fetchJSON(url, signal) {
+      const early = win.GregleWeatherStartup?.read(url, signal);
+      if (early) {
+        try { return await early; } catch (_) { signal.throwIfAborted(); }
+      }
       const response = await win.fetch(url, {signal, cache:'no-store'});
       if (!response.ok) throw Error('Warning service unavailable');
       return response.json();
@@ -246,7 +250,7 @@
       stop();
       if (!supported() || doc.hidden) return;
       const current = version, selected = location;
-      if (lastCheck && now() - lastCheck > refreshPeriod()) clear(); else render();
+      if (lastCheck && now() - lastCheck > 2 * refreshPeriod()) clear(); else render();
       const request = new win.AbortController(); controller = request;
       const timeout = win.setTimeout(() => request.abort(), 15000);
       try {
@@ -284,6 +288,7 @@
     doc.addEventListener('visibilitychange', () => {
       if (doc.hidden) stop(); else refresh();
     });
+    win.addEventListener?.('online', refresh);
     return {setLocation, refresh};
   }
   return {activeAlerts, officialURL, canadianDetailsURL, canadianAlertText, ukAlerts, ukAlertsURL, createController, REFRESH_MS, UK_REFRESH_MS};

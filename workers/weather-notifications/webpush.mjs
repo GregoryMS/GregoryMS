@@ -23,7 +23,7 @@ export async function validateSubscription(value) {
     return true;
   } catch (_) { return false; }
 }
-export async function pushRequest(env, subscription, message) {
+export async function pushRequest(env, subscription, message, {urgent = false, ttl = 300} = {}) {
   if (!validEndpoint(subscription.endpoint)) throw Error('Invalid push endpoint');
   let stage = 'key-agreement';
   try {
@@ -50,7 +50,7 @@ export async function pushRequest(env, subscription, message) {
     stage = 'vapid-signature';
     const signature = encode(new Uint8Array(await crypto.subtle.sign({name:'ECDSA', hash:'SHA-256'}, privateKey, encoder.encode(head + '.' + claims))));
     stage = 'push-request';
-    return new Request(subscription.endpoint, {method:'POST', redirect:'manual', signal:AbortSignal.timeout(10000), headers:{TTL:'300', Urgency:'normal', 'Content-Encoding':'aes128gcm', 'Content-Type':'application/octet-stream', Authorization:`vapid t=${head}.${claims}.${signature}, k=${env.VAPID_PUBLIC}`}, body:concat(header, localPublic, cipher)});
+    return new Request(subscription.endpoint, {method:'POST', redirect:'manual', signal:AbortSignal.timeout(10000), headers:{TTL:String(ttl), Urgency:urgent ? 'high' : 'normal', 'Content-Encoding':'aes128gcm', 'Content-Type':'application/octet-stream', Authorization:`vapid t=${head}.${claims}.${signature}, k=${env.VAPID_PUBLIC}`}, body:concat(header, localPublic, cipher)});
   } catch (error) { error.pushStage = stage; throw error; }
 }
-export async function send(env, subscription, message) { return fetch(await pushRequest(env, subscription, message)); }
+export async function send(env, subscription, message, options) { return fetch(await pushRequest(env, subscription, message, options)); }
