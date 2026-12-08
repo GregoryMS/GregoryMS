@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-07T13:26:35.024335+00:00",
+      "checkedAt": "2026-12-08T03:11:25.724644+00:00",
       "listings": [
         {
           "home": "Barcelona",
@@ -148,12 +148,25 @@
           "channels": [
             "Prime Video PPV (UK)"
           ]
+        },
+        {
+          "home": "Hull City",
+          "away": "Tottenham Hotspur",
+          "start": "2026-12-14T20:00:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Main Event",
+            "Sky Sports Main Event UHD",
+            "Sky Sports Premier League",
+            "Sky Sports UHD 1",
+            "Sky Sports+ app"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-07T13:26:35.024335+00:00",
+      "checkedAt": "2026-12-08T03:11:25.724644+00:00",
       "listings": [
         {
           "home": "Barcelona",
@@ -185,7 +198,8 @@
           "away": "Monaco",
           "start": "2026-12-10T20:00:00+00:00",
           "channels": [
-            "DAZN Canada"
+            "DAZN Canada",
+            "OneSoccer"
           ]
         },
         {
@@ -284,12 +298,21 @@
             "DAZN Canada",
             "OneSoccer"
           ]
+        },
+        {
+          "home": "Hull City",
+          "away": "Tottenham Hotspur",
+          "start": "2026-12-14T20:00:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-07T13:26:35.024335+00:00",
+      "checkedAt": "2026-12-08T03:11:25.724644+00:00",
       "listings": [
         {
           "home": "Barcelona",
@@ -418,12 +441,21 @@
             "V sport 1 NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Hull City",
+          "away": "Tottenham Hotspur",
+          "start": "2026-12-14T20:00:00+00:00",
+          "channels": [
+            "V sport Premier League NO",
+            "Viaplay NO"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-07T13:26:35.024335+00:00",
+      "checkedAt": "2026-12-08T03:11:25.724644+00:00",
       "listings": [
         {
           "home": "Barcelona",
@@ -514,10 +546,19 @@
           ]
         },
         {
+          "home": "Crystal Palace (W)",
+          "away": "Manchester City (W)",
+          "start": "2026-12-13T12:00:00+00:00",
+          "channels": [
+            "TV4 Play Sport"
+          ]
+        },
+        {
           "home": "Manchester United (W)",
           "away": "Brighton (W)",
           "start": "2026-12-13T12:00:00+00:00",
           "channels": [
+            "TV4 Play Sport",
             "TV4 Sportkanalen"
           ]
         },
@@ -547,12 +588,22 @@
             "V Sport Football",
             "Viaplay SE"
           ]
+        },
+        {
+          "home": "Hull City",
+          "away": "Tottenham Hotspur",
+          "start": "2026-12-14T20:00:00+00:00",
+          "channels": [
+            "V Sport Premium",
+            "V Ultra HD",
+            "Viaplay SE"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-07T13:26:35.024335+00:00",
+      "checkedAt": "2026-12-08T03:11:25.724644+00:00",
       "listings": [
         {
           "home": "Barcelona",
@@ -676,6 +727,16 @@
           "start": "2026-12-13T16:30:00+00:00",
           "channels": [
             "DAZN Deutschland"
+          ]
+        },
+        {
+          "home": "Hull City",
+          "away": "Tottenham Hotspur",
+          "start": "2026-12-14T20:00:00+00:00",
+          "channels": [
+            "Sky Sport Premier League",
+            "Sky Top Event",
+            "WOW"
           ]
         }
       ],
