@@ -26,10 +26,15 @@ test('aircraft symbols use model codes rather than flight names, speed or altitu
  const cases=[
   [{t:'R44',desc:'ROBINSON R-44 Raven'},'helicopter'],[{t:'B407',desc:'BELL 407'},'helicopter'],[{t:'EC35'},'helicopter'],
   [{t:'',desc:'AIRBUS HELICOPTERS H145'},'helicopter'],[{t:'',desc:'H2T'},'helicopter'],[{t:'',category:'A7'},'helicopter'],
-  [{t:'C172',desc:''},'small-plane'],[{t:'P28A'},'small-plane'],[{t:'DHC2'},'small-plane'],[{t:'C208'},'small-plane'],[{t:'PC12'},'small-plane'],
+  [{t:'C172',desc:''},'small-plane'],[{t:'P28A'},'small-plane'],[{t:'DHC2'},'small-plane'],[{t:'S108'},'small-plane'],
   [{t:'',desc:'CESSNA 182 Skylane'},'small-plane'],[{t:'',desc:'L1P'},'small-plane'],[{t:' c152 '},'small-plane'],
-  [{t:'B738',desc:'BOEING 737-800',gs:65,alt_baro:500},'airliner'],[{t:'C700',desc:'CESSNA 700 Citation Longitude'},'airliner'],
-  [{t:'PC24'},'airliner'],[{t:'',desc:'',flight:'HELICOPTER C172',gs:50,alt_baro:1000},'airliner'],[{t:'<script>bad</script>',desc:''},'airliner']
+  [{t:'C208'},'single-turboprop'],[{t:'PC12'},'single-turboprop'],[{t:'DH8D'},'twin-turboprop'],[{t:'DHC6'},'twin-turboprop'],[{t:'DA42'},'twin-piston'],
+  [{t:'DHC2',desc:'de Havilland Beaver floatplane'},'seaplane'],[{t:'CL2T'},'seaplane'],[{t:'',desc:'S1P'},'seaplane'],
+  [{t:'C700',desc:'CESSNA 700 Citation Longitude'},'business-jet'],[{t:'PC24'},'business-jet'],[{t:'E75L'},'regional-jet'],
+  [{t:'B77W'},'widebody-jet'],[{t:'A339'},'widebody-jet'],[{t:'A388'},'four-engine-jet'],[{t:'MD11'},'three-engine-jet'],
+  [{t:'',category:'B1'},'glider'],[{t:'',category:'B2'},'balloon'],
+  [{t:'B738',desc:'BOEING 737-800',gs:65,alt_baro:500},'airliner'],[{t:'',category:'A5'},'airliner'],
+  [{t:'',desc:'',flight:'HELICOPTER C172',gs:50,alt_baro:1000},'airliner'],[{t:'<script>bad</script>',desc:''},'airliner']
  ];
  for(const [values,kind] of cases)assert.equal(core.read(packet(start,[aircraft(values)]),start).aircraft[0].kind,kind,JSON.stringify(values));
 });

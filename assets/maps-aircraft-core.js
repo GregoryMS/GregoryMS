@@ -24,18 +24,38 @@
     'EC20 EC25 EC30 EC35 EC45 EC55 EC75 AS32 AS50 AS55 AS65 A109 A119 A139 A149 A169 A189 AW09 ' +
     'H120 H125 H130 H135 H145 H155 H160 H175 H215 H225 H269 H369 H500 H530 H60 H64 ' +
     'S55 S58 S61 S64 S70 S76 S92 S300 S333 UH1 UH60 AH64 CH47 CH53 MD52 MD60 EN28 G2CA').toUpperCase().split(' '));
-  const smallPlanes = new Set(('C120 C140 C150 C152 C162 C170 C172 C175 C177 C180 C182 C185 C188 C190 C195 C205 C206 C207 C208 C210 ' +
-    'C303 C310 C320 C335 C336 C337 C340 C401 C402 C404 C411 C414 C421 C425 C441 T182 T206 T210 ' +
-    'P28A P28B P28R P28T P32R P32T PA18 PA20 PA22 PA23 PA24 PA27 PA30 PA31 PA32 PA34 PA38 PA39 PA44 PA46 P46T M600 M700 ' +
-    'BE19 BE23 BE24 BE33 BE35 BE36 BE50 BE55 BE58 BE60 BE76 BE9L BE9T BE10 BE20 BE30 ' +
-    'SR20 SR22 S22T DA20 DA40 DA42 DA50 DA62 DV20 DHC1 DHC2 DH2T DHC3 DHC6 PC6T PC12 ' +
-    'AC11 AC50 AC56 AC68 AC69 AA1 AA5 AEST AE50 BN2P BN2T TB9 TB10 TB20 TB21 TB30 TRIN ' +
+  const smallPlanes = new Set(('C120 C140 C150 C152 C162 C170 C172 C175 C177 C180 C182 C185 C188 C190 C195 C205 C206 C207 C210 T182 T206 T210 ' +
+    'P28A P28B P28R P28T P32R P32T PA18 PA20 PA22 PA24 PA32 PA38 PA46 BE19 BE23 BE24 BE33 BE35 BE36 ' +
+    'SR20 SR22 S22T DA20 DA40 DA50 DV20 DHC1 DHC2 DHC3 AC11 AA1 AA5 AE50 TB9 TB10 TB20 TB21 TB30 TRIN ' +
     'DR10 DR22 DR25 DR30 DR40 D140 D150 D250 CAP1 CAP2 CAP3 CUB2 CC11 CC18 CC19 CC21 EXCC ' +
-    'RV3 RV4 RV6 RV7 RV8 RV9 RV10 RV12 RV14 LNC2 LNC4 COL3 COL4 VL3 WT9 P208 P200 P201 P06T P212 P92 BR23 PS28').split(' '));
+    'RV3 RV4 RV6 RV7 RV8 RV9 RV10 RV12 RV14 LNC2 LNC4 COL3 COL4 VL3 WT9 P208 P200 P201 P92 BR23 PS28 S108').split(' '));
+  const kindByCode = new Map(Object.entries({
+    'twin-piston': 'C303 C310 C320 C335 C336 C337 C340 C401 C402 C404 C411 C414 C421 PA23 PA27 PA30 PA31 PA34 PA39 PA44 BE50 BE55 BE58 BE60 BE76 DA42 DA62 AC50 AC56 AC68 AC69 AEST BN2P P06T P212',
+    'single-turboprop': 'C208 DH2T PC6T PC12 P46T M600 M700 TBM7 TBM8 TBM9',
+    'twin-turboprop': 'AT43 AT45 AT46 AT72 AT73 AT75 AT76 DH8A DH8B DH8C DH8D DHC6 BE9L BE9T BE10 BE20 BE30 C408 C425 C441 B190 BN2T SF34 SB20 E110 E120 D228 D328 JS31 JS32 JS41 SW2 SW3 SW4 AC90 A748',
+    seaplane: 'CL2P CL2T G21 G44 G73 G73T LA4',
+    'business-jet': 'C25A C25B C25C C25M C500 C501 C510 C525 C550 C551 C55B C560 C56X C650 C680 C68A C700 C750 PC24 BE40 PRM1 H25B H25C HA4T E50P E55P E545 E550 FA10 FA20 FA50 F2TH F900 F7X F8X LJ23 LJ24 LJ25 LJ28 LJ31 LJ35 LJ36 LJ40 LJ45 LJ55 LJ60 LJ70 LJ75 G150 G200 G280 GLF2 GLF3 GLF4 GLF5 GLF6 GA5C GA6C GA7C GA8C CL30 CL35 CL60 GLEX GL5T GL7T HDJT SF50 EA50',
+    'regional-jet': 'CRJ1 CRJ2 CRJ7 CRJ9 CRJX E135 E145 E170 E175 E75L E75S E190 E195 E290 E295 J328 SU95',
+    'widebody-jet': 'A30B A306 A310 A332 A333 A338 A339 A359 A35K B762 B763 B764 B772 B773 B778 B779 B77L B77W B788 B789 B78X A3ST A337',
+    'three-engine-jet': 'B721 B722 DC10 MD11 L101 T154',
+    'four-engine-jet': 'A342 A343 A345 A346 A388 B741 B742 B743 B744 B748 B74R B74S B74D BLCF B703 B704 B720 DC85 DC86 DC87 B461 B462 B463 RJ70 RJ85 RJ1H'
+  }).flatMap(([kind, codes]) => codes.split(' ').map(code => [code, kind])));
   function aircraftKind(type, description = '', category = '') {
     const code = text(type).toUpperCase(), model = text(description).toUpperCase(), emitter = text(category).toUpperCase();
     if (emitter === 'A7' || helicopters.has(code) || /^H[1-4][PTJ]$/.test(model) || /\b(?:HELICOPTERS?|ROTORCRAFT|ROBINSON R[- ]?(?:22|44|66))\b/.test(model)) return 'helicopter';
-    if (smallPlanes.has(code) || /^[LAS]1P$/.test(model) || /\bCESSNA (?:1[2578][02578]|20[5678]|210)\b/.test(model)) return 'small-plane';
+    if (/^[AS][1-4][PT]$/.test(model) || /\b(?:FLOAT[- ]?PLANE|SEA[- ]?PLANE|FLYING BOAT|AMPHIBIAN)\b/.test(model)) return 'seaplane';
+    const knownKind = kindByCode.get(code);
+    if (knownKind) return knownKind;
+    if (emitter === 'B1' || /\b(?:GLIDER|SAILPLANE)\b/.test(model)) return 'glider';
+    if (emitter === 'B2' || /\b(?:BALLOON|AIRSHIP|BLIMP)\b/.test(model)) return 'balloon';
+    if (model === 'L2P') return 'twin-piston';
+    if (model === 'L1T') return 'single-turboprop';
+    if (model === 'L2T') return 'twin-turboprop';
+    if (model === 'L3J' || /\bBOEING 727\b/.test(model)) return 'three-engine-jet';
+    if (model === 'L4J' || /\b(?:BOEING 747|AIRBUS A3[48]0)\b/.test(model)) return 'four-engine-jet';
+    if (/\b(?:BOEING 7[678]7|AIRBUS A3[35]0)\b/.test(model)) return 'widebody-jet';
+    if (/\b(?:CITATION|LEARJET|BOMBARDIER GLOBAL)\b/.test(model)) return 'business-jet';
+    if (smallPlanes.has(code) || model === 'L1P' || /\bCESSNA (?:1[2578][02578]|20[567]|210)\b/.test(model)) return 'small-plane';
     return 'airliner';
   }
   function distance(a, b) {

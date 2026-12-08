@@ -291,7 +291,7 @@
   window.GregleMapRotation?.({map,zoomControl,on3D:()=>{if(document.body.classList.contains('vehicle-layout'))navigation?.startCar3D();else{const state=layerControl.getState();layerControl.setState({...state,base:state.base==='3d'?'street':'3d'},true);}},onChange:()=>{intent++;updateURL();}});
   map.on('moveend', () => { updateURL(); updateMapWeather(); });
   map.on('dragstart zoomstart', () => { intent++; });
-  map.on('movestart', () => { cancelSearch(); hideSearch(); weatherCard?.track(null); });
+  map.on('movestart', () => { cancelSearch(); hideSearch(); weatherCard?.moveStart(); });
   // Shared map views keep their position; ordinary visits start near the device.
   if (!explicitInitialLocation && !usingEmbed && navigator.geolocation) {
     const initialIntent = intent;
