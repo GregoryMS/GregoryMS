@@ -6,7 +6,8 @@ window.GregleMapWeather=({map,drawer})=>{
  const warningButton=$('map-weather-warning-shortcut'),currentButton=$('map-weather-current-shortcut'),warningSection=$('map-weather-warnings'),warningList=$('map-weather-warning-list');
  let controller,version=0,worker,job=0,pending,lastPoint,directory,trigger,cardZone='UTC';
  const cityQueue=[];
- let target,watchRequest,watchTimer,expiryTimer,previewCity,preview,warnings=[];
+ let target,watchRequest,watchTimer,expiryTimer,currentTimer,previewCity,preview,warningPoint,warningChecked=0,warnings=[];
+ const samePoint=(a,b)=>!!a&&!!b&&a.lat===b.lat&&a.lng===b.lng;
  const cache=new Map(),focusMap=()=>map.native3D?.active?map.native3D.focus():$('gregle-map').focus({preventScroll:true});
  function cancel(){version++;controller?.abort();controller=null;}
  function close(restoreFocus=true){
@@ -84,8 +85,9 @@ window.GregleMapWeather=({map,drawer})=>{
  const degrees=value=>Number.isFinite(value)?Math.round(value)+'°C':'—';
 
  function renderWarningCards(){
-  warningSection.hidden=!trigger||!warnings.length;
+  warningSection.hidden=!trigger||!samePoint(lastPoint,warningPoint)||!warnings.length;
   if(warningSection.hidden){warningList.replaceChildren();return;}
+  $('map-weather-warnings-heading').textContent=samePoint(warningPoint,target)?'Weather warnings at map centre':'Weather warnings for this location';
   const localTime=time=>weather.formatTimestamp(time,cardZone);
   const cards=warnings.map(warning=>{
    const item=document.createElement('article'),title=document.createElement('h4'),timing=document.createElement('p'),source=document.createElement('a');
@@ -94,7 +96,7 @@ window.GregleMapWeather=({map,drawer})=>{
    const dates=[warning.area,warning.starts>Date.now()?`Starts ${localTime(warning.starts)}`:'',`Until ${localTime(warning.expires)}`];
    timing.textContent=dates.filter(Boolean).join(' · ');timing.className='map-weather-note';
    source.href=warning.url;source.target='_blank';source.rel='noopener noreferrer';
-   source.textContent=target?.region==='GB'?'Met Office warning ↗':'Environment Canada warning ↗';
+   source.textContent=warningPoint.region==='GB'?'Met Office warning ↗':'Environment Canada warning ↗';
    item.append(title,timing);
    if(warning.text){
     const details=document.createElement('details'),summary=document.createElement('summary'),text=document.createElement('p');
@@ -103,7 +105,7 @@ window.GregleMapWeather=({map,drawer})=>{
    }
    item.append(source);return item;
   });
-  if(target?.region==='GB'){
+  if(warningPoint.region==='GB'){
    const credit=document.createElement('p');
    credit.className='map-weather-note';credit.textContent='© Crown copyright, Met Office.';
    cards.push(credit);
@@ -113,13 +115,15 @@ window.GregleMapWeather=({map,drawer})=>{
 
  function renderWarningButton(){
   clearTimeout(expiryTimer);
-  warnings=warnings.filter(warning=>warning.expires>Date.now());
+  const now=Date.now(),freshUntil=warningChecked+300000;
+  warnings=now<freshUntil?warnings.filter(warning=>warning.expires>now):[];
   warningButton.hidden=!warnings.length;
   if(warnings.length){
    warningButton.dataset.colour=warnings[0].colour;
-   warningButton.title=warnings.map(warning=>warning.title).join(' · ');
-   warningButton.setAttribute('aria-label',`Weather warning at map centre · ${warningButton.title}`);
-   expiryTimer=setTimeout(renderWarningButton,Math.max(1,Math.min(...warnings.map(warning=>warning.expires))-Date.now()));
+   const location=samePoint(warningPoint,target)?'map centre':warnings.find(warning=>warning.area)?.area||'last checked location';
+   warningButton.title=`${warnings.map(warning=>warning.title).join(' · ')} · ${location}`;
+   warningButton.setAttribute('aria-label',`Weather warning · ${warningButton.title}`);
+   expiryTimer=setTimeout(renderWarningButton,Math.max(1,Math.min(freshUntil,...warnings.map(warning=>warning.expires))-now));
   }
   if(trigger)renderWarningCards();
  }
@@ -139,6 +143,8 @@ window.GregleMapWeather=({map,drawer})=>{
  }
 
  function renderCurrentButton(){
+  clearTimeout(currentTimer);
+  if(preview&&Date.now()-preview.checked>=900000)preview=null;
   currentButton.hidden=!preview;
   if(!preview)return;
   const {city,value:{current}}=preview;
@@ -146,11 +152,17 @@ window.GregleMapWeather=({map,drawer})=>{
   $('map-weather-shortcut-temperature').textContent=`${Math.round(current.temperature)}°`;
   currentButton.title=`${city.name} · ${degrees(current.temperature)} · ${current.condition}`;
   currentButton.setAttribute('aria-label',`Weather in ${city.name} · ${degrees(current.temperature)} · ${current.condition}`);
+  currentTimer=setTimeout(renderCurrentButton,Math.max(1,preview.checked+900000-Date.now()));
+ }
+
+ function cancelWatch(){
+  clearTimeout(watchTimer);watchRequest?.abort();watchRequest=null;
+  previewCity=null;
  }
 
  function stopWatching(){
-  clearTimeout(watchTimer);watchRequest?.abort();watchRequest=null;
-  warnings=[];preview=null;previewCity=null;
+  cancelWatch();
+  warnings=[];warningPoint=null;preview=null;
   renderCurrentButton();renderWarningButton();
  }
 
@@ -159,16 +171,20 @@ window.GregleMapWeather=({map,drawer})=>{
   const point=target,request=new AbortController(),signal=request.signal;
   watchRequest=request;
   const timeout=setTimeout(()=>request.abort(),35000);
-  const warningTask=readWarnings(point,signal).catch(()=>[]).then(result=>{
-   if(watchRequest===request){warnings=result;renderWarningButton();}
+  const warningTask=readWarnings(point,signal).then(result=>{
+   if(watchRequest!==request)return;
+   if(trigger===warningButton&&!samePoint(lastPoint,point))close(false);
+   warnings=result;warningPoint=point;warningChecked=Date.now();renderWarningButton();
   });
   const weatherTask=(async()=>{
    const city=previewCity||await cityAt(point,signal);
    signal.throwIfAborted();
    previewCity=city;
-   return {city,value:await forecast(city,signal)};
-  })().catch(()=>null).then(result=>{
-   if(watchRequest===request){preview=result;renderCurrentButton();}
+   return {city,value:await forecast(city,signal),point,checked:Date.now()};
+  })().then(result=>{
+   if(watchRequest!==request)return;
+   if(trigger===currentButton&&!samePoint(lastPoint,point))close(false);
+   preview=result;renderCurrentButton();
   });
   await Promise.allSettled([warningTask,weatherTask]);clearTimeout(timeout);
   if(watchRequest!==request)return;
@@ -179,11 +195,20 @@ window.GregleMapWeather=({map,drawer})=>{
  function track(point){
   const lng=point?window.GregleMaps.wrapLongitude(point.lng):null;
   const next=point&&window.GregleMaps.validPoint(point.lat,lng)?{lat:point.lat,lng}:null;
-  if(next?.lat===target?.lat&&next?.lng===target?.lng)return;
+  if(samePoint(next,target))return;
   if(trigger)close(false);
-  stopWatching();
   target=next;
-  if(target){target.region=data.warningRegion(target);watchTimer=setTimeout(refreshTarget,700);}
+  if(!target){stopWatching();return;}
+  cancelWatch();
+  target.region=data.warningRegion(target);
+  renderWarningButton();
+  watchTimer=setTimeout(refreshTarget,700);
+ }
+
+ function moveStart(){
+  if(trigger)close(false);
+  cancelWatch();target=null;
+  renderWarningButton();
  }
 
  function resumeWatching(){clearTimeout(watchTimer);if(!watchRequest&&target)refreshTarget();}
@@ -222,15 +247,15 @@ window.GregleMapWeather=({map,drawer})=>{
   cancel();lastPoint={lat:point.lat,lng:window.GregleMaps.wrapLongitude(point.lng)};const token=version;
   trigger?.setAttribute('aria-expanded','false');
   trigger=opener;trigger?.setAttribute('aria-expanded','true');
-  const preloaded=trigger?preview:null;
-  cardZone=preloaded?.city.timezone||(trigger&&target?.region==='GB'?'Europe/London':'UTC');
+  const preloaded=trigger&&samePoint(preview?.point,lastPoint)?preview:null;
+  cardZone=preloaded?.city.timezone||(trigger&&samePoint(warningPoint,lastPoint)&&warningPoint.region==='GB'?'Europe/London':'UTC');
   renderWarningCards();
   controller=new AbortController();const request=controller,signal=request.signal,timer=setTimeout(()=>request.abort(),35000);
   card.hidden=false;body.hidden=true;$('map-weather-provider').hidden=true;link.hidden=true;retry.hidden=true;$('map-weather-location').textContent='Weather';$('map-weather-nearby').textContent='Nearest city or town';card.setAttribute('aria-busy','true');
   status.textContent=navigator.onLine===false?'Weather needs an internet connection. Your downloaded maps are still available.':'Finding the nearest city…';drawer?.show('map-weather-card',true);$('map-weather-location').focus({preventScroll:true});
   try{
    if(navigator.onLine===false){retry.hidden=false;return;}
-   const city=(trigger&&previewCity)||await cityAt(lastPoint,signal);signal.throwIfAborted();if(token!==version)return;
+   const city=preloaded?.city||(trigger&&samePoint(target,lastPoint)&&previewCity)||await cityAt(lastPoint,signal);signal.throwIfAborted();if(token!==version)return;
    cardZone=city.timezone;renderWarningCards();
    let country=city.country;try{country=new Intl.DisplayNames(['en'],{type:'region'}).of(city.country);}catch{}
    $('map-weather-location').textContent=city.name;$('map-weather-nearby').textContent=[city.region,country].filter(Boolean).join(', ')+` · ${city.distance<1?'<1':Math.round(city.distance)} km from this point`;
@@ -240,9 +265,10 @@ window.GregleMapWeather=({map,drawer})=>{
   finally{clearTimeout(timer);if(token===version)card.removeAttribute('aria-busy');}
  }
  for(const button of [warningButton,currentButton])button.addEventListener('click',()=>{
-  if(!target||button.hidden)return;
-  if(trigger===button&&!card.hidden)close();else open(target,button);
+  const point=button===warningButton?warningPoint:preview?.point;
+  if(!point||button.hidden)return;
+  if(trigger===button&&!card.hidden&&samePoint(lastPoint,point))close();else open(point,button);
  });
  retry.addEventListener('click',()=>lastPoint&&open(lastPoint,trigger));
- return {open,close,track};
+ return {open,close,track,moveStart};
 };
