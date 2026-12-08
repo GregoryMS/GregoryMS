@@ -19,7 +19,7 @@
     placesURL: 'https://overpass.private.coffee/api/interpreter', placeLookupURL: 'https://nominatim.openstreetmap.org/'
   };
   const searchContent = $('map-search-content'), resultsList = $('map-results'), query = $('map-query');
-  let map, drawer, layerControl, placeDetails, busyness, navigation, contextTools, marker, selected = null, searchController, searchVersion = 0, intent = 0, nextSearch = 0, noticeTimer, usingEmbed = false, usingStreetView = false;
+  let map, drawer, layerControl, placeDetails, busyness, navigation, contextTools, weatherCard, marker, selected = null, searchController, searchVersion = 0, intent = 0, nextSearch = 0, noticeTimer, usingEmbed = false, usingStreetView = false;
   // Device position is independent of the selected/search pin and never enters shared links.
   let locationDot, locationHalo, locationWatch = null, locationGeneration = 0, locationExpiry, locationEnabled = false;
   function clearLocation() {
@@ -128,6 +128,8 @@
     const current = view();
     try { history.replaceState(null, '', core.makeHash(current, selected, layerControl?.getState())); } catch {}
   };
+  const mapStage = document.querySelector('.map-stage');
+  const updateMapWeather = () => weatherCard?.track(usingEmbed || usingStreetView || mapStage.classList.contains('navigating') ? null : map.getCenter());
   const hideSearch = () => { searchContent.hidden = true; };
   const cancelSearch = (keepResults = false) => {
     clearTimeout(suggestionTimer);suggestionTimer=null;
@@ -273,7 +275,7 @@
   drawer = window.GregleMapDrawer?.({ map });
   const zoomControl=L.control.zoom({ position: 'topright' }).addTo(map);
   L.control.scale({ position: 'bottomright', imperial: false, maxWidth: 110 }).addTo(map);
-  layerControl = window.GregleMapLayers({ map, config, initial: core.readLayers(location.hash), notify, getSelected: () => layerControl ? selected : initial.pin, onStreetViewOpen: () => { navigation?.close(); $('map-place').hidden = true; }, onTrafficKeyChange: () => navigation?.refreshTraffic(), onStreetViewSelect: point => { intent++; cancelSearch(); hideSearch(); renderPin(point, false); $('map-place').hidden = true; updateURL(); }, onChange: () => { syncMapMode(); syncStreetView(); updateURL(); }, onOpen: (panelId = 'map-layers-panel') => drawer?.show(panelId, true) });
+  layerControl = window.GregleMapLayers({ map, config, initial: core.readLayers(location.hash), notify, getSelected: () => layerControl ? selected : initial.pin, onStreetViewOpen: () => { navigation?.close(); $('map-place').hidden = true; }, onTrafficKeyChange: () => navigation?.refreshTraffic(), onStreetViewSelect: point => { intent++; cancelSearch(); hideSearch(); renderPin(point, false); $('map-place').hidden = true; updateURL(); }, onChange: () => { syncMapMode(); syncStreetView(); updateURL(); updateMapWeather(); }, onOpen: (panelId = 'map-layers-panel') => drawer?.show(panelId, true) });
   busyness = window.GregleMapBusyness?.();
   placeDetails = window.GregleMapPlaces({ map, config, onPlace: point => { renderPin(point, false); updateURL(); } });
   syncMapMode(false);
@@ -287,9 +289,9 @@
   window.GregleOfflineMaps?.attach({map,layers:layerControl,drawer,notify});
   controls.forEach(control => { control.disabled = false; });
   window.GregleMapRotation?.({map,zoomControl,on3D:()=>{if(document.body.classList.contains('vehicle-layout'))navigation?.startCar3D();else{const state=layerControl.getState();layerControl.setState({...state,base:state.base==='3d'?'street':'3d'},true);}},onChange:()=>{intent++;updateURL();}});
-  map.on('moveend', updateURL);
+  map.on('moveend', () => { updateURL(); updateMapWeather(); });
   map.on('dragstart zoomstart', () => { intent++; });
-  map.on('movestart', () => { cancelSearch(); hideSearch(); });
+  map.on('movestart', () => { cancelSearch(); hideSearch(); weatherCard?.track(null); });
   // Shared map views keep their position; ordinary visits start near the device.
   if (!explicitInitialLocation && !usingEmbed && navigator.geolocation) {
     const initialIntent = intent;
@@ -312,7 +314,15 @@
     onPin: touch => dropPin({ latlng: map.mouseEventToLatLng(touch), originalEvent: { target: touch.target } }),
   });
   map.on('dblclick', event => { if (!pinGestures.ignoreDoubleClick(event.originalEvent)) dropPin(event); });
-  const weatherCard = window.GregleMapWeather?.({map,drawer});
+  weatherCard = window.GregleMapWeather?.({map,drawer});
+  updateMapWeather();
+  if(weatherCard && typeof MutationObserver==='function'){
+    let driving=mapStage.classList.contains('navigating');
+    new MutationObserver(()=>{
+      const now=mapStage.classList.contains('navigating');
+      if(now!==driving){driving=now;updateMapWeather();}
+    }).observe(mapStage,{attributes:true,attributeFilter:['class']});
+  }
   const showQR = window.GregleMapQR?.({map});
   contextTools = window.GregleMapContextMenu?.({
     onQR: point => showQR?.(point), onWeather: point => weatherCard?.open(point),
@@ -330,7 +340,7 @@
     map.setBearing?.(state.view.bearing || 0);
     renderPin(state.pin); map.setView([state.view.lat, state.view.lng], state.view.zoom);
     if (layerControl.getState().streetview && !usingEmbed) layerControl.openStreetView(state.pin || state.view);
-    syncStreetView(); updateURL();
+    syncStreetView(); updateURL(); updateMapWeather();
   });
   async function search(worldwide = false, automatic = false) {
     const term = query.value.trim();

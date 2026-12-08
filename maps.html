@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" integrity="sha256-M3v8pcq9A7OYFbJwD+vis7ft9VkhxZzUn4jssyghIwM=" crossorigin="anonymous">
   <link rel="stylesheet" href="assets/tools.css">
   <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/maps.css?v=20261208-vessel-profiles-d0a1ccae">
+  <link rel="stylesheet" href="assets/maps.css?v=20261208-search-weather">
   <link rel="stylesheet" href="assets/maps-bc-ferries.css?v=20261206-mobile-drawer">
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
   <script src="assets/theme.js?v=20261113-shared-device1" defer></script>
@@ -83,8 +83,9 @@
   <script src="assets/maps-drawer.js?v=20261117-vessel-card" defer></script>
   <script src="assets/maps-qr.js?v=20261113-native-3d" defer></script>
   <script src="assets/weather-core.js?v=20261021-station-coverage" defer></script>
-  <script src="assets/maps-weather-core.js?v=20261116-weather1" defer></script>
-  <script src="assets/maps-weather.js?v=20261116-weather1" defer></script>
+  <script src="assets/weather-alerts.js?v=20261123-pct" defer></script>
+  <script src="assets/maps-weather-core.js?v=20261208-search-weather" defer></script>
+  <script src="assets/maps-weather.js?v=20261208-search-weather" defer></script>
   <script src="assets/maps-context-menu.js?v=20261116-weather1" defer></script>
   <script src="assets/maps-saved-places.js?v=20261112-car-home" defer></script>
   <script src="assets/maps-offline-store.js?v=20261116-offline-vector1" defer></script>
@@ -92,7 +93,7 @@
   <script src="assets/maps-offline-pmtiles.js?v=20261116-offline-vector1" defer></script>
   <script src="assets/maps-offline-vector.js?v=20261116-offline-vector1" defer></script>
   <script src="assets/maps-offline.js?v=20261202-online-updates" defer></script>
-  <script src="assets/maps.js?v=20261116-weather1" defer></script>
+  <script src="assets/maps.js?v=20261208-search-weather" defer></script>
   <script src="assets/maps-gps-test.js?v=20261112-settings-icon" defer></script>
   <script src="assets/site-menu.js?v=20261117-app-theme2" defer></script>
   <link rel="canonical" href="https://maps.gregle.uk/">
@@ -148,11 +149,16 @@
     <section class="map-weather-card map-glass" id="map-weather-card" aria-labelledby="map-weather-location" hidden>
       <div class="map-weather-heading"><div><span class="map-weather-kicker">Weather</span><h2 id="map-weather-location" tabindex="-1">Weather</h2></div><button type="button" class="map-dismiss" id="close-map-weather" aria-label="Close weather">×</button></div>
       <p id="map-weather-nearby" class="map-weather-note"></p>
+      <section id="map-weather-warnings" class="map-weather-warnings" aria-labelledby="map-weather-warnings-heading" hidden>
+        <h3 id="map-weather-warnings-heading">Weather warnings at map centre</h3>
+        <div id="map-weather-warning-list"></div>
+      </section>
       <p id="map-weather-status" class="map-weather-note" role="status" aria-live="polite"></p>
       <div id="map-weather-body" hidden>
         <div class="map-weather-now"><div id="map-weather-current-icon" class="map-weather-icon"></div><div><span class="map-weather-label">Current conditions</span><strong id="map-weather-temperature"></strong><p id="map-weather-condition"></p></div></div>
         <p id="map-weather-facts" class="map-weather-note"></p><p id="map-weather-observed" class="map-weather-note"></p>
-        <div class="map-weather-tomorrow"><div class="map-weather-next-heading"><h3>Tomorrow</h3><span id="map-weather-next-date" class="map-weather-note"></span></div><div class="map-weather-next-summary"><div id="map-weather-next-icon" class="map-weather-icon"></div><p id="map-weather-next-condition"></p></div><dl><div><dt>High</dt><dd id="map-weather-high"></dd></div><div><dt>Low</dt><dd id="map-weather-low"></dd></div></dl><p id="map-weather-rain" class="map-weather-note"></p></div>
+        <div class="map-weather-day" id="map-weather-today" hidden><h3 id="map-weather-today-heading">Today</h3><div class="map-weather-next-summary"><div id="map-weather-today-icon" class="map-weather-icon"></div><p id="map-weather-today-condition"></p></div><dl><div><dt>High</dt><dd id="map-weather-today-high"></dd></div><div><dt>Low</dt><dd id="map-weather-today-low"></dd></div></dl><p id="map-weather-today-rain" class="map-weather-note"></p></div>
+        <div class="map-weather-day"><div class="map-weather-next-heading"><h3>Tomorrow</h3><span id="map-weather-next-date" class="map-weather-note"></span></div><div class="map-weather-next-summary"><div id="map-weather-next-icon" class="map-weather-icon"></div><p id="map-weather-next-condition"></p></div><dl><div><dt>High</dt><dd id="map-weather-high"></dd></div><div><dt>Low</dt><dd id="map-weather-low"></dd></div></dl><p id="map-weather-rain" class="map-weather-note"></p></div>
       </div>
       <p class="map-weather-credit"><span id="map-weather-provider" hidden>Weather: <a id="map-weather-source" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · </span>Cities: <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a></p>
       <button type="button" id="map-weather-retry" hidden>Try again</button>
@@ -180,6 +186,10 @@
         <input id="map-query" type="search" placeholder="Search this area" autocomplete="off" minlength="2" maxlength="180" required aria-controls="map-results" aria-describedby="map-suggestion-help">
         <button class="map-search-clear" id="map-search-clear" type="button" aria-label="Clear search" title="Clear search" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <span id="map-suggestion-help" class="sr-only">Type at least three characters for place suggestions. Use the down arrow to choose a suggestion, or Escape to dismiss.</span><button class="map-search-submit" type="submit" aria-label="Search map" title="Search map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+        <div class="map-weather-shortcuts">
+          <button class="map-search-weather" id="map-weather-current-shortcut" type="button" aria-label="Weather at map centre" aria-controls="map-weather-card" aria-expanded="false" hidden><span id="map-weather-shortcut-icon" aria-hidden="true"></span><span id="map-weather-shortcut-temperature" aria-hidden="true"></span></button>
+          <button class="map-search-weather" id="map-weather-warning-shortcut" type="button" aria-label="Weather warning at map centre" aria-controls="map-weather-card" aria-expanded="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.9a2 2 0 0 1 3.4 0l7.5 12.7a2 2 0 0 1-1.7 3H4.5a2 2 0 0 1-1.7-3Z"/><path d="M12 9v4.6m0 3.3v.1"/></svg></button>
+        </div>
       </form>
       <div class="map-saved-places" id="map-saved-places" role="group" aria-label="Saved places" hidden>
         <button class="map-saved-shortcut" id="map-home" type="button" aria-label="Set home location" title="Set home location" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-8h6v8"/></svg><span class="map-saved-label"><strong>Home</strong><small id="map-home-address">Set location</small></span></button>
