@@ -94,6 +94,7 @@ test('orange warning headings display as amber while provider severity and text 
 });
 test('periodic checks discover new alerts without reloading the forecast',async()=>{
   const h=harness(); await h.controller.setLocation(victoria);
+  assert.equal(REFRESH_MS,60000);
   assert.equal(h.node('weatherAlerts').hidden,true);
   h.advance(REFRESH_MS); h.setFetch(async()=>response(feed([alert()])));
   await h.fire(REFRESH_MS);
@@ -194,7 +195,8 @@ test('UK cards use the same warning layout, official source, local times and pla
   assert.ok([...h.timers.values()].some(timer=>timer.ms===UK_REFRESH_MS));
   assert.ok(h.calls.every(call=>call.url.startsWith('https://services.arcgis.com/')));
 });
-test('UK warnings refresh every two minutes and disappear when withdrawn',async()=>{
+test('UK warnings refresh every minute and disappear when withdrawn',async()=>{
+  assert.equal(UK_REFRESH_MS,60000);
   const h=harness();h.setFetch(async()=>response(ukFeed([ukWarning()])));
   await h.controller.setLocation(london);
   h.advance(UK_REFRESH_MS);h.setFetch(async()=>response(ukFeed()));await h.fire(UK_REFRESH_MS);
