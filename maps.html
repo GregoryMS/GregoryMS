@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" integrity="sha256-M3v8pcq9A7OYFbJwD+vis7ft9VkhxZzUn4jssyghIwM=" crossorigin="anonymous">
   <link rel="stylesheet" href="assets/tools.css">
   <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/maps.css?v=20261117-vessel-card">
+  <link rel="stylesheet" href="assets/maps.css?v=20261208-vessel-profiles">
   <link rel="stylesheet" href="assets/maps-bc-ferries.css?v=20261206-mobile-drawer">
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
   <script src="assets/theme.js?v=20261113-shared-device1" defer></script>
@@ -53,8 +53,8 @@
   <script src="assets/maps-aircraft-core.js?v=20261103-wide-view2" defer></script>
   <script src="assets/maps-info-card.js?v=20261117-vessel-card" defer></script>
   <script src="assets/maps-aircraft.js?v=20261117-vessel-card" defer></script>
-  <script src="assets/maps-vessels-core.js?v=20261018-vessel-types" defer></script>
-  <script src="assets/maps-vessels.js?v=20261117-vessel-card" defer></script>
+  <script src="assets/maps-vessels-core.js?v=20261208-vessel-profiles" defer></script>
+  <script src="assets/maps-vessels.js?v=20261208-vessel-profiles" defer></script>
   <script src="assets/maps-fuel-core.js?v=20261018-fuel-pins" defer></script>
   <script src="assets/maps-fuel.js?v=20261018-fuel-pins" defer></script>
   <script src="assets/maps-transit-basemap.js?v=20261114" defer></script>
@@ -267,8 +267,14 @@
     </section>
     <section class="vessels-legend map-glass" id="vessels-legend" aria-labelledby="vessels-legend-heading" hidden>
       <div class="layers-heading"><h2 id="vessels-legend-heading">Vessel types</h2><button class="map-dismiss" id="close-vessels-legend" type="button" aria-label="Close vessel type key">×</button></div>
+      <fieldset class="vessels-style" id="vessels-style">
+        <legend class="sr-only">Vessel marker style</legend>
+        <label><input class="sr-only" type="radio" name="vessels-style" id="vessels-style-colours" value="colours" checked><span>Colours</span></label>
+        <label><input class="sr-only" type="radio" name="vessels-style" id="vessels-style-profiles" value="profiles"><span>Ship profiles</span></label>
+      </fieldset>
       <ul class="vessels-legend-list" id="vessels-legend-list"></ul>
-      <p>Colours show the reported AIS vessel type. Ferries use Passenger. Grey means other or unreported. A circle means the vessel shows 0.0 kn or its heading is unknown.</p>
+      <p id="vessels-colours-note">Colours show the reported AIS vessel type. Ferries use Passenger. Grey means other or unreported. A circle means the vessel shows 0.0 kn or its heading is unknown.</p>
+      <p id="vessels-profiles-note" hidden>Each profile shows an AIS vessel type. Ferries use Passenger. The arrow points along the reported heading, or course if no heading is available. A dot means the vessel shows 0.0 kn or its direction is unknown.</p>
     </section>
     <section class="map-layers-panel map-glass" id="map-offline-panel" aria-labelledby="map-offline-heading" hidden>
       <div class="layers-heading"><h2 id="map-offline-heading">Offline maps</h2><button class="map-dismiss" id="close-map-offline" type="button" aria-label="Close offline maps">×</button></div>

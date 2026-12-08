@@ -15,11 +15,67 @@
     const clock = time => new Date(time).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
     const legendToggle = document.getElementById('vessels-legend-toggle'), legend = document.getElementById('vessels-legend');
     const legendList = document.getElementById('vessels-legend-list');
-    for (const type of core.vesselTypes) {
-      const item = make('li'), swatch = make('span', null, 'vessels-type-swatch');
-      swatch.style.backgroundColor = type.color; swatch.setAttribute('aria-hidden', 'true');
-      item.append(swatch, make('span', type.label)); legendList.append(item);
+    const styleControl = document.getElementById('vessels-style');
+    const coloursInput = document.getElementById('vessels-style-colours');
+    const profilesInput = document.getElementById('vessels-style-profiles');
+    const coloursNote = document.getElementById('vessels-colours-note');
+    const profilesNote = document.getElementById('vessels-profiles-note');
+    const styleKey = 'gregle-maps-vessel-style';
+    let showProfiles = false;
+    try { showProfiles = window.localStorage.getItem(styleKey) === profilesInput.value; } catch {}
+
+    function profileSVG(type, vessel) {
+      const [body, hull, detail] = type.profile;
+      let indicator = '';
+      if (vessel) {
+        indicator = hasDirection(vessel)
+          ? `<g class="vessels-profile-bearing"><path class="vessels-profile-indicator" transform="rotate(${vessel.heading} 24 24)" d="M24 1l3.5 5h-7Z"/></g>`
+          : '<circle class="vessels-profile-indicator" cx="24" cy="42" r="2.7"/>';
+      }
+      return `<svg class="vessels-profile" viewBox="${vessel ? '0 0 48 48' : '0 9 48 29'}" style="--vessel-color:${type.color}" aria-hidden="true" focusable="false"><g transform="translate(4 8) scale(.84 1)"><path class="vessels-profile-body" d="${body}"/><path class="vessels-profile-hull" d="${hull}"/><path class="vessels-profile-detail" d="${detail}"/></g>${indicator}</svg>`;
     }
+
+    function typeSwatch(type) {
+      const swatch = make('span', null, showProfiles ? 'vessels-profile-swatch' : 'vessels-type-swatch');
+      swatch.setAttribute('aria-hidden', 'true');
+      if (showProfiles) swatch.innerHTML = profileSVG(type);
+      else swatch.style.backgroundColor = type.color;
+      return swatch;
+    }
+
+    function renderLegend() {
+      coloursInput.checked = !showProfiles;
+      profilesInput.checked = showProfiles;
+      coloursNote.hidden = showProfiles;
+      profilesNote.hidden = !showProfiles;
+      const items = core.vesselTypes.map(type => {
+        const item = make('li');
+        item.append(typeSwatch(type), make('span', type.label));
+        return item;
+      });
+      legendList.replaceChildren(...items);
+    }
+
+    function updateProfileBearing() {
+      if (!enabled || !showProfiles) return;
+      map.getContainer().style.setProperty('--vessels-map-bearing', `${map.getBearing?.() || 0}deg`);
+    }
+
+    renderLegend();
+    map.on('rotate', updateProfileBearing);
+    styleControl.addEventListener('change', event => {
+      const next = event.target === profilesInput;
+      if (next === showProfiles) return;
+      showProfiles = next;
+      try { window.localStorage.setItem(styleKey, event.target.value); } catch {}
+      renderLegend();
+      updateProfileBearing();
+      for (const { marker, vessel } of displayed.values()) {
+        marker.options.rotateWithView = !showProfiles;
+        marker.setIcon(icon(vessel));
+        if (pinnedMarker === marker) infoCard.show(popup(vessel));
+      }
+    });
     function closeLegend(restoreFocus = false) {
       legend.hidden = true; legendToggle.setAttribute('aria-expanded', 'false');
       if (restoreFocus && !legendToggle.hidden) legendToggle.focus();
@@ -41,9 +97,7 @@
       const box = make('div', null, 'vessels-popup'), facts = make('dl');
       box.append(make('strong', vessel.name || `MMSI ${vessel.id}`, 'vessels-title'));
       const type = core.vesselStyle(vessel.type), typeLine = make('p', null, 'vessels-popup-type');
-      const swatch = make('span', null, 'vessels-type-swatch');
-      swatch.style.backgroundColor = type.color; swatch.setAttribute('aria-hidden', 'true');
-      typeLine.append(swatch, make('span', vessel.type || type.label)); box.append(typeLine);
+      typeLine.append(typeSwatch(type), make('span', vessel.type || type.label)); box.append(typeLine);
       const add = (label, value) => { if (value !== '' && value != null) facts.append(make('dt', label), make('dd', String(value))); };
       add('MMSI', vessel.id); add('Flag', vessel.country);
       add('Speed', vessel.speed === null ? 'Not reported' : `${vessel.speed.toFixed(1)} kn`);
@@ -55,10 +109,14 @@
       const link = make('a', 'Open vessel map ↗'); link.href = 'https://openwaters.io/ais/vessels'; link.target = '_blank'; link.rel = 'noopener noreferrer'; box.append(link);
       return box;
     }
+    // Match the one-decimal speed in the card when deciding whether to show a direction.
+    const hasDirection = vessel => vessel.heading !== null && (vessel.speed === null || vessel.speed.toFixed(1) !== '0.0');
     function icon(vessel) {
       const type = core.vesselStyle(vessel.type);
-      // Match the popup's one-decimal speed: a displayed 0.0 kn uses the anchored circle.
-      const circle = vessel.heading === null || (vessel.speed !== null && vessel.speed.toFixed(1) === '0.0');
+      if (showProfiles) {
+        return L.divIcon({ className: 'vessels-marker vessels-marker--profile', iconSize: [44, 44], iconAnchor: [22, 22], html: profileSVG(type, vessel) });
+      }
+      const circle = !hasDirection(vessel);
       return L.divIcon({ className: `vessels-marker${circle ? ' vessels-no-heading' : ''}`, iconSize: [26, 32], iconAnchor: [13, 16], html: `<svg viewBox="0 0 26 32" style="--vessel-color:${type.color};transform:rotate(${vessel.heading ?? 0}deg)" aria-hidden="true">${circle ? '<circle cx="13" cy="16" r="7"/>' : '<path d="M13 2 22 15v14H4V15Z"/><path d="M13 11v12" class="vessels-deck"/>'}</svg>` });
     }
     function clear() {
@@ -93,7 +151,7 @@
           previous.marker.options.title = title; previous.marker.options.alt = title; previous.marker.setIcon(icon(vessel));
           if (pinnedMarker === previous.marker) infoCard.show(popup(vessel));
         } else {
-          const marker = L.marker(point, { rotateWithView:true, title, alt: title, icon: icon(vessel), keyboard: true, riseOnHover: true, bubblingMouseEvents: false, zIndexOffset: 100 });
+          const marker = L.marker(point, { rotateWithView: !showProfiles, title, alt: title, icon: icon(vessel), keyboard: true, riseOnHover: true, bubblingMouseEvents: false, zIndexOffset: 100 });
           const entry = { marker, vessel, worldLng: point[1] };
           // Keep Leaflet's exclusive selection and dismissal while the card floats above the map.
           marker.bindPopup('', { className: 'vessels-map-popup', autoPan: false });
@@ -200,7 +258,7 @@
         closeLegend();
         if (restoreFocus) document.getElementById('map-vessels')?.focus({ preventScroll: true });
       }
-      if (enabled) { group.addTo(map); map.attributionControl.addAttribution(credit); load(); scheduleExpiry(); }
+      if (enabled) { updateProfileBearing(); group.addTo(map); map.attributionControl.addAttribution(credit); load(); scheduleExpiry(); }
       else { snapshot = null; clear(); map.removeLayer(group); map.attributionControl.removeAttribution(credit); }
     }
     refresh.addEventListener('click', load);
