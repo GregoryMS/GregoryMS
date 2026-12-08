@@ -432,6 +432,12 @@
 
 .vessels-marker { background: transparent; border: 0; }
 .vessels-marker svg { width: 26px; height: 32px; overflow: visible; fill: var(--vessel-color, #7b8494); stroke: #fff; stroke-width: 1.7; stroke-linejoin: round; filter: drop-shadow(0 1px 2px #0008); }
+.vessels-marker .vessels-profile { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px #10243c80); }
+.vessels-profile-body { fill: #f8fafc; stroke: #203047; stroke-width: 1.7; stroke-linejoin: round; }
+.vessels-profile-hull { fill: var(--vessel-color); stroke: #203047; stroke-width: 1.25; stroke-linejoin: round; }
+.vessels-profile-detail { fill: none; stroke: #203047; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round; }
+.vessels-profile-indicator { fill: #203047; stroke: #fff; stroke-width: 1.25; }
+.vessels-profile-bearing { transform-origin: center; transform-box: view-box; transform: rotate(var(--vessels-map-bearing, 0deg)); }
 .vessels-marker:focus-visible { outline: 3px solid #087e8b; outline-offset: 4px; border-radius: 50%; }
 .vessels-popup { color: var(--text); font: 12px/1.5 Arial, sans-serif; overflow-wrap: anywhere; }
 .vessels-popup .vessels-title { display: block; font-size: 16px; }
@@ -445,8 +451,15 @@
 
 .vessels-deck { fill: none; stroke: #fff; stroke-width: 1.4; }
 .vessels-type-swatch { display: inline-block; flex: 0 0 12px; width: 12px; height: 12px; border: 1px solid #0003; border-radius: 3px; box-shadow: 0 0 0 1px #fff8; }
+.vessels-profile-swatch { display: block; flex: 0 0 38px; width: 38px; }
+.vessels-profile-swatch svg { display: block; width: 100%; }
 .vessels-popup-type { display: flex; align-items: center; gap: 7px; }
 .vessels-legend { position: absolute; z-index: 560; top: 20px; right: 80px; width: 340px; max-width: calc(100% - 100px); max-height: calc(100% - 40px); overflow-y: auto; overscroll-behavior: contain; padding: 16px 18px; border-radius: 20px; }
+.vessels-style { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; min-width: 0; margin: 0 0 12px; padding: 4px; border: 1px solid var(--map-border); border-radius: 13px; }
+.vessels-style label { position: relative; cursor: pointer; touch-action: manipulation; }
+.vessels-style label span { display: grid; place-items: center; min-height: 44px; padding: 4px; border: 1px solid transparent; border-radius: 9px; color: var(--muted); text-align: center; font-size: 12px; }
+.vessels-style input:checked + span { border-color: var(--map-accent); background: var(--map-accent-soft); color: var(--map-accent); font-weight: 600; }
+.vessels-style input:focus-visible + span { outline: 2px solid var(--map-accent); outline-offset: -3px; }
 .vessels-legend-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin: 0; padding: 0; list-style: none; }
 .vessels-legend-list li { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--text); font-size: 11px; line-height: 1.5; }
 .vessels-legend > p { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--map-border); color: var(--muted); font-size: 10px; line-height: 1.6; }

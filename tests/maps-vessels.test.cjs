@@ -4,21 +4,23 @@ const start=Date.parse('2026-10-18T04:00:00Z'), sid='1234567890abcdef12345678';
 const ship=(values={})=>({mmsi:316001234,name:'TEST VESSEL',lat:48.4284,lng:-123.3656,speed:0,course:0,heading:511,type:'Tug',country:'Canada',destination:'VICTORIA',observed:new Date(start).toISOString(),source:'aisstream',...values});
 const packet=(now=start,items=[ship({observed:new Date(now).toISOString()})],more={})=>({now,ships:items,snapshotId:sid,cursor:'',...more});
 const flush=async()=>{for(let i=0;i<30;i++)await Promise.resolve();};
-function setup(){
+function setup(storage = new Map()){
  let now=start,box=[-123.5,48.3,-123.2,48.5],zoom=13,nextTimer=0,impl=async()=>({ok:true,json:async()=>packet(now)});
- const calls=[],timers=new Map(),events={},groups=[],credits=new Set(),nodes={};
- let card, selected, closeCard;
- const element=()=>({style:{},children:[],events:{},dataset:{},attributes:{},textContent:'',hidden:true,append(...items){this.children.push(...items);},addEventListener(k,f){this.events[k]=f;},setAttribute(k,v){this.attributes[k]=v;},contains(node){return this===node||this.children.some(child=>child.contains(node));},focus(){c.document.activeElement=this;}});
+ const calls=[],timers=new Map(),events={},groups=[],credits=new Set(),nodes={},mapStyles=new Map();
+ let card, selected, closeCard, bearing=0;
+ const element=()=>({style:{},children:[],events:{},dataset:{},attributes:{},textContent:'',hidden:true,append(...items){this.children.push(...items);},replaceChildren(...items){this.children=items;},addEventListener(k,f){this.events[k]=f;},setAttribute(k,v){this.attributes[k]=v;},contains(node){return this===node||this.children.some(child=>child.contains(node));},focus(){c.document.activeElement=this;}});
  const output=nodes['vessels-layer-status']=element(),refresh=nodes['vessels-refresh']=element();
- for(const id of ['vessels-legend-toggle','vessels-legend','vessels-legend-list','close-vessels-legend','map-vessels'])nodes[id]=element();
- nodes['vessels-legend'].append(nodes['vessels-legend-list'],nodes['close-vessels-legend']);
- const map={closePopup(){selected?.events.popupclose();selected=null;},getBounds:()=>({getWest:()=>box[0],getSouth:()=>box[1],getEast:()=>box[2],getNorth:()=>box[3]}),getCenter:()=>({lng:(box[0]+box[2])/2}),getZoom:()=>zoom,getSize:()=>({x:390,y:700}),on:(k,f)=>events[k]=f,removeLayer(){},attributionControl:{addAttribution:c=>credits.add(c),removeAttribution:c=>credits.delete(c)}};
+ for(const id of ['vessels-legend-toggle','vessels-legend','vessels-legend-list','close-vessels-legend','map-vessels','vessels-style','vessels-colours-note','vessels-profiles-note'])nodes[id]=element();
+ for(const value of ['colours','profiles']){const radio=nodes[`vessels-style-${value}`]=element();radio.value=value;nodes['vessels-style'].append(radio);}
+ nodes['vessels-legend'].append(nodes['vessels-style'],nodes['vessels-legend-list'],nodes['close-vessels-legend']);
+ const map={closePopup(){selected?.events.popupclose();selected=null;},getBounds:()=>({getWest:()=>box[0],getSouth:()=>box[1],getEast:()=>box[2],getNorth:()=>box[3]}),getCenter:()=>({lng:(box[0]+box[2])/2}),getZoom:()=>zoom,getBearing:()=>bearing,getContainer:()=>({style:{setProperty:(key,value)=>mapStyles.set(key,value)}}),getSize:()=>({x:390,y:700}),on:(k,f)=>events[k]=f,removeLayer(){},attributionControl:{addAttribution:c=>credits.add(c),removeAttribution:c=>credits.delete(c)}};
  const L={layerGroup(){const g={children:new Set(),removeLayer(m){this.children.delete(m);if(selected===m)map.closePopup();},clearLayers(){for(const m of this.children)this.removeLayer(m);},addTo(){return this;}};groups.push(g);return g;},divIcon:o=>o,marker:(point,options)=>({point,options,events:{},on(type,handler){this.events[type]=handler;},bindPopup(content,options){this.popup=options;return this;},setLatLng(p){this.point=p;return this;},setIcon(icon){this.options.icon=icon;return this;},addTo(g){g.children.add(this);return this;}})};
  class Clock extends Date{static now(){return now;}}
  const c={L,Date:Clock,URL,URLSearchParams,AbortController,Map,Set,Math,Number,JSON,GregleMaps:maps,GregleVesselsCore:core,GregleMapInfoCard({onClose}){closeCard=onClose;return {show(node){card=node;},hide(){card=null;}};},document:{hidden:false,getElementById:id=>nodes[id],createElement:element,addEventListener:(k,f)=>events[k]=f},addEventListener:(k,f)=>events[k]=f,setTimeout(fn,ms){const id=++nextTimer;timers.set(id,{fn,due:now+ms});return id;},clearTimeout:id=>timers.delete(id),fetch(url,opts){calls.push({url,...opts,time:now});return impl(url,opts);}};
+ c.localStorage={getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)};
  c.window=c;vm.runInNewContext(fs.readFileSync(require.resolve('../assets/maps-vessels.js'),'utf8'),c);const api=c.GregleVessels({map,notify(){}});
  async function advance(ms){const end=now+ms;for(let i=0;i<1000;i++){const due=[...timers].filter(([,t])=>t.due<=end).sort((a,b)=>a[1].due-b[1].due)[0];if(!due){now=end;await flush();return;}now=due[1].due;timers.delete(due[0]);due[1].fn();await flush();}throw Error('Timer loop');}
- return {api,calls,output,refresh,events,credits,nodes,document:c.document,card:()=>card,closeCard,open(marker){map.closePopup();selected=marker;marker.events.popupopen();},setFetch:fn=>impl=fn,advance,markers:()=>[...groups[0].children],async move(b,z=zoom){box=b;zoom=z;events.moveend();await advance(650);}};
+ return {api,calls,output,refresh,events,credits,nodes,document:c.document,card:()=>card,closeCard,open(marker){map.closePopup();selected=marker;marker.events.popupopen();},setFetch:fn=>impl=fn,advance,markers:()=>[...groups[0].children],async move(b,z=zoom){box=b;zoom=z;events.moveend();await advance(650);},rotate(value){bearing=value;events.rotate();},mapStyles};
 }
 
 test('vessel validation handles AIS sentinels, timestamps, duplicate MMSIs and wrapped views',()=>{
@@ -115,4 +117,59 @@ test('vessel key appears only when enabled and closes with Escape, outside click
  toggle.events.click();h.events.click({target:h.refresh});assert(legend.hidden);
  toggle.events.click();h.api.setEnabled(false);assert(toggle.hidden);assert(legend.hidden);assert.equal(toggle.attributes['aria-expanded'],'false');assert.equal(h.document.activeElement,h.nodes['map-vessels']);
  await flush();assert.equal(h.markers().length,0);
+});
+
+test('vessel style changes the existing pins, open card and key without refetching', async () => {
+ const storage = new Map();
+ const h = setup(storage);
+ const style = h.nodes['vessels-style'];
+ const colours = h.nodes['vessels-style-colours'];
+ const profiles = h.nodes['vessels-style-profiles'];
+ const choose = target => style.events.change({ target });
+ const getCardSwatch = () => h.card().children.find(child => child.className === 'vessels-popup-type').children[0];
+ h.setFetch(async () => ({ ok: true, json: async () => packet(start, [
+  ship({ type: 'Cargo', speed: 5, heading: 511, course: 65 }),
+  ship({ mmsi: 316001235, type: 'Cargo', speed: 0.03, heading: 180 }),
+  ship({ mmsi: 316001236, type: 'Tanker', speed: 7, heading: 511, course: 360 }),
+  ship({ mmsi: 316001237, type: 'Unlisted' })
+ ]) }));
+ h.api.setEnabled(true);
+ await flush();
+ const [underway, stationary, noDirection, unlisted] = h.markers();
+ h.open(underway);
+ assert(colours.checked);
+ assert.match(underway.options.icon.html, /vessels-deck/);
+ choose(profiles);
+ assert(profiles.checked);
+ assert(h.nodes['vessels-colours-note'].hidden);
+ assert(!h.nodes['vessels-profiles-note'].hidden);
+ assert.equal(h.calls.length, 1);
+ assert.equal(h.markers()[0], underway);
+ assert.match(underway.options.icon.html, /rotate\(65 24 24\)/);
+ assert.match(stationary.options.icon.html, /<circle/);
+ assert.match(noDirection.options.icon.html, /<circle/);
+ assert(unlisted.options.icon.html.includes(core.vesselStyle('').profile[0]));
+ assert.equal(underway.options.rotateWithView, false);
+ h.rotate(125);
+ assert.equal(h.mapStyles.get('--vessels-map-bearing'), '125deg');
+ const swatches = h.nodes['vessels-legend-list'].children.map(row => row.children[0].innerHTML);
+ const outlines = swatches.map(markup => markup.match(/vessels-profile-body" d="([^"]+)"/)[1]);
+ assert.equal(new Set(outlines).size, core.vesselTypes.length);
+ assert.equal(getCardSwatch().innerHTML, swatches[0]);
+ assert(underway.options.icon.html.includes(outlines[0]));
+ assert(stationary.options.icon.html.includes(outlines[0]));
+
+ const restored = setup(storage);
+ assert(restored.nodes['vessels-style-profiles'].checked);
+ restored.api.setEnabled(true);
+ await flush();
+ assert.match(restored.markers()[0].options.icon.html, /vessels-profile-body/);
+
+ choose(colours);
+ assert(colours.checked);
+ assert(h.nodes['vessels-profiles-note'].hidden);
+ assert.equal(h.calls.length, 1);
+ assert.equal(underway.options.rotateWithView, true);
+ assert.match(underway.options.icon.html, /vessels-deck/);
+ assert.equal(getCardSwatch().style.backgroundColor, core.vesselStyle('Cargo').color);
 });
