@@ -5,7 +5,7 @@
 })(typeof window === 'object' ? window : globalThis, () => {
   'use strict';
   const maxAge = 600000;
-  // The map, vessel card and key share one colour and side profile per AIS category.
+  // The map, vessel card and key share the same AIS category styles.
   // Each profile contains the body's outline, the coloured hull and optional deck details.
   const vesselTypes = [
     { label: 'Cargo', color: '#27934b', profile: [
@@ -44,8 +44,10 @@
     { label: 'Law enforcement', color: '#394f9a', profile: [
       'M5 21h8l4-5h3v-4h11l5 6 8 2-7 6H11Z', 'M5 21h38l-6 5H11Z', 'M23 12V8h6v4m-8 4h11m-3 6-3 3'
     ] },
-    { label: 'Military', color: '#5a7042', profile: [
-      'M3 20h12v-4h6l3-7h5l4 7h4l2 4h6l-7 6H8Z', 'M3 21h41l-6 5H8Z', 'M26 9V4m-4 3h9m3 11h9m-20-4h6'
+    { label: 'Military', color: '#5a7042', profileColor: '#53667c', profile: [
+      'M2 21h7l3-2h5v-3h4l3-6h6l4 6h2l1 3h3l6-2-3 7-4 3H8ZM25 10l2-6h3l1 6Z',
+      'M2 21h34l10-4-3 7-4 3H8Z',
+      'M23 4h11M24 13h7m-13 5h10m9 2v-3h3l4-2'
     ] },
     { label: 'Dredging', color: '#9b702b', profile: [
       'M4 22h6v-9h8v9h4v-7h8v7h13l-5 5H9Z', 'M4 22h39l-5 5H9Z', 'M24 22V7h4l10 14m-12-10 8 10m4 0v7l4 1'
