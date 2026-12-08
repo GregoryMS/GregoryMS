@@ -115,6 +115,35 @@ test('warning delivery deduplicates cron overlaps and reports a withdrawn warnin
   } finally { global.fetch=original; }
 });
 
+test('the last-minute cron run delivers a new high-priority warning without waiting for rain', async () => {
+  const {env,sql,sub}=await setup(), {default:worker}=await import(workerPath);
+  sql.exec(fs.readFileSync(path.join(__dirname,'../workers/weather-notifications/earthquakes-schema.sql'),'utf8'));
+  await worker.fetch(request('/subscribe',{subscription:sub,preferences:{...prefs,weatherNotifyRain:true},location:loc}),env);
+  const now = Date.now();
+  const scheduled = Math.floor(now / 300000) * 300000 + 60000;
+  const calls = [], tasks = [];
+  const original=global.fetch;
+  global.fetch=async(input,options)=>{
+    if (input instanceof Request) { calls.push(input); return new Response(null,{status:201}); }
+    if (input.includes('/bc-75?')) {
+      calls.push(options.cf.cacheTtl);
+      return Response.json({properties:{lastUpdated:new Date(now).toISOString(),warnings:[{type:'warning',description:'Wind warning',eventIssue:new Date(now-60000).toISOString(),expiryTime:new Date(now+180000).toISOString()}]}});
+    }
+    if (input.includes('open-meteo.com')) calls.push('rain');
+    return new Response(null,{status:503});
+  };
+  try {
+    await worker.scheduled({scheduledTime:scheduled},env,{waitUntil(task){tasks.push(task);}});
+    await Promise.all(tasks);
+    assert.equal(calls.length,2);
+    assert.equal(calls[0],45);
+    assert.equal(calls[1].headers.get('Urgency'),'high');
+    assert.ok(Number(calls[1].headers.get('TTL')) > 0 && Number(calls[1].headers.get('TTL')) <= 180);
+    const health=await (await worker.fetch(new Request('https://push.example/health'),env)).json();
+    assert.equal(health.lastCheck.at,scheduled);
+  } finally { global.fetch=original; }
+});
+
 test('expired push subscriptions are removed; failed sends remain retryable', async () => {
   const {env,sql,sub}=await setup(), {default:worker}=await import(workerPath);
   await worker.fetch(request('/subscribe',{subscription:sub,preferences:prefs,location:loc}),env);

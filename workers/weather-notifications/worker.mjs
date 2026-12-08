@@ -6,6 +6,7 @@ import seismic from './earthquakes.mjs';
 
 const ORIGINS = ['https://weather.gregle.uk', 'https://gregle.uk'];
 const MINUTE = 60000;
+const WARNING_CACHE_SECONDS = 45;
 const defaults = {weatherNotifyEnabled:false, weatherNotifySunrise:true, weatherSunriseLead:15, weatherNotifySunset:true, weatherSunsetLead:15, weatherNotifyRain:true, weatherNotifyWarnings:true};
 function preferences(input = {}) {
   const output = {...defaults};
@@ -84,14 +85,14 @@ async function rainForecast(loc) {
   }
 }
 async function officialWarnings(loc, getDirectory) {
-  if (loc.country === 'GB') return alerts.ukAlerts(await getJSON(alerts.ukAlertsURL(loc), 120));
+  if (loc.country === 'GB') return alerts.ukAlerts(await getJSON(alerts.ukAlertsURL(loc), WARNING_CACHE_SECONDS));
   if (loc.country !== 'CA') return [];
   let id = loc.id;
   if (!id) {
     id = weather.nearestStation(await getDirectory(), loc).id;
     if (id === 'bc-85') id = 'bc-75';
   }
-  return alerts.activeAlerts(await getJSON('https://api.weather.gc.ca/collections/citypageweather-realtime/items/' + id + '?f=json'));
+  return alerts.activeAlerts(await getJSON('https://api.weather.gc.ca/collections/citypageweather-realtime/items/' + id + '?f=json', WARNING_CACHE_SECONDS));
 }
 async function remove(env, endpoint) {
   await env.DB.batch([env.DB.prepare('DELETE FROM deliveries WHERE endpoint=?').bind(endpoint), env.DB.prepare('DELETE FROM subscriptions WHERE endpoint=?').bind(endpoint)]);
@@ -105,7 +106,7 @@ async function deliver(env, row, event, now) {
     if (!current || current.updated_at !== row.updated_at) {
       await env.DB.prepare('DELETE FROM deliveries WHERE endpoint=? AND event_id=? AND status=0').bind(row.endpoint, event.id).run(); return false;
     }
-    const response = await send(env, row, {title:event.title, body:event.body, url:event.url, tag:event.id});
+    const response = await send(env, row, {title:event.title, body:event.body, url:event.url, tag:event.id}, {urgent:event.urgent, ttl:event.ttl});
     if ([404,410].includes(response.status)) { await remove(env, row.endpoint); return false; }
     if (!response.ok) {
       let reason;
@@ -122,7 +123,7 @@ async function deliver(env, row, event, now) {
     throw error;
   }
 }
-export async function tick(env, now = Date.now()) {
+export async function tick(env, now = Date.now(), {checkRain = true} = {}) {
   if (!env.VAPID_PRIVATE || !env.VAPID_PUBLIC) throw Error('Push signing is not configured');
   const memo = new Map();
   const once = (key, fn) => { if (!memo.has(key)) memo.set(key, Promise.resolve().then(fn)); return memo.get(key); };
@@ -131,36 +132,48 @@ export async function tick(env, now = Date.now()) {
   do {
     const {results:rows} = await env.DB.prepare('SELECT * FROM subscriptions WHERE endpoint>? ORDER BY endpoint LIMIT 50').bind(after).all();
     if (!rows.length) break;
+    const rainChecks = [];
     for (const row of rows) {
       after = row.endpoint; checked++;
       try {
         const prefs = preferences(JSON.parse(row.prefs)), loc = location(JSON.parse(row.location));
         if (!prefs.weatherNotifyEnabled) continue;
-        const events = sunEvents(loc, prefs, now), cacheKey = [loc.latitude, loc.longitude, loc.country, loc.id].join('|');
-        if (prefs.weatherNotifyRain) {
-          try { const forecast = await once('rain:' + cacheKey, () => rainForecast(loc)); const event = rainEvent(forecast.data, loc, now, forecast.fine); if (event) events.push(event); }
-          catch (_) { failures++; console.warn(JSON.stringify({event:'rain_forecast_unavailable'})); }
-        }
+        const events = [], cacheKey = [loc.latitude, loc.longitude, loc.country, loc.id].join('|');
         let nextWarnings;
         if (prefs.weatherNotifyWarnings && ['CA','GB'].includes(loc.country)) {
           try {
             const active = await once('warnings:' + cacheKey, () => officialWarnings(loc, getDirectory));
             const old = JSON.parse(row.pending || '[]');
-            nextWarnings = active.map(alert => ({id:`warning:${alert.title}:${alert.issued}`, title:alert.title, expires:alert.expires}));
-            for (const alert of nextWarnings) events.push({id:alert.id, title:alert.title.slice(0,150), body:`${loc.name} · ${loc.country === 'CA' ? 'Environment Canada' : 'Met Office'}`, url:weatherURL(loc)});
+            nextWarnings = [];
+            for (const alert of active) {
+              const id = `warning:${alert.title}:${alert.issued}`;
+              nextWarnings.push({id, title:alert.title, expires:alert.expires});
+              events.push({id, title:alert.title.slice(0,150), body:`${loc.name} · ${loc.country === 'CA' ? 'Environment Canada' : 'Met Office'}`, url:weatherURL(loc),
+                urgent:alert.type === 'warning', ttl:Math.max(0, Math.min(300, Math.floor((alert.expires - Date.now()) / 1000)))});
+            }
             for (const alert of old) if (!nextWarnings.some(next => next.title === alert.title)) events.push({id:'ended:' + alert.id, title:'Weather alert ended', body:`${loc.name}: ${alert.title}`.slice(0,350), url:weatherURL(loc)});
           } catch (_) { failures++; console.warn(JSON.stringify({event:'warning_feed_unavailable'})); }
         }
+        events.push(...sunEvents(loc, prefs, now));
         let active = true;
         for (const event of events) if (!await deliver(env, row, event, now)) { active = false; break; }
-        if (active && nextWarnings) await env.DB.prepare('UPDATE subscriptions SET pending=? WHERE endpoint=? AND updated_at=?').bind(JSON.stringify(nextWarnings), row.endpoint, row.updated_at).run();
+        if (active && nextWarnings) await env.DB.prepare('UPDATE subscriptions SET pending=? WHERE endpoint=? AND updated_at=? AND pending IS ?').bind(JSON.stringify(nextWarnings), row.endpoint, row.updated_at, row.pending).run();
+        if (active && checkRain && prefs.weatherNotifyRain) rainChecks.push({row, loc, cacheKey});
       } catch (_) { failures++; console.error(JSON.stringify({event:'notification_check_failed'})); }
+    }
+    // Warnings are processed before rain-model requests for the same subscription batch.
+    for (const {row, loc, cacheKey} of rainChecks) {
+      try {
+        const forecast = await once('rain:' + cacheKey, () => rainForecast(loc));
+        const event = rainEvent(forecast.data, loc, now, forecast.fine);
+        if (event) await deliver(env, row, event, now);
+      } catch (_) { failures++; console.warn(JSON.stringify({event:'rain_notification_unavailable'})); }
     }
     if (rows.length < 50) break;
   } while (true);
   await env.DB.batch([
-    env.DB.prepare('DELETE FROM deliveries WHERE sent_at<?').bind(now - 30*86400000),
-    env.DB.prepare("INSERT INTO service_state(key,value) VALUES('last_check',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify({at:now, checked, failures})),
+    ...(checkRain ? [env.DB.prepare('DELETE FROM deliveries WHERE sent_at<?').bind(now - 30*86400000)] : []),
+    env.DB.prepare("INSERT INTO service_state(key,value) VALUES('last_check',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value WHERE json_extract(service_state.value,'$.at')<=?").bind(JSON.stringify({at:now, checked, failures}), now),
   ]);
   console.log(JSON.stringify({event:'notification_check_complete', checked, failures}));
 }
@@ -216,7 +229,7 @@ export default {
   },
   async scheduled(event, env, ctx) {
     ctx.waitUntil(seismic.tick(env,event.scheduledTime));
-    if (Math.floor(event.scheduledTime / MINUTE) % 5 === 0) ctx.waitUntil(tick(env,event.scheduledTime));
+    ctx.waitUntil(tick(env,event.scheduledTime,{checkRain:Math.floor(event.scheduledTime / MINUTE) % 5 === 0}));
   },
 };
 

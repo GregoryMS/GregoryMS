@@ -1,8 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
   <meta charset="UTF-8" />
+  <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+  <link rel="preconnect" href="https://api.weather.gc.ca" crossorigin>
+  <script src="assets/weather-startup.js?v=20261208" data-weather-view="search"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400&display=swap" rel="stylesheet"></noscript>
   <script src="assets/preferences.js?v=20261113-shared-device1"></script>
   <meta name="theme-color" content="#7637cc">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1005,7 +1009,7 @@
 
   <script src="assets/weather-core.js?v=20261123-pct"></script>
   <script src="assets/weather-alerts.js?v=20261123-pct"></script>
-  <script src="assets/home-weather-alerts.js?v=20261112"></script>
+  <script src="assets/home-weather-alerts.js?v=20261208-startup"></script>
   <script>
     const searchInput = document.getElementById('searchInput');
     const gregleSearchButton = document.getElementById('gregleSearch');
@@ -1377,8 +1381,13 @@
     async function fetchWeather(lat, lon, country = '') {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 6000);
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&temperature_unit=celsius&timezone=auto`;
+      const startup = globalThis.GregleWeatherStartup;
+      const url = startup?.currentURL(lat, lon) ?? `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,is_day&temperature_unit=celsius&timezone=auto`;
       async function json(url) {
+        const early = startup?.read(url, controller.signal);
+        if (early) {
+          try { return await early; } catch (_) { controller.signal.throwIfAborted(); }
+        }
         const response = await fetch(url, { signal: controller.signal });
         if (!response.ok) throw new Error('Weather request failed');
         return await response.json();
@@ -1441,7 +1450,7 @@
       weatherChip.href = link.href;
       weatherChip.setAttribute('aria-label', `Open weather forecast for ${name}${Number.isFinite(temp) ? `: ${condition}, ${temperature}` : ''}`);
       weatherChip.title = `Weather for ${name}${details?.source === 'Environment Canada' ? ' · Environment Canada' : ''}`;
-      globalThis.GregleHomeWeatherAlerts?.setLocation({latitude:lat, longitude:lon, name, country:country || (isDefault ? 'CA' : '')});
+      globalThis.GregleHomeWeatherAlerts?.setLocation({latitude:lat, longitude:lon, name, country:country || (isDefault ? 'CA' : ''), id:isDefault ? 'bc-75' : null});
     }
 
     function setWeatherFallback() {

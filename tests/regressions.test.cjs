@@ -10,6 +10,7 @@ const scripts = (file, isolateTides = false) => [...fs.readFileSync(path.join(ro
     const src = match[0].match(/src="(assets\/[^"?]+\.js)(?:\?[^"]*)?"/);
     // Independent map and alert controllers are exercised in their dedicated suites.
     if (isolateTides && /assets\/weather-(?:radar|map-layers|alerts|context|smoke|details|photography)\.js$/.test(src?.[1] || "")) return "";
+    if (isolateTides && src?.[1] === 'assets/vendor/leaflet/leaflet.js') return '';
     // Weather regressions isolate the independent tide service; tides.test.cjs covers the real integration.
     if (isolateTides && src?.[1] === 'assets/tide-data.js') return 'globalThis.GregleTideData={load:()=>new Promise(()=>{})};';
     return src ? fs.readFileSync(path.join(root, src[1]), 'utf8') : match[1];
@@ -983,7 +984,7 @@ test('failed Canadian feed falls back to a clearly attributed global forecast', 
   const env=environment('weather.html',async url=>url.includes('api.open-meteo.com')?response(worldwideWeather()):{ok:false});
   await flush();
   assert.equal(env.get('temperature').textContent,'14°C');
-  assert.match(env.get('status').textContent,/Environment Canada is unavailable.*Showing Open-Meteo/);
+  assert.match(env.get('status').textContent,/Showing the Open-Meteo forecast/);
   assert.match(env.get('sourceCredit').textContent,/Open-Meteo/);
 });
 

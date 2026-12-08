@@ -21,12 +21,16 @@
     version++; request?.abort(); request = null; win.clearTimeout(timer); win.clearTimeout(expiry);
   }
   async function json(url, signal) {
+    const early = win.GregleWeatherStartup?.read(url, signal);
+    if (early) {
+      try { return await early; } catch (_) { signal.throwIfAborted(); }
+    }
     const response = await win.fetch(url, {signal, cache:'no-store'});
     if (!response.ok) throw Error('Weather alerts unavailable');
     return response.json();
   }
   async function refresh() {
-    stop(); alerts = []; render();
+    stop(); render();
     if (!location || win.document.hidden) return;
     const token = version, selected = location;
     const controller = new win.AbortController(); request = controller; const signal = controller.signal;
@@ -62,7 +66,8 @@
     baseLabel = chip.getAttribute('aria-label'); baseTitle = chip.title;
     const next = [selected.latitude, selected.longitude].join(',');
     if (next === key) { render(); return; }
-    key = next; location = {...selected}; station = null;
+    key = next; location = {...selected}; alerts = [];
+    station = /^[a-z]{2}-[a-z0-9]+$/.test(selected.id) ? {id:selected.id} : null;
     return refresh();
   }};
   win.document.addEventListener('visibilitychange', () => {
@@ -70,5 +75,6 @@
     else refresh();
   });
   win.addEventListener('pagehide', stop);
+  win.addEventListener('online', refresh);
   win.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
 })(window);
