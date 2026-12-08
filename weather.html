@@ -2,13 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <link rel="preconnect" href="https://api.weather.gc.ca" crossorigin>
+  <link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+  <script src="assets/weather-startup.js?v=20261208" data-weather-view="forecast"></script>
   <script src="assets/preferences.js?v=20261113-shared-device1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Local weather wherever you are, with Environment Canada forecasts in Canada and Open-Meteo worldwide.">
   <title>Weather · Gregle</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet"></noscript>
   <meta name="application-name" content="Gregle Weather">
   <meta name="apple-mobile-web-app-title" content="Weather">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,9 +25,9 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/weather-app/icon-192.png?v=20261002-radio">
   <link rel="stylesheet" href="assets/weather.css?v=20261106-alert-placement">
   <link rel="stylesheet" href="assets/tides.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="assets/weather-radar.css?v=20261123-map-controls2">
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" defer></script>
+  <script src="assets/vendor/leaflet/leaflet.js" defer></script>
   <link rel="stylesheet" href="assets/installed-app.css?v=20261002-radio">
   <script src="assets/vendor/suncalc.js" defer></script>
   <script src="assets/weather-moon.js?v=20261010-moon-phase" defer></script>
@@ -235,7 +239,7 @@
   <script src="assets/weather-photography.js?v=20261022-photo-weather-card"></script>
   <script src="assets/weather-details.js?v=20261016-feels"></script>
   <script src="assets/weather-context.js?v=20261022-timeline-24h"></script>
-  <script src="assets/weather-alerts.js?v=20261123-pct"></script>
+  <script src="assets/weather-alerts.js?v=20261208-startup"></script>
   <script src="assets/weather-transparency.js?v=20261110-transparency-slider"></script>
   <script src="assets/weather-basemap.js?v=20261123-map-fullscreen1"></script>
   <script src="assets/weather-smoke.js?v=20261123-pct"></script>
@@ -373,6 +377,10 @@
     }
     async function fetchJSON(url, signal) {
       if (signal.aborted) throw new Error('Request cancelled');
+      const early = globalThis.GregleWeatherStartup?.read(url, signal);
+      if (early) {
+        try { return await early; } catch (_) { signal.throwIfAborted(); }
+      }
       const response = await fetch(url, { signal });
       if (!response.ok) throw new Error('Service unavailable');
       return response.json();
@@ -383,8 +391,8 @@
       $('officialLink').textContent = canadian ? 'Official forecast & alerts ↗' : 'Open-Meteo forecast source ↗';
       $('fallbackLink').textContent = canadian ? 'Official forecast ↗' : 'Weather source ↗';
     }
-    function renderGlobal(data) {
-      const weather = weatherCore.globalWeather(data), current = weather.current;
+    function renderGlobal(weather) {
+      const current = weather.current;
       forecastTimezone = weather.timezone;
       $('currentLabel').textContent = 'Modelled conditions';
       $('temperature').textContent = Number.isFinite(current.temperature_2m) ? `${Math.round(current.temperature_2m)}°C` : '--°C';
@@ -441,6 +449,51 @@
       const data=await fetchJSON(`https://api.weather.gc.ca/collections/citypageweather-realtime/items/${station.id}?f=json`,signal);
       return {station,weather:data.properties};
     }
+    function firstForecast(location, canadianForecast, signal) {
+      const model = async (requestSignal=signal) => {
+        const data = await fetchJSON(weatherCore.forecastURL(location),requestSignal);
+        const parsed=weatherCore.globalWeather(data);
+        if(!Number.isFinite(parsed.current.temperature_2m)) throw Error('No modelled conditions');
+        return {model:parsed};
+      };
+      if (!canadianForecast) return model();
+      const official = canadianForecast.then(result => {
+        if (!Array.isArray(result.weather?.forecastGroup?.forecasts) || !result.weather.forecastGroup.forecasts.length) throw Error('No Canadian forecast');
+        return result;
+      });
+      if (selectedStationId) return official.catch(()=>model());
+      const fallbackController=new AbortController();
+      const abortFallback=()=>fallbackController.abort();
+      signal.addEventListener('abort',abortFallback,{once:true});
+      let timer, started = false;
+      const fallback = new Promise((resolve, reject) => {
+        const start = () => {
+          if (started) return;
+          started = true;
+          model(fallbackController.signal).then(resolve, reject);
+        };
+        timer = setTimeout(start, 1800);
+        official.catch(start);
+      });
+      return Promise.any([official, fallback]).then(result=>{
+        if(result.station)abortFallback();
+        return result;
+      }).finally(()=>{started=true;clearTimeout(timer);signal.removeEventListener('abort',abortFallback);});
+    }
+    function showCanadian(location,station,weather,id,signal) {
+      if(id!==requestId||signal.aborted)return;
+      forecastTimezone=location.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      $('currentLabel').textContent='Right now';
+      renderCurrent(weather.currentConditions);renderForecast(weather.forecastGroup.forecasts,weather.forecastGroup.timestamp?.en);
+      globalThis.GregleWeatherContext?.renderNormals(weather,station.name);
+      const issued=formatDate(weather.forecastGroup.timestamp?.en);
+      $('updated').textContent=issued?'Forecast issued '+issued:'';
+      $('sourceCredit').textContent='Weather by Environment and Climate Change Canada.';
+      $('rangeNote').textContent=`Highs are daytime; lows are the following night. Times: ${forecastTimezone.replaceAll('_',' ')}.`;
+      sourceLinks(true,station.coords?station:{...station,coords:`${station.latitude},${station.longitude}`});
+      statusEl.textContent=station.distance!==undefined ? `Environment Canada forecast for ${station.name}, ${Math.round(station.distance)} km from ${location.name}.` : '';
+      void loadStationChoices(location,station,id,signal);
+    }
     async function loadWeather() {
       activeController?.abort();
       const id = ++requestId, location = selectedLocation;
@@ -456,34 +509,19 @@
       sourceLinks(location.country==='CA',location);
       const timeout = setTimeout(() => controller.abort(),12000);
       try {
-        let canadianFailure=false;
-        if(canadianForecast) {
-          try {
-            const {station,weather}=await canadianForecast;
-            const forecasts=weather?.forecastGroup?.forecasts;
-            if(!Array.isArray(forecasts) || !forecasts.length) throw new Error('No Canadian forecast');
-            if(id!==requestId) return;
-            renderCurrent(weather.currentConditions); renderForecast(forecasts,weather.forecastGroup.timestamp?.en);
-            globalThis.GregleWeatherContext?.renderNormals(weather,station.name);
-            const issued=formatDate(weather.forecastGroup.timestamp?.en);
-            $('updated').textContent=issued?'Forecast issued '+issued:'';
-            $('sourceCredit').textContent='Weather by Environment and Climate Change Canada.';
-            $('rangeNote').textContent=`Highs are daytime; lows are the following night. Times: ${forecastTimezone.replaceAll('_',' ')}.`;
-            sourceLinks(true,station.coords?station:{...station,coords:`${station.latitude},${station.longitude}`});
-            statusEl.textContent=station.distance!==undefined ? `Environment Canada forecast for ${station.name}, ${Math.round(station.distance)} km from ${location.name}.` : '';
-            void loadStationChoices(location,station,id,controller.signal);
-            return;
-          } catch(error) {
-            if(controller.signal.aborted || id!==requestId) throw error;
-            canadianFailure=true;
-          }
-        }
-        const data=await fetchJSON(weatherCore.forecastURL(location),controller.signal);
+        const {station,weather,model}=await firstForecast(location,canadianForecast,controller.signal);
         if(id!==requestId) return;
+        if(station) {
+          showCanadian(location,station,weather,id,controller.signal);
+          return;
+        }
         $('stationControl').hidden=true;
-        renderGlobal(data); sourceLinks(false,location);
+        renderGlobal(model); sourceLinks(false,location);
         globalThis.GregleWeatherContext?.renderNormals(null);
-        statusEl.textContent=canadianFailure ? `${location.name} · Environment Canada is unavailable or has no nearby forecast. Showing Open-Meteo.` : '';
+        statusEl.textContent=canadianForecast ? `${location.name} · Showing the Open-Meteo forecast.` : '';
+        if(canadianForecast) void canadianForecast.then(({station,weather})=>{
+          if(Array.isArray(weather?.forecastGroup?.forecasts)&&weather.forecastGroup.forecasts.length) showCanadian(location,station,weather,id,controller.signal);
+        }).catch(()=>{});
       } catch (_) {
         if(id!==requestId) return;
         globalThis.GregleWeatherContext?.renderNormals(null);
@@ -492,7 +530,9 @@
         statusEl.textContent=`${location.name} weather is temporarily unavailable. Try again or open the weather source.`;
         $('weatherFallback').style.display='block';
       } finally {
-        clearTimeout(timeout);
+        // Hourly weather can still use the official response after the model paints.
+        if(canadianForecast) void canadianForecast.then(()=>clearTimeout(timeout),()=>clearTimeout(timeout));
+        else clearTimeout(timeout);
         if(id===requestId) { retryButton.disabled=false; $('weatherContent').setAttribute('aria-busy','false'); }
       }
     }
@@ -502,6 +542,10 @@
     }
     function selectLocation(location,key=null) {
       if(!weatherCore.coordinates(location.latitude,location.longitude)) return;
+      if(!location.id){
+        const station=globalThis.GregleWeatherStartup?.victoriaStation(location);
+        if(station)location={...location,id:station};
+      }
       cancelLocationLookup(); selectedCity=key; selectedLocation=location;
       globalThis.GregleWeatherSelectedLocation={...location};
       globalThis.GregleWeatherNotifications?.setLocation({...location});
