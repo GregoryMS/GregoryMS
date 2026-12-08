@@ -32,7 +32,7 @@
           ? `<g class="vessels-profile-bearing"><path class="vessels-profile-indicator" transform="rotate(${vessel.heading} 24 24)" d="M24 1l3.5 5h-7Z"/></g>`
           : '<circle class="vessels-profile-indicator" cx="24" cy="42" r="2.7"/>';
       }
-      return `<svg class="vessels-profile" viewBox="${vessel ? '0 0 48 48' : '0 9 48 29'}" style="--vessel-color:${type.color}" aria-hidden="true" focusable="false"><g transform="translate(4 8) scale(.84 1)"><path class="vessels-profile-body" d="${body}"/><path class="vessels-profile-hull" d="${hull}"/><path class="vessels-profile-detail" d="${detail}"/></g>${indicator}</svg>`;
+      return `<svg class="vessels-profile" viewBox="${vessel ? '0 0 48 48' : '0 9 48 29'}" style="--vessel-color:${type.profileColor || type.color}" aria-hidden="true" focusable="false"><g transform="translate(4 8) scale(.84 1)"><path class="vessels-profile-body" d="${body}"/><path class="vessels-profile-hull" d="${hull}"/><path class="vessels-profile-detail" d="${detail}"/></g>${indicator}</svg>`;
     }
 
     function typeSwatch(type) {
