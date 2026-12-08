@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-08T03:11:25.724644+00:00",
+      "checkedAt": "2026-12-08T14:26:32.182618+00:00",
       "listings": [
         {
           "home": "Barcelona",
@@ -166,7 +166,7 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-08T03:11:25.724644+00:00",
+      "checkedAt": "2026-12-08T14:26:32.182618+00:00",
       "listings": [
         {
           "home": "Barcelona",
@@ -312,7 +312,7 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-08T03:11:25.724644+00:00",
+      "checkedAt": "2026-12-08T14:26:32.182618+00:00",
       "listings": [
         {
           "home": "Barcelona",
@@ -455,7 +455,7 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-08T03:11:25.724644+00:00",
+      "checkedAt": "2026-12-08T14:26:32.182618+00:00",
       "listings": [
         {
           "home": "Barcelona",
@@ -603,7 +603,7 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-08T03:11:25.724644+00:00",
+      "checkedAt": "2026-12-08T14:26:32.182618+00:00",
       "listings": [
         {
           "home": "Barcelona",
@@ -645,6 +645,7 @@
           "start": "2026-12-11T17:30:00+00:00",
           "channels": [
             "DAZN Deutschland",
+            "DF1",
             "Magenta Sport",
             "OneFootball Deutschland"
           ]
