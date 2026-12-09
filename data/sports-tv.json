@@ -3,26 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-08T14:26:32.182618+00:00",
+      "checkedAt": "2026-12-09T00:59:01.879616+00:00",
       "listings": [
-        {
-          "home": "Barcelona",
-          "away": "Manchester City",
-          "start": "2026-12-08T20:00:00+00:00",
-          "channels": [
-            "Amazon Prime UK"
-          ]
-        },
-        {
-          "home": "Bayern München",
-          "away": "Slavia Prague",
-          "start": "2026-12-08T20:00:00+00:00",
-          "channels": [
-            "HBO Max (UK)",
-            "TNT Sports 4",
-            "TNT Sports 9"
-          ]
-        },
         {
           "home": "Arsenal",
           "away": "Real Madrid",
@@ -161,30 +143,26 @@
             "Sky Sports UHD 1",
             "Sky Sports+ app"
           ]
+        },
+        {
+          "home": "Manchester City",
+          "away": "Bradford City",
+          "start": "2026-12-15T20:00:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Football",
+            "Sky Sports Main Event",
+            "Sky Sports Main Event UHD",
+            "Sky Sports UHD 1",
+            "Sky Sports+ app"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-08T14:26:32.182618+00:00",
+      "checkedAt": "2026-12-09T00:59:01.879616+00:00",
       "listings": [
-        {
-          "home": "Barcelona",
-          "away": "Manchester City",
-          "start": "2026-12-08T20:00:00+00:00",
-          "channels": [
-            "DAZN Canada"
-          ]
-        },
-        {
-          "home": "Bayern München",
-          "away": "Slavia Prague",
-          "start": "2026-12-08T20:00:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "OneSoccer"
-          ]
-        },
         {
           "home": "Arsenal",
           "away": "Real Madrid",
@@ -307,29 +285,21 @@
             "DAZN Canada",
             "Fubo Sports CA"
           ]
+        },
+        {
+          "home": "Manchester City",
+          "away": "Bradford City",
+          "start": "2026-12-15T20:00:00+00:00",
+          "channels": [
+            "DAZN Canada"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-08T14:26:32.182618+00:00",
+      "checkedAt": "2026-12-09T00:59:01.879616+00:00",
       "listings": [
-        {
-          "home": "Barcelona",
-          "away": "Manchester City",
-          "start": "2026-12-08T20:00:00+00:00",
-          "channels": [
-            "TV 2 Play (NO)"
-          ]
-        },
-        {
-          "home": "Bayern München",
-          "away": "Slavia Prague",
-          "start": "2026-12-08T20:00:00+00:00",
-          "channels": [
-            "TV 2 Play (NO)"
-          ]
-        },
         {
           "home": "Arsenal",
           "away": "Real Madrid",
@@ -450,31 +420,23 @@
             "V sport Premier League NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Manchester City",
+          "away": "Bradford City",
+          "start": "2026-12-15T20:00:00+00:00",
+          "channels": [
+            "TV 2 Play (NO)",
+            "TV3+ NO",
+            "Viaplay NO"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-08T14:26:32.182618+00:00",
+      "checkedAt": "2026-12-09T00:59:01.879616+00:00",
       "listings": [
-        {
-          "home": "Barcelona",
-          "away": "Manchester City",
-          "start": "2026-12-08T20:00:00+00:00",
-          "channels": [
-            "V Sport Premium",
-            "V Ultra HD",
-            "Viaplay SE"
-          ]
-        },
-        {
-          "home": "Bayern München",
-          "away": "Slavia Prague",
-          "start": "2026-12-08T20:00:00+00:00",
-          "channels": [
-            "Viaplay SE"
-          ]
-        },
         {
           "home": "Arsenal",
           "away": "Real Madrid",
@@ -598,29 +560,22 @@
             "V Ultra HD",
             "Viaplay SE"
           ]
+        },
+        {
+          "home": "Manchester City",
+          "away": "Bradford City",
+          "start": "2026-12-15T20:00:00+00:00",
+          "channels": [
+            "V Sport Premium",
+            "Viaplay SE"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-08T14:26:32.182618+00:00",
+      "checkedAt": "2026-12-09T00:59:01.879616+00:00",
       "listings": [
-        {
-          "home": "Barcelona",
-          "away": "Manchester City",
-          "start": "2026-12-08T20:00:00+00:00",
-          "channels": [
-            "DAZN Deutschland"
-          ]
-        },
-        {
-          "home": "Bayern München",
-          "away": "Slavia Prague",
-          "start": "2026-12-08T20:00:00+00:00",
-          "channels": [
-            "Prime Video (DE)"
-          ]
-        },
         {
           "home": "Arsenal",
           "away": "Real Madrid",
@@ -734,6 +689,16 @@
           "home": "Hull City",
           "away": "Tottenham Hotspur",
           "start": "2026-12-14T20:00:00+00:00",
+          "channels": [
+            "Sky Sport Premier League",
+            "Sky Top Event",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Manchester City",
+          "away": "Bradford City",
+          "start": "2026-12-15T20:00:00+00:00",
           "channels": [
             "Sky Sport Premier League",
             "Sky Top Event",
