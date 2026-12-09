@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-09T00:59:01.879616+00:00",
+      "checkedAt": "2026-12-09T12:46:56.941053+00:00",
       "listings": [
         {
           "home": "Arsenal",
@@ -161,7 +161,7 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-09T00:59:01.879616+00:00",
+      "checkedAt": "2026-12-09T12:46:56.941053+00:00",
       "listings": [
         {
           "home": "Arsenal",
@@ -298,7 +298,7 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-09T00:59:01.879616+00:00",
+      "checkedAt": "2026-12-09T12:46:56.941053+00:00",
       "listings": [
         {
           "home": "Arsenal",
@@ -417,6 +417,7 @@
           "away": "Tottenham Hotspur",
           "start": "2026-12-14T20:00:00+00:00",
           "channels": [
+            "TV3+ NO",
             "V sport Premier League NO",
             "Viaplay NO"
           ]
@@ -435,7 +436,7 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-09T00:59:01.879616+00:00",
+      "checkedAt": "2026-12-09T12:46:56.941053+00:00",
       "listings": [
         {
           "home": "Arsenal",
@@ -476,6 +477,7 @@
           "away": "London City Lionesses (W)",
           "start": "2026-12-12T12:45:00+00:00",
           "channels": [
+            "SVT Play",
             "TV4 Play Sport",
             "TV4 Sportkanalen"
           ]
@@ -574,7 +576,7 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-09T00:59:01.879616+00:00",
+      "checkedAt": "2026-12-09T12:46:56.941053+00:00",
       "listings": [
         {
           "home": "Arsenal",
