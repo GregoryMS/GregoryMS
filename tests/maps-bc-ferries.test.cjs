@@ -94,3 +94,30 @@ test('Hullo calendar supplies directional rows with cancellations and next-day a
   assert.deepEqual(core.hulloDepartures(schedule, 'hullo-nanaimo', '2026-12-05'), []);
   assert.throws(() => readCalendar(embed(sailings.slice(0, 1))), /missing a direction/);
 });
+
+test('multi-terminal ferry advisories reach every relevant terminal and retain operator links', () => {
+  const data = [
+    ['8804285263624', 'CHE-THT-KPR', 'Chemainus – Thetis – Penelakut', ['2505864', '2505869', '2505914']],
+    ['8804285165320', 'GAM-KTS-LNG', 'Gambier – Keats – Langdale', ['2505799', '2505798', '2506596', '2505791']],
+  ];
+  const notices = core.indexAdvisories({ notices: data.map(([id, code, label]) =>
+    ({ id, title: 'Service update', body: ['See details.'], routes: [{ code, label }] })) });
+  for (const [id, code, label, ports] of data) {
+    for (const port of ports) {
+      assert.deepEqual(notices.get(port).map(notice => notice.id), [id]);
+      const [notice] = core.advisoriesForRoute(notices, port);
+      assert.equal(notice.routes[0].label, label);
+      assert.equal(new URL(notice.routes[0].url).searchParams.get('subscriptionRoute'), code);
+    }
+  }
+  for (const [from, to, id] of [
+    ['2505864', '2505869', '8804285263624'], ['2505869', '2505914', '8804285263624'],
+    ['2505798', '2505791', '8804285165320'], ['2505799', '2506596', '8804285165320'],
+  ]) {
+    assert.equal(core.advisoriesForRoute(notices, from, to)[0].id, id);
+    assert.equal(core.advisoriesForRoute(notices, to, from)[0].id, id);
+  }
+  assert.deepEqual(core.advisoriesForRoute(notices, '2505798', '2506596'), []);
+  assert.deepEqual(core.advisoriesForRoute(notices, '2505869', '2505791'), []);
+  assert.equal(notices.has('2505787'), false);
+});
