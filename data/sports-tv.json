@@ -3,18 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-09T12:46:56.941053+00:00",
+      "checkedAt": "2026-12-10T03:45:29.635734+00:00",
       "listings": [
-        {
-          "home": "Arsenal",
-          "away": "Real Madrid",
-          "start": "2026-12-09T20:00:00+00:00",
-          "channels": [
-            "HBO Max (UK)",
-            "TNT Sports 1",
-            "TNT Sports Ultimate"
-          ]
-        },
         {
           "home": "Brighton & Hove Albion",
           "away": "Monaco",
@@ -98,7 +88,8 @@
           "channels": [
             "NOW",
             "Sky Sports Mix",
-            "Sky Sports+ app"
+            "Sky Sports+ app",
+            "WSL YouTube"
           ]
         },
         {
@@ -156,21 +147,53 @@
             "Sky Sports UHD 1",
             "Sky Sports+ app"
           ]
+        },
+        {
+          "home": "Newcastle United (W)",
+          "away": "Manchester United (W)",
+          "start": "2026-12-16T19:00:00+00:00",
+          "channels": [
+            "MUTV"
+          ]
+        },
+        {
+          "home": "Bayern München (W)",
+          "away": "Barcelona (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ (UK)"
+          ]
+        },
+        {
+          "home": "Inter (W)",
+          "away": "Arsenal (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ (UK)"
+          ]
+        },
+        {
+          "home": "Manchester City (W)",
+          "away": "Austria Wien (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ (UK)"
+          ]
+        },
+        {
+          "home": "Oud-Heverlee Leuven (W)",
+          "away": "Chelsea (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ (UK)"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-09T12:46:56.941053+00:00",
+      "checkedAt": "2026-12-10T03:45:29.635734+00:00",
       "listings": [
-        {
-          "home": "Arsenal",
-          "away": "Real Madrid",
-          "start": "2026-12-09T20:00:00+00:00",
-          "channels": [
-            "DAZN Canada"
-          ]
-        },
         {
           "home": "Brighton & Hove Albion",
           "away": "Monaco",
@@ -293,21 +316,21 @@
           "channels": [
             "DAZN Canada"
           ]
+        },
+        {
+          "home": "Inter (W)",
+          "away": "Arsenal (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "OneSoccer"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-09T12:46:56.941053+00:00",
+      "checkedAt": "2026-12-10T03:45:29.635734+00:00",
       "listings": [
-        {
-          "home": "Arsenal",
-          "away": "Real Madrid",
-          "start": "2026-12-09T20:00:00+00:00",
-          "channels": [
-            "TV 2 Play (NO)"
-          ]
-        },
         {
           "home": "Brighton & Hove Albion",
           "away": "Monaco",
@@ -323,6 +346,7 @@
           "away": "Nürnberg (W)",
           "start": "2026-12-11T17:30:00+00:00",
           "channels": [
+            "TV 2 Play (NO)",
             "Viaplay NO"
           ]
         },
@@ -431,23 +455,47 @@
             "TV3+ NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Bayern München (W)",
+          "away": "Barcelona (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ Norge"
+          ]
+        },
+        {
+          "home": "Inter (W)",
+          "away": "Arsenal (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ Norge",
+            "NRK TV",
+            "NRK2"
+          ]
+        },
+        {
+          "home": "Manchester City (W)",
+          "away": "Austria Wien (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ Norge"
+          ]
+        },
+        {
+          "home": "Oud-Heverlee Leuven (W)",
+          "away": "Chelsea (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ Norge"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-09T12:46:56.941053+00:00",
+      "checkedAt": "2026-12-10T03:45:29.635734+00:00",
       "listings": [
-        {
-          "home": "Arsenal",
-          "away": "Real Madrid",
-          "start": "2026-12-09T20:00:00+00:00",
-          "channels": [
-            "V Sport Football",
-            "V Ultra HD",
-            "Viaplay SE"
-          ]
-        },
         {
           "home": "Brighton & Hove Albion",
           "away": "Monaco",
@@ -571,21 +619,45 @@
             "V Sport Premium",
             "Viaplay SE"
           ]
+        },
+        {
+          "home": "Bayern München (W)",
+          "away": "Barcelona (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ Sverige"
+          ]
+        },
+        {
+          "home": "Inter (W)",
+          "away": "Arsenal (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ Sverige"
+          ]
+        },
+        {
+          "home": "Manchester City (W)",
+          "away": "Austria Wien (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ Sverige"
+          ]
+        },
+        {
+          "home": "Oud-Heverlee Leuven (W)",
+          "away": "Chelsea (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ Sverige"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-09T12:46:56.941053+00:00",
+      "checkedAt": "2026-12-10T03:45:29.635734+00:00",
       "listings": [
-        {
-          "home": "Arsenal",
-          "away": "Real Madrid",
-          "start": "2026-12-09T20:00:00+00:00",
-          "channels": [
-            "DAZN Deutschland"
-          ]
-        },
         {
           "home": "Brighton & Hove Albion",
           "away": "Monaco",
@@ -705,6 +777,38 @@
             "Sky Sport Premier League",
             "Sky Top Event",
             "WOW"
+          ]
+        },
+        {
+          "home": "Bayern München (W)",
+          "away": "Barcelona (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ (DE)"
+          ]
+        },
+        {
+          "home": "Inter (W)",
+          "away": "Arsenal (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ (DE)"
+          ]
+        },
+        {
+          "home": "Manchester City (W)",
+          "away": "Austria Wien (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ (DE)"
+          ]
+        },
+        {
+          "home": "Oud-Heverlee Leuven (W)",
+          "away": "Chelsea (W)",
+          "start": "2026-12-16T20:00:00+00:00",
+          "channels": [
+            "Disney+ (DE)"
           ]
         }
       ],
