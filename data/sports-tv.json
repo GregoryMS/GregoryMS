@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-10T03:45:29.635734+00:00",
+      "checkedAt": "2026-12-10T18:58:00.803883+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -192,7 +192,7 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-10T03:45:29.635734+00:00",
+      "checkedAt": "2026-12-10T18:58:00.803883+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -329,7 +329,7 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-10T03:45:29.635734+00:00",
+      "checkedAt": "2026-12-10T18:58:00.803883+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -494,7 +494,7 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-10T03:45:29.635734+00:00",
+      "checkedAt": "2026-12-10T18:58:00.803883+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -621,6 +621,14 @@
           ]
         },
         {
+          "home": "Newcastle United (W)",
+          "away": "Manchester United (W)",
+          "start": "2026-12-16T19:00:00+00:00",
+          "channels": [
+            "MUTV"
+          ]
+        },
+        {
           "home": "Bayern München (W)",
           "away": "Barcelona (W)",
           "start": "2026-12-16T20:00:00+00:00",
@@ -656,7 +664,7 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-10T03:45:29.635734+00:00",
+      "checkedAt": "2026-12-10T18:58:00.803883+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -784,7 +792,8 @@
           "away": "Barcelona (W)",
           "start": "2026-12-16T20:00:00+00:00",
           "channels": [
-            "Disney+ (DE)"
+            "Disney+ (DE)",
+            "ZDF Livestream"
           ]
         },
         {
