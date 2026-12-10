@@ -33,7 +33,7 @@ def read_index(soup):
         params = parse_qs(parts.query)
         code = params.get("serviceNoticeCode", [""])[0]
         route = params.get("subscriptionRoute", [""])[0]
-        if not re.fullmatch(r"\d+", code) or not re.fullmatch(r"[A-Z]{3}-[A-Z]{3}", route):
+        if not re.fullmatch(r"\d+", code) or not re.fullmatch(r"[A-Z]{3}(?:-[A-Z]{3})+", route):
             raise ValueError(f"Unexpected service notice link: {link['href']}")
         notice = notices.setdefault(code, {"url": url, "routes": {}})
         route_label = link.get_text().partition("\xa0-\xa0")[2]

@@ -17,6 +17,10 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/*.test.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install beautifulsoup4==4.13.4
       - run: python3 -m unittest discover -s tests -p 'test_*.py'
 
   notes-importer:

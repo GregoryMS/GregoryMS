@@ -248,9 +248,13 @@
     THT: '2505869', VES: '2505916', VSE: '2505916'
   };
   const serviceNotices = 'https://www.bcferries.com/current-conditions/service-notices';
-  function advisoryTerminals(code, otherEnd) {
+  function advisoryTerminals(code, routeCodes) {
     if (code === 'SGI') return ['PLH', 'POB', 'PSB', 'PST', 'PVB'].map(key => advisoryTerminalIDs[key]);
-    if (code === 'DEN') code = otherEnd === 'HRN' ? 'DNE' : 'DNM';
+    if (code === 'KTS') return ['2505798', '2506596']; // Keats Landing and Eastbourne
+    if (code === 'GAM') return ['2505799']; // New Brighton
+    if (code === 'CHE') code = 'CHM';
+    if (code === 'KPR') code = 'PEN';
+    if (code === 'DEN') code = routeCodes.includes('HRN') ? 'DNE' : 'DNM';
     return advisoryTerminalIDs[code] ? [advisoryTerminalIDs[code]] : [];
   }
   function indexAdvisories(data) {
@@ -259,12 +263,13 @@
     for (const notice of data.notices) {
       if (!/^\d+$/.test(notice?.id) || !notice.title || !Array.isArray(notice.body) || !Array.isArray(notice.routes)) continue;
       const routes = notice.routes.flatMap(route => {
-        if (!/^[A-Z]{3}-[A-Z]{3}$/.test(route?.code)) return [];
-        const [from, to] = route.code.split('-');
+        if (!/^[A-Z]{3}(?:-[A-Z]{3})+$/.test(route?.code)) return [];
+        const codes = route.code.split('-');
+        const groups = codes.map(code => advisoryTerminals(code, codes));
         const params = new URLSearchParams({ serviceNoticeCode: notice.id, subscriptionRoute: route.code });
-        return [{ from: advisoryTerminals(from, to), to: advisoryTerminals(to, from), label: route.label, url: serviceNotices + '?' + params }];
+        return [{ groups, label: route.label, url: serviceNotices + '?' + params }];
       });
-      const ports = new Set(routes.flatMap(route => [...route.from, ...route.to]));
+      const ports = new Set(routes.flatMap(route => route.groups.flat()));
       for (const id of ports) {
         if (!byPort.has(id)) byPort.set(id, []);
         byPort.get(id).push({ id: notice.id, title: notice.title, body: notice.body, routes });
@@ -274,9 +279,10 @@
   }
   function advisoriesForRoute(byPort, origin, destination) {
     return (byPort.get(origin) ?? []).flatMap(notice => {
-      const routes = notice.routes.filter(({ from, to }) =>
-        (from.includes(origin) && (!destination || to.includes(destination))) ||
-        (to.includes(origin) && (!destination || from.includes(destination))));
+      // Match distinct published route groups without inferring scheduled sailings.
+      const routes = notice.routes.filter(({ groups }) => groups.some((ports, index) =>
+        ports.includes(origin) && (!destination || (origin !== destination &&
+          groups.some((other, otherIndex) => otherIndex !== index && other.includes(destination))))));
       return routes.length ? [{ ...notice, routes }] : [];
     });
   }
