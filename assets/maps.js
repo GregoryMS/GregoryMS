@@ -272,6 +272,11 @@
   const explicitInitialLocation = new URLSearchParams(location.hash.slice(1)).has('map') || new URLSearchParams(location.hash.slice(1)).has('pin');
   const initial = core.readHash(location.hash);
   map = L.map('gregle-map', { rotate:true, bearing:initial.view.bearing || 0, rotateControl:false, dragRotate:false, touchRotate:true, shiftKeyRotate:true, zoomControl: false, doubleClickZoom: false, tapHold: false, minZoom: 2, maxZoom: 23, worldCopyJump: true }).setView([initial.view.lat, initial.view.lng], initial.view.zoom);
+  const mapFooter = $('map-footer');
+  mapFooter.prepend(map.attributionControl.getContainer());
+  new ResizeObserver(([entry]) => {
+    mapStage.style.setProperty('--map-footer-height', `${entry.contentRect.height}px`);
+  }).observe(mapFooter);
   drawer = window.GregleMapDrawer?.({ map });
   const zoomControl=L.control.zoom({ position: 'topright' }).addTo(map);
   L.control.scale({ position: 'bottomright', imperial: false, maxWidth: 110 }).addTo(map);

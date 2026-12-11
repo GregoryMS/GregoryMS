@@ -58,21 +58,38 @@ window.GregleMapDrawer = ({ map }) => {
     collapse.setAttribute('aria-expanded', String(!compact));
     stage.style.setProperty('--map-drawer-height', drawer.hidden ? '0px' : `${sheetHeight}px`);
   }
+  function drawerFrame() {
+    const { left, top, width, height: frameHeight } = drawer.getBoundingClientRect();
+    const { padding, borderRadius } = window.getComputedStyle(drawer);
+    return { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${frameHeight}px`, padding, borderRadius };
+  }
+  function stopSnap() {
+    if (!snapAnimation) return;
+    snapAnimation.cancel();
+    snapAnimation = null;
+    drawer.classList.remove('is-snapping');
+  }
   function setFullscreen(enabled, animate = true) {
     if (fullscreen === enabled) return;
-    const fromHeight = animate && !drawer.hidden && !reducedMotion.matches ? drawer.getBoundingClientRect().height : 0;
-    snapAnimation?.cancel();
+    const from = animate && !drawer.hidden && !reducedMotion.matches ? drawerFrame() : null;
+    stopSnap();
     fullscreen = enabled;
     returningToTop = false;
     if (touch) touch.snapped = true;
     drawer.classList.toggle('is-fullscreen', enabled);
     resize(height);
-    previousScrollTop = body.scrollTop;
-    if (fromHeight) {
-      snapAnimation = drawer.animate([{ height: `${fromHeight}px` }, { height: drawer.style.height }], {
-        duration: 220, easing: 'cubic-bezier(.2,.7,.3,1)',
+    if (from) {
+      const to = drawerFrame();
+      drawer.classList.add('is-snapping');
+      // Keep both endpoints in viewport coordinates so the handle and safe-area
+      // padding move together as the sheet switches between anchored and fixed.
+      const animation = drawer.animate([from, to], {
+        duration: 360, easing: 'cubic-bezier(.25,.65,.25,1)', fill: 'both',
       });
+      snapAnimation = animation;
+      animation.onfinish = () => { if (snapAnimation === animation) stopSnap(); };
     }
+    previousScrollTop = body.scrollTop;
   }
   function render() {
     if (!media.matches) return;
@@ -81,7 +98,7 @@ window.GregleMapDrawer = ({ map }) => {
     const changed = rendered !== active;
     if (changed && rendered && !rendered.node.hidden) rendered.scrollTop = body.scrollTop;
     drawer.hidden = !active;
-    if (!active) setFullscreen(false, false);
+    if (!active) { stopSnap(); setFullscreen(false, false); }
     tabs.hidden = open.length < 2;
     for (const p of panels) {
       p.tab.hidden = !p.available;
@@ -157,7 +174,7 @@ window.GregleMapDrawer = ({ map }) => {
   handle.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
     gesture = { id: event.pointerId, y: event.clientY, height: fullscreen ? bounds().max : height, moved: false };
-    snapAnimation?.cancel();
+    stopSnap();
     handle.setPointerCapture(event.pointerId); drawer.classList.add('is-resizing');
   });
   handle.addEventListener('pointermove', event => {
@@ -299,21 +316,26 @@ window.GregleMapDrawer = ({ map }) => {
     }
     stage.classList.toggle('has-mobile-drawer', media.matches);
     for (const [popup, autoPan] of popupOptions) popup.options.autoPan = media.matches ? false : autoPan;
-    if (!media.matches) { drawer.hidden = true; setFullscreen(false, false); stage.style.removeProperty('--map-drawer-height'); }
+    if (!media.matches) { drawer.hidden = true; stopSnap(); setFullscreen(false, false); stage.style.removeProperty('--map-drawer-height'); }
     else { refresh(); if (currentPopup && !popupState) showPopup(currentPopup); }
     if (focus && focus !== document.body && focus.isConnected && !focus.closest('[inert]') && !(document.body.classList.contains('vehicle-layout') && focus.matches('input, textarea'))) focus.focus({ preventScroll: true });
   }
   media.addEventListener('change', layout);
-  new ResizeObserver(() => { if (media.matches) resize(height); }).observe(stage);
+  const resizeViewport = () => {
+    if (!media.matches) return;
+    stopSnap();
+    resize(height);
+  };
+  new ResizeObserver(resizeViewport).observe(stage);
   window.visualViewport?.addEventListener('resize', () => {
     if (!media.matches) return;
     returningToTop = false;
-    resize(height);
+    resizeViewport();
     // The keyboard finishes opening after focusin; scroll again at its final size.
     const focus = document.activeElement;
     if (body.contains(focus)) focus.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
-  window.visualViewport?.addEventListener('scroll', () => { if (media.matches) resize(height); });
+  window.visualViewport?.addEventListener('scroll', resizeViewport);
   layout();
   return { show, revealPoint };
 };
