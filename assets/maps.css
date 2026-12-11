@@ -255,6 +255,9 @@
 .map-footer .map-report { flex: 0 0 auto; padding: 4px 1px; font-weight: 650; text-decoration: none; white-space: nowrap; }
 .map-footer a:hover { text-decoration: underline; }
 .map-footer a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (max-width: 360px) {
+  .map-footer { inset-inline-start: 8px; max-width: calc(100% - 16px); gap: 6px; }
+}
 .map-stage .leaflet-bottom.leaflet-right { bottom: calc(var(--map-bottom-clearance, var(--map-home-inset, 0px)) + var(--map-footer-height, 0px)); }
 .native-3d-active .map-footer .leaflet-control-attribution { display: none; }
 .map-stage .leaflet-top.leaflet-right { top: auto; bottom: 54px; right: 10px; }
