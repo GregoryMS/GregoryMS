@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" integrity="sha256-M3v8pcq9A7OYFbJwD+vis7ft9VkhxZzUn4jssyghIwM=" crossorigin="anonymous">
   <link rel="stylesheet" href="assets/tools.css">
   <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/maps.css?v=20261211-drawer-footer2">
+  <link rel="stylesheet" href="assets/maps.css?v=20261211-drawer-drag">
   <link rel="stylesheet" href="assets/maps-bc-ferries.css?v=20261206-mobile-drawer">
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
   <script src="assets/theme.js?v=20261113-shared-device1" defer></script>
@@ -80,7 +80,7 @@
   <script src="assets/maps-transit-journey-live.js?v=20261109-transit-guidance" defer></script>
   <script src="assets/maps-navigation.js?v=20261115-offline1" defer></script>
   <script src="assets/maps-pin-gestures.js?v=20261113-native-3d" defer></script>
-  <script src="assets/maps-drawer.js?v=20261211-drawer-footer" defer></script>
+  <script src="assets/maps-drawer.js?v=20261211-drawer-drag" defer></script>
   <script src="assets/maps-qr.js?v=20261113-native-3d" defer></script>
   <script src="assets/weather-core.js?v=20261021-station-coverage" defer></script>
   <script src="assets/weather-alerts.js?v=20261123-pct" defer></script>
@@ -466,7 +466,7 @@
         <button id="map-drawer-collapse" type="button" aria-label="Minimize map details" aria-expanded="true" aria-controls="map-drawer-body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         <button id="map-drawer-close" type="button" aria-label="Close current map details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
       </div>
-      <span id="map-drawer-help" class="sr-only">Swipe up on the content for full screen. Scroll back to the top to restore the drawer height. Drag this handle or use the arrow keys to resize.</span>
+      <span id="map-drawer-help" class="sr-only">Drag the handle or drawer content to adjust its height. When expanded, scroll to the top before pulling the content down. Use the arrow keys to resize.</span>
       <div class="map-drawer-tabs" id="map-drawer-tabs" role="group" aria-label="Open map panels"></div>
       <div class="map-drawer-body" id="map-drawer-body"></div>
     </section>
