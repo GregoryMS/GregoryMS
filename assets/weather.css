@@ -381,6 +381,7 @@
   .metrics > div { min-width:0; }
   .metrics span { display:block; margin:0 0 4px; font-size:13px; }
   .metrics b { display:block; font-size:16px; font-weight:600; overflow-wrap:anywhere; }
+.metrics .wind-gusts { margin:4px 0 0; }
   .current-next { padding:18px 0 0; border-left:0; border-top:1px solid var(--line); }
   .current-next > .eyebrow { order:0; font-size:12px; }
   .current-next > .range { order:1; gap:32px; }

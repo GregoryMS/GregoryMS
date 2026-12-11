@@ -23,7 +23,7 @@
   <link rel="manifest" href="/weather.webmanifest?v=20261002-radio">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/weather-app/favicon-32.png?v=20261002-radio">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/weather-app/icon-192.png?v=20261002-radio">
-  <link rel="stylesheet" href="assets/weather.css?v=20261106-alert-placement">
+  <link rel="stylesheet" href="assets/weather.css?v=20261211-wind-gusts">
   <link rel="stylesheet" href="assets/tides.css">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="assets/weather-radar.css?v=20261123-map-controls2">
@@ -105,7 +105,15 @@
           <div class="current-heading"><p class="eyebrow" id="currentLabel">Right now</p><div id="stationControl" class="station-control" hidden><select id="weatherStation" aria-label="Environment Canada station" title="Choose weather station"></select></div></div>
           <div class="current-reading"><div class="current-icon" id="currentIcon" aria-hidden="true"></div><div><div class="temperature" id="temperature">--°C</div><p class="condition" id="condition">Loading…</p><p class="current-feels">Feels like <b id="feelsLike">—</b></p></div></div>
           <p class="details" id="currentDetails"></p>
-          <div class="metrics"><div><span>Humidity</span><b id="humidity">—</b></div><div id="airQualityMetric" hidden><a id="airQualityLink" href="https://weather.gc.ca/airquality/pages/index_e.html"><span>Air quality</span><b id="airQuality"></b></a></div><div><span>Wind</span><b id="wind">—</b></div><div><span>Pressure</span><b id="pressure">—</b></div></div>
+          <div class="metrics">
+            <div><span>Humidity</span><b id="humidity">—</b></div>
+            <div id="airQualityMetric" hidden><a id="airQualityLink" href="https://weather.gc.ca/airquality/pages/index_e.html"><span>Air quality</span><b id="airQuality"></b></a></div>
+            <div>
+              <span>Wind</span><b id="wind">—</b>
+              <span class="wind-gusts" id="windGusts">Gusts —</span>
+            </div>
+            <div><span>Pressure</span><b id="pressure">—</b></div>
+          </div>
         </div>
         <div class="current-next"><p class="weather-moon" id="currentMoon" hidden><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true" focusable="false"><circle class="weather-moon-disc" cx="20" cy="20" r="17"/><path class="weather-moon-lit" id="currentMoonLight"/><circle class="weather-moon-rim" cx="20" cy="20" r="17"/></svg><span><span class="weather-moon-label">Current moon</span><span id="currentMoonName"></span></span></p><p class="eyebrow" id="nextPeriod">Next forecast</p><details class="next-forecast-details" id="nextForecastDetails" open><summary>Read forecast</summary><p class="next-summary" id="nextSummary">Your forecast is on its way.</p></details><div class="range"><div><span class="range-label">High</span><span class="range-value" id="currentHigh">—</span></div><div><span class="range-label">Low</span><span class="range-value low" id="currentLow">—</span></div></div></div>
       </section>
@@ -234,7 +242,7 @@
     <footer><div><p id="sourceCredit">Weather by Environment and Climate Change Canada.</p><p id="rangeNote">Highs are daytime; lows are the following night.</p><p class="location-privacy">With location permission, your approximate coordinates are sent to <a href="https://www.bigdatacloud.com/">BigDataCloud</a> to find your city, and to the weather provider. Air quality and previous-day weather also use the selected coordinates with Environment Canada and Open-Meteo. UK warning checks send the selected coordinates to the Met Office’s public Esri ArcGIS service. Your location is saved for background alerts only when you enable notifications. The selected coordinates are sent to the tide provider and included in weather/tide links. City search: <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo / GeoNames</a>.</p></div><a class="source-link" id="officialLink" href="https://weather.gc.ca/en/location/index.html?coords=49.24%2C-123.12">Official forecast & alerts ↗</a></footer>
   </main>
   <script src="assets/weather-mobile.js?v=20261022-mobile-search"></script>
-  <script src="assets/weather-core.js?v=20261123-pct"></script>
+  <script src="assets/weather-core.js?v=20261211-wind-gusts"></script>
   <script src="assets/weather-hourly.js?v=20261201-hourly-fallback"></script>
   <script src="assets/weather-photography.js?v=20261022-photo-weather-card"></script>
   <script src="assets/weather-details.js?v=20261016-feels"></script>
@@ -334,6 +342,9 @@
     function feelsElement() {
       const feels=document.createElement('p'); feels.className='forecast-feels'; feels.textContent='Feels like — / —'; return feels;
     }
+    function renderWindGusts(speed) {
+      $('windGusts').textContent = Number.isFinite(speed) ? `Gusts ${Math.round(speed)} km/h` : 'Gusts —';
+    }
     function renderCurrent(current) {
       globalThis.GregleWeatherDetails?.setObservation(current);
       const condition = current?.condition?.en || 'Unavailable';
@@ -347,6 +358,7 @@
       const humidity = current?.relativeHumidity?.value?.en, speed = current?.wind?.speed?.value?.en;
       $('humidity').textContent = Number.isFinite(humidity) ? `${humidity}%` : '—';
       $('wind').textContent = Number.isFinite(speed) ? `${current?.wind?.direction?.value?.en || ''} ${speed} km/h`.trim() : '—';
+      renderWindGusts(current?.wind?.gust?.value?.en);
     }
     function renderForecast(items, issued) {
       const days = forecastDays(items, issued);
@@ -403,6 +415,7 @@
       const directions=['N','NE','E','SE','S','SW','W','NW'];
       const direction=Number.isFinite(current.wind_direction_10m)?directions[Math.round(current.wind_direction_10m/45)%8]+' ':'';
       $('wind').textContent = Number.isFinite(current.wind_speed_10m) ? `${direction}${Math.round(current.wind_speed_10m)} km/h` : '—';
+      renderWindGusts(current.wind_gusts_10m);
       const cards=weather.days.map(day=>{
         const card=document.createElement('article'); card.className='forecast-card';
         const title=document.createElement('h3'); title.className='period'; title.textContent=day.label;
