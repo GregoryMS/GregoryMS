@@ -26,6 +26,14 @@ window.GregleMapDrawer = ({ map }) => {
     tab.addEventListener('click', () => show(id, true));
     return entry;
   });
+  const topActions = [
+    ['route-pin-actions', 'place-name'],
+    ['directions-actions', 'directions-modes'],
+  ].map(([id, top]) => {
+    const node = $(id), home = document.createComment(`${id} home`);
+    node.before(home);
+    return { node, home, top: $(top) };
+  });
   const bounds = () => {
     const viewport = window.visualViewport;
     const rect = stage.getBoundingClientRect();
@@ -380,6 +388,7 @@ window.GregleMapDrawer = ({ map }) => {
       if (media.matches) body.append(p.node);
       else { p.home.after(p.node); p.node.classList.remove('drawer-active-panel'); p.node.inert = false; p.available = false; }
     }
+    for (const { node, home, top } of topActions) (media.matches ? top : home).after(node);
     stage.classList.toggle('has-mobile-drawer', media.matches);
     for (const [popup, autoPan] of popupOptions) popup.options.autoPan = media.matches ? false : autoPan;
     if (!media.matches) { drawer.hidden = true; stopSnap(); setPosition(0); stage.style.removeProperty('--map-drawer-height'); }

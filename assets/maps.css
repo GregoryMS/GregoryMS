@@ -644,6 +644,15 @@
   .map-drawer-body :is(#clear-pin, #close-directions, #close-map-layers, #close-vessels-legend, #close-map-link, #close-map-weather) { display: none; }
   .map-drawer-body .map-place h2 { font-size: 22px; margin-top: 8px; }
   .map-drawer-body .map-place p { max-height: none; overflow: visible; }
+  .map-drawer-body .route-pin-actions { gap: 6px; margin: 8px 0 12px; }
+  .map-drawer-body .route-pin-actions button { min-height: 52px; gap: 4px; padding: 6px 4px; }
+  .map-drawer-body .route-pin-actions svg { width: 18px; height: 18px; }
+  #map-drawer-body .directions-toolbar { margin: -4px -18px 8px; padding: 8px 18px; background: var(--map-surface); border-bottom: 1px solid var(--map-border); }
+  #map-drawer-body .directions-toolbar .directions-modes { gap: 6px; margin-bottom: 6px; }
+  #map-drawer-body .directions-modes button { min-width: 0; min-height: 44px; gap: 4px; padding: 4px; }
+  .maps-page:not(.vehicle-layout) #map-drawer-body .directions-modes button { flex-direction: row; }
+  #map-drawer-body .directions-modes svg { width: 18px; height: 18px; }
+  #map-drawer-body .directions-toolbar .directions-actions { display: grid; grid-template-columns: 1.25fr 1fr; gap: 6px; }
   .map-drawer-body :is(button, a, summary) { touch-action: manipulation; }
   .map-drawer :is(button, [role="slider"]):focus-visible { outline: 2px solid var(--map-accent); outline-offset: -3px; }
   .map-drawer-body .map-base-options { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -677,6 +686,10 @@
   #map-feature-details a { color: var(--map-accent); }
   #map-feature-details :is(th, td) { color: var(--text); }
   #map-feature-details :is(.ev-facts dt, .aircraft-popup dt, .vessels-popup dt) { color: var(--muted); }
+}
+@media (max-width: 700px) and (min-height: 521px) {
+  #map-drawer-body #map-directions:not(:has(input:focus)) > .directions-toolbar { position: sticky; top: 0; z-index: 2; }
+  #map-drawer-body:has(> #map-directions.drawer-active-panel):not(:has(#map-directions input:focus)) { scroll-padding-top: 112px; }
 }
 
 /* Live guidance stays outside the details drawer at every viewport width. */

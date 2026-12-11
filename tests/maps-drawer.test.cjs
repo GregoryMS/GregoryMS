@@ -25,6 +25,9 @@ function setup(viewport, safeBottom = 0) {
   const document={activeElement:null,documentElement:{clientHeight:844,clientWidth:398},body:get('document-body'),getElementById:get,querySelector:()=>stage,createElement:()=>new Node(),createComment:()=>new Node()};
   const ids=['map-place','map-search-content','map-directions','map-base-panel','map-layers-panel','map-offline-panel','map-weather-card','map-fuel-card','vessels-legend','victoria-parking-legend','transit-browser','transit-route-card','map-feature-details','map-link-copy'];
   for(const id of ids)stage.append(get(id));
+  get('map-place').append(get('place-name'), get('place-detail'), get('route-pin-actions'));
+  get('map-directions').append(get('directions-toolbar'), get('directions-search-form'), get('directions-actions'));
+  get('directions-toolbar').append(get('directions-modes'));
   const media={matches:true,addEventListener(name,fn){this.changed=fn;}};
   const map={on(name,fn){mapEvents[name]=fn;},closePopup(){mapEvents.popupclose?.({popup:popup});},panInside(point,options){this.pan={point,options};}};
   let popup;
@@ -36,6 +39,21 @@ function setup(viewport, safeBottom = 0) {
   const fire=(name,extra={})=>{const e={isPrimary:true,button:0,pointerId:1,clientY:400,preventDefault(){},...extra};get('map-drawer-resize').events[name](e);};
   return {get,stage,api,open,refresh,fire,media,map,mapEvents,desktop(){media.matches=false;media.changed();},mobile(){media.matches=true;media.changed();},popup(p){popup=p;mapEvents.popupopen({popup:p});}};
 }
+
+test('directions controls move above details in the mobile drawer and return to their desktop positions', () => {
+  const h = setup();
+  const place = h.get('map-place');
+  const pinActions = h.get('route-pin-actions');
+  const routeActions = h.get('directions-actions');
+  assert.equal(place.children[1], pinActions);
+  assert.equal(routeActions.parentNode, h.get('directions-toolbar'));
+  h.desktop();
+  assert(place.children.indexOf(h.get('place-detail')) < place.children.indexOf(pinActions));
+  assert.equal(routeActions.parentNode, h.get('map-directions'));
+  h.mobile();
+  assert.equal(place.children[1], pinActions);
+  assert.equal(routeActions.parentNode, h.get('directions-toolbar'));
+});
 
 test('touch drags follow the finger, reverse direction and retain an intermediate height on release', () => {
   const h = setup();
