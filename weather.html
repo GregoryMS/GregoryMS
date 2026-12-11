@@ -23,7 +23,7 @@
   <link rel="manifest" href="/weather.webmanifest?v=20261002-radio">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/weather-app/favicon-32.png?v=20261002-radio">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/weather-app/icon-192.png?v=20261002-radio">
-  <link rel="stylesheet" href="assets/weather.css?v=20261211-wind-gusts">
+  <link rel="stylesheet" href="assets/weather.css?v=20261211-wind-gusts2">
   <link rel="stylesheet" href="assets/tides.css">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="assets/weather-radar.css?v=20261123-map-controls2">
@@ -110,7 +110,7 @@
             <div id="airQualityMetric" hidden><a id="airQualityLink" href="https://weather.gc.ca/airquality/pages/index_e.html"><span>Air quality</span><b id="airQuality"></b></a></div>
             <div>
               <span>Wind</span><b id="wind">—</b>
-              <span class="wind-gusts" id="windGusts">Gusts —</span>
+              <span class="wind-gusts" id="windGusts" hidden></span>
             </div>
             <div><span>Pressure</span><b id="pressure">—</b></div>
           </div>
@@ -343,7 +343,10 @@
       const feels=document.createElement('p'); feels.className='forecast-feels'; feels.textContent='Feels like — / —'; return feels;
     }
     function renderWindGusts(speed) {
-      $('windGusts').textContent = Number.isFinite(speed) ? `Gusts ${Math.round(speed)} km/h` : 'Gusts —';
+      const gusts = $('windGusts');
+      const roundedSpeed = Number.isFinite(speed) ? Math.round(speed) : 0;
+      gusts.hidden = roundedSpeed <= 0;
+      gusts.textContent = gusts.hidden ? '' : `Gusts ${roundedSpeed} km/h`;
     }
     function renderCurrent(current) {
       globalThis.GregleWeatherDetails?.setObservation(current);
