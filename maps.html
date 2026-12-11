@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" integrity="sha256-M3v8pcq9A7OYFbJwD+vis7ft9VkhxZzUn4jssyghIwM=" crossorigin="anonymous">
   <link rel="stylesheet" href="assets/tools.css">
   <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
-  <link rel="stylesheet" href="assets/maps.css?v=20261211-mobile-drawer">
+  <link rel="stylesheet" href="assets/maps.css?v=20261211-drawer-footer">
   <link rel="stylesheet" href="assets/maps-bc-ferries.css?v=20261206-mobile-drawer">
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
   <script src="assets/theme.js?v=20261113-shared-device1" defer></script>
@@ -80,7 +80,7 @@
   <script src="assets/maps-transit-journey-live.js?v=20261109-transit-guidance" defer></script>
   <script src="assets/maps-navigation.js?v=20261115-offline1" defer></script>
   <script src="assets/maps-pin-gestures.js?v=20261113-native-3d" defer></script>
-  <script src="assets/maps-drawer.js?v=20261211-mobile-drawer" defer></script>
+  <script src="assets/maps-drawer.js?v=20261211-drawer-footer" defer></script>
   <script src="assets/maps-qr.js?v=20261113-native-3d" defer></script>
   <script src="assets/weather-core.js?v=20261021-station-coverage" defer></script>
   <script src="assets/weather-alerts.js?v=20261123-pct" defer></script>
@@ -93,7 +93,7 @@
   <script src="assets/maps-offline-pmtiles.js?v=20261116-offline-vector1" defer></script>
   <script src="assets/maps-offline-vector.js?v=20261116-offline-vector1" defer></script>
   <script src="assets/maps-offline.js?v=20261202-online-updates" defer></script>
-  <script src="assets/maps.js?v=20261208-retain-weather" defer></script>
+  <script src="assets/maps.js?v=20261211-drawer-footer" defer></script>
   <script src="assets/maps-gps-test.js?v=20261112-settings-icon" defer></script>
   <script src="assets/site-menu.js?v=20261117-app-theme2" defer></script>
   <link rel="canonical" href="https://maps.gregle.uk/">
@@ -487,7 +487,9 @@
     <aside id="transit-map-hint" class="transit-map-hint map-glass" aria-label="Transit schedules" hidden><span id="transit-map-status" role="status">Tap a stop for departures.</span><button id="transit-zoom" type="button" hidden>Show stops</button><button id="transit-retry" type="button" hidden>Retry stops</button></aside>
     <div class="map-notice map-glass" id="map-notice" role="status" hidden></div>
     <div class="map-link-copy map-glass" id="map-link-copy" hidden><label for="map-link-input">Copy this map link</label><div><input id="map-link-input" type="url" readonly><button class="map-dismiss" id="close-map-link" type="button" aria-label="Close map link">×</button></div></div>
-    <a class="map-report" href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Report a map issue ↗</a>
+    <div class="map-footer" id="map-footer" role="group" aria-label="Map credits and reporting">
+      <a class="map-report" href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener" aria-label="Report issue with the map">Report issue <span aria-hidden="true">↗</span></a>
+    </div>
     <section id="aircraft-info-card" class="aircraft-info-card map-glass" aria-label="Aircraft details" hidden>
       <div class="aircraft-info-heading"><button id="aircraft-info-drag" type="button" aria-label="Move aircraft details" aria-describedby="aircraft-info-help"><span aria-hidden="true">⠿</span> Aircraft details</button><button id="aircraft-info-close" class="map-dismiss" type="button" aria-label="Close aircraft details">×</button></div>
       <span id="aircraft-info-help" class="sr-only">Drag to move this card. When focused, use arrow keys to move it or Home to reset its position.</span>
