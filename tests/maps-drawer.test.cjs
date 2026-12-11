@@ -6,7 +6,7 @@ const vm = require('node:vm');
 function setup(viewport, safeBottom = 0) {
   const nodes = new Map(), mapEvents = {}, observers = [];
   class Node {
-    constructor(id = '') { this.id=id; this.children=[]; this.parentNode=null; this.hidden=true; this.inert=false; this.textContent=''; this.attrs={}; this.events={}; this.scrollTop=0; this.clientHeight=760; const classes=new Set(); this.classList={contains:v=>classes.has(v),add:v=>classes.add(v),remove:v=>classes.delete(v),toggle(v,on){if(on)classes.add(v);else classes.delete(v);}}; this.style={setProperty(k,v){this[k]=v;},removeProperty(k){delete this[k];}}; }
+    constructor(id = '') { this.id=id; this.children=[]; this.parentNode=null; this.hidden=true; this.inert=false; this.textContent=''; this.attrs={}; this.events={}; this.scrollTop=0; this.clientHeight=760; this.clientWidth=390; this.clientTop=0; this.clientLeft=0; const classes=new Set(); this.classList={contains:v=>classes.has(v),add:v=>classes.add(v),remove:v=>classes.delete(v),toggle(v,on){if(on)classes.add(v);else classes.delete(v);}}; this.style={setProperty(k,v){this[k]=v;},removeProperty(k){delete this[k];}}; }
     addEventListener(name,fn) { this.events[name]=fn; }
     setAttribute(k,v) { this.attrs[k]=String(v); }
     remove() { if(this.parentNode)this.parentNode.children.splice(this.parentNode.children.indexOf(this),1); this.parentNode=null; }
@@ -21,8 +21,8 @@ function setup(viewport, safeBottom = 0) {
     click() { this.events.click?.({}); }
   }
   const get=id=>{if(!nodes.has(id))nodes.set(id,new Node(id));return nodes.get(id);};
-  const stage=get('stage'); stage.getBoundingClientRect=()=>({bottom:830});
-  const document={activeElement:null,documentElement:{clientHeight:844},body:get('document-body'),getElementById:get,querySelector:()=>stage,createElement:()=>new Node(),createComment:()=>new Node()};
+  const stage=get('stage'); stage.getBoundingClientRect=()=>({top:70,left:4,bottom:830});
+  const document={activeElement:null,documentElement:{clientHeight:844,clientWidth:398},body:get('document-body'),getElementById:get,querySelector:()=>stage,createElement:()=>new Node(),createComment:()=>new Node()};
   const ids=['map-place','map-search-content','map-directions','map-base-panel','map-layers-panel','map-offline-panel','map-weather-card','map-fuel-card','vessels-legend','victoria-parking-legend','transit-browser','transit-route-card','map-feature-details','map-link-copy'];
   for(const id of ids)stage.append(get(id));
   const media={matches:true,addEventListener(name,fn){this.changed=fn;}};
@@ -37,7 +37,7 @@ function setup(viewport, safeBottom = 0) {
   return {get,stage,api,open,refresh,fire,media,map,mapEvents,desktop(){media.matches=false;media.changed();},mobile(){media.matches=true;media.changed();},popup(p){popup=p;mapEvents.popupopen({popup:p});}};
 }
 
-test('an upward swipe expands the drawer and scrolling to the top restores the previous height', () => {
+test('touch drags follow the finger, reverse direction and retain an intermediate height on release', () => {
   const h = setup();
   h.open('map-layers-panel');
   h.fire('keydown', { key: 'ArrowUp' });
@@ -46,14 +46,27 @@ test('an upward swipe expands the drawer and scrolling to the top restores the p
   const before = drawer.style.height;
   const touch = (name, x, y) => body.events[name]({
     target: body, touches: [{ identifier: 1, clientX: x, clientY: y }],
+    cancelable: true, preventDefault() {},
   });
   touch('touchstart', 180, 620);
   touch('touchmove', 200, 618);
   assert.equal(drawer.style.height, before, 'horizontal swipes do not resize the drawer');
   touch('touchstart', 180, 620);
-  touch('touchmove', 180, 600);
+  touch('touchmove', 180, 560);
+  assert(drawer.classList.contains('is-raised'));
+  const raisedTop = parseFloat(drawer.style['--map-drawer-top']);
+  touch('touchmove', 180, 580);
+  const heldTop = parseFloat(drawer.style['--map-drawer-top']);
+  assert(Math.abs(heldTop - raisedTop - 20) < 0.01);
+  touch('touchend');
+  h.refresh();
+  assert.equal(parseFloat(drawer.style['--map-drawer-top']), heldTop);
+
+  touch('touchstart', 180, 620);
+  touch('touchmove', 180, 190);
   assert(drawer.classList.contains('is-fullscreen'));
   assert.equal(drawer.style.height, '844px');
+  assert(body.scrollTop > 0, 'extra upward movement scrolls the full-screen content');
   touch('touchend');
   body.scrollTop = 100;
   body.events.scroll();
@@ -62,6 +75,11 @@ test('an upward swipe expands the drawer and scrolling to the top restores the p
   assert(drawer.classList.contains('is-fullscreen'), 'the content can scroll while expanded');
   body.scrollTop = 0;
   body.events.scroll();
+  assert(drawer.classList.contains('is-fullscreen'), 'reaching the top does not move a drawer under a held finger');
+  touch('touchmove', 180, 360);
+  assert(drawer.classList.contains('is-raised'), 'continue the pull to drag the drawer down');
+  touch('touchmove', 180, 760);
+  touch('touchend');
   assert(!drawer.classList.contains('is-fullscreen'));
   assert.equal(drawer.style.height, before);
 });
@@ -82,14 +100,35 @@ test('short drawers can return from full screen and compact handles clear the ho
   assert.equal(h.stage.style['--map-drawer-height'], '98px');
 });
 
-test('dragging resizes continuously, clamps at both ends, and leaves intermediate heights intact',()=>{
+test('a held drawer stays in the visible viewport when the phone keyboard opens', () => {
+  const events = {};
+  const viewport = { height: 844, offsetTop: 0, addEventListener: (name, handler) => { events[name] = handler; } };
+  const h = setup(viewport);
+  h.open('map-directions');
+  h.fire('pointerdown');
+  h.fire('pointermove', { clientY: 240 });
+  h.fire('pointerup', { type: 'pointerup' });
+  const drawer = h.get('map-drawer');
+  const top = parseFloat(drawer.style['--map-drawer-top']);
+  viewport.height = 280;
+  viewport.offsetTop = 20;
+  events.resize();
+  assert(parseFloat(drawer.style['--map-drawer-top']) >= viewport.offsetTop);
+  assert(drawer.classList.contains('is-raised'));
+  viewport.height = 844;
+  viewport.offsetTop = 0;
+  events.resize();
+  assert.equal(parseFloat(drawer.style['--map-drawer-top']), top);
+});
+
+test('dragging the handle resizes continuously through full screen, while keyboard adjustments stay available',()=>{
   const h=setup();h.open('map-place');const handle=h.get('map-drawer-resize');
   const before=Number(handle.attrs['aria-valuenow']);
   h.fire('pointerdown');h.fire('pointermove',{clientY:317});h.fire('pointerup',{clientY:317,type:'pointerup'});
   assert.equal(Number(handle.attrs['aria-valuenow']),before+83);
   h.refresh();assert.equal(Number(handle.attrs['aria-valuenow']),before+83);
   h.fire('keydown',{key:'End'});assert.equal(handle.attrs['aria-valuenow'],'612');
-  h.fire('pointerdown');h.fire('pointermove',{clientY:-1000});h.fire('pointercancel');assert.equal(handle.attrs['aria-valuenow'],'612');
+  h.fire('pointerdown');h.fire('pointermove',{clientY:-1000});h.fire('pointercancel');assert.equal(handle.attrs['aria-valuenow'],'844');
   h.fire('keydown',{key:'Home'});assert.equal(handle.attrs['aria-valuenow'],'64');assert(h.get('map-drawer-body').inert);
   h.get('map-drawer-collapse').click();assert(!h.get('map-drawer-body').inert);
 });
