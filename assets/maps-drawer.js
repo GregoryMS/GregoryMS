@@ -5,6 +5,7 @@ window.GregleMapDrawer = ({ map }) => {
   const drawer = $('map-drawer'), body = $('map-drawer-body'), tabs = $('map-drawer-tabs');
   const handle = $('map-drawer-resize'), title = $('map-drawer-title'), collapse = $('map-drawer-collapse');
   const media = window.matchMedia('(max-width: 700px)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const definitions = [
     ['map-place', 'Place', 'clear-pin'], ['map-search-content', 'Search'],
     ['map-directions', 'Directions', 'close-directions'], ['map-base-panel', 'Base map', 'close-map-base'], ['map-layers-panel', 'Layers', 'close-map-layers'], ['map-offline-panel', 'Offline maps', 'close-map-offline'],
@@ -14,6 +15,7 @@ window.GregleMapDrawer = ({ map }) => {
     ['map-feature-details', 'Details'], ['map-link-copy', 'Copy link', 'close-map-link'],
   ];
   let active, rendered, height = 0, expandedHeight = 0, gesture, popupState, currentPopup;
+  let fullscreen = false, touch, returningToTop = false, previousScrollTop = 0, snapAnimation;
   const popupOptions = new Map();
   const panels = definitions.map(([id, label, close]) => {
     const node = $(id), home = document.createComment(`${id} home`), tab = document.createElement('button');
@@ -26,27 +28,51 @@ window.GregleMapDrawer = ({ map }) => {
   });
   const bounds = () => {
     const viewport = window.visualViewport;
-    const lift = viewport ? Math.max(0, stage.getBoundingClientRect().bottom - viewport.height - viewport.offsetTop) : 0;
-    drawer.style.setProperty('--map-drawer-lift', `${lift}px`);
+    const bottom = stage.getBoundingClientRect().bottom;
+    const lift = viewport ? Math.max(0, bottom - viewport.height - viewport.offsetTop) : 0;
     // Leave the search/tools reachable; allow more room when the keyboard is open.
     const clearance = lift > 100 ? 84 : 148;
-    return { min: 64, max: Math.max(64, stage.clientHeight - lift - clearance), lift };
+    const safeBottom = parseFloat(window.getComputedStyle(stage).getPropertyValue('--map-home-inset')) || 0;
+    return { min: 64, max: Math.max(64, stage.clientHeight - Math.max(lift, safeBottom) - clearance), lift, safeBottom };
   };
   function resize(value) {
-    const { min, max, lift } = bounds();
-    height = Math.round(Math.max(min, Math.min(max, value)));
+    const { min, max, lift, safeBottom } = bounds();
+    if (!fullscreen) height = Math.round(Math.max(min, Math.min(max, value)));
+    const viewport = window.visualViewport;
+    const viewportTop = viewport?.offsetTop || 0;
+    const viewportHeight = document.documentElement.clientHeight;
+    const sheetLift = fullscreen && viewport ? Math.max(0, viewportHeight - viewport.height - viewportTop) : lift;
+    const visibleHeight = fullscreen ? Math.round(viewport?.height || viewportHeight) : height;
+    const sheetHeight = fullscreen ? viewportHeight - viewportTop : height + Math.max(lift, safeBottom);
     // Keep content above the visual viewport's bottom, but continue the sheet
     // behind floating browser/input bars so the map cannot show through a gap.
-    drawer.style.height = `${height + lift}px`;
-    const compact = height < 112;
+    drawer.style.setProperty('--map-drawer-lift', `${sheetLift}px`);
+    drawer.style.height = `${sheetHeight}px`;
+    const compact = !fullscreen && height < 112;
     drawer.classList.toggle('is-compact', compact);
     body.inert = compact;
-    handle.setAttribute('aria-valuemin', min); handle.setAttribute('aria-valuemax', max);
-    handle.setAttribute('aria-valuenow', height);
-    handle.setAttribute('aria-valuetext', `${height} pixels tall${compact ? ', compact' : ''}`);
-    collapse.setAttribute('aria-label', compact ? 'Expand map details' : 'Minimize map details');
+    handle.setAttribute('aria-valuemin', min); handle.setAttribute('aria-valuemax', fullscreen ? visibleHeight : max);
+    handle.setAttribute('aria-valuenow', visibleHeight);
+    handle.setAttribute('aria-valuetext', fullscreen ? 'Full screen' : `${height} pixels tall${compact ? ', compact' : ''}`);
+    collapse.setAttribute('aria-label', fullscreen ? 'Restore map details height' : compact ? 'Expand map details' : 'Minimize map details');
     collapse.setAttribute('aria-expanded', String(!compact));
-    stage.style.setProperty('--map-drawer-height', drawer.hidden ? '0px' : `${height + lift}px`);
+    stage.style.setProperty('--map-drawer-height', drawer.hidden ? '0px' : `${sheetHeight}px`);
+  }
+  function setFullscreen(enabled, animate = true) {
+    if (fullscreen === enabled) return;
+    const fromHeight = animate && !drawer.hidden && !reducedMotion.matches ? drawer.getBoundingClientRect().height : 0;
+    snapAnimation?.cancel();
+    fullscreen = enabled;
+    returningToTop = false;
+    if (touch) touch.snapped = true;
+    drawer.classList.toggle('is-fullscreen', enabled);
+    resize(height);
+    previousScrollTop = body.scrollTop;
+    if (fromHeight) {
+      snapAnimation = drawer.animate([{ height: `${fromHeight}px` }, { height: drawer.style.height }], {
+        duration: 220, easing: 'cubic-bezier(.2,.7,.3,1)',
+      });
+    }
   }
   function render() {
     if (!media.matches) return;
@@ -55,6 +81,7 @@ window.GregleMapDrawer = ({ map }) => {
     const changed = rendered !== active;
     if (changed && rendered && !rendered.node.hidden) rendered.scrollTop = body.scrollTop;
     drawer.hidden = !active;
+    if (!active) setFullscreen(false, false);
     tabs.hidden = open.length < 2;
     for (const p of panels) {
       p.tab.hidden = !p.available;
@@ -64,7 +91,13 @@ window.GregleMapDrawer = ({ map }) => {
     }
     title.textContent = active?.label || 'Map details';
     resize(height || Math.min(380, stage.clientHeight * .5));
-    if (changed) { body.scrollTop = active?.scrollTop || 0; rendered = active; }
+    if (changed) {
+      returningToTop = false;
+      touch = null;
+      body.scrollTop = active?.scrollTop || 0;
+      previousScrollTop = body.scrollTop;
+      rendered = active;
+    }
   }
   function refresh() {
     if (!media.matches) return;
@@ -82,6 +115,7 @@ window.GregleMapDrawer = ({ map }) => {
   map.on('transitroutefit',()=>{
     if(!media.matches)return;
     refresh();
+    setFullscreen(false, false);
     resize(Math.min(280,Math.max(200,stage.clientHeight*.36)));
   });
   function show(id, reveal = false) {
@@ -92,18 +126,19 @@ window.GregleMapDrawer = ({ map }) => {
     p.dismissed = false;
     refresh(); active = p;
     if (reveal && height < 112) height = expandedHeight || 300;
-    if (reveal && changed && id === 'map-directions') height = Math.max(height, Math.min(420, bounds().max));
+    if (reveal && changed && !fullscreen && id === 'map-directions') height = Math.max(height, Math.min(420, bounds().max));
     render();
   }
   function minimize() {
-    if (height < 112) resize(expandedHeight || 300);
+    if (fullscreen) setFullscreen(false);
+    else if (height < 112) resize(expandedHeight || 300);
     else { expandedHeight = height; resize(64); }
   }
   let revealFrame;
   function revealPoint(point) {
     cancelAnimationFrame(revealFrame);
     revealFrame = requestAnimationFrame(() => {
-      if (!media.matches || drawer.hidden || stage.classList.contains('streetview-active') || stage.classList.contains('navigating')) return;
+      if (!media.matches || drawer.hidden || fullscreen || stage.classList.contains('streetview-active') || stage.classList.contains('navigating')) return;
       const bottom = stage.getBoundingClientRect().bottom - drawer.getBoundingClientRect().top + 24;
       const options={paddingTopLeft:[24,148],paddingBottomRight:[24,bottom],animate:false};
       if(map.native3D?.active)map.native3D.revealPoint(point,options);else map.panInside([point.lat,point.lng],options);
@@ -121,13 +156,19 @@ window.GregleMapDrawer = ({ map }) => {
   }
   handle.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
-    gesture = { id: event.pointerId, y: event.clientY, height, moved: false };
+    gesture = { id: event.pointerId, y: event.clientY, height: fullscreen ? bounds().max : height, moved: false };
+    snapAnimation?.cancel();
     handle.setPointerCapture(event.pointerId); drawer.classList.add('is-resizing');
   });
   handle.addEventListener('pointermove', event => {
     if (!gesture || event.pointerId !== gesture.id) return;
     if (Math.abs(event.clientY - gesture.y) > 4) gesture.moved = true;
-    if (gesture.moved) resize(gesture.height + gesture.y - event.clientY);
+    if (gesture.moved) {
+      const distance = gesture.y - event.clientY;
+      if (fullscreen && distance >= 0) return;
+      setFullscreen(false, false);
+      resize(gesture.height + distance);
+    }
   });
   const finish = event => {
     if (!gesture || event.pointerId !== gesture.id) return;
@@ -142,13 +183,62 @@ window.GregleMapDrawer = ({ map }) => {
   handle.addEventListener('keydown', event => {
     const { min, max } = bounds();
     const values = { ArrowUp: height + 32, ArrowDown: height - 32, PageUp: height + 100, PageDown: height - 100, Home: min, End: max };
-    if (event.key in values) { event.preventDefault(); resize(values[event.key]); }
+    if (event.key in values) {
+      event.preventDefault();
+      setFullscreen(false, false);
+      resize(values[event.key]);
+    }
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); minimize(); }
   });
   collapse.addEventListener('click', minimize);
   $('map-drawer-close').addEventListener('click', closeActive);
+  const scrollsIndependently = target => {
+    for (let node = target; node && node !== body; node = node.parentElement) {
+      if (node.matches('select, textarea, input[type="range"], [contenteditable]')) return true;
+      if (node.scrollHeight > node.clientHeight && /^(auto|scroll)$/.test(window.getComputedStyle(node).overflowY)) return true;
+    }
+    return false;
+  };
+  function scrollDrawer(delta, event) {
+    if ((!fullscreen && delta > 0) || (fullscreen && delta < 0 && body.scrollTop <= 1)) {
+      if (event.cancelable) event.preventDefault();
+      setFullscreen(!fullscreen);
+    } else {
+      returningToTop = fullscreen && delta < 0;
+    }
+  }
+  body.addEventListener('touchstart', event => {
+    touch = null;
+    returningToTop = false;
+    if (event.touches.length !== 1 || scrollsIndependently(event.target)) return;
+    const { identifier, clientX, clientY } = event.touches[0];
+    touch = { identifier, x: clientX, y: clientY };
+  }, { passive: true });
+  body.addEventListener('touchmove', event => {
+    const point = event.touches[0];
+    if (!touch || touch.snapped || event.touches.length !== 1 || point.identifier !== touch.identifier) return;
+    const delta = touch.y - point.clientY;
+    if (!touch.vertical) {
+      if (Math.abs(point.clientX - touch.x) > Math.max(10, Math.abs(delta))) touch = null;
+      if (!touch || Math.abs(delta) < 10) return;
+      touch.vertical = true;
+    }
+    touch.y = point.clientY;
+    if (delta) scrollDrawer(delta, event);
+  }, { passive: false });
+  const endTouch = () => { touch = null; };
+  body.addEventListener('touchend', endTouch);
+  body.addEventListener('touchcancel', endTouch);
+  body.addEventListener('wheel', event => {
+    if (!event.ctrlKey && Math.abs(event.deltaY) > Math.abs(event.deltaX) && !scrollsIndependently(event.target)) {
+      scrollDrawer(event.deltaY, event);
+    }
+  }, { passive: false });
   body.addEventListener('scroll', () => {
-    if (rendered && !rendered.node.hidden) rendered.scrollTop = body.scrollTop;
+    const scrollTop = body.scrollTop;
+    if (rendered && !rendered.node.hidden) rendered.scrollTop = scrollTop;
+    if (fullscreen && returningToTop && previousScrollTop > 1 && scrollTop <= 1) setFullscreen(false);
+    previousScrollTop = scrollTop;
   });
   drawer.addEventListener('keydown', event => {
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeActive(); }
@@ -156,6 +246,7 @@ window.GregleMapDrawer = ({ map }) => {
   // A focused field must remain reachable above the phone keyboard.
   body.addEventListener('focusin', event => {
     if (event.target.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea')) {
+      returningToTop = false;
       resize(Math.max(height, Math.min(420, bounds().max)));
       event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
@@ -208,7 +299,7 @@ window.GregleMapDrawer = ({ map }) => {
     }
     stage.classList.toggle('has-mobile-drawer', media.matches);
     for (const [popup, autoPan] of popupOptions) popup.options.autoPan = media.matches ? false : autoPan;
-    if (!media.matches) { drawer.hidden = true; stage.style.removeProperty('--map-drawer-height'); }
+    if (!media.matches) { drawer.hidden = true; setFullscreen(false, false); stage.style.removeProperty('--map-drawer-height'); }
     else { refresh(); if (currentPopup && !popupState) showPopup(currentPopup); }
     if (focus && focus !== document.body && focus.isConnected && !focus.closest('[inert]') && !(document.body.classList.contains('vehicle-layout') && focus.matches('input, textarea'))) focus.focus({ preventScroll: true });
   }
@@ -216,6 +307,7 @@ window.GregleMapDrawer = ({ map }) => {
   new ResizeObserver(() => { if (media.matches) resize(height); }).observe(stage);
   window.visualViewport?.addEventListener('resize', () => {
     if (!media.matches) return;
+    returningToTop = false;
     resize(height);
     // The keyboard finishes opening after focusin; scroll again at its final size.
     const focus = document.activeElement;

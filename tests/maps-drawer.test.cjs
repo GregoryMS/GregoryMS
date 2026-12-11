@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-function setup(viewport) {
+function setup(viewport, safeBottom = 0) {
   const nodes = new Map(), mapEvents = {}, observers = [];
   class Node {
     constructor(id = '') { this.id=id; this.children=[]; this.parentNode=null; this.hidden=true; this.inert=false; this.textContent=''; this.attrs={}; this.events={}; this.scrollTop=0; this.clientHeight=760; const classes=new Set(); this.classList={contains:v=>classes.has(v),add:v=>classes.add(v),remove:v=>classes.delete(v),toggle(v,on){if(on)classes.add(v);else classes.delete(v);}}; this.style={setProperty(k,v){this[k]=v;},removeProperty(k){delete this[k];}}; }
@@ -22,13 +22,13 @@ function setup(viewport) {
   }
   const get=id=>{if(!nodes.has(id))nodes.set(id,new Node(id));return nodes.get(id);};
   const stage=get('stage'); stage.getBoundingClientRect=()=>({bottom:830});
-  const document={activeElement:null,body:get('document-body'),getElementById:get,querySelector:()=>stage,createElement:()=>new Node(),createComment:()=>new Node()};
+  const document={activeElement:null,documentElement:{clientHeight:844},body:get('document-body'),getElementById:get,querySelector:()=>stage,createElement:()=>new Node(),createComment:()=>new Node()};
   const ids=['map-place','map-search-content','map-directions','map-base-panel','map-layers-panel','map-offline-panel','map-weather-card','map-fuel-card','vessels-legend','victoria-parking-legend','transit-browser','transit-route-card','map-feature-details','map-link-copy'];
   for(const id of ids)stage.append(get(id));
   const media={matches:true,addEventListener(name,fn){this.changed=fn;}};
   const map={on(name,fn){mapEvents[name]=fn;},closePopup(){mapEvents.popupclose?.({popup:popup});},panInside(point,options){this.pan={point,options};}};
   let popup;
-  const context={window:{matchMedia:()=>media,visualViewport:viewport},document,requestAnimationFrame:fn=>fn(),cancelAnimationFrame(){},MutationObserver:class{constructor(fn){observers.push(fn);}observe(){}},ResizeObserver:class{observe(){}}};
+  const context={window:{matchMedia:query=>query.includes('reduced-motion')?{matches:true}:media,visualViewport:viewport,getComputedStyle:()=>({getPropertyValue:()=>`${safeBottom}px`})},document,requestAnimationFrame:fn=>fn(),cancelAnimationFrame(){},MutationObserver:class{constructor(fn){observers.push(fn);}observe(){}},ResizeObserver:class{observe(){}}};
   vm.runInNewContext(fs.readFileSync(require.resolve('../assets/maps-drawer.js'),'utf8'),context);
   const api=context.window.GregleMapDrawer({map});
   const refresh=()=>observers.at(-1)();
@@ -36,6 +36,51 @@ function setup(viewport) {
   const fire=(name,extra={})=>{const e={isPrimary:true,button:0,pointerId:1,clientY:400,preventDefault(){},...extra};get('map-drawer-resize').events[name](e);};
   return {get,stage,api,open,refresh,fire,media,map,mapEvents,desktop(){media.matches=false;media.changed();},mobile(){media.matches=true;media.changed();},popup(p){popup=p;mapEvents.popupopen({popup:p});}};
 }
+
+test('an upward swipe expands the drawer and scrolling to the top restores the previous height', () => {
+  const h = setup();
+  h.open('map-layers-panel');
+  h.fire('keydown', { key: 'ArrowUp' });
+  const body = h.get('map-drawer-body');
+  const drawer = h.get('map-drawer');
+  const before = drawer.style.height;
+  const touch = (name, x, y) => body.events[name]({
+    target: body, touches: [{ identifier: 1, clientX: x, clientY: y }],
+  });
+  touch('touchstart', 180, 620);
+  touch('touchmove', 200, 618);
+  assert.equal(drawer.style.height, before, 'horizontal swipes do not resize the drawer');
+  touch('touchstart', 180, 620);
+  touch('touchmove', 180, 600);
+  assert(drawer.classList.contains('is-fullscreen'));
+  assert.equal(drawer.style.height, '844px');
+  touch('touchend');
+  body.scrollTop = 100;
+  body.events.scroll();
+  touch('touchstart', 180, 310);
+  touch('touchmove', 180, 330);
+  assert(drawer.classList.contains('is-fullscreen'), 'the content can scroll while expanded');
+  body.scrollTop = 0;
+  body.events.scroll();
+  assert(!drawer.classList.contains('is-fullscreen'));
+  assert.equal(drawer.style.height, before);
+});
+
+test('short drawers can return from full screen and compact handles clear the home indicator', () => {
+  const h = setup(undefined, 34);
+  h.open('map-place');
+  const body = h.get('map-drawer-body');
+  const drawer = h.get('map-drawer');
+  const wheel = deltaY => body.events.wheel({ target: body, deltaX: 0, deltaY });
+  const before = drawer.style.height;
+  wheel(20);
+  assert(drawer.classList.contains('is-fullscreen'));
+  wheel(-20);
+  assert.equal(drawer.style.height, before);
+  h.fire('keydown', { key: 'Home' });
+  assert.equal(drawer.style.height, '98px');
+  assert.equal(h.stage.style['--map-drawer-height'], '98px');
+});
 
 test('dragging resizes continuously, clamps at both ends, and leaves intermediate heights intact',()=>{
   const h=setup();h.open('map-place');const handle=h.get('map-drawer-resize');
