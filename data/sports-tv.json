@@ -3,17 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-10T18:58:00.803883+00:00",
+      "checkedAt": "2026-12-11T09:43:57.643258+00:00",
       "listings": [
-        {
-          "home": "Brighton & Hove Albion",
-          "away": "Monaco",
-          "start": "2026-12-10T20:00:00+00:00",
-          "channels": [
-            "HBO Max (UK)",
-            "TNT Sports 3"
-          ]
-        },
         {
           "home": "Bayern München (W)",
           "away": "Nürnberg (W)",
@@ -187,22 +178,22 @@
           "channels": [
             "Disney+ (UK)"
           ]
+        },
+        {
+          "home": "Panathinaikos",
+          "away": "Brighton & Hove Albion",
+          "start": "2026-12-17T20:00:00+00:00",
+          "channels": [
+            "HBO Max (UK)",
+            "TNT Sports 1"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-10T18:58:00.803883+00:00",
+      "checkedAt": "2026-12-11T09:43:57.643258+00:00",
       "listings": [
-        {
-          "home": "Brighton & Hove Albion",
-          "away": "Monaco",
-          "start": "2026-12-10T20:00:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "OneSoccer"
-          ]
-        },
         {
           "home": "Bayern München (W)",
           "away": "Nürnberg (W)",
@@ -324,23 +315,21 @@
           "channels": [
             "OneSoccer"
           ]
+        },
+        {
+          "home": "Panathinaikos",
+          "away": "Brighton & Hove Albion",
+          "start": "2026-12-17T20:00:00+00:00",
+          "channels": [
+            "DAZN Canada"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-10T18:58:00.803883+00:00",
+      "checkedAt": "2026-12-11T09:43:57.643258+00:00",
       "listings": [
-        {
-          "home": "Brighton & Hove Albion",
-          "away": "Monaco",
-          "start": "2026-12-10T20:00:00+00:00",
-          "channels": [
-            "TV 2 Play (NO)",
-            "V sport 3 NO",
-            "Viaplay NO"
-          ]
-        },
         {
           "home": "Bayern München (W)",
           "away": "Nürnberg (W)",
@@ -489,21 +478,23 @@
           "channels": [
             "Disney+ Norge"
           ]
+        },
+        {
+          "home": "Panathinaikos",
+          "away": "Brighton & Hove Albion",
+          "start": "2026-12-17T20:00:00+00:00",
+          "channels": [
+            "TV 2 Play (NO)",
+            "TV3+ NO",
+            "Viaplay NO"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-10T18:58:00.803883+00:00",
+      "checkedAt": "2026-12-11T09:43:57.643258+00:00",
       "listings": [
-        {
-          "home": "Brighton & Hove Albion",
-          "away": "Monaco",
-          "start": "2026-12-10T20:00:00+00:00",
-          "channels": [
-            "Disney+ Sverige"
-          ]
-        },
         {
           "home": "Bayern München (W)",
           "away": "Nürnberg (W)",
@@ -659,23 +650,21 @@
           "channels": [
             "Disney+ Sverige"
           ]
+        },
+        {
+          "home": "Panathinaikos",
+          "away": "Brighton & Hove Albion",
+          "start": "2026-12-17T20:00:00+00:00",
+          "channels": [
+            "Disney+ Sverige"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-10T18:58:00.803883+00:00",
+      "checkedAt": "2026-12-11T09:43:57.643258+00:00",
       "listings": [
-        {
-          "home": "Brighton & Hove Albion",
-          "away": "Monaco",
-          "start": "2026-12-10T20:00:00+00:00",
-          "channels": [
-            "RTL+",
-            "Sky Sport 2",
-            "WOW"
-          ]
-        },
         {
           "home": "Bayern München (W)",
           "away": "Nürnberg (W)",
