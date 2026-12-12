@@ -139,6 +139,22 @@ test('map movement clears pending loads and late callbacks cannot replace the ne
   assert.equal(h.element('radarPlay').attributes['aria-pressed'],'false');
 });
 
+test('map zoom keeps the displayed high-res frame in place and discards pending frames',async()=>{
+  const h=await setup({hd:true,preference:{enabled:true}});
+  const displayed=h.hdLayer(1860);
+  displayed.fire('load');await h.flush();
+  await h.click('radarPlay');
+  const pending=h.hdLayer(660),lateLoad=pending.events.load;
+  h.mapEvents.movestart();
+  assert.equal(pending.removed,true);
+  assert.equal(displayed.removed,false);
+  assert.equal(displayed.opacity,.6);
+  h.mapEvents.moveend();lateLoad();await h.flush();
+  assert.equal(h.hdLayer(1860),displayed);
+  assert.equal(h.element('radarTime').value,'2');
+  assert.equal(h.element('radarPlay').attributes['aria-pressed'],'false');
+});
+
 test('refresh and hiding the page cancel pending playback',async()=>{
   const h=await setup();await h.load(1800);await h.click('radarPlay');
   h.context.document.hidden=true;h.events.visibilitychange();await h.load(600);
