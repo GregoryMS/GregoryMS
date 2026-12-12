@@ -3,21 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-12T02:52:51.861906+00:00",
+      "checkedAt": "2026-12-12T18:13:26.538983+00:00",
       "listings": [
-        {
-          "home": "Chelsea (W)",
-          "away": "London City Lionesses (W)",
-          "start": "2026-12-12T12:45:00+00:00",
-          "channels": [
-            "BBC One England",
-            "BBC One Northern Ireland",
-            "BBC One Scotland",
-            "BBC One Wales",
-            "BBC Sport online",
-            "BBC iPlayer"
-          ]
-        },
         {
           "home": "Manchester City",
           "away": "Chelsea",
@@ -181,26 +168,8 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-12T02:52:51.861906+00:00",
+      "checkedAt": "2026-12-12T18:13:26.538983+00:00",
       "listings": [
-        {
-          "home": "Chelsea (W)",
-          "away": "London City Lionesses (W)",
-          "start": "2026-12-12T12:45:00+00:00",
-          "channels": [
-            "Sportsnet NOW",
-            "Sportsnet One"
-          ]
-        },
-        {
-          "home": "Ipswich Town",
-          "away": "Newcastle United",
-          "start": "2026-12-12T15:00:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "Fubo Sports CA"
-          ]
-        },
         {
           "home": "Manchester City",
           "away": "Chelsea",
@@ -309,25 +278,8 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-12T02:52:51.861906+00:00",
+      "checkedAt": "2026-12-12T18:13:26.538983+00:00",
       "listings": [
-        {
-          "home": "Chelsea (W)",
-          "away": "London City Lionesses (W)",
-          "start": "2026-12-12T12:45:00+00:00",
-          "channels": [
-            "VG TV"
-          ]
-        },
-        {
-          "home": "Ipswich Town",
-          "away": "Newcastle United",
-          "start": "2026-12-12T15:00:00+00:00",
-          "channels": [
-            "V sport Premier League 2 NO",
-            "Viaplay NO"
-          ]
-        },
         {
           "home": "Manchester City",
           "away": "Chelsea",
@@ -467,27 +419,8 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-12T02:52:51.861906+00:00",
+      "checkedAt": "2026-12-12T18:13:26.538983+00:00",
       "listings": [
-        {
-          "home": "Chelsea (W)",
-          "away": "London City Lionesses (W)",
-          "start": "2026-12-12T12:45:00+00:00",
-          "channels": [
-            "SVT Play",
-            "TV4 Play Sport",
-            "TV4 Sportkanalen"
-          ]
-        },
-        {
-          "home": "Ipswich Town",
-          "away": "Newcastle United",
-          "start": "2026-12-12T15:00:00+00:00",
-          "channels": [
-            "V Sport 1",
-            "Viaplay SE"
-          ]
-        },
         {
           "home": "Manchester City",
           "away": "Chelsea",
@@ -630,26 +563,8 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-12T02:52:51.861906+00:00",
+      "checkedAt": "2026-12-12T18:13:26.538983+00:00",
       "listings": [
-        {
-          "home": "Chelsea (W)",
-          "away": "London City Lionesses (W)",
-          "start": "2026-12-12T12:45:00+00:00",
-          "channels": [
-            "OneFootball Deutschland",
-            "Sportdigital+",
-            "Sportdigital1+"
-          ]
-        },
-        {
-          "home": "Ipswich Town",
-          "away": "Newcastle United",
-          "start": "2026-12-12T15:00:00+00:00",
-          "channels": [
-            "WOW"
-          ]
-        },
         {
           "home": "Manchester City",
           "away": "Chelsea",
