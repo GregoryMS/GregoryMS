@@ -3,6 +3,15 @@
   function create(env) {
     let map=null,group=null,sites=[],visible=false,selected='',onSelect=()=>{};
     const markers=new Map();
+    function alignWorldCopies() {
+      if(!visible)return;
+      const center=map.getCenter().lng;
+      for(const {marker,site} of markers.values()) {
+        // The basemap wraps at the date line. Use the copy closest to the map centre.
+        const lon=site.lon+360*Math.round((center-site.lon)/360);
+        if(marker.getLatLng().lng!==lon)marker.setLatLng([site.lat,lon]);
+      }
+    }
     function decorate(marker,site) {
       const node=marker.getElement();
       if(!node)return;
@@ -12,7 +21,10 @@
     }
     function render() {
       if(!map || !group)return;
-      if(visible){if(!map.hasLayer(group))group.addTo(map);}
+      if(visible){
+        map.whenReady(alignWorldCopies);
+        if(!map.hasLayer(group))group.addTo(map);
+      }
       else if(map.hasLayer(group))map.removeLayer(group);
     }
     function build() {
@@ -41,8 +53,9 @@
         map=value;onSelect=select;
         const pane=map.getPane('radarStations') || map.createPane('radarStations');pane.style.zIndex='500';
         group=env.L.layerGroup();build();render();
+        map.on('moveend',alignWorldCopies);
       },
-      setSites(value){sites=value;build();},
+      setSites(value){sites=value;build();render();},
       setVisible(value){visible=Boolean(value);render();},
       select(value){
         const previous=selected;selected=value;

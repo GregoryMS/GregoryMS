@@ -8,17 +8,20 @@ function setup() {
     marker(coords,options){
       const attrs={},classes=new Set(),events={},keys={};
       const node={classList:{toggle(c,on){if(on)classes.add(c);else classes.delete(c);}},setAttribute(k,v){attrs[k]=v;},addEventListener(k,fn){keys[k]=fn;}};
-      const marker={coords,options,attrs,classes,events,keys,getElement:()=>node,
+      const marker={coords,options,attrs,classes,events,keys,getElement:()=>node,getLatLng(){return {lat:this.coords[0],lng:this.coords[1]};},
+        setLatLng(value){this.coords=value;},
         bindTooltip(label){this.label=label.textContent;return this;},on(k,fn){events[k]=fn;return this;}};
       created.push(marker);return marker;
     },
     layerGroup(){return {children:[],addLayer(m){this.children.push(m);if(layers.has(this))m.events.add();},
       clearLayers(){this.children=[];},addTo(){layers.add(this);for(const m of this.children)m.events.add();return this;}};}
   }};
-  const map={getPane:()=>null,createPane:()=>({style:{}}),hasLayer:g=>layers.has(g),removeLayer:g=>layers.delete(g)};
+  const map={center:{lng:-123},events:{},getCenter(){return this.center;},whenReady(callback){callback();},
+    on(event,callback){this.events[event]=callback;},
+    getPane:()=>null,createPane:()=>({style:{}}),hasLayer:g=>layers.has(g),removeLayer:g=>layers.delete(g)};
   const sites=[{id:'KATX',name:'Camano Island',lat:48.19461,lon:-122.49569},{id:'KLGX',name:'Langley Hill',lat:47.116,lon:-124.106}];
   const overlay=create(env);overlay.setSites(sites);overlay.attach(map,id=>chosen.push(id));overlay.setVisible(true);
-  return {overlay,created,chosen,layers,sites};
+  return {overlay,created,chosen,layers,sites,map};
 }
 test('station markers select their station by click or Space and have accessible names',()=>{
   const h=setup(),[atx,lgx]=h.created;
@@ -40,4 +43,17 @@ test('mosaic clears the selected dot, and refreshing station data does not dupli
   const h=setup();h.overlay.select('KATX');h.overlay.select('');
   assert.equal(h.created[0].attrs['aria-pressed'],'false');
   h.overlay.setSites(h.sites);assert.equal([...h.layers][0].children.length,2);
+});
+test('zooming across repeated worlds keeps station markers on the visible copy of the map',()=>{
+  const h=setup(),[station]=h.created;
+  assert.deepEqual(station.coords,[48.19461,-122.49569]);
+  h.map.center.lng+=360;
+  h.map.events.moveend();
+  assert.deepEqual(station.coords,[48.19461,-122.49569+360]);
+  station.events.click();
+  assert.deepEqual(h.chosen,['KATX']);
+  h.overlay.setVisible(false);
+  h.map.center.lng-=360;
+  h.overlay.setVisible(true);
+  assert.deepEqual(station.coords,[48.19461,-122.49569]);
 });

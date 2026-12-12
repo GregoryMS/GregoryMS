@@ -150,10 +150,12 @@
     status();
     return true;
   }
-  function clearLayers() {
+  function clearLayers(keepPath) {
     request++;buffering=false;imageFailed=false;
-    for(const layer of layers.values()) { layer.cancelRadar();layer.off();map.removeLayer(layer); }
-    layers.clear();
+    for(const [path,layer] of layers) {
+      if(path===keepPath)continue;
+      layer.cancelRadar();layer.off();map.removeLayer(layer);layers.delete(path);
+    }
   }
   async function refresh(force=false) {
     if(root.GregleWeatherLayers?.active() || !map || (fetching && !force) || (!force && Date.now()-lastFetch<(hdEnabled?120000:300000)))return;
@@ -224,8 +226,13 @@
     base.on('tileerror',()=>{baseFailed=true;status();});
     marker=root.L.circleMarker([location.latitude,location.longitude],{radius:6,color:'#fff',weight:2,fillColor:'#233e58',fillOpacity:1}).addTo(map);
     recenter();
-    // Dropping cached frames on a pan prevents hidden layers requesting many tiles.
-    map.on('movestart',()=>{stop();clearLayers();});
+    map.on('movestart',()=>{
+      stop();
+      const visibleFrame=frames[current];
+      // Keep the visible high-resolution frame anchored while Leaflet zooms.
+      // Drop hidden frames so only the visible one requests tiles for the new view.
+      clearLayers(visibleFrame?.hd?visibleFrame.path:undefined);
+    });
     map.on('moveend',()=>{if(frames.length)show(current);});
     $('radarRefresh').addEventListener('click',()=>{baseFailed=false;base.redraw();refresh(true);loadStations();root.GregleLightning?.refresh();});
     refresh(true);
