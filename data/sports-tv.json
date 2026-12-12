@@ -3,28 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-11T09:43:57.643258+00:00",
+      "checkedAt": "2026-12-12T02:52:51.861906+00:00",
       "listings": [
-        {
-          "home": "Bayern München (W)",
-          "away": "Nürnberg (W)",
-          "start": "2026-12-11T17:30:00+00:00",
-          "channels": [
-            "DAZN UK"
-          ]
-        },
-        {
-          "home": "Everton (W)",
-          "away": "Arsenal (W)",
-          "start": "2026-12-11T19:00:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky Mix",
-            "Sky Sports Premier League",
-            "Sky Sports UHD 1",
-            "Sky Sports+ app"
-          ]
-        },
         {
           "home": "Chelsea (W)",
           "away": "London City Lionesses (W)",
@@ -187,30 +167,22 @@
             "HBO Max (UK)",
             "TNT Sports 1"
           ]
+        },
+        {
+          "home": "Bayern München",
+          "away": "Werder Bremen",
+          "start": "2026-12-18T19:30:00+00:00",
+          "channels": [
+            "BBC Sport online",
+            "BBC iPlayer"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-11T09:43:57.643258+00:00",
+      "checkedAt": "2026-12-12T02:52:51.861906+00:00",
       "listings": [
-        {
-          "home": "Bayern München (W)",
-          "away": "Nürnberg (W)",
-          "start": "2026-12-11T17:30:00+00:00",
-          "channels": [
-            "DAZN Canada"
-          ]
-        },
-        {
-          "home": "Everton (W)",
-          "away": "Arsenal (W)",
-          "start": "2026-12-11T19:00:00+00:00",
-          "channels": [
-            "Sportsnet NOW",
-            "Sportsnet One"
-          ]
-        },
         {
           "home": "Chelsea (W)",
           "away": "London City Lionesses (W)",
@@ -323,30 +295,22 @@
           "channels": [
             "DAZN Canada"
           ]
+        },
+        {
+          "home": "Bayern München",
+          "away": "Werder Bremen",
+          "start": "2026-12-18T19:30:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "OneSoccer"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-11T09:43:57.643258+00:00",
+      "checkedAt": "2026-12-12T02:52:51.861906+00:00",
       "listings": [
-        {
-          "home": "Bayern München (W)",
-          "away": "Nürnberg (W)",
-          "start": "2026-12-11T17:30:00+00:00",
-          "channels": [
-            "TV 2 Play (NO)",
-            "Viaplay NO"
-          ]
-        },
-        {
-          "home": "Everton (W)",
-          "away": "Arsenal (W)",
-          "start": "2026-12-11T19:00:00+00:00",
-          "channels": [
-            "VG TV"
-          ]
-        },
         {
           "home": "Chelsea (W)",
           "away": "London City Lionesses (W)",
@@ -488,29 +452,23 @@
             "TV3+ NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Bayern München",
+          "away": "Werder Bremen",
+          "start": "2026-12-18T19:30:00+00:00",
+          "channels": [
+            "TV 2 Play (NO)",
+            "V sport 1 NO",
+            "Viaplay NO"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-11T09:43:57.643258+00:00",
+      "checkedAt": "2026-12-12T02:52:51.861906+00:00",
       "listings": [
-        {
-          "home": "Bayern München (W)",
-          "away": "Nürnberg (W)",
-          "start": "2026-12-11T17:30:00+00:00",
-          "channels": [
-            "Viaplay SE"
-          ]
-        },
-        {
-          "home": "Everton (W)",
-          "away": "Arsenal (W)",
-          "start": "2026-12-11T19:00:00+00:00",
-          "channels": [
-            "TV4 Play Sport"
-          ]
-        },
         {
           "home": "Chelsea (W)",
           "away": "London City Lionesses (W)",
@@ -658,39 +616,28 @@
           "channels": [
             "Disney+ Sverige"
           ]
+        },
+        {
+          "home": "Bayern München",
+          "away": "Werder Bremen",
+          "start": "2026-12-18T19:30:00+00:00",
+          "channels": [
+            "V Sport Premium",
+            "Viaplay SE"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-11T09:43:57.643258+00:00",
+      "checkedAt": "2026-12-12T02:52:51.861906+00:00",
       "listings": [
-        {
-          "home": "Bayern München (W)",
-          "away": "Nürnberg (W)",
-          "start": "2026-12-11T17:30:00+00:00",
-          "channels": [
-            "DAZN Deutschland",
-            "DF1",
-            "Magenta Sport",
-            "OneFootball Deutschland"
-          ]
-        },
-        {
-          "home": "Everton (W)",
-          "away": "Arsenal (W)",
-          "start": "2026-12-11T19:00:00+00:00",
-          "channels": [
-            "OneFootball Deutschland",
-            "Sportdigital+",
-            "Sportdigital1+"
-          ]
-        },
         {
           "home": "Chelsea (W)",
           "away": "London City Lionesses (W)",
           "start": "2026-12-12T12:45:00+00:00",
           "channels": [
+            "OneFootball Deutschland",
             "Sportdigital+",
             "Sportdigital1+"
           ]
@@ -725,8 +672,18 @@
           "away": "Manchester City (W)",
           "start": "2026-12-13T12:00:00+00:00",
           "channels": [
+            "OneFootball Deutschland",
             "Sportdigital+",
             "Sportdigital1+"
+          ]
+        },
+        {
+          "home": "Manchester United (W)",
+          "away": "Brighton (W)",
+          "start": "2026-12-13T12:00:00+00:00",
+          "channels": [
+            "OneFootball Deutschland",
+            "Sportdigital+"
           ]
         },
         {
@@ -807,6 +764,20 @@
           "start": "2026-12-16T20:00:00+00:00",
           "channels": [
             "Disney+ (DE)"
+          ]
+        },
+        {
+          "home": "Bayern München",
+          "away": "Werder Bremen",
+          "start": "2026-12-18T19:30:00+00:00",
+          "channels": [
+            "Sky Bundesliga",
+            "Sky Bundesliga 1",
+            "Sky Bundesliga UHD",
+            "Sky Showcase",
+            "Sky Sport News",
+            "Sky Top Event",
+            "WOW"
           ]
         }
       ],
