@@ -617,3 +617,87 @@ body:has(> #calcPage.scientific-only[data-scientific-theme="gregle-night"]:not(.
 @media (prefers-reduced-motion:reduce) {
   .scientific-theme-panel,.scientific-theme-chevron,.scientific-theme-panel[inert] .scientific-theme-clip {transition:none}
 }
+
+/* Scientific mode only. Keep the emulators' fixed coordinate systems intact. */
+#calcPage.scientific-only:not(.emulator-active,.ti89-active,.tinspire-active,.evo-active) {
+  #scientificMemory {margin-bottom:14px}
+  #memoryStatus {font-size:13px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .memory-actions {display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:7px}
+  .memory-actions button {
+    min-height:44px;padding:0;border-radius:10px;border:1px solid var(--sci-key-border,#575562);
+    background:var(--sci-function,#35333f);color:var(--sci-function-ink,#e6d7fa);
+    font:600 15px system-ui;touch-action:manipulation;
+  }
+  .memory-actions button:disabled {opacity:.45;cursor:default}
+  .scientific-controls button {touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .scientific-controls button:active {filter:brightness(1.22);transform:scale(.96)}
+  .scientific-function-keys .shift-hint {font-size:10px;font-weight:600}
+  .scientific-number-keys button {border-radius:13px;font-weight:550}
+  .scientific-mode-keys button,.scientific-utility-keys button {font-size:13px;font-weight:600}
+  .graph-screen-status {font-size:11px}
+  #historyList li:last-child .home-history-answer {font-weight:650;font-size:1.35em}
+  #historyList .home-history-expression {font-size:.94em}
+  #homeCursor {top:50%;transform:translateY(-50%)}
+  @media (prefers-reduced-motion:reduce) {
+    .scientific-controls button:active {transform:none}
+  }
+  @media (orientation:portrait) and (max-width:700px) and (min-height:660px) {
+    #graphCalculator {grid-template-rows:40px minmax(112px,27fr) minmax(0,73fr);gap:8px}
+    .scientific-controls {grid-template-rows:clamp(80px,11svh,96px) minmax(0,3fr) minmax(0,5fr);gap:8px}
+    .scientific-navigation {grid-template-columns:1.25fr clamp(96px,27vw,116px) 1fr}
+    .scientific-function-keys {gap:5px}
+    .scientific-number-keys {gap:6px}
+    #scientificScreen {font-size:clamp(17px,4.5vw,20px)}
+    #expression {height:34px;line-height:34px}
+  }
+  @media (min-width:701px) and (min-height:601px) {
+    .calc-heading {display:none}
+    .calculator-resizer {width:min(100%,540px)!important;max-width:540px}
+    #graphCalculator {
+      grid-template-rows:44px clamp(128px,calc(100dvh - 730px),240px) auto;
+      padding:12px;gap:9px;
+    }
+    .scientific-controls {grid-template-rows:94px auto auto}
+    .scientific-function-keys {grid-template-rows:repeat(3,44px)}
+    .scientific-navigation {grid-template-columns:1fr 120px 1fr}
+  }
+  /* Use the width of a rotated phone or a short laptop window for the number pad. */
+  @media (orientation:landscape) and (max-height:920px) and (min-width:560px) {
+    .calculator-resizer {width:min(100%,900px)!important;max-width:900px}
+    #graphCalculator {
+      grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);
+      grid-template-rows:36px minmax(0,1fr) clamp(66px,18dvh,94px) clamp(96px,30dvh,164px);
+      gap:5px 10px;
+    }
+    .graph-brand {grid-column:1/-1}
+    .graph-display {grid-area:2/1;min-width:0}
+    .scientific-controls {display:contents}
+    .scientific-navigation {grid-area:3/1;grid-template-columns:1.4fr clamp(78px,12vw,112px) 1fr;gap:5px}
+    .scientific-mode-keys {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+    .scientific-utility-keys {grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr))}
+    .scientific-function-keys {grid-area:4/1;grid-template-rows:repeat(3,minmax(0,1fr))}
+    .scientific-number-keys {grid-area:2/2/5/3;grid-template-rows:repeat(4,minmax(0,1fr))}
+    .scientific-number-keys .number {font-size:25px}
+    .scientific-number-keys .equals,.scientific-number-keys .operator {font-size:28px}
+    .scientific-function-keys button {font-size:clamp(13px,3.7dvh,17px);padding:0}
+    .scientific-function-keys .shift-hint {font-size:9px;margin-bottom:0}
+  }
+  @media (orientation:landscape) and (min-width:701px) and (min-height:601px) and (max-height:920px) {
+    #graphCalculator {height:clamp(430px,calc(100dvh - 160px),600px);grid-template-rows:44px minmax(0,1fr) 94px 154px;gap:10px 16px}
+    .scientific-number-keys .number {font-size:30px}
+    .scientific-function-keys .shift-hint {font-size:11px}
+  }
+  @media (max-width:360px), (orientation:landscape) and (max-height:350px) {
+    .scientific-function-keys .shift-hint {font-size:8px;margin-bottom:0}
+    .scientific-mode-keys button {font-size:11px;padding:0}
+  }
+  @media (orientation:landscape) and (max-width:700px) {
+    .scientific-number-keys :is([data-scientific-action="exponent"],[data-scientific-insert="ans"]) {font-size:16px}
+    .scientific-controls:has(.scientific-shift[aria-pressed="true"]) .clear [data-key-label] {font-size:10px;white-space:normal}
+    .scientific-number-keys .clear .shift-hint {font-size:7px}
+  }
+  @media (min-width:701px) and (max-height:600px) and (pointer:fine) {
+    .calc-heading {display:none}
+    #graphCalculator {height:480px;grid-template-rows:44px minmax(0,1fr) 84px 134px}
+  }
+}
