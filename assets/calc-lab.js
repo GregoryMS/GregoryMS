@@ -422,9 +422,25 @@
     }
   }
   drawKeys();
-  function swap(){keys.hidden=!keys.hidden;alt.hidden=!keys.hidden;switcher.textContent=keys.hidden?'‹ Keys':'Tools';}
-  const switcher=button('Tools',()=>keys.hidden?swap():open(),'labSwitch');
+  const shiftKey=$('scientificShift');
+  const shifted=()=>shiftKey.getAttribute('aria-pressed')==='true';
+  function syncSwitcher(){
+    const label=keys.hidden?'‹ Keys':shifted()?'Keypad':'Tools';
+    const action=keys.hidden?'Show main keypad':shifted()?'Show tools keypad':'Tools';
+    switcher.textContent=label;
+    switcher.setAttribute('aria-label',action);
+    switcher.title=action;
+  }
+  function swap(){
+    keys.hidden=!keys.hidden;
+    alt.hidden=!keys.hidden;
+    syncSwitcher();
+  }
+  // Read Shift on the key itself, before the keypad consumes the one-shot modifier.
+  const switcher=button('Tools',()=>keys.hidden||shifted()?swap():open(),'labSwitch');
   $('scientificMenuOpen').before(switcher);
+  new MutationObserver(syncSwitcher).observe(shiftKey,{attributes:true,attributeFilter:['aria-pressed']});
+  syncSwitcher();
   function swipe(el,fn){
     let start;
     el.addEventListener('touchstart',e=>{
