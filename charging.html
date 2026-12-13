@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<script src="/assets/preferences.js?v=20261113-shared-device1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7637cc">
+<meta name="description" content="Estimate home electric vehicle charging costs using BC Hydro residential rates, including time-of-day pricing.">
+<title>Charging cost calculator · Gregle</title>
+<link rel="canonical" href="https://gregle.uk/charging.html">
+<link rel="icon" href="/favicons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="/assets/tools.css">
+<script src="/assets/theme.js?v=20261113-shared-device1" defer></script>
+<style>
+.charging-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:26px;min-width:0}
+.panel h2{font-size:20px;font-weight:500;margin:0 0 16px;letter-spacing:-.4px}
+.fields,.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{min-width:0}.wide{grid-column:1/-1}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.field input,.field select{font:inherit;font-size:16px;min-height:46px;width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);padding:9px 10px}
+.field small,.note{display:block;color:var(--muted);font-size:12px;margin:5px 0 0}
+.check{display:flex;gap:9px;align-items:center;font-size:14px}.check input{width:18px;height:18px;accent-color:#7637cc}
+.cost{font:300 clamp(38px,6vw,60px)/1.1 Montserrat,system-ui,sans-serif;letter-spacing:-2px;margin:8px 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.metrics{margin-top:22px}.metric{background:var(--soft);border-radius:15px;padding:13px;min-width:0}.metric span{display:block;font-size:12px;color:var(--muted)}.metric strong{display:block;font-size:20px;font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.result-label{color:var(--muted);font-size:13px;margin:0}.rates{margin-top:20px}.rates table{width:100%;border-collapse:collapse;font-size:13px}.rates th,.rates td{text-align:right;padding:9px 5px;border-bottom:1px solid var(--line)}.rates th:first-child,.rates td:first-child{text-align:left}.rates th{font-weight:500;color:var(--muted)}.rates h2{margin-bottom:6px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#breakdown{padding:0;margin:15px 0 0;list-style:none;font-size:13px}#breakdown li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:740px){.charging-layout{grid-template-columns:1fr}.panel{padding:20px}.hero{padding-top:30px}}
+@media(max-width:380px){.fields{grid-template-columns:1fr}.topbar{gap:8px}.pill{padding:9px 12px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand-wrap"><a class="brand" href="https://gregle.uk/">Gregle</a><span class="breadcrumb">Charging calculator</span></div><div class="top-actions"><a class="pill" href="https://links.gregle.uk/">Tools</a><button type="button" class="pill" id="themeToggle" role="switch" aria-label="Dark mode" aria-checked="false">◐</button></div></header>
+<main class="page">
+<div class="hero"><p class="eyebrow">Electric vehicles · British Columbia</p><h1>Charging cost calculator</h1><p class="subtitle">Find out what it costs to plug in at home, from a standard household outlet to a Level 2 charger.</p></div>
+<div class="charging-layout">
+<section class="panel" aria-labelledby="settingsTitle">
+<h2 id="settingsTitle">Your charging session</h2>
+<form id="settings">
+<div class="fields">
+<div class="field wide"><label for="preset">Power source</label><select id="preset"><option value="120,12">120 V household outlet · 12 A (1.44 kW)</option><option value="120,8">120 V outlet · 8 A (0.96 kW)</option><option value="120,16">120 V / 20 A circuit · 16 A</option><option value="240,16">240 V Level 2 · 16 A</option><option value="240,24">240 V Level 2 · 24 A</option><option value="240,32">240 V Level 2 · 32 A</option><option value="240,48">240 V Level 2 · 48 A</option><option value="custom">Custom voltage and current</option></select><small>Use only the continuous current permitted by your circuit and charging equipment.</small></div>
+<div class="field" id="voltageField" hidden><label for="voltage">Voltage (V)</label><input type="number" id="voltage" min="1" max="1000" step="any" value="120" required></div>
+<div class="field" id="currentField" hidden><label for="current">Current (A)</label><input type="number" id="current" min="0.1" max="500" step="any" value="12" required></div>
+<div class="field wide"><label for="mode">Calculate using</label><select id="mode"><option value="time">Charging duration</option><option value="battery">Battery percentage</option><option value="energy">Energy drawn from outlet</option></select></div>
+<div class="field wide" id="hoursField"><label for="hours">Charging duration (hours)</label><input type="number" id="hours" min="0" max="168" step="any" value="8" required></div>
+<div class="field wide" id="energyField" hidden><label for="energy">Energy from outlet (kWh)</label><input type="number" id="energy" min="0" max="1000" step="any" value="12" required></div>
+<div class="field" id="fromField" hidden><label for="from">Starting charge (%)</label><input type="number" id="from" min="0" max="100" step="any" value="20" required></div>
+<div class="field" id="toField" hidden><label for="to">Target charge (%)</label><input type="number" id="to" min="0" max="100" step="any" value="80" required></div>
+<div class="field"><label for="battery">Usable battery (kWh)</label><input type="number" id="battery" min="1" max="500" step="any" value="50" required><small>Editable estimate, not a vehicle specification.</small></div>
+<div class="field"><label for="efficiency">Charging efficiency (%)</label><input type="number" id="efficiency" min="1" max="100" step="any" value="80" required></div>
+<div class="field"><label for="consumption">Consumption (kWh/100 km)</label><input type="number" id="consumption" min="1" max="200" step="any" value="15" required></div>
+<div class="field"><label for="sessions">Sessions per month</label><input type="number" id="sessions" min="0" max="310" step="1" value="30" required></div>
+<div class="field wide"><label for="plan">Electricity tariff</label><select id="plan"><option value="tier1">BC Hydro Tier 1 · 11.87¢/kWh</option><option value="tier2">BC Hydro Tier 2 · 14.08¢/kWh</option><option value="flat">BC Hydro flat · 12.70¢/kWh</option><option value="custom">Custom rate</option></select><small>Choose your marginal tier, not your average bill rate.</small></div>
+<div class="field wide" id="customField" hidden><label for="customRate">Custom rate (¢/kWh)</label><input type="number" id="customRate" min="0" max="10000" step="any" value="15" required></div>
+<div class="wide" id="touField"><label class="check"><input id="tou" type="checkbox"> Apply BC Hydro time-of-day pricing</label><span class="note">Only if enrolled on an eligible account.</span></div>
+<div class="field wide" id="startField" hidden><label for="start">Charging start time (local, 24-hour)</label><input type="time" id="start" value="23:00" required><small>Charges spanning rate periods or midnight are split automatically.</small></div>
+<div class="wide"><label class="check"><input id="gst" type="checkbox"> Include 5% GST in estimate</label></div>
+</div>
+<div class="actions"><button class="pill" type="reset">Reset</button></div>
+</form>
+</section>
+<section class="panel" aria-labelledby="resultTitle">
+<h2 id="resultTitle">Estimated charging cost</h2>
+<div id="error" role="status" hidden></div>
+<div id="results" aria-live="polite" aria-atomic="true">
+<p class="result-label">Per session · CAD</p><div class="cost" id="cost">$1.37</div><p class="result-label" id="rateSummary"></p>
+<div class="metrics">
+<div class="metric"><span>Monthly cost</span><strong id="monthly">—</strong></div>
+<div class="metric"><span>Cost per hour</span><strong id="hourly">—</strong></div>
+<div class="metric"><span>Power drawn</span><strong id="power">—</strong></div>
+<div class="metric"><span>Time to charge</span><strong id="duration">—</strong></div>
+<div class="metric"><span>Energy from outlet</span><strong id="wall">—</strong></div>
+<div class="metric"><span>Energy to battery</span><strong id="stored">—</strong></div>
+<div class="metric"><span>Battery added (equiv.)</span><strong id="percent">—</strong></div>
+<div class="metric"><span>Range added (equiv.)</span><strong id="range">—</strong></div>
+</div><ul id="breakdown"></ul><p class="note" id="batteryNote"></p>
+</div>
+<p class="note">Energy charges only. Fixed charges, rate riders, parking and charging-network fees are excluded. Actual power, battery capacity, temperature and charging losses vary. Apartment outlets may be billed under a different tariff.</p>
+</section>
+</div>
+<section class="panel rates" aria-labelledby="ratesTitle">
+<h2 id="ratesTitle">BC Hydro residential rates</h2>
+<p class="note">Rates effective 1 April 2026 · verified 13 December 2026 · cents per kWh, before tax.</p>
+<table><thead><tr><th scope="col">Plan</th><th scope="col">Standard</th><th scope="col">Overnight</th><th scope="col">On-peak</th></tr></thead><tbody><tr><th scope="row">Tier 1</th><td>11.87</td><td>6.87</td><td>16.87</td></tr><tr><th scope="row">Tier 2</th><td>14.08</td><td>9.08</td><td>19.08</td></tr><tr><th scope="row">Flat</th><td>12.70</td><td>7.70</td><td>17.70</td></tr></tbody></table>
+<p class="note">Optional time-of-day pricing: overnight 23:00–07:00; on-peak 16:00–21:00; otherwise standard. Tier 1 allowance is 22.1918 kWh multiplied by the days in your billing period. If a session crosses the tier threshold, calculate the portions separately. Monthly cost assumes identical sessions at the selected marginal tariff. Rates are built in, not fetched live.</p>
+<p class="note">Official sources: <a href="https://app.bchydro.com/accounts-billing/rates-energy-use/electricity-rates/residential-rates/tiered.html">Tiered rate</a> · <a href="https://app.bchydro.com/accounts-billing/rates-energy-use/electricity-rates/residential-rates/flat.html">Flat rate</a> · <a href="https://app.bchydro.com/accounts-billing/rates-energy-use/electricity-rates/residential-rates/time-of-day.html">Time-of-day pricing</a></p>
+</section>
+<footer><p>Small tools. Made to be useful.</p><a href="https://ev.gregle.uk/">EV journey cost calculator</a></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const form=$('settings');
+const money=new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'});
+const format=(n,d=2)=>n.toLocaleString('en-CA',{maximumFractionDigits:d});
+const rates={tier1:0.1187,tier2:0.1408,flat:0.127};
+const ids=['voltage','current','hours','energy','from','to','battery','efficiency','consumption','sessions','customRate','start'];
+const num=id=>$(id).valueAsNumber;
+function visible(id,on){const el=$(id);el.hidden=!on;el.querySelectorAll('input,select').forEach(x=>x.disabled=!on);}
+function periods(start,hours){
+  const totals=[0,0,0];let left=hours,t=start;
+  while(left>1e-9){
+    const h=((t%24)+24)%24;
+    const i=h<7||h>=23?0:h>=16&&h<21?2:1;
+    const end=h<7?7:h<16?16:h<21?21:h<23?23:24;
+    const span=Math.min(left,end-h);
+    totals[i]+=span;left-=span;t+=span;
+  }
+  return totals;
+}
+function calculate(){
+ const customPower=$('preset').value==='custom',mode=$('mode').value,plan=$('plan').value;
+ const custom=plan==='custom',tou=!custom&&$('tou').checked;
+ visible('voltageField',customPower);visible('currentField',customPower);
+ visible('hoursField',mode==='time');visible('energyField',mode==='energy');
+ visible('fromField',mode==='battery');visible('toField',mode==='battery');
+ visible('customField',custom);visible('touField',!custom);visible('startField',tou);
+ $('to').setCustomValidity(mode==='battery'&&num('to')<num('from')?'Target must not be below starting charge.':'');
+ const invalid=[...form.querySelectorAll('input:not(:disabled),select:not(:disabled)')].find(x=>!x.validity.valid);
+ const showError=msg=>{$('error').textContent=msg;$('error').hidden=false;$('results').hidden=true;};
+ if(invalid){showError('Check '+(invalid.labels?.[0]?.textContent||'your input')+': '+invalid.validationMessage);return;}
+ const [v,a]=customPower?[num('voltage'),num('current')]:$('preset').value.split(',').map(Number);
+ const power=v*a/1000,eff=num('efficiency')/100,cap=num('battery');
+ const wall=mode==='time'?power*num('hours'):mode==='energy'?num('energy'):cap*(num('to')-num('from'))/100/eff;
+ const hours=wall/power;
+ if(!Number.isFinite(hours)||hours>10000){showError('Charging duration is too long. Increase the charging power or reduce the energy.');return;}
+ const rate=custom?num('customRate')/100:rates[plan];
+ const [hh,mm]=tou?$('start').value.split(':').map(Number):[0,0];
+ const slices=tou?periods(hh+mm/60,hours):[0,hours,0];
+ const tax=$('gst').checked?1.05:1;
+ const energyRates=tou?[rate-.05,rate,rate+.05]:[rate,rate,rate];
+ const amounts=slices.map((h,i)=>h*power*energyRates[i]*tax);
+ const total=amounts.reduce((a,b)=>a+b,0),stored=wall*eff,pct=100*stored/cap;
+ $('error').hidden=true;$('results').hidden=false;
+ $('cost').textContent=money.format(total);
+ $('monthly').textContent=money.format(total*num('sessions'));
+ $('hourly').textContent=money.format(hours?total/hours:0);
+ $('power').textContent=format(power)+' kW';
+ $('duration').textContent=format(hours)+' h';
+ $('wall').textContent=format(wall)+' kWh';
+ $('stored').textContent=format(stored)+' kWh';
+ $('percent').textContent=format(pct,1)+'%';
+ $('range').textContent=format(stored/num('consumption')*100,1)+' km';
+ $('rateSummary').textContent=format(wall?total/wall*100:rate*tax*100)+'¢/kWh'+($('gst').checked?' incl. GST':' before tax')+(tou?' · time-of-day':'');
+ $('batteryNote').textContent=pct>100?'Energy exceeds one full battery. This is a theoretical energy equivalent, not a single uninterrupted charge.':'Actual range and charge gained depend on the vehicle and starting state of charge.';
+ const list=$('breakdown');list.replaceChildren();
+ if(tou)slices.forEach((h,i)=>{if(h<1e-8)return;const li=document.createElement('li'),label=document.createElement('span'),value=document.createElement('strong');label.textContent=['Overnight','Off-peak','On-peak'][i]+' · '+format(h*power)+' kWh';value.textContent=money.format(amounts[i]);li.append(label,value);list.append(li);});
+}
+form.addEventListener('input',calculate);form.addEventListener('change',calculate);
+form.addEventListener('submit',e=>e.preventDefault());form.addEventListener('reset',()=>setTimeout(calculate,0));
+calculate();
+</script>
+</body>
+</html>
