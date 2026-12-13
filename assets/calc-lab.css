@@ -51,3 +51,22 @@
     .scientific-utility-keys button {font-size:11px}
   }
 }
+
+#calcPage.scientific-only:not(.emulator-active,.ti89-active,.tinspire-active,.evo-active) #lab {
+  textarea,math-field {display:block;width:100%;border:1px solid var(--sci-key-border,#575562);border-radius:10px;padding:10px;margin:6px 0 10px}
+  textarea {resize:vertical;background:var(--sci-function,#35333f);color:var(--sci-function-ink,#eee3ff);font:16px/1.45 ui-monospace,monospace;user-select:text}
+  math-field {min-height:76px;font-size:25px;background:var(--sci-screen,#dce7df);color:var(--sci-screen-ink,#23392f);--caret-color:currentColor;--selection-background-color:#9473c448}
+  math-field::part(virtual-keyboard-toggle),math-field::part(menu-toggle){display:none}
+  .editKeys {display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:12px}
+  .editKeys button {padding:2px;font-size:17px;touch-action:manipulation}
+  .labGrid+.labPrimary,.labGrid+button,.labActions+button {margin-top:10px}
+  .labMath canvas {margin:0}
+  input[type=range] {padding:0;accent-color:var(--sci-accent,#b998ed)}
+  .plotActions {display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .plotActions button {flex:1;padding:6px}
+  .plotCaption {font-size:14px;white-space:pre-line}
+  @media(min-width:850px){&:has(.plotActions){width:min(820px,95vw)}}
+}
+#calcPage.scientific-only #lab label[hidden] {display:none!important}
+#calcPage.scientific-only #lab .plotCaption {font-size:14px}
+#calcPage.scientific-only #lab math-field {--selection-background-color:#8774c852}

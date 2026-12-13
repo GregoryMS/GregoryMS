@@ -1,13 +1,39 @@
 /* Calculator-only offline cache. ROMs and user data stay in IndexedDB/localStorage. */
 'use strict';
-const VERSION='20261212-keys1';
+const VERSION='20261212-studio1';
 const PREFIX='gregle-calculator-';
 const refresh=self.location.hostname==='calc.gregle.uk' ? new URL(self.location.href).searchParams.get('calc-refresh') : '';
 const CACHE=PREFIX+VERSION+(/^[a-z0-9-]{1,40}$/.test(refresh || '') ? '-refresh-'+refresh : '');
 const DOCUMENT='/calc.html';
 const ASSETS=[
-  '/assets/calc-lab.css?v=20261212-keys1',
-  '/assets/calc-lab.js?v=20261212-keys1',
+  '/assets/calc-studio.js?v=20261212-studio1',
+  '/assets/calc-studio-worker.js?v=20261212-studio1',
+  '/assets/calc-methods.js?v=20261212-studio1',
+  '/assets/calc-plots.js?v=20261212-studio1',
+  '/assets/calc-libs/editor/fonts/KaTeX_AMS-Regular.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Caligraphic-Bold.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Caligraphic-Regular.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Fraktur-Bold.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Fraktur-Regular.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Main-Bold.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Main-BoldItalic.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Main-Italic.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Main-Regular.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Math-BoldItalic.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Math-Italic.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_SansSerif-Bold.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_SansSerif-Italic.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_SansSerif-Regular.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Script-Regular.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Size1-Regular.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Size2-Regular.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Size3-Regular.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Size4-Regular.woff2',
+  '/assets/calc-libs/editor/fonts/KaTeX_Typewriter-Regular.woff2',
+  '/assets/calc-libs/editor/mathlive.min.js',
+
+  '/assets/calc-lab.css?v=20261212-studio1',
+  '/assets/calc-lab.js?v=20261212-studio1',
   '/assets/calc-lab-worker.js?v=20261212-lab1',
   '/assets/calc-libs/math-15.3.0.js',
   '/assets/calc-libs/algebra-2.1.0.js',
