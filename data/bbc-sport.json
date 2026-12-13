@@ -1,35 +1,39 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-13T02:30:53+00:00",
-  "fetchedAt": "2026-12-13T02:31:02.933826+00:00",
+  "feedUpdatedAt": "2026-12-13T16:39:47+00:00",
+  "fetchedAt": "2026-12-13T16:39:48.938606+00:00",
   "items": [
     {
-      "title": "Drama, chaos and uncertainty - a game to sum up Man City's season",
-      "link": "https://www.bbc.co.uk/sport/articles/cm782gl93d3yo?at_medium=RSS&at_campaign=rss"
+      "title": "Odegaard 9/10 but who got 4? Player ratings for Arsenal v Bournemouth",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cqd018zk9781o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "More glory for Greaves with dominant win over Wade",
-      "link": "https://www.bbc.co.uk/sport/darts/articles/crq5v600x54zo?at_medium=RSS&at_campaign=rss"
+      "title": "All you need to know about Sports Personality of the Year 2026",
+      "link": "https://www.bbc.co.uk/sport/articles/cwq6ejvl7dpdo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Liverpool's goalscoring problems prove costly for Iraola",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cx5y102nv08ro?at_medium=RSS&at_campaign=rss"
+      "title": "Hansen stars as Connacht battle past Exeter",
+      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/crwy4z92gdj5o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "'Pathetic' and 'humiliating' - pressure increases on O'Neil after loss",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cx7v2g0p706zo?at_medium=RSS&at_campaign=rss"
+      "title": "Australia grind out draw in first Test with New Zealand",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/cqdr1vr5eyk3o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Superb Sale beat Leinster in Dublin in Champions Cup thriller",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cr9304v4vqzjo?at_medium=RSS&at_campaign=rss"
+      "title": "How fans versus owners battle gives Pochettino opportunity at Man Utd",
+      "link": "https://www.bbc.co.uk/sport/football/articles/crgqxpdp77pgo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Britain's Smith beaten by Bivol as two-weight world title dream dashed",
-      "link": "https://www.bbc.co.uk/sport/boxing/articles/cj3vg0en3d2qo?at_medium=RSS&at_campaign=rss"
+      "title": "GB's Keith seals European cross country silver",
+      "link": "https://www.bbc.co.uk/sport/athletics/articles/cw20xvmpjvm6o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Chelsea hammer rivals Lionesses as London remains royal blue",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c6wy0rp0levvo?at_medium=RSS&at_campaign=rss"
+      "title": "Lopes knocks out Oliveira in 58 seconds to win BMF title",
+      "link": "https://www.bbc.co.uk/sport/mixed-martial-arts/articles/c5lyk8wg2w1jo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "European Cross Country Championships",
+      "link": "https://www.bbc.co.uk/iplayer/episode/m0035lly?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Man City draw with Chelsea in six-goal thriller after late own goal",
@@ -38,10 +42,6 @@
     {
       "title": "Ipswich drop into relegation zone as Newcastle cruise to victory",
       "link": "https://www.bbc.co.uk/sport/football/videos/cvx2x6drwgd4o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Liverpool frustrated by Leeds in goalless draw at Anfield",
-      "link": "https://www.bbc.co.uk/sport/football/videos/c9gkl02n066zo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
