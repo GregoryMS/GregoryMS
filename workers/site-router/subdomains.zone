@@ -4,6 +4,7 @@ $TTL 300
 astro IN CNAME gregle.uk.
 bill-splitter IN CNAME gregle.uk.
 bookmarks IN CNAME gregle.uk.
+charging IN CNAME gregle.uk.
 contact IN CNAME gregle.uk.
 dictionary IN CNAME gregle.uk.
 donate IN CNAME gregle.uk.
