@@ -1,13 +1,13 @@
 /* Calculator-only offline cache. ROMs and user data stay in IndexedDB/localStorage. */
 'use strict';
-const VERSION='20261212-lab1';
+const VERSION='20261212-keys1';
 const PREFIX='gregle-calculator-';
 const refresh=self.location.hostname==='calc.gregle.uk' ? new URL(self.location.href).searchParams.get('calc-refresh') : '';
 const CACHE=PREFIX+VERSION+(/^[a-z0-9-]{1,40}$/.test(refresh || '') ? '-refresh-'+refresh : '');
 const DOCUMENT='/calc.html';
 const ASSETS=[
-  '/assets/calc-lab.css?v=20261212-lab1',
-  '/assets/calc-lab.js?v=20261212-lab1',
+  '/assets/calc-lab.css?v=20261212-keys1',
+  '/assets/calc-lab.js?v=20261212-keys1',
   '/assets/calc-lab-worker.js?v=20261212-lab1',
   '/assets/calc-libs/math-15.3.0.js',
   '/assets/calc-libs/algebra-2.1.0.js',

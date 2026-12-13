@@ -406,7 +406,7 @@
   }
   function swap(){keys.hidden=!keys.hidden;alt.hidden=!keys.hidden;switcher.textContent=keys.hidden?'‹ Keys':'Tools';}
   const switcher=button('Tools',()=>keys.hidden?swap():open(),'labSwitch');
-  page.querySelector('.graph-brand>span').after(switcher);
+  $('scientificMenuOpen').before(switcher);
   function swipe(el,fn){
     let start;
     el.addEventListener('touchstart',e=>{

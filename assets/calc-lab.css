@@ -1,9 +1,12 @@
 .labSwitch,#labPreview,.labAlt {display:none}
 #calcPage.scientific-only:not(.emulator-active,.ti89-active,.tinspire-active,.evo-active) {
-  .graph-brand {gap:6px}
-  .labSwitch {display:block;flex:none;background:transparent;border:1px solid currentColor;border-radius:18px;padding:0 12px;height:34px;font:600 13px system-ui;color:var(--sci-shell-ink,#eee3ff);touch-action:manipulation}
-  .calculator-engine-controls {flex:0 1 146px;margin-left:0}
-  .calculator-engine-select {width:100%;min-width:0}
+  .scientific-utility-keys:has(.labSwitch) {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:repeat(2,minmax(0,1fr));
+    button {padding-inline:1px}
+    [data-scientific-action="copy"] {grid-column:1/-1}
+  }
+  .labSwitch {display:block}
   .labAlt:not([hidden]) {display:grid}
   .labAlt button {font-size:clamp(11px,3vw,15px);padding:0}
   .scientific-function-keys,.scientific-number-keys {-webkit-touch-callout:none;touch-action:pinch-zoom}
@@ -44,9 +47,7 @@
     .labList button {text-align:left;white-space:pre-line;line-height:1.5;padding:10px}
     canvas {display:block;width:100%;height:auto;touch-action:none;border-radius:10px}
   }
-  @media(max-width:370px){
-    .graph-brand>span:first-child {font-size:16px}
-    .labSwitch {padding:0 8px}
-    .calculator-engine-controls {flex-basis:118px}
+  @media(max-width:370px), (orientation:landscape) and (max-width:740px){
+    .scientific-utility-keys button {font-size:11px}
   }
 }
