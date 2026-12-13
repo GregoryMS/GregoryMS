@@ -175,6 +175,7 @@
       list.append(row);
     });
     article.append(list,element('p','formula-note',note));
+    window.GregleLab?.linkFormula(article,id);
     return article;
   }
 
