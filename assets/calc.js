@@ -104,6 +104,7 @@
     output.textContent = hasAnswer ? resultText() : '';
     output.dataset.valid = errorState ? 'false' : 'true';
     updateCursor();
+    window.GregleLab?.update();
   }
   function selectedHistory() {return historySelection === null ? null : {item:history[Math.floor(historySelection/2)],part:historySelection%2 ? 'expression' : 'answer'};}
   function renderHistory() {
@@ -118,7 +119,7 @@
         const fraction = part === 'answer' ? displayFraction(item.value,item.expression,item.fractionMode) : null;
         const text = part === 'expression' ? item.expression : fraction ? fractionText(fraction) : format(item.value);
         if (fraction) button.append(renderFraction(fraction));
-        else button.textContent = text;
+        else if (!window.GregleLab?.decorate(button,item,part,fraction)) button.textContent = text;
         button.setAttribute('aria-label',`Recall ${part}: ${text}`);
         const active = selected?.item === item && selected.part === part; button.classList.toggle('is-selected',active); button.setAttribute('aria-pressed',String(active));
         button.addEventListener('click',() => recall(item,part)); row.append(button);
@@ -217,8 +218,18 @@
     const selected = selectedHistory(); if (selected) {recall(selected.item,selected.part); return;}
     const expression = input.value.trim() || lastEntry; if (!expression) return;
     try {
-      const value = evaluate(expression,options()), item = {expression,value,fractionMode,angle:/sin|cos|tan/.test(expression) ? angle : undefined};
-      history.unshift(item); history = history.slice(0,50); homeHistory.push(item); homeHistory = homeHistory.slice(-50);
+      const resolved = window.GregleLab?.resolve(expression) ?? expression;
+      const value = evaluate(resolved,options()), item = {expression,value,fractionMode,angle:/sin|cos|tan/.test(expression) ? angle : undefined};
+      if (window.GregleLab) {
+        item.resolved = resolved.replace(/ans/gi,'('+ans+')');
+      }
+      window.GregleLab?.beforeResult();
+      history.unshift(item);
+      if(history.length>50) {
+        const oldest=history.findLastIndex((row,i)=>i>0 && !row.pinned);
+        history.splice(oldest>0?oldest:50,1);
+      }
+      homeHistory.push(item); homeHistory=homeHistory.filter(row=>history.includes(row));
       saveHistory();
       ans = value; hasAnswer = true; lastEntry = expression; completed = true; entryRecall = -1; historySelection = null;
       input.value = ''; input.setSelectionRange(0,0); renderHistory(); update(); focus();
@@ -284,13 +295,37 @@
     $('calcError').hidden = true; message.textContent = ''; $('homeStatus').textContent = ''; $('copyStatus').textContent = 'Copy';
     homeHistory = [];
     if (clearSavedHistory) {
+      window.GregleLab?.forget();
       history = [];
       try {localStorage.removeItem('gregle-calc-history');} catch (_) {}
     }
     renderHistory(); update(); focus();
   }
   const getState = () => ({expression:input.value,ans,angle,completed,lastEntry,fractionMode,hasAnswer,homeCleared:homeHistory.length === 0,screen:window.GregleCalculator?.getScreen() || 'calculate'});
-  window.GregleScientific = {insert,insertFraction,toggleFraction,calculate,reset,navigate,setAngle,getState,prepareInput,handleReadonlyKey,recallEntry,setKeyMode,hasError:() => Boolean(errorState),initialScreen:restored?.screen,restoredAngle:restored?.angle};
+  function restoreEntry(text) {
+    if (errorState) dismissError(false);
+    leaveHistory(); completed=false; entryRecall=-1;
+    input.value=text; input.setSelectionRange(text.length,text.length); update(); focus();
+  }
+  function snapshot() {
+    return {history:history.slice(),homeHistory:homeHistory.slice(),ans,lastEntry,completed,fractionMode,hasAnswer};
+  }
+  function restoreResult(state,text) {
+    ({history,homeHistory,ans,lastEntry,completed,fractionMode,hasAnswer}=state);
+    historySelection=null;saveHistory();renderHistory();restoreEntry(text);
+    completed=state.completed;
+  }
+  function changeHistory(item,action) {
+    if(!history.includes(item))return;
+    if(action==='pin')item.pinned=!item.pinned;
+    if(action==='delete'){
+      window.GregleLab?.forget();
+      history=history.filter(row=>row!==item);
+      homeHistory=homeHistory.filter(row=>row!==item);
+    }
+    historySelection=null;entryRecall=-1;saveHistory();renderHistory();update();
+  }
+  window.GregleScientific = {snapshot,restoreResult,restoreEntry,changeHistory,history:()=>history.slice(),renderHistory,insert,insertFraction,toggleFraction,calculate,reset,navigate,setAngle,getState,prepareInput,handleReadonlyKey,recallEntry,setKeyMode,hasError:() => Boolean(errorState),initialScreen:restored?.screen,restoredAngle:restored?.angle};
   $('popoutCalculator').addEventListener('click',async () => {
     document.dispatchEvent(new Event('gregle-calc-save-graph'));
     const state = getState(), url = new URL(window.location.href); url.searchParams.set('popout','1');

@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="assets/installed-app.css?v=20261002-radio">
 <link rel="stylesheet" href="assets/tools.css"><link rel="stylesheet" href="assets/calc.css?v=20261102-heading1"><link rel="stylesheet" href="assets/calc-graph.css?v=20261101-dpad-restored1"><link rel="stylesheet" href="assets/calc-scientific.css?v=20261212-science1"><link rel="stylesheet" href="assets/calc-emulator.css?v=20261126-hardware-colours1"><link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
 <script src="assets/theme.js?v=20261113-shared-device1" defer></script><script src="assets/site-menu.js?v=20261117-app-theme2" defer></script>
-<script src="assets/calc-core.js?v=20261117-fractions1" defer></script><script src="assets/calc.js?v=20261118-calculator-history1" defer></script>
+<script src="assets/calc-core.js?v=20261117-fractions1" defer></script><script src="assets/calc.js?v=20261212-lab1" defer></script>
 <script src="assets/calc-graph-core.js?v=20261029-graph" defer></script><script src="assets/calc-graph.js?v=20261031-clean-labels" defer></script>
 <script src="assets/calc-emulator.js?v=20261118-evo1" defer></script>
 <script src="assets/calc-ti89.js?v=20261102-ti89-6" defer></script>
@@ -38,10 +38,12 @@
 <script src="assets/calc-picker.js?v=20261118-evo1" defer></script>
 <script src="assets/calc-scientific.js?v=20261212-science1" defer></script>
 <script src="assets/calc-formula-math.js?v=20261118-offline-refresh1" defer></script>
-<script src="assets/calc-formulas.js?v=20261118-offline-refresh1" defer></script>
+<script src="assets/calc-formulas.js?v=20261212-lab1" defer></script>
 <script src="assets/calc-units.js?v=20261118-unit-converter1" defer></script>
 <script src="assets/calc-haptics.js?v=20261117-haptics1" defer></script>
 <script src="assets/calc-viewport.js?v=20261118-evo1" defer></script>
+<link rel="stylesheet" href="assets/calc-lab.css?v=20261212-lab1">
+<script src="assets/calc-lab.js?v=20261212-lab1" defer></script>
 <script src="assets/calc-offline.js?v=20261118-evo-display3" defer></script>
 <link rel="stylesheet" href="assets/calc-evo.css?v=20261118-evo1">
 <link rel="canonical" href="https://calc.gregle.uk/">
@@ -88,7 +90,7 @@
 <section class="graph-screen-panel scientific-screen" id="scientificScreen" aria-label="Calculator home screen">
 <div id="homeTranscript" class="home-transcript">
 <ol class="screen-history" id="historyList" aria-label="Home screen entries and answers"></ol>
-<form id="calculatorForm" class="scientific-form" aria-label="Scientific calculation"><label class="sr-only" for="expression">Your calculation</label><div class="home-entry"><input id="expression" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-describedby="homeStatus graphInstructions"><span class="home-cursor" id="homeCursor" aria-hidden="true"></span></div></form>
+<form id="calculatorForm" class="scientific-form" aria-label="Scientific calculation"><label class="sr-only" for="expression">Your calculation</label><div class="home-entry"><input id="expression" type="text" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" aria-describedby="homeStatus graphInstructions"><span class="home-cursor" id="homeCursor" aria-hidden="true"></span></div></form><div id="labPreview" hidden></div>
 </div>
 <output id="result" class="sr-only" for="expression" aria-label="Result" aria-live="polite"></output><p id="homeStatus" class="sr-only" role="status" aria-live="polite"></p>
 <div class="home-error" id="calcError" role="alertdialog" aria-labelledby="calcErrorTitle" aria-describedby="calcMessage" hidden><h2 id="calcErrorTitle">ERR:SYNTAX</h2><p id="calcMessage" class="calc-message" role="alert"></p><div class="home-error-options" role="group" aria-label="Error recovery"><button type="button" id="errorQuit">1:Quit</button><button type="button" id="errorGoto">2:Goto</button></div></div>
@@ -113,6 +115,7 @@
 <form method="dialog">
   <div id="scientificMenuSettings">
     <div class="scientific-menu-heading"><h2 id="scientificMenuTitle" tabindex="-1" autofocus>Calculator menu</h2><button type="submit">Done</button></div>
+    <div class="lab-launch"><button type="button" data-lab="tools">Scientific tools</button><button type="button" data-lab="history">History</button></div>
     <section id="scientificMemory" aria-label="Calculator memory">
       <div role="status" id="memoryStatus"></div>
       <div class="memory-actions">
@@ -206,4 +209,7 @@
 </section>
 <noscript><p>Please enable JavaScript to use this calculator.</p></noscript>
 <footer><p>Calculator · Gregle</p><a href="https://links.gregle.uk/">More useful things ↗</a></footer>
+<dialog id="lab" class="scientific-menu" aria-labelledby="labTitle">
+<header><button type="button" id="labBack">‹ Tools</button><h2 id="labTitle">Scientific tools</h2><button type="button" id="labDone">Done</button></header>
+<div id="labBody"></div></dialog>
 </main></body></html>

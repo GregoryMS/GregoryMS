@@ -1,0 +1,52 @@
+.labSwitch,#labPreview,.labAlt {display:none}
+#calcPage.scientific-only:not(.emulator-active,.ti89-active,.tinspire-active,.evo-active) {
+  .graph-brand {gap:6px}
+  .labSwitch {display:block;flex:none;background:transparent;border:1px solid currentColor;border-radius:18px;padding:0 12px;height:34px;font:600 13px system-ui;color:var(--sci-shell-ink,#eee3ff);touch-action:manipulation}
+  .calculator-engine-controls {flex:0 1 146px;margin-left:0}
+  .calculator-engine-select {width:100%;min-width:0}
+  .labAlt:not([hidden]) {display:grid}
+  .labAlt button {font-size:clamp(11px,3vw,15px);padding:0}
+  .scientific-function-keys,.scientific-number-keys {-webkit-touch-callout:none;touch-action:pinch-zoom}
+  #labPreview:not([hidden]) {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:2px 0 4px;font-size:.92em}
+  #labPreview strong {margin-left:auto;font-weight:600;overflow-wrap:anywhere}
+  #labPreview span,.labMath {overflow:auto;max-width:100%}
+  #historyList math,#labPreview math {font-size:1.13em}
+  #historyList .home-history-expression:has(math) {overflow-x:auto;overflow-y:hidden;padding:6px 0}
+  .lab-launch,.labGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .lab-launch {margin:0 0 14px}
+  #lab,.lab-launch {
+    button {color:var(--sci-key-ink,#faf7ff);background:var(--sci-key,#41424e);border:1px solid var(--sci-key-border,#575562);border-radius:12px;padding:8px;min-height:44px;font:550 15px/1.22 system-ui;touch-action:manipulation;cursor:pointer}
+    button:active {filter:brightness(1.18)}
+    button:disabled {opacity:.5}
+  }
+  #lab {
+    width:min(540px,calc(100% - 20px));max-height:calc(100dvh - 2 * max(12px,env(safe-area-inset-top),env(safe-area-inset-bottom)));
+    overscroll-behavior:contain;scroll-padding-top:74px;padding:0 14px 14px;
+    header {display:flex;align-items:center;gap:6px;position:sticky;top:0;z-index:2;padding:10px 0;background:var(--sci-shell,#282730)}
+    h2 {flex:1;margin:0;font:650 18px/1.25 system-ui}
+    h3 {font:600 13px system-ui;letter-spacing:.04em;margin:16px 0 8px}
+    header button {border:none;background:transparent;color:inherit;padding:4px;font-size:14px}
+    #labDone,.labPrimary {background:var(--sci-accent,#b998ed);color:var(--sci-accent-ink,#221831);padding:8px 14px}
+    .labPrimary {width:100%}
+    label {display:block;margin:6px 0 12px;font:550 14px system-ui}
+    input,select {display:block;width:100%;min-width:0;margin-top:5px;min-height:44px;border:1px solid var(--sci-key-border,#575562);border-radius:10px;padding:8px;background:var(--sci-function,#35333f);color:var(--sci-function-ink,#eee3ff);font:16px system-ui}
+    .labQuantity {display:grid;grid-template-columns:minmax(0,1fr) 100px;column-gap:8px}
+    .labQuantity input {grid-column:1}
+    .labQuantity input:disabled {opacity:.6}
+    output {display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sci-screen,#dce7df);color:var(--sci-screen-ink,#23392f);border-radius:12px;margin:12px 0;padding:14px;font:550 18px/1.4 system-ui;font-variant-numeric:tabular-nums}
+    output:empty,.labMath:empty {display:none}
+    .labMath {font-size:21px;padding:12px 0}
+    p {font:14px/1.4 system-ui;margin:12px 0}
+    article {border-top:1px solid var(--sci-key-border,#575562);padding:6px 0 14px;overflow-wrap:anywhere}
+    .labActions {display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+    .labActions button {font-size:13px}
+    .labList {display:grid;gap:7px}
+    .labList button {text-align:left;white-space:pre-line;line-height:1.5;padding:10px}
+    canvas {display:block;width:100%;height:auto;touch-action:none;border-radius:10px}
+  }
+  @media(max-width:370px){
+    .graph-brand>span:first-child {font-size:16px}
+    .labSwitch {padding:0 8px}
+    .calculator-engine-controls {flex-basis:118px}
+  }
+}
