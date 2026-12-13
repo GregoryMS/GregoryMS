@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-13T07:45:32+00:00",
-  "fetchedAt": "2026-12-13T07:45:41.453929+00:00",
+  "feedUpdatedAt": "2026-12-13T23:11:32+00:00",
+  "fetchedAt": "2026-12-13T23:11:45.908898+00:00",
   "items": [
     {
-      "title": "Buckingham Palace warning over Andrew bankers' North Korea links",
+      "title": "Serbia explosion death toll rises to 14 as thousands still displaced",
+      "link": "https://www.bbc.co.uk/news/articles/cm4gn5dd5w29o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Widespread damage seen in town of Baric after factory explosion",
+      "link": "https://www.bbc.co.uk/news/videos/crz9dzpv5d8qo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Burnham will stay and call out Putin if he joins G20 via video",
+      "link": "https://www.bbc.co.uk/news/articles/cmwy0zje01glo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Kane wins BBC Sports Personality of the Year 2026",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cwg7lm9924kyo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "A year on from Bondi shooting, a divided Australia looks for hope",
+      "link": "https://www.bbc.co.uk/news/articles/c3dx1e4l99yno?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Israel's new foreign minister says suffering of Gazans is 'human tragedy'",
+      "link": "https://www.bbc.co.uk/news/articles/c6p9d3n7981ro?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "TV actor Lee Majors dies aged 87",
+      "link": "https://www.bbc.co.uk/news/articles/cqx2wzne0v47o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Burnham rejects claims his Man City dealings look 'dodgy'",
+      "link": "https://www.bbc.co.uk/news/articles/cry86zpj7vy5o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Merit in BBC being funded by everyone but council tax idea not 'great', director general says",
+      "link": "https://www.bbc.co.uk/news/articles/cw8r7n7xzx0go?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Buckingham Palace issued warning over Andrew bankers’ North Korea links",
       "link": "https://www.bbc.co.uk/news/articles/c64gnyz3ryepo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Volunteers give mattresses and food to those displaced by Serbian blast",
-      "link": "https://www.bbc.co.uk/news/videos/cw0k6myvv1ldo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Burnham says plan will address 'social vandalism' of austerity",
-      "link": "https://www.bbc.co.uk/news/articles/cm5y14z7rdp5o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Lacey Turner forced to withdraw from Strictly after injury",
-      "link": "https://www.bbc.co.uk/news/articles/cm62p9gw82kyo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "A £22 pigeon cap reveals how Britain's museums are changing - and embracing 'vibes'",
-      "link": "https://www.bbc.co.uk/news/articles/cw80820g2ppko?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Michael Palin 'not sure truce is possible' over John Cleese and Eric Idle feud",
-      "link": "https://www.bbc.co.uk/news/articles/cj752gxznryxo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "'We called it our morning coffee': The deadly rise of cocaine in everyday life",
-      "link": "https://www.bbc.co.uk/news/articles/cqde1jzkkw5wo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "500 applications and no luck: A top student's battle to find a job in China",
-      "link": "https://www.bbc.co.uk/news/articles/crwy4kgk9q32o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Pride and Prejudice fans fired-up over 'feminist' scene - how far is too far when reinventing a classic?",
-      "link": "https://www.bbc.co.uk/news/articles/cmr4gpre6pxxo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "The hunt for missing flight MH370 is back on - but would finding it solve the mystery?",
-      "link": "https://www.bbc.co.uk/news/articles/c6x29kex5ly4o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
