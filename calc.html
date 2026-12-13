@@ -27,7 +27,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/calc-app/favicon-32.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/calc-app/icon.svg">
 <link rel="stylesheet" href="assets/installed-app.css?v=20261002-radio">
-<link rel="stylesheet" href="assets/tools.css"><link rel="stylesheet" href="assets/calc.css?v=20261102-heading1"><link rel="stylesheet" href="assets/calc-graph.css?v=20261101-dpad-restored1"><link rel="stylesheet" href="assets/calc-scientific.css?v=20261120-gregle-night1"><link rel="stylesheet" href="assets/calc-emulator.css?v=20261126-hardware-colours1"><link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
+<link rel="stylesheet" href="assets/tools.css"><link rel="stylesheet" href="assets/calc.css?v=20261102-heading1"><link rel="stylesheet" href="assets/calc-graph.css?v=20261101-dpad-restored1"><link rel="stylesheet" href="assets/calc-scientific.css?v=20261212-science1"><link rel="stylesheet" href="assets/calc-emulator.css?v=20261126-hardware-colours1"><link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
 <script src="assets/theme.js?v=20261113-shared-device1" defer></script><script src="assets/site-menu.js?v=20261117-app-theme2" defer></script>
 <script src="assets/calc-core.js?v=20261117-fractions1" defer></script><script src="assets/calc.js?v=20261118-calculator-history1" defer></script>
 <script src="assets/calc-graph-core.js?v=20261029-graph" defer></script><script src="assets/calc-graph.js?v=20261031-clean-labels" defer></script>
@@ -36,7 +36,7 @@
 <script src="assets/calc-tinspire.js?v=20261115-nspire2" defer></script>
 <script src="assets/calc-evo.js?v=20261118-evo-display3" defer></script>
 <script src="assets/calc-picker.js?v=20261118-evo1" defer></script>
-<script src="assets/calc-scientific.js?v=20261118-theme-dropdown1" defer></script>
+<script src="assets/calc-scientific.js?v=20261212-science1" defer></script>
 <script src="assets/calc-formula-math.js?v=20261118-offline-refresh1" defer></script>
 <script src="assets/calc-formulas.js?v=20261118-offline-refresh1" defer></script>
 <script src="assets/calc-units.js?v=20261118-unit-converter1" defer></script>
@@ -113,6 +113,16 @@
 <form method="dialog">
   <div id="scientificMenuSettings">
     <div class="scientific-menu-heading"><h2 id="scientificMenuTitle" tabindex="-1" autofocus>Calculator menu</h2><button type="submit">Done</button></div>
+    <section id="scientificMemory" aria-label="Calculator memory">
+      <div role="status" id="memoryStatus"></div>
+      <div class="memory-actions">
+        <button type="button" data-memory="store" aria-label="Store last answer">MS</button>
+        <button type="button" data-memory="add" aria-label="Add last answer to memory">M+</button>
+        <button type="button" data-memory="subtract" aria-label="Subtract last answer from memory">M−</button>
+        <button type="button" data-memory="recall" aria-label="Recall memory">MR</button>
+        <button type="button" data-memory="clear" aria-label="Clear memory">MC</button>
+      </div>
+    </section>
     <button type="button" class="formula-launch scientific-theme-toggle" id="scientificThemeToggle" aria-expanded="false" aria-controls="scientificThemePanel">Themes <span class="scientific-theme-chevron" aria-hidden="true">›</span></button>
     <div class="scientific-theme-panel" id="scientificThemePanel" inert>
       <div class="scientific-theme-clip">

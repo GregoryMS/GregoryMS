@@ -27,6 +27,46 @@
     try {localStorage.setItem(themeKey,value);} catch (_) {}
   });
   menu.addEventListener('keydown', event => event.stopPropagation());
+  const memoryKey = 'gregle-calc-scientific-memory';
+  const memoryPanel = $('scientificMemory');
+  let memory = null;
+  try {
+    const saved = JSON.parse(localStorage.getItem(memoryKey));
+    if (Number.isFinite(saved)) memory = saved;
+  } catch (_) {}
+
+  function renderMemory() {
+    const {ans,hasAnswer} = scientific.getState();
+    const format = window.GregleCalc.format;
+    $('memoryStatus').textContent = 'Memory: ' + (memory === null ? 'empty' : format(memory))
+      + ' · Last answer: ' + (hasAnswer ? format(ans) : 'none');
+    for (const button of memoryPanel.querySelectorAll('button')) {
+      const action = button.dataset.memory;
+      button.disabled = action === 'recall' ? memory === null || scientific.hasError()
+        : action === 'clear' ? memory === null : !hasAnswer;
+    }
+  }
+  memoryPanel.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+    const action = button.dataset.memory;
+    if (action === 'recall') {
+      menu.close();
+      scientific.insert('(' + memory + ')','',{literal:true});
+      return;
+    }
+    const {ans} = scientific.getState();
+    const next = action === 'clear' ? null : action === 'store' ? ans
+      : (memory ?? 0) + (action === 'add' ? ans : -ans);
+    if (next !== null && !Number.isFinite(next)) {
+      $('memoryStatus').textContent = 'Value too large. Memory unchanged.';
+      return;
+    }
+    memory = next;
+    renderMemory();
+    try { localStorage.setItem(memoryKey,JSON.stringify(memory)); }
+    catch (_) { $('memoryStatus').textContent += ' · Session only'; }
+  });
   let menuOpenedWithPointer = false;
   menu.addEventListener('close', () => {
     setThemesExpanded(false);
@@ -85,6 +125,7 @@
     else if (button.dataset.scientificAction === 'copy') $('copyResult').click();
     else if (button.dataset.scientificAction === 'menu') {
       menuOpenedWithPointer = event.detail > 0;
+      renderMemory();
       menu.showModal();
     }
     else if (button.dataset.scientificAction === 'fraction') scientific.insertFraction();

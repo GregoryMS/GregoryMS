@@ -47,7 +47,9 @@ function setup({vibration = 'supported', savedTheme = null} = {}) {
   const storage = new Map([['gregle-calc-scientific-theme',savedTheme]]);
   const localStorage = {getItem:key => storage.get(key),setItem:(key,value) => storage.set(key,value)};
   const select = {value:'rad',dispatchEvent() {angle=this.value;calls.push(['angle',angle]);}};
+  const memory = {addEventListener(type,fn) {this[type]=fn;},querySelectorAll() {return [];}};
   const nodes = {
+    scientificMemory:memory, memoryStatus:{},
     scientificControls:controls, graphAngle:select, scientificShift:shift, scientificMenu:menu,
     calcPage:page, scientificMenuOpen:menuButton, scientificThemeToggle:themesButton, scientificThemePanel:themesPanel, copyResult:{click() {calls.push(['copy']);}}
   };
@@ -55,9 +57,9 @@ function setup({vibration = 'supported', savedTheme = null} = {}) {
   if (vibration !== 'absent') navigator.vibrate = duration => {calls.push(['vibrate',duration]);if (vibration === 'throws') throw Error('Unavailable');};
   const scientific = {getState:() => ({angle}),insert:(...args) => calls.push(['insert',...args]),calculate:() => calls.push(['calculate']),reset:(all=false) => calls.push(['reset',all]),navigate:direction => calls.push(['navigate',direction]),recallEntry:() => calls.push(['recall']),insertFraction:() => calls.push(['fraction']),toggleFraction:() => calls.push(['format'])};
   const document = {getElementById:id => nodes[id],createElement:() => ({setAttribute() {}})};
-  vm.runInNewContext(source,{document,localStorage,navigator,Event:class {},window:{GregleScientific:scientific,GregleCalculator:{openScreen:(...args) => calls.push(['open',...args])}}});
+  vm.runInNewContext(source,{document,localStorage,navigator,Event:class {},window:{GregleCalc:{format:String},GregleScientific:scientific,GregleCalculator:{openScreen:(...args) => calls.push(['open',...args])}}});
   const click = (dataset,extra = {}) => events.click({target:{closest:() => ({dataset})},isTrusted:true,detail:1,...extra});
-  return {calls,angles,click,events,shift,clearKey,clearLabel,menu,menuEvents,page,themes,storage,document,menuButton,themesButton,themesButtonEvents,themesPanel};
+  return {memory,scientific,calls,angles,click,events,shift,clearKey,clearLabel,menu,menuEvents,page,themes,storage,document,menuButton,themesButton,themesButtonEvents,themesPanel};
 }
 
 test('old graph bookmarks open scientific mode and the saved angle is shown and changed',() => {
@@ -136,4 +138,18 @@ test('the Themes dropdown expands, collapses and resets when the menu closes', (
   app.menuEvents.close();
   assert.equal(app.themesButton['aria-expanded'],'false');
   assert.equal(app.themesPanel.inert,true);
+});
+
+test('scientific memory keeps a signed value across calculations and recalls it as a single operand',()=>{
+  const app=setup();
+  const press=memory=>app.memory.click({target:{closest:()=>({dataset:{memory}})}});
+  let ans=4;
+  app.scientific.getState=()=>({ans,hasAnswer:true});
+  app.menu.close=()=>{app.menu.open=false;};
+  press('store'); press('add');
+  ans=11;
+  press('subtract'); press('recall');
+  assert.deepEqual(app.calls.at(-1).slice(0,3),['insert','(-3)','']);
+  press('clear');
+  assert.equal(app.storage.get('gregle-calc-scientific-memory'),'null');
 });
