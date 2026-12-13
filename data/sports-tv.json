@@ -3,62 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-13T07:34:59.301073+00:00",
+      "checkedAt": "2026-12-13T23:09:35.425489+00:00",
       "listings": [
-        {
-          "home": "Crystal Palace (W)",
-          "away": "Manchester City (W)",
-          "start": "2026-12-13T12:00:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky One",
-            "Sky Sports Football",
-            "Sky Sports Main Event",
-            "Sky Sports Main Event UHD",
-            "Sky Sports+ app"
-          ]
-        },
-        {
-          "home": "Manchester United (W)",
-          "away": "Brighton (W)",
-          "start": "2026-12-13T12:00:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky Sports Mix",
-            "Sky Sports+ app",
-            "WSL YouTube"
-          ]
-        },
-        {
-          "home": "Arsenal",
-          "away": "AFC Bournemouth",
-          "start": "2026-12-13T14:00:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky Sports Main Event",
-            "Sky Sports Main Event UHD",
-            "Sky Sports+ app"
-          ]
-        },
-        {
-          "home": "Brighton & Hove Albion",
-          "away": "Everton",
-          "start": "2026-12-13T14:00:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky Sports Premier League",
-            "Sky Sports UHD 1",
-            "Sky Sports+ app"
-          ]
-        },
-        {
-          "home": "Hoffenheim",
-          "away": "Bayern München",
-          "start": "2026-12-13T16:30:00+00:00",
-          "channels": [
-            "Prime Video PPV (UK)"
-          ]
-        },
         {
           "home": "Hull City",
           "away": "Tottenham Hotspur",
@@ -165,53 +111,8 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-13T07:34:59.301073+00:00",
+      "checkedAt": "2026-12-13T23:09:35.425489+00:00",
       "listings": [
-        {
-          "home": "Crystal Palace (W)",
-          "away": "Manchester City (W)",
-          "start": "2026-12-13T12:00:00+00:00",
-          "channels": [
-            "Sportsnet NOW",
-            "Sportsnet One"
-          ]
-        },
-        {
-          "home": "Manchester United (W)",
-          "away": "Brighton (W)",
-          "start": "2026-12-13T12:00:00+00:00",
-          "channels": [
-            "Sportsnet NOW",
-            "Sportsnet+"
-          ]
-        },
-        {
-          "home": "Arsenal",
-          "away": "AFC Bournemouth",
-          "start": "2026-12-13T14:00:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "Fubo Sports CA"
-          ]
-        },
-        {
-          "home": "Brighton & Hove Albion",
-          "away": "Everton",
-          "start": "2026-12-13T14:00:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "Fubo Sports CA"
-          ]
-        },
-        {
-          "home": "Hoffenheim",
-          "away": "Bayern München",
-          "start": "2026-12-13T16:30:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "OneSoccer"
-          ]
-        },
         {
           "home": "Hull City",
           "away": "Tottenham Hotspur",
@@ -255,6 +156,17 @@
           ]
         },
         {
+          "home": "Vancouver Whitecaps",
+          "away": "New England Revolution",
+          "start": "2026-12-19T02:00:00+00:00",
+          "channels": [
+            "Apple TV (US)",
+            "RDS",
+            "TSN",
+            "TSN+"
+          ]
+        },
+        {
           "home": "Brentford",
           "away": "Newcastle United",
           "start": "2026-12-19T12:30:00+00:00",
@@ -285,52 +197,8 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-13T07:34:59.301073+00:00",
+      "checkedAt": "2026-12-13T23:09:35.425489+00:00",
       "listings": [
-        {
-          "home": "Crystal Palace (W)",
-          "away": "Manchester City (W)",
-          "start": "2026-12-13T12:00:00+00:00",
-          "channels": [
-            "VG TV"
-          ]
-        },
-        {
-          "home": "Manchester United (W)",
-          "away": "Brighton (W)",
-          "start": "2026-12-13T12:00:00+00:00",
-          "channels": [
-            "VG TV"
-          ]
-        },
-        {
-          "home": "Arsenal",
-          "away": "AFC Bournemouth",
-          "start": "2026-12-13T14:00:00+00:00",
-          "channels": [
-            "V sport Premier League NO",
-            "Viaplay NO"
-          ]
-        },
-        {
-          "home": "Brighton & Hove Albion",
-          "away": "Everton",
-          "start": "2026-12-13T14:00:00+00:00",
-          "channels": [
-            "V sport Premier League 1 NO",
-            "Viaplay NO"
-          ]
-        },
-        {
-          "home": "Hoffenheim",
-          "away": "Bayern München",
-          "start": "2026-12-13T16:30:00+00:00",
-          "channels": [
-            "TV 2 Play (NO)",
-            "V sport 1 NO",
-            "Viaplay NO"
-          ]
-        },
         {
           "home": "Hull City",
           "away": "Tottenham Hotspur",
@@ -406,6 +274,14 @@
           ]
         },
         {
+          "home": "Vancouver Whitecaps",
+          "away": "New England Revolution",
+          "start": "2026-12-19T02:00:00+00:00",
+          "channels": [
+            "Apple TV (NO)"
+          ]
+        },
+        {
           "home": "Brentford",
           "away": "Newcastle United",
           "start": "2026-12-19T12:30:00+00:00",
@@ -435,52 +311,8 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-13T07:34:59.301073+00:00",
+      "checkedAt": "2026-12-13T23:09:35.425489+00:00",
       "listings": [
-        {
-          "home": "Crystal Palace (W)",
-          "away": "Manchester City (W)",
-          "start": "2026-12-13T12:00:00+00:00",
-          "channels": [
-            "TV4 Play Sport"
-          ]
-        },
-        {
-          "home": "Manchester United (W)",
-          "away": "Brighton (W)",
-          "start": "2026-12-13T12:00:00+00:00",
-          "channels": [
-            "TV4 Play Sport",
-            "TV4 Sportkanalen"
-          ]
-        },
-        {
-          "home": "Arsenal",
-          "away": "AFC Bournemouth",
-          "start": "2026-12-13T14:00:00+00:00",
-          "channels": [
-            "V Sport Premium",
-            "Viaplay SE"
-          ]
-        },
-        {
-          "home": "Brighton & Hove Albion",
-          "away": "Everton",
-          "start": "2026-12-13T14:00:00+00:00",
-          "channels": [
-            "V Sport Football",
-            "Viaplay SE"
-          ]
-        },
-        {
-          "home": "Hoffenheim",
-          "away": "Bayern München",
-          "start": "2026-12-13T16:30:00+00:00",
-          "channels": [
-            "V Sport Football",
-            "Viaplay SE"
-          ]
-        },
         {
           "home": "Hull City",
           "away": "Tottenham Hotspur",
@@ -558,6 +390,14 @@
           ]
         },
         {
+          "home": "Vancouver Whitecaps",
+          "away": "New England Revolution",
+          "start": "2026-12-19T02:00:00+00:00",
+          "channels": [
+            "Apple TV (SE)"
+          ]
+        },
+        {
           "home": "Brentford",
           "away": "Newcastle United",
           "start": "2026-12-19T12:30:00+00:00",
@@ -587,54 +427,8 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-13T07:34:59.301073+00:00",
+      "checkedAt": "2026-12-13T23:09:35.425489+00:00",
       "listings": [
-        {
-          "home": "Crystal Palace (W)",
-          "away": "Manchester City (W)",
-          "start": "2026-12-13T12:00:00+00:00",
-          "channels": [
-            "OneFootball Deutschland",
-            "Sportdigital+",
-            "Sportdigital1+"
-          ]
-        },
-        {
-          "home": "Manchester United (W)",
-          "away": "Brighton (W)",
-          "start": "2026-12-13T12:00:00+00:00",
-          "channels": [
-            "OneFootball Deutschland",
-            "Sportdigital+"
-          ]
-        },
-        {
-          "home": "Arsenal",
-          "away": "AFC Bournemouth",
-          "start": "2026-12-13T14:00:00+00:00",
-          "channels": [
-            "Sky Sport Premier League",
-            "Sky Ultra HD",
-            "WOW"
-          ]
-        },
-        {
-          "home": "Brighton & Hove Albion",
-          "away": "Everton",
-          "start": "2026-12-13T14:00:00+00:00",
-          "channels": [
-            "Sky Sport Mix",
-            "WOW"
-          ]
-        },
-        {
-          "home": "Hoffenheim",
-          "away": "Bayern München",
-          "start": "2026-12-13T16:30:00+00:00",
-          "channels": [
-            "DAZN Deutschland"
-          ]
-        },
         {
           "home": "Hull City",
           "away": "Tottenham Hotspur",
@@ -700,6 +494,14 @@
             "Sky Sport News",
             "Sky Top Event",
             "WOW"
+          ]
+        },
+        {
+          "home": "Vancouver Whitecaps",
+          "away": "New England Revolution",
+          "start": "2026-12-19T02:00:00+00:00",
+          "channels": [
+            "Apple TV (DE)"
           ]
         },
         {
