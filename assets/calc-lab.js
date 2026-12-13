@@ -104,7 +104,10 @@
     },65);
   }
   const names={history:'History',variables:'Variables',constants:'Physical constants',physics:'Physics',display:'Display',exact:'Exact answer',solve:'Equation solver',diff:'Differentiate',integrate:'Integrate',area:'Definite integral',slope:'Numerical derivative',limit:'Limit',ode:'Differential equation',graph:'Plot a function',complex:'Complex numbers',polar:'Polar to rectangular',matrix:'Matrices & vectors',stats:'Statistics',binomial:'Binomial probability',bases:'Number bases',units:'Unit arithmetic'};
+  const extra={editor:'Equation editor',algebra:'Symbolic algebra',precision:'High precision',sheets:'Worksheets',graphs:'Advanced graphs',vectors:'Vector calculus',geometry:'Metric tensors',analysis:'Advanced maths',models:'Physics lab',custom:'Customise keys'};
+  Object.assign(names,extra);
   const groups=[
+    ['Workspace',['editor','sheets','algebra','precision','graphs','vectors','geometry','analysis','models','custom']],
     ['Calculator',['history','variables','display','exact']],
     ['Science',['physics','constants','units','graph']],
     ['Algebra & calculus',['solve','diff','integrate','area','slope','limit','ode']],
@@ -118,6 +121,7 @@
   function note(s){body.append(node('p',s));}
   function open(mode='tools',arg) {
     if(!active())return;
+    window.GregleStudio?.stop();
     stop();body.replaceChildren();$('labBack').hidden=mode==='tools';
     $('labTitle').textContent=names[mode]||'Scientific tools';
     if(!dialog.open)dialog.showModal();
@@ -131,6 +135,8 @@
       }
       body.append(button(keys.hidden?'Show main keypad':'Show tools keypad',()=>{swap();close();}));
       note('Swipe the function keys to switch keypads. Hold a key for alternatives. Swipe left on the display to erase or pull down at the top for history.');
+    }else if(Object.hasOwn(extra,mode)){
+      window.GregleStudio.start(mode,{body,dialog,node,field,button,grid,note,copy,open,typeset,insert,close,sci,core,names,defaultKeys,loadKeys,drawKeys});
     }else if(mode==='display'){
       const style=field('Notation',prefs.style,[['auto','Automatic'],['normal','Normal'],['scientific','Scientific'],['engineering','Engineering']]);
       const digits=field('Significant figures',prefs.digits,Array.from({length:15},(_,i)=>[i+1,String(i+1)]));
@@ -150,7 +156,7 @@
   }
   $('labBack').onclick=()=>open();$('labDone').onclick=()=>dialog.close();
   dialog.addEventListener('keydown',e=>e.stopPropagation());
-  dialog.addEventListener('close',()=>{if(!dialog.open)stop();});
+  dialog.addEventListener('close',()=>{if(!dialog.open){stop();window.GregleStudio?.stop();}});
   for(const el of document.querySelectorAll('[data-lab]'))el.onclick=()=>open(el.dataset.lab);
   async function copy(el,s) {
     const title=el.textContent;
@@ -400,10 +406,22 @@
   }
   const controls=$('scientificControls'),keys=controls.querySelector('.scientific-function-keys');
   const alt=node('div',null,'scientific-function-keys labAlt');alt.hidden=true;keys.after(alt);
-  for(const id of ['history','variables','constants','physics','exact','graph','solve','diff','integrate','area','limit','complex','matrix','stats','units','bases','display','tools']){
-    const label={history:'Hist',variables:'A–Z',constants:'Const',physics:'Phys',exact:'Exact',graph:'Plot',solve:'Solve',diff:'d/dx',integrate:'∫',area:'∫ₐᵇ',limit:'lim',complex:'ℂ',matrix:'Mat',stats:'Stats',units:'Units',bases:'Base',display:'View',tools:'Tools'}[id];
-    const el=button(label,()=>open(id));el.setAttribute('aria-label',names[id]||'Scientific tools');alt.append(el);
+  const defaultKeys=['history','variables','constants','physics','exact','graph','solve','diff','integrate','area','limit','complex','matrix','stats','units','bases','display','tools'];
+  function loadKeys(){
+    try{
+      const ids=JSON.parse(localStorage.getItem('gregle-science-keys'));
+      if(Array.isArray(ids)&&ids.length===18&&ids.every(id=>id==='tools'||Object.hasOwn(names,id)))return ids;
+    }catch{}
+    return defaultKeys.slice();
   }
+  function drawKeys(){
+    alt.replaceChildren();
+    for(const id of loadKeys()){
+      const label={history:'Hist',variables:'A–Z',constants:'Const',physics:'Phys',exact:'Exact',graph:'Plot',solve:'Solve',diff:'d/dx',integrate:'∫',area:'∫ₐᵇ',limit:'lim',complex:'ℂ',matrix:'Mat',stats:'Stats',units:'Units',bases:'Base',display:'View',tools:'Tools',editor:'Edit',algebra:'CAS',sheets:'Sheet',precision:'Prec',graphs:'3D',vectors:'∇',geometry:'Metric',analysis:'Adv',models:'Lab',custom:'Keys',slope:'Slope',ode:'ODE',polar:'r∠θ',binomial:'Binom'}[id];
+      const el=button(label||names[id].slice(0,5),()=>open(id));el.setAttribute('aria-label',names[id]||'Scientific tools');alt.append(el);
+    }
+  }
+  drawKeys();
   function swap(){keys.hidden=!keys.hidden;alt.hidden=!keys.hidden;switcher.textContent=keys.hidden?'‹ Keys':'Tools';}
   const switcher=button('Tools',()=>keys.hidden?swap():open(),'labSwitch');
   $('scientificMenuOpen').before(switcher);
