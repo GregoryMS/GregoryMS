@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-13T23:09:35.425489+00:00",
+      "checkedAt": "2026-12-14T10:45:26.692212+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -106,12 +106,73 @@
             "TNT Sports 1",
             "TNT Sports Ultimate"
           ]
+        },
+        {
+          "home": "Charlton (W)",
+          "away": "Arsenal (W)",
+          "start": "2026-12-20T12:00:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports+ app"
+          ]
+        },
+        {
+          "home": "Manchester City (W)",
+          "away": "Everton (W)",
+          "start": "2026-12-20T12:00:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Mix",
+            "Sky Sports Mix",
+            "Sky Sports Premier League",
+            "Sky Sports+ app"
+          ]
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Ipswich Town",
+          "start": "2026-12-20T14:00:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Main Event",
+            "Sky Sports Main Event UHD",
+            "Sky Sports+ app"
+          ]
+        },
+        {
+          "home": "Newcastle United (W)",
+          "away": "Watford (W)",
+          "start": "2026-12-20T14:00:00+00:00",
+          "channels": [
+            "WSL2 YouTube"
+          ]
+        },
+        {
+          "home": "Hamburger SV (W)",
+          "away": "Bayern München (W)",
+          "start": "2026-12-20T15:00:00+00:00",
+          "channels": [
+            "DAZN UK"
+          ]
+        },
+        {
+          "home": "Arsenal",
+          "away": "Manchester United",
+          "start": "2026-12-20T16:30:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Main Event",
+            "Sky Sports Main Event UHD",
+            "Sky Sports Premier League",
+            "Sky Sports UHD 1",
+            "Sky Sports+ app"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-13T23:09:35.425489+00:00",
+      "checkedAt": "2026-12-14T10:45:26.692212+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -192,12 +253,57 @@
             "DAZN Canada",
             "Fubo Sports CA"
           ]
+        },
+        {
+          "home": "Charlton (W)",
+          "away": "Arsenal (W)",
+          "start": "2026-12-20T12:00:00+00:00",
+          "channels": [
+            "Sportsnet NOW",
+            "Sportsnet One"
+          ]
+        },
+        {
+          "home": "Manchester City (W)",
+          "away": "Everton (W)",
+          "start": "2026-12-20T12:00:00+00:00",
+          "channels": [
+            "Sportsnet NOW",
+            "Sportsnet World",
+            "Sportsnet+"
+          ]
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Ipswich Town",
+          "start": "2026-12-20T14:00:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
+        },
+        {
+          "home": "Hamburger SV (W)",
+          "away": "Bayern München (W)",
+          "start": "2026-12-20T15:00:00+00:00",
+          "channels": [
+            "DAZN Canada"
+          ]
+        },
+        {
+          "home": "Arsenal",
+          "away": "Manchester United",
+          "start": "2026-12-20T16:30:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-13T23:09:35.425489+00:00",
+      "checkedAt": "2026-12-14T10:45:26.692212+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -306,12 +412,54 @@
             "V sport Premier League NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Charlton (W)",
+          "away": "Arsenal (W)",
+          "start": "2026-12-20T12:00:00+00:00",
+          "channels": [
+            "VG TV"
+          ]
+        },
+        {
+          "home": "Manchester City (W)",
+          "away": "Everton (W)",
+          "start": "2026-12-20T12:00:00+00:00",
+          "channels": [
+            "VG TV"
+          ]
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Ipswich Town",
+          "start": "2026-12-20T14:00:00+00:00",
+          "channels": [
+            "V sport Premier League 1 NO",
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "Hamburger SV (W)",
+          "away": "Bayern München (W)",
+          "start": "2026-12-20T15:00:00+00:00",
+          "channels": [
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "Arsenal",
+          "away": "Manchester United",
+          "start": "2026-12-20T16:30:00+00:00",
+          "channels": [
+            "V sport Premier League NO",
+            "Viaplay NO"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-13T23:09:35.425489+00:00",
+      "checkedAt": "2026-12-14T10:45:26.692212+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -411,6 +559,7 @@
           "away": "Chelsea (W)",
           "start": "2026-12-19T12:45:00+00:00",
           "channels": [
+            "TV4 Play Sport",
             "TV4 Sportkanalen"
           ]
         },
@@ -422,12 +571,46 @@
             "V Sport Premium",
             "Viaplay SE"
           ]
+        },
+        {
+          "home": "Charlton (W)",
+          "away": "Arsenal (W)",
+          "start": "2026-12-20T12:00:00+00:00",
+          "channels": [
+            "TV4 Sportkanalen"
+          ]
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Ipswich Town",
+          "start": "2026-12-20T14:00:00+00:00",
+          "channels": [
+            "V Sport Football",
+            "Viaplay SE"
+          ]
+        },
+        {
+          "home": "Hamburger SV (W)",
+          "away": "Bayern München (W)",
+          "start": "2026-12-20T15:00:00+00:00",
+          "channels": [
+            "Viaplay SE"
+          ]
+        },
+        {
+          "home": "Arsenal",
+          "away": "Manchester United",
+          "start": "2026-12-20T16:30:00+00:00",
+          "channels": [
+            "V Ultra HD",
+            "Viaplay SE"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-13T23:09:35.425489+00:00",
+      "checkedAt": "2026-12-14T10:45:26.692212+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -483,6 +666,14 @@
           ]
         },
         {
+          "home": "Panathinaikos",
+          "away": "Brighton & Hove Albion",
+          "start": "2026-12-17T20:00:00+00:00",
+          "channels": [
+            "RTL+"
+          ]
+        },
+        {
           "home": "Bayern München",
           "away": "Werder Bremen",
           "start": "2026-12-18T19:30:00+00:00",
@@ -529,6 +720,45 @@
           "channels": [
             "RTL+",
             "Sky Sport Premier League",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Manchester City (W)",
+          "away": "Everton (W)",
+          "start": "2026-12-20T12:00:00+00:00",
+          "channels": [
+            "Sportdigital+",
+            "Sportdigital1+"
+          ]
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Ipswich Town",
+          "start": "2026-12-20T14:00:00+00:00",
+          "channels": [
+            "Sky Sport Premier League",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Hamburger SV (W)",
+          "away": "Bayern München (W)",
+          "start": "2026-12-20T15:00:00+00:00",
+          "channels": [
+            "DAZN Deutschland",
+            "Magenta Sport",
+            "OneFootball Deutschland"
+          ]
+        },
+        {
+          "home": "Arsenal",
+          "away": "Manchester United",
+          "start": "2026-12-20T16:30:00+00:00",
+          "channels": [
+            "Sky Sport Premier League",
+            "Sky Top Event",
+            "Sky Ultra HD",
             "WOW"
           ]
         }
