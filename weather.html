@@ -37,6 +37,14 @@
   <script src="assets/weather-notification-settings.js?v=20261119-shared6" defer></script>
   <script src="assets/weather-theme-placement.js?v=20261119-theme2" defer></script>
   <link rel="canonical" href="https://weather.gregle.uk/">
+  <style>
+    #precipHour { margin:20px 0 0; padding:16px 0 0; border-top:1px solid var(--line); font-size:.94rem; }
+    #precipMessage { margin:5px 0 10px; }
+    #precipBars { display:grid; grid-template-columns:repeat(60,minmax(0,1fr)); align-items:end; gap:2px; height:52px; border-bottom:1px solid var(--line); background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 33.333%; }
+    #precipBars i { background:linear-gradient(#49caff,#1687da); border-radius:6px; }
+    .precipTicks { display:grid; grid-template-columns:repeat(6,1fr); margin:5px 0 7px; font-size:.78rem; opacity:.8; }
+    #precipHour a { color:inherit; font-size:.73rem; opacity:.8; }
+  </style>
 </head>
 <body>
   <header class="gregle-menu-header topbar">
@@ -114,6 +122,13 @@
             </div>
             <div><span>Pressure</span><b id="pressure">—</b></div>
           </div>
+          <section id="precipHour" hidden aria-live="polite">
+            <strong id="precipTitle"></strong>
+            <div id="precipMessage"></div>
+            <div id="precipBars" role="img"></div>
+            <div class="precipTicks" aria-hidden="true"><span>Now</span><span>10m</span><span>20m</span><span>30m</span><span>40m</span><span>50m</span></div>
+            <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo · 15-minute estimates</a>
+          </section>
         </div>
         <div class="current-next"><p class="weather-moon" id="currentMoon" hidden><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true" focusable="false"><circle class="weather-moon-disc" cx="20" cy="20" r="17"/><path class="weather-moon-lit" id="currentMoonLight"/><circle class="weather-moon-rim" cx="20" cy="20" r="17"/></svg><span><span class="weather-moon-label">Current moon</span><span id="currentMoonName"></span></span></p><p class="eyebrow" id="nextPeriod">Next forecast</p><details class="next-forecast-details" id="nextForecastDetails" open><summary>Read forecast</summary><p class="next-summary" id="nextSummary">Your forecast is on its way.</p></details><div class="range"><div><span class="range-label">High</span><span class="range-value" id="currentHigh">—</span></div><div><span class="range-label">Low</span><span class="range-value low" id="currentLow">—</span></div></div></div>
       </section>
@@ -510,10 +525,73 @@
       statusEl.textContent=station.distance!==undefined ? `Environment Canada forecast for ${station.name}, ${Math.round(station.distance)} km from ${location.name}.` : '';
       void loadStationChoices(location,station,id,signal);
     }
+    function precipitationHour(series, now) {
+      const bins = series?.time?.map((end,i) => ({
+        from:(end-now)/60-15, to:(end-now)/60,
+        mm:series.precipitation?.[i], snow:series.snowfall?.[i]
+      })).filter(b=>b.to>0 && b.from<60);
+      if (!bins?.length || bins[0].from>0 || bins.at(-1).to<60 ||
+          bins.some((b,i)=>!Number.isFinite(b.mm) || b.mm<0 ||
+            (i && Math.abs(b.from-bins[i-1].to)>.001))) return null;
+      const first=bins.find(b=>b.mm>=.1);
+      if (!first) return null;
+      const type=first.snow>0 ? 'Snow' : first.snow===0 ? 'Rain' : 'Precipitation';
+      const from=Math.floor(first.from), to=Math.ceil(first.to);
+      const message=first.from<=0 ? type+' expected now.' :
+        from<1 ? type+' may start within '+to+' min.' :
+        type+' may start in '+from+'–'+to+' min.';
+      return {bins,type,message};
+    }
+
+    function watchPrecipitation(location,signal) {
+      const card=$('precipHour');
+      if (!card) return;
+      card.hidden=true;
+      const params=new URLSearchParams({
+        latitude:location.latitude,longitude:location.longitude,timeformat:'unixtime',
+        minutely_15:'precipitation,snowfall',past_minutely_15:1,forecast_minutely_15:8
+      });
+      let series, requested=0, pending=false;
+      async function update() {
+        if (signal.aborted || document.hidden || pending) return;
+        if (Date.now()-requested>=600000 || !requested) {
+          requested=Date.now();
+          pending=true;
+          try {
+            const data=await fetchJSON('https://api.open-meteo.com/v1/forecast?'+params,
+              AbortSignal.any([signal,AbortSignal.timeout(12000)]));
+            series=data.minutely_15;
+          } catch { series=null; requested=0; }
+          finally { pending=false; }
+        }
+        if (signal.aborted) return;
+        const hour=precipitationHour(series,Date.now()/1000);
+        card.hidden=!hour;
+        if (!hour) return;
+        $('precipTitle').textContent=hour.type+' forecast';
+        $('precipMessage').textContent=hour.message;
+        const chart=$('precipBars');
+        chart.setAttribute('aria-label',hour.bins.map(b=>
+          Math.max(0,Math.floor(b.from))+'–'+Math.min(60,Math.ceil(b.to))+' min: '+(b.mm*4).toFixed(1)+' mm/h'
+        ).join(', '));
+        chart.replaceChildren(...Array.from({length:60},(_,i)=>{
+          const bar=document.createElement('i');
+          const amount=hour.bins.find(b=>b.to>i+.5)?.mm || 0;
+          bar.style.height=amount>=.1 ? Math.min(100,Math.sqrt(amount)*48)+'%' : '0';
+          return bar;
+        }));
+      }
+      const timer=setInterval(update,60000);
+      signal.addEventListener('abort',()=>clearInterval(timer),{once:true});
+      document.addEventListener('visibilitychange',update,{signal});
+      update();
+    }
+
     async function loadWeather() {
       activeController?.abort();
       const id = ++requestId, location = selectedLocation;
       const controller = new AbortController(); activeController = controller;
+      watchPrecipitation(location,controller.signal);
       globalThis.GregleWeatherContext?.setLocation(location);
       // Daily and hourly use the same station response if Open-Meteo is unavailable.
       const canadianForecast=location.country==='CA' ? loadCanadianForecast(location,controller.signal) : null;
