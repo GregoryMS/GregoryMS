@@ -553,16 +553,22 @@
       statusEl.textContent=station.distance!==undefined ? `Environment Canada forecast for ${station.name}, ${Math.round(station.distance)} km from ${location.name}.` : '';
       void loadStationChoices(location,station,id,signal);
     }
-    function precipitationHour(series, now) {
+    function precipitationBins(series, now) {
       const minutes=series?.minutes || 15;
-      const bins = series?.time?.map((end,i) => ({
+      if (!Array.isArray(series?.time)) return null;
+      const bins = series.time.map((end,i) => ({
         from:(end-now)/60-minutes, to:(end-now)/60,
         mm:series.precipitation?.[i], rate:series.precipitation?.[i]*60/minutes, snow:series.snowfall?.[i]
       })).filter(b=>b.to>0 && b.from<60);
-      if (!bins?.length || bins[0].from>0 || bins.at(-1).to<60 ||
-          bins.some((b,i)=>!Number.isFinite(b.mm) || b.mm<0 ||
+      if (!bins.length || bins[0].from>0 || bins.at(-1).to<60 ||
+          bins.some((b,i)=>!Number.isFinite(b.to) || !Number.isFinite(b.mm) || b.mm<0 ||
             (i && Math.abs(b.from-bins[i-1].to)>.001))) return null;
-      const first=bins.find(b=>b.rate>=.4);
+      return bins;
+    }
+    function precipitationHour(series, now) {
+      const bins=precipitationBins(series,now);
+      // Each total belongs to the preceding interval. Only plot wet intervals overlapping the next hour.
+      const first=bins?.find(b=>b.rate>0);
       if (!first) return null;
       const type=first.snow>0 ? 'Snow' : first.snow===0 ? 'Rain' : 'Precipitation';
       const from=Math.floor(first.from), to=Math.min(60,Math.ceil(first.to));
@@ -577,14 +583,13 @@
       if (!card) return;
       card.hidden=true;
       // The optional chart must never block the main forecast on older clients.
-      if (typeof URLSearchParams !== 'function' || typeof setInterval !== 'function' ||
-          typeof globalThis.AbortSignal?.any !== 'function' || typeof globalThis.AbortSignal?.timeout !== 'function') return;
+      if (typeof URLSearchParams !== 'function' || typeof setInterval !== 'function') return;
       const params=new URLSearchParams({
         latitude:location.latitude,longitude:location.longitude,timeformat:'unixtime',
         minutely_15:'precipitation,snowfall',past_minutely_15:1,forecast_minutely_15:8
       });
       const regional=globalThis.GregleRegional;
-      let series, requested=0, pending=false, source;
+      let series, requested=0, pending=false, source, fetched=0;
       async function readSeries() {
         if(location.country==='NO' && regional) {
           try {
@@ -598,10 +603,11 @@
           } catch { /* Use 15-minute estimates outside radar coverage. */ }
         }
         const url='https://api.open-meteo.com/v1/forecast?'+params;
-        const timeout=AbortSignal.any([signal,AbortSignal.timeout(12000)]);
+        const timeout=globalThis.AbortSignal?.any && globalThis.AbortSignal?.timeout
+          ? AbortSignal.any([signal,AbortSignal.timeout(12000)]) : signal;
         if(location.country==='GB' && regional) {
           const result=await regional.preferred(location,url,timeout,data=>{
-            if(!data.minutely_15?.precipitation?.some(Number.isFinite)) throw Error('No estimates');
+            if(!precipitationBins(data.minutely_15,Date.now()/1000)) throw Error('No estimates');
             return data.minutely_15;
           });
           source=result.source;
@@ -612,31 +618,38 @@
       }
       async function update() {
         if (signal.aborted || document.hidden || pending) return;
-        if (Date.now()-requested>=(location.country==='NO'?300000:600000) || !requested) {
+        if (Date.now()-requested>=(['NO','GB'].includes(location.country)?300000:600000) || !requested) {
           requested=Date.now();
           pending=true;
           try {
-            series=await readSeries();
-          } catch { series=null; requested=0; }
+            const next=await readSeries();
+            if(!precipitationBins(next,Date.now()/1000))throw Error('Incomplete precipitation data');
+            series=next;fetched=Date.now();
+          } catch {
+            // Retain a recent, still-valid forecast through a transient refresh failure.
+            if(Date.now()-fetched>15*60000)series=null;
+            requested=0;
+          }
           finally { pending=false; }
         }
         if (signal.aborted) return;
         const hour=precipitationHour(series,Date.now()/1000);
         card.hidden=!hour;
         if (!hour) return;
+        const rateLabel=rate=>rate>0 && rate<.1?'<0.1':rate.toFixed(1);
         const peak=Math.max(...hour.bins.map(b=>b.rate));
         $('precipTitle').textContent=hour.type+' · Next hour';
         $('precipSource').textContent=source+' · '+(series.minutes || 15)+'-min estimates';
         $('precipSource').href=source==='MET Norway'?'https://api.met.no/weatherapi/nowcast/2.0/documentation':'https://open-meteo.com/';
-        $('precipPeak').textContent='Peak rate '+peak.toFixed(1)+' mm/h';
+        $('precipPeak').textContent='Peak rate '+rateLabel(peak)+' mm/h';
         $('precipMessage').textContent=hour.message;
         const chart=$('precipBars');
         chart.setAttribute('aria-label',hour.bins.map(b=>
-          Math.max(0,Math.floor(b.from))+'–'+Math.min(60,Math.ceil(b.to))+' min: '+b.rate.toFixed(1)+' mm/h'
+          Math.max(0,Math.floor(b.from))+'–'+Math.min(60,Math.ceil(b.to))+' min: '+rateLabel(b.rate)+' mm/h'
         ).join(', '));
         chart.replaceChildren(...Array.from({length:60},(_,i)=>{
           const bar=document.createElement('i');
-          const amount=hour.bins.find(b=>b.to>i+.5)?.rate || 0;
+          const amount=Math.max(0,...hour.bins.filter(b=>b.to>i && b.from<i+1).map(b=>b.rate));
           bar.style.height=amount>0 ? Math.max(5,amount/Math.max(3,peak)*100)+'%' : '0';
           return bar;
         }));
