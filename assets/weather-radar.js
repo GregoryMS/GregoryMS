@@ -26,17 +26,27 @@
     if(typeof saved?.station==='string' && validStation(saved.station))station=saved.station;
     if(saved?.stationsVisible===false)stationsVisible=false;
   } catch(_) {}
+  let region='na',preferredHD=hdEnabled;
+  function regionFor(place) {
+    if(place.country==='GB')return root.GregleUKRadar?'uk':'';
+    if(['US','CA'].includes(place.country))return 'na';
+    // Legacy coordinate links have no country code.
+    return !place.country && place.latitude>=24 && place.latitude<=72 && place.longitude>=-168 && place.longitude<=-52?'na':'';
+  }
   function rememberMode() {
+    preferredHD=hdEnabled;
     try {root.localStorage?.setItem('gregle-weather-radar-hd',JSON.stringify({enabled:hdEnabled,station,stationsVisible}));}catch(_){}
   }
   function modeControls() {
     if(!$('radarHighResToggle'))return;
+    $('highResControl').hidden=!region;
+    $('radarOverlaySwitches').hidden=!region;
     $('radarHighResToggle').checked=hdEnabled;
-    $('radarHDControls').hidden=!hdEnabled;
+    $('radarHDControls').hidden=!hdEnabled || region!=='na';
     $('radarStation').value=station;
     if($('radarStationsToggle'))$('radarStationsToggle').checked=stationsVisible;
     root.GregleRadarStations?.select(station);
-    root.GregleRadarStations?.setVisible(hdEnabled && stationsVisible);
+    root.GregleRadarStations?.setVisible(region==='na' && hdEnabled && stationsVisible);
   }
   function sourceDetails() {
     if(!$('radarHDLegend'))return;
@@ -44,7 +54,15 @@
     $('radarHDLegend').hidden=!displayedHD;
     $('radarStandardCredit').hidden=displayedHD;
     $('radarHDCredit').hidden=!displayedHD;
-    if(displayedHD) {
+    const uk=displayedHD && region==='uk';
+    $('ukRadarLegend').hidden=!uk;
+    if(uk) {
+      $('radarHDLegendImage').hidden=true;$('radarCanadaLegend').hidden=true;
+      $('radarHDLegendSummary').textContent='Rainfall-rate colour key';
+      $('radarHDLegendTitle').textContent='Rainfall rate · mm/h';
+      $('radarHDLegendDescription').textContent=' · UK Met Office · 1 km';
+      $('radarHDCreditText').textContent='Adapted from the Met Office UK surface rain-rate composite, © Crown copyright (CC BY-SA 4.0). 1 km grid, published at 15-minute intervals with a processing delay. Blank areas can mean dry conditions or missing coverage.';
+    } else if(displayedHD) {
       const source=root.GregleHighResRadar.sourceFor(displayedStation);
       const canadian=source.provider==='eccc';
       $('radarHDLegendImage').hidden=canadian;$('radarCanadaLegend').hidden=!canadian;
@@ -54,10 +72,10 @@
       if(!canadian)$('radarHDLegendImage').src=`${source.endpoint}?service=WMS&version=1.1.1&request=GetLegendGraphic&format=image/png&layer=${source.layer}`;
       $('radarHDCreditText').textContent=canadian?'Environment Canada station DPQPE rainfall-rate estimates at 1 km per source pixel, updated about every six minutes. Colours show a rain-equivalent estimate, including when precipitation may be snow. This is not Doppler velocity or raw super-resolution reflectivity. Range is up to 240 km; terrain, outages and source-image labels can leave gaps. Blank areas can mean dry weather or missing coverage.':'NOAA / NWS reflectivity observations. The MRMS mosaic combines US radar observations at 1 km resolution; individual US stations provide super-resolution base reflectivity. This mode does not classify rain and snow. The timeline uses published observation times from the past two hours. Coverage varies, especially outside the US and behind terrain; blank areas can mean no coverage or missing data. Standard radar remains available with High Res off.';
     }
-    if(!root.GregleWeatherLayers?.active())$('radarMode').textContent=displayedHD?((displayedStation==='CASAG' || displayedStation==='CASHP')?`${displayedStation} · Rainfall rate · ECCC`:displayedStation?`${displayedStation} · High-resolution reflectivity`:'High-resolution reflectivity · NOAA MRMS'):'Observed precipitation';
+    if(!root.GregleWeatherLayers?.active())$('radarMode').textContent=uk?'UK Met Office · 1 km rainfall rate':displayedHD?((displayedStation==='CASAG' || displayedStation==='CASHP')?`${displayedStation} · Rainfall rate · ECCC`:displayedStation?`${displayedStation} · High-resolution reflectivity`:'High-resolution reflectivity · NOAA MRMS'):'Observed precipitation';
   }
   async function loadStations() {
-    if(sites.length || siteRequest || !hdEnabled)return;
+    if(sites.length || siteRequest || !hdEnabled || region!=='na')return;
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
     siteRequest=controller;
     try {
@@ -110,7 +128,8 @@
   function layerFor(frame) {
     let layer=layers.get(frame.path);
     if(layer)return layer;
-    layer=frame.hd?root.GregleHighResRadar.createLayer(frame):root.L.tileLayer(tileURL(host,frame),{tileSize:512,zoomOffset:-1,maxNativeZoom:8,maxZoom:10,opacity:0,updateWhenIdle:true,keepBuffer:0,zIndex:300,attribution:'<a href="https://www.rainviewer.com/">RainViewer</a>'});
+    layer=frame.hd?.provider==='uk'?root.GregleUKRadar.createLayer(frame):
+      frame.hd?root.GregleHighResRadar.createLayer(frame):root.L.tileLayer(tileURL(host,frame),{tileSize:512,zoomOffset:-1,maxNativeZoom:8,maxZoom:10,opacity:0,updateWhenIdle:true,keepBuffer:0,zIndex:300,attribution:'<a href="https://www.rainviewer.com/">RainViewer</a>'});
     // Load invisibly, then swap complete images in one turn. Prefetch only one
     // frame ahead during playback; cache viewed frames until the map moves.
     layer.radarReady=new Promise(resolve=>{
@@ -171,7 +190,8 @@
     refreshController=controller;
     try {
       let data;
-      if(wantedHD)data=await root.GregleHighResRadar.load(wantedStation,controller.signal);
+      if(wantedHD && region==='uk')data=await root.GregleUKRadar.load(controller.signal);
+      else if(wantedHD)data=await root.GregleHighResRadar.load(wantedStation,controller.signal);
       else {
         const response=await fetch(ENDPOINT,{signal:controller.signal,cache:'no-cache'});
         if(!response.ok)throw Error('Radar unavailable');
@@ -204,11 +224,26 @@
   function recenter() { if(map && location)map.setView([location.latitude,location.longitude],7); }
   function setLocation(value) {
     if(!Number.isFinite(value?.latitude)||!Number.isFinite(value?.longitude))return;
-    location=value;
-    if(sites.length)populateStations();
+    const next=regionFor(value),changed=region!==next;
+    region=next;location=value;
+    if(changed) {
+      hdEnabled=Boolean(region && preferredHD);
+      if(map) {
+        // Never reuse another region's frames or allow an old request to restore them.
+        ++fetchVersion;refreshController?.abort();refreshController=null;fetching=false;
+        frames=[];current=-1;lastFetch=0;displayedHD=false;sourceFailed=false;
+        $('radarTimestamp').textContent='Loading…';$('radarStart').textContent='';
+        $('radarTime').disabled=true;$('radarPlay').disabled=true;
+        root.GregleLightning?.setFrame(null);
+        sourceDetails();
+      }
+    }
+    modeControls();
+    if(sites.length && region==='na')populateStations();
+    if(changed && map)loadStations();
     root.GregleLightning?.setLocation(value);
     root.GregleWeatherLayers?.setLocation(value);
-    if(map) { stop();clearLayers();marker.setLatLng([value.latitude,value.longitude]);recenter();if(frames.length)show(frames.length-1); }
+    if(map) { stop();clearLayers();marker.setLatLng([value.latitude,value.longitude]);recenter();if(changed)refresh(true);else if(frames.length)show(frames.length-1); }
   }
   function start() {
     if(started || !location)return;

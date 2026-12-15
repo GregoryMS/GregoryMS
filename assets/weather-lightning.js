@@ -2,9 +2,14 @@
   'use strict';
   const ENDPOINT='https://geo.weather.gc.ca/geomet';
   const LAYER='Lightning_2.5km_Density';
-  function timesFrom(value) {
+  const UK='https://view.eumetsat.int/geoserver/mtg_fd/li_afa/ows';
+  function timesFrom(value,uk=false) {
     const [start,end,period]=String(value).trim().split('/');
     const first=Date.parse(start),last=Date.parse(end);
+    if(uk && period==='PT5M' && Number.isFinite(first) && Number.isFinite(last) && last>=first) {
+      const count=Math.min(36,Math.floor((last-first)/300000));
+      return Array.from({length:count+1},(_,i)=>last-(count-i)*300000);
+    }
     if(period!=='PT10M' || !Number.isFinite(first) || !Number.isFinite(last) || last<first || last-first>86400000)throw Error('Invalid lightning times');
     return Array.from({length:Math.floor((last-first)/600000)+1},(_,i)=>first+i*600000);
   }
@@ -16,6 +21,7 @@
   if(typeof module!=='undefined' && module.exports){module.exports={timesFrom,matchTime};return;}
   const $=id=>document.getElementById(id);
   let map=null,location=null,frame=null,times=[],layer=null,tileTimer=null,controller=null;
+  let provider=null;
   let enabled=true,active=true,version=0,lastChecked=0,failed=false,shownTime=null;
   function remove() {
     version++;clearTimeout(tileTimer);tileTimer=null;shownTime=null;
@@ -28,7 +34,11 @@
   }
   function render() {
     const status=$('lightningStatus');
-    $('lightningKey').hidden=!enabled;
+    const uk=provider==='GB';
+    $('lightningKey').hidden=!enabled || provider!=='CA';
+    $('ukLightningKey').hidden=!enabled || !uk;
+    status.hidden=!provider;
+    if(!provider){remove();status.textContent='';return;}
     if(!enabled || !active || document.hidden){remove();status.textContent=enabled?'Lightning paused.':'Lightning overlay off.';return;}
     if(!map || !frame){status.textContent='Lightning loads with the radar.';return;}
     if(failed){remove();status.textContent='Lightning unavailable — try Refresh. Precipitation radar is still available.';return;}
@@ -37,13 +47,13 @@
     if(shownTime===selected && layer)return;
     remove();shownTime=selected;
     const token=version;
-    const description=`Lightning · 10 minutes ending ${stamp(selected)} · Canada & nearby borders`;
+    const description=uk?`Satellite lightning · ${stamp(selected)} · EUMETSAT`:`Lightning · 10 minutes ending ${stamp(selected)} · Canada & nearby borders`;
     status.textContent='Loading lightning observations…';
-    layer=root.L.tileLayer.wms(ENDPOINT,{
-      layers:LAYER,styles:'Lightning',format:'image/png',transparent:true,version:'1.1.1',
+    layer=root.L.tileLayer.wms(uk?UK:ENDPOINT,{
+      layers:uk?'li_afa':LAYER,styles:uk?'mtg_li_afa':'Lightning',format:'image/png',transparent:true,version:'1.1.1',
       time:new Date(selected).toISOString().replace('.000Z','Z'),opacity:0,zIndex:450,maxZoom:10,
-      bounds:[[31.541389,-156.145350],[73.723389,-38.694350]],
-      attribution:'Lightning: <a href="https://eccc-msc.github.io/open-data/msc-data/lightning/readme_lightning_en/">ECCC / CLDN</a>'
+      bounds:uk?[[47,-12],[63,5]]:[[31.541389,-156.145350],[73.723389,-38.694350]],
+      attribution:uk?'Lightning: <a href="https://view.eumetsat.int/">© EUMETSAT</a>':'Lightning: <a href="https://eccc-msc.github.io/open-data/msc-data/lightning/readme_lightning_en/">ECCC / CLDN</a>'
     });
     const fail=()=>{
       if(token!==version)return;
@@ -62,25 +72,38 @@
     tileTimer=setTimeout(fail,15000);layer.addTo(map);
   }
   async function refresh(force=false) {
-    if(!map || !enabled || !active || document.hidden || controller || (!force && Date.now()-lastChecked<300000))return;
+    if(!provider || !map || !enabled || !active || document.hidden || controller || (!force && Date.now()-lastChecked<300000))return;
     lastChecked=Date.now();
     const current=new AbortController();controller=current;
     const timeout=setTimeout(()=>current.abort(),15000);
     try {
-      const response=await fetch(`${ENDPOINT}?service=WMS&version=1.3.0&request=GetCapabilities&layer=${LAYER}`,{signal:current.signal,cache:'no-cache'});
+      const uk=provider==='GB';
+      const response=await fetch(uk?UK+'?service=WMS&request=GetCapabilities&version=1.3.0':`${ENDPOINT}?service=WMS&version=1.3.0&request=GetCapabilities&layer=${LAYER}`,{signal:current.signal,cache:'no-cache'});
       if(!response.ok)throw Error('Lightning unavailable');
       const xml=new DOMParser().parseFromString(await response.text(),'application/xml');
       const dimension=[...xml.getElementsByTagName('Dimension')].find(node=>node.getAttribute('name')==='time');
-      const available=timesFrom(dimension?.textContent);
+      if(controller!==current)return;
+      const available=timesFrom(dimension?.textContent,uk);
       if(Date.now()-available.at(-1)>30*60000 || available.at(-1)>Date.now()+60000)throw Error('Lightning feed delayed');
       times=available;lastChecked=Date.now();failed=false;
       if(force)remove();
-    } catch(_) {failed=true;}
-    finally {clearTimeout(timeout);controller=null;render();}
+    } catch(_) {if(controller===current)failed=true;}
+    finally {clearTimeout(timeout);if(controller===current){controller=null;render();}}
   }
   root.GregleLightning={
     attach(value){map=value;refresh(true);},
-    setLocation(value){location=value;remove();},
+    setLocation(value){
+      location=value;remove();
+      const next=value.country==='GB'?'GB':value.country==='CA' || (!value.country && value.timezone==='America/Vancouver')?'CA':null;
+      if(provider!==next) {
+        provider=next;controller?.abort();controller=null;
+        times=[];lastChecked=0;failed=false;frame=null;
+      }
+      $('lightningControl').hidden=!provider;
+      $('lightningRegion').textContent=provider==='GB'?'UK':'Canada';
+      $('lightningToggle').setAttribute?.('aria-label',provider==='GB'?'UK satellite lightning':'Lightning overlay for Canada');
+      render();refresh();
+    },
     setFrame(value){frame=value;render();refresh();},
     setActive(value){active=value;render();if(value)refresh();},
     refresh:()=>refresh(true)
