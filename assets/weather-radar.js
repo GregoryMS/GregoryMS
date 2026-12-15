@@ -28,6 +28,7 @@
   } catch(_) {}
   let region='na',preferredHD=hdEnabled;
   function regionFor(place) {
+    if(place.country==='NO')return root.GregleNorwayRadar && place.latitude>=57 && place.latitude<=72 && place.longitude>=4 && place.longitude<=32?'no':'';
     if(place.country==='GB')return root.GregleUKRadar?'uk':'';
     if(['US','CA'].includes(place.country))return 'na';
     // Legacy coordinate links have no country code.
@@ -54,9 +55,17 @@
     $('radarHDLegend').hidden=!displayedHD;
     $('radarStandardCredit').hidden=displayedHD;
     $('radarHDCredit').hidden=!displayedHD;
-    const uk=displayedHD && region==='uk';
+    const uk=displayedHD && region==='uk',norway=displayedHD && region==='no';
     $('ukRadarLegend').hidden=!uk;
-    if(uk) {
+    if(norway) {
+      $('radarCanadaLegend').hidden=true;$('radarHDLegendImage').hidden=false;
+      $('radarHDLegendImage').alt='MET Norway rainfall rate scale in mm/h';
+      $('radarHDLegendImage').src=root.GregleNorwayRadar.legend(frames.at(-1));
+      $('radarHDLegendSummary').textContent='Rainfall-rate colour key';
+      $('radarHDLegendTitle').textContent='Rainfall rate · mm/h';
+      $('radarHDLegendDescription').textContent=' · MET Norway · 1 km';
+      $('radarHDCreditText').textContent='Nordic composite radar observations from MET Norway, shown on a 1 km grid at five-minute intervals. Colours show estimated rain-equivalent precipitation. Blank areas may indicate dry conditions or gaps in radar coverage.';
+    } else if(uk) {
       $('radarHDLegendImage').hidden=true;$('radarCanadaLegend').hidden=true;
       $('radarHDLegendSummary').textContent='Rainfall-rate colour key';
       $('radarHDLegendTitle').textContent='Rainfall rate · mm/h';
@@ -69,10 +78,11 @@
       $('radarHDLegendSummary').textContent=canadian?'Rainfall-rate colour key':'Reflectivity colour key';
       $('radarHDLegendTitle').textContent=canadian?'Rainfall rate · mm/h':'Reflectivity · dBZ';
       $('radarHDLegendDescription').textContent=canadian?' · Estimated precipitation from this Canadian station.':' · Stronger echoes generally indicate heavier precipitation.';
+      $('radarHDLegendImage').alt='NOAA radar reflectivity colour scale in dBZ';
       if(!canadian)$('radarHDLegendImage').src=`${source.endpoint}?service=WMS&version=1.1.1&request=GetLegendGraphic&format=image/png&layer=${source.layer}`;
       $('radarHDCreditText').textContent=canadian?'Environment Canada station DPQPE rainfall-rate estimates at 1 km per source pixel, updated about every six minutes. Colours show a rain-equivalent estimate, including when precipitation may be snow. This is not Doppler velocity or raw super-resolution reflectivity. Range is up to 240 km; terrain, outages and source-image labels can leave gaps. Blank areas can mean dry weather or missing coverage.':'NOAA / NWS reflectivity observations. The MRMS mosaic combines US radar observations at 1 km resolution; individual US stations provide super-resolution base reflectivity. This mode does not classify rain and snow. The timeline uses published observation times from the past two hours. Coverage varies, especially outside the US and behind terrain; blank areas can mean no coverage or missing data. Standard radar remains available with High Res off.';
     }
-    if(!root.GregleWeatherLayers?.active())$('radarMode').textContent=uk?'UK Met Office · 1 km rainfall rate':displayedHD?((displayedStation==='CASAG' || displayedStation==='CASHP')?`${displayedStation} · Rainfall rate · ECCC`:displayedStation?`${displayedStation} · High-resolution reflectivity`:'High-resolution reflectivity · NOAA MRMS'):'Observed precipitation';
+    if(!root.GregleWeatherLayers?.active())$('radarMode').textContent=norway?'MET Norway · 1 km rainfall rate':uk?'UK Met Office · 1 km rainfall rate':displayedHD?((displayedStation==='CASAG' || displayedStation==='CASHP')?`${displayedStation} · Rainfall rate · ECCC`:displayedStation?`${displayedStation} · High-resolution reflectivity`:'High-resolution reflectivity · NOAA MRMS'):'Observed precipitation';
   }
   async function loadStations() {
     if(sites.length || siteRequest || !hdEnabled || region!=='na')return;
@@ -128,7 +138,8 @@
   function layerFor(frame) {
     let layer=layers.get(frame.path);
     if(layer)return layer;
-    layer=frame.hd?.provider==='uk'?root.GregleUKRadar.createLayer(frame):
+    layer=frame.hd?.provider==='no'?root.GregleNorwayRadar.createLayer(frame):
+      frame.hd?.provider==='uk'?root.GregleUKRadar.createLayer(frame):
       frame.hd?root.GregleHighResRadar.createLayer(frame):root.L.tileLayer(tileURL(host,frame),{tileSize:512,zoomOffset:-1,maxNativeZoom:8,maxZoom:10,opacity:0,updateWhenIdle:true,keepBuffer:0,zIndex:300,attribution:'<a href="https://www.rainviewer.com/">RainViewer</a>'});
     // Load invisibly, then swap complete images in one turn. Prefetch only one
     // frame ahead during playback; cache viewed frames until the map moves.
@@ -190,7 +201,8 @@
     refreshController=controller;
     try {
       let data;
-      if(wantedHD && region==='uk')data=await root.GregleUKRadar.load(controller.signal);
+      if(wantedHD && region==='no')data=await root.GregleNorwayRadar.load(controller.signal);
+      else if(wantedHD && region==='uk')data=await root.GregleUKRadar.load(controller.signal);
       else if(wantedHD)data=await root.GregleHighResRadar.load(wantedStation,controller.signal);
       else {
         const response=await fetch(ENDPOINT,{signal:controller.signal,cache:'no-cache'});

@@ -190,7 +190,8 @@
         <div class="radar-legend radar-legend-snow" aria-label="Snow: pale cyan through bright blue as intensity increases"><strong>Snow</strong><span>Light</span><i aria-hidden="true"></i><span>Heavy</span></div>
       </div>
       <div id="radarHDLegend" class="radar-hd-legend" hidden><strong id="radarHDLegendTitle">Reflectivity · dBZ</strong><span id="radarHDLegendDescription"> · Stronger echoes generally indicate heavier precipitation.</span><details class="radar-source-note"><summary id="radarHDLegendSummary">Reflectivity colour key</summary><img id="radarHDLegendImage" alt="NOAA radar reflectivity colour scale in dBZ" loading="lazy"><div id="ukRadarLegend" hidden><div style="max-width:420px;height:12px;border-radius:6px;background:linear-gradient(90deg,#99ccff,#0099ff,#00cc66,#ffff33,#ff9900,#ff0000,#cc0099,#660099)"></div><p class="radar-meta">0.1 · 1 · 4 · 12 · 24 · 50 · 100 · 200+ mm/h</p></div><div id="radarCanadaLegend" hidden><div class="radar-canada-scale" role="img" aria-label="ECCC rainfall rate scale, light blue through green, yellow, red and purple as rainfall increases" style="height:12px;max-width:420px;border-radius:6px;background:linear-gradient(90deg,#99ccff,#0099ff,#00ff66,#00cc00,#009900,#006600,#ffff33,#ffcc00,#ff9900,#ff6600,#ff0000,#ff0099,#9933cc,#660099)"></div><p class="radar-meta">0.1 · 1 · 4 · 12 · 24 · 50 · 100 · 200+ mm/h</p></div></details></div>
-      <details id="ukLightningKey" class="radar-source-note" hidden><summary>UK lightning coverage</summary>
+      <details id="ukLightningKey" class="radar-source-note" hidden><summary id="satelliteLightningTitle">UK lightning coverage</summary>
+        <p id="norwayLightningLimits" class="radar-meta" hidden>Satellite coverage ends at 70°N. Flash locations become less precise towards the north.</p>
         <p class="radar-meta">Meteosat Lightning Imager · © EUMETSAT. Coloured areas show lightning flashes seen at cloud level, not individual ground strikes. Images are sampled every five minutes and may be delayed. Some flashes may be missed. <a href="https://view.eumetsat.int/productviewer/productDetails/mtg_fd%3Ali_afa">About the imagery ↗</a></p>
       </details>
       <p id="lightningStatus" class="radar-meta" role="status">Lightning loads with the radar.</p>
@@ -286,12 +287,13 @@
   <script src="assets/weather-smoke.js?v=611f8e13"></script>
   <script src="assets/weather-precip-type.js?v=611f8e13"></script>
   <script src="assets/weather-map-layers.js?v=20261123-map-fullscreen1"></script>
-  <script src="assets/weather-lightning.js?v=uk1"></script>
+  <script src="assets/weather-lightning.js?v=nordic1"></script>
   <script src="assets/weather-radar-canada.js?v=20261119-canada1"></script>
   <script src="assets/weather-radar-hd.js?v=20261119-canada1"></script>
   <script src="assets/weather-radar-stations.js?v=20261212-radar-anchor"></script>
   <script src="assets/weather-uk-radar.js?v=uk1"></script>
-  <script src="assets/weather-radar.js?v=uk1"></script>
+  <script src="assets/weather-norway-radar.js?v=nordic1"></script>
+  <script src="assets/weather-radar.js?v=nordic1"></script>
   <script src="assets/tide-core.js?v=20261119-weather-pwa1"></script>
   <script src="assets/tide-data.js"></script>
   <script src="assets/tide-ui.js?v=20261119-weather-pwa1"></script>
