@@ -547,6 +547,9 @@
       const card=$('precipHour');
       if (!card) return;
       card.hidden=true;
+      // The optional chart must never block the main forecast on older clients.
+      if (typeof URLSearchParams !== 'function' || typeof setInterval !== 'function' ||
+          typeof globalThis.AbortSignal?.any !== 'function' || typeof globalThis.AbortSignal?.timeout !== 'function') return;
       const params=new URLSearchParams({
         latitude:location.latitude,longitude:location.longitude,timeformat:'unixtime',
         minutely_15:'precipitation,snowfall',past_minutely_15:1,forecast_minutely_15:8
