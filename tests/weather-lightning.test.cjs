@@ -77,3 +77,20 @@ test('UK lightning uses recent five-minute samples and drops Canadian layers abr
   h.api.setLocation({country:'CA'});
   assert.equal(h.element('lightningControl').hidden,false);
 });
+
+test('Oslo uses satellite lightning and places north of the feed hide the overlay',async()=>{
+  const h=await setup();
+  h.context.DOMParser=class {parseFromString(){return {getElementsByTagName:()=>[{getAttribute:()=> 'time',textContent:'2025-05-30T15:00:00Z/'+new Date(h.end).toISOString()+'/PT5M'}]};}};
+  h.api.setLocation({country:'NO',latitude:59.91,longitude:10.75,timezone:'Europe/Oslo'});
+  h.api.setFrame({time:h.end/1000});await h.flush();
+  const layer=h.layers.at(-1);
+  assert.match(layer.url,/view.eumetsat.int/);
+  assert.equal(layer.options.bounds[1][0],70);
+  assert.equal(h.element('lightningControl').hidden,false);
+  assert.equal(h.element('lightningRegion').textContent,'Norway');
+  assert.equal(h.element('norwayLightningLimits').hidden,false);
+  h.api.setLocation({country:'NO',latitude:70.66,longitude:23.68});
+  assert.equal(layer.removed,true);
+  assert.equal(h.element('lightningControl').hidden,true);
+  assert.equal(h.element('ukLightningKey').hidden,true);
+});

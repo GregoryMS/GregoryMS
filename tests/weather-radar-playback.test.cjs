@@ -304,3 +304,24 @@ test('regional controls switch between UK, unsupported countries and saved North
   await city('US',47.6,-122.3);
   assert.equal(element('highResControl').hidden,false);
 });
+
+test('Norway shows the Nordic composite without North American stations and drops it outside coverage',async()=>{
+  const h=await setup({hd:true,stationMarkers:true,preference:{enabled:true,station:'CASAG'}});
+  const {context,element}=h;
+  context.GregleNorwayRadar={
+    async load(){return {host:'',frames:[{hd:{provider:'no'},time:1880,path:'no'}]};},
+    legend:()=> 'https://thredds.met.no/legend',
+    createLayer(){return context.L.tileLayer('https://thredds.met.no/no',{opacity:0});}
+  };
+  context.GregleRadar.setLocation({country:'NO',latitude:59.91,longitude:10.75});
+  await h.flush();
+  assert.equal(element('highResControl').hidden,false);
+  assert.equal(element('radarHDControls').hidden,true);
+  assert.equal(h.stationOverlay.visible,false);
+  assert.match(element('radarMode').textContent,/MET Norway/);
+  assert.match(element('radarHDLegendImage').src,/thredds/);
+  context.GregleRadar.setLocation({country:'NO',latitude:78.2,longitude:15.6});
+  await h.flush();
+  assert.equal(element('highResControl').hidden,true);
+  assert.equal(element('radarHDLegend').hidden,true);
+});

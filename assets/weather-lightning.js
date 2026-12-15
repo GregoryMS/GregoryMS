@@ -2,11 +2,11 @@
   'use strict';
   const ENDPOINT='https://geo.weather.gc.ca/geomet';
   const LAYER='Lightning_2.5km_Density';
-  const UK='https://view.eumetsat.int/geoserver/mtg_fd/li_afa/ows';
-  function timesFrom(value,uk=false) {
+  const EUMETSAT='https://view.eumetsat.int/geoserver/mtg_fd/li_afa/ows';
+  function timesFrom(value,satellite=false) {
     const [start,end,period]=String(value).trim().split('/');
     const first=Date.parse(start),last=Date.parse(end);
-    if(uk && period==='PT5M' && Number.isFinite(first) && Number.isFinite(last) && last>=first) {
+    if(satellite && period==='PT5M' && Number.isFinite(first) && Number.isFinite(last) && last>=first) {
       const count=Math.min(36,Math.floor((last-first)/300000));
       return Array.from({length:count+1},(_,i)=>last-(count-i)*300000);
     }
@@ -34,9 +34,11 @@
   }
   function render() {
     const status=$('lightningStatus');
-    const uk=provider==='GB';
+    const satellite=provider==='GB' || provider==='NO';
     $('lightningKey').hidden=!enabled || provider!=='CA';
-    $('ukLightningKey').hidden=!enabled || !uk;
+    $('ukLightningKey').hidden=!enabled || !satellite;
+    $('satelliteLightningTitle').textContent=provider==='NO'?'Norwegian lightning coverage':'UK lightning coverage';
+    $('norwayLightningLimits').hidden=provider!=='NO';
     status.hidden=!provider;
     if(!provider){remove();status.textContent='';return;}
     if(!enabled || !active || document.hidden){remove();status.textContent=enabled?'Lightning paused.':'Lightning overlay off.';return;}
@@ -47,13 +49,13 @@
     if(shownTime===selected && layer)return;
     remove();shownTime=selected;
     const token=version;
-    const description=uk?`Satellite lightning · ${stamp(selected)} · EUMETSAT`:`Lightning · 10 minutes ending ${stamp(selected)} · Canada & nearby borders`;
+    const description=satellite?`Satellite lightning · ${stamp(selected)} · EUMETSAT`:`Lightning · 10 minutes ending ${stamp(selected)} · Canada & nearby borders`;
     status.textContent='Loading lightning observations…';
-    layer=root.L.tileLayer.wms(uk?UK:ENDPOINT,{
-      layers:uk?'li_afa':LAYER,styles:uk?'mtg_li_afa':'Lightning',format:'image/png',transparent:true,version:'1.1.1',
+    layer=root.L.tileLayer.wms(satellite?EUMETSAT:ENDPOINT,{
+      layers:satellite?'li_afa':LAYER,styles:satellite?'mtg_li_afa':'Lightning',format:'image/png',transparent:true,version:'1.1.1',
       time:new Date(selected).toISOString().replace('.000Z','Z'),opacity:0,zIndex:450,maxZoom:10,
-      bounds:uk?[[47,-12],[63,5]]:[[31.541389,-156.145350],[73.723389,-38.694350]],
-      attribution:uk?'Lightning: <a href="https://view.eumetsat.int/">© EUMETSAT</a>':'Lightning: <a href="https://eccc-msc.github.io/open-data/msc-data/lightning/readme_lightning_en/">ECCC / CLDN</a>'
+      bounds:provider==='NO'?[[55,0],[70,35]]:satellite?[[47,-12],[63,5]]:[[31.541389,-156.145350],[73.723389,-38.694350]],
+      attribution:satellite?'Lightning: <a href="https://view.eumetsat.int/">© EUMETSAT</a>':'Lightning: <a href="https://eccc-msc.github.io/open-data/msc-data/lightning/readme_lightning_en/">ECCC / CLDN</a>'
     });
     const fail=()=>{
       if(token!==version)return;
@@ -77,13 +79,13 @@
     const current=new AbortController();controller=current;
     const timeout=setTimeout(()=>current.abort(),15000);
     try {
-      const uk=provider==='GB';
-      const response=await fetch(uk?UK+'?service=WMS&request=GetCapabilities&version=1.3.0':`${ENDPOINT}?service=WMS&version=1.3.0&request=GetCapabilities&layer=${LAYER}`,{signal:current.signal,cache:'no-cache'});
+      const satellite=provider==='GB' || provider==='NO';
+      const response=await fetch(satellite?EUMETSAT+'?service=WMS&request=GetCapabilities&version=1.3.0':`${ENDPOINT}?service=WMS&version=1.3.0&request=GetCapabilities&layer=${LAYER}`,{signal:current.signal,cache:'no-cache'});
       if(!response.ok)throw Error('Lightning unavailable');
       const xml=new DOMParser().parseFromString(await response.text(),'application/xml');
       const dimension=[...xml.getElementsByTagName('Dimension')].find(node=>node.getAttribute('name')==='time');
       if(controller!==current)return;
-      const available=timesFrom(dimension?.textContent,uk);
+      const available=timesFrom(dimension?.textContent,satellite);
       if(Date.now()-available.at(-1)>30*60000 || available.at(-1)>Date.now()+60000)throw Error('Lightning feed delayed');
       times=available;lastChecked=Date.now();failed=false;
       if(force)remove();
@@ -94,14 +96,16 @@
     attach(value){map=value;refresh(true);},
     setLocation(value){
       location=value;remove();
-      const next=value.country==='GB'?'GB':value.country==='CA' || (!value.country && value.timezone==='America/Vancouver')?'CA':null;
+      // EUMETView's lightning WMS stops at 70°N.
+      const norway=value.country==='NO' && value.latitude>=57 && value.latitude<70 && value.longitude>=4 && value.longitude<=32;
+      const next=norway?'NO':value.country==='GB'?'GB':value.country==='CA' || (!value.country && value.timezone==='America/Vancouver')?'CA':null;
       if(provider!==next) {
         provider=next;controller?.abort();controller=null;
         times=[];lastChecked=0;failed=false;frame=null;
       }
       $('lightningControl').hidden=!provider;
-      $('lightningRegion').textContent=provider==='GB'?'UK':'Canada';
-      $('lightningToggle').setAttribute?.('aria-label',provider==='GB'?'UK satellite lightning':'Lightning overlay for Canada');
+      $('lightningRegion').textContent=provider==='NO'?'Norway':provider==='GB'?'UK':'Canada';
+      $('lightningToggle').setAttribute?.('aria-label',provider==='NO'?'Norwegian satellite lightning':provider==='GB'?'UK satellite lightning':'Lightning overlay for Canada');
       render();refresh();
     },
     setFrame(value){frame=value;render();refresh();},
