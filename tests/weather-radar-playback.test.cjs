@@ -275,3 +275,32 @@ test('city changes let Leaflet detach map listeners before clearing layer callba
   assert.equal(old.removed,true);
   assert.equal(h.views.at(-1)[0][0],59.91);
 });
+
+test('regional controls switch between UK, unsupported countries and saved North American stations',async()=>{
+  const h=await setup({hd:true,stationMarkers:true,preference:{enabled:true,station:'CASAG'}});
+  const {context,element}=h;
+  context.GregleUKRadar={
+    async load(){return {host:'',frames:[{hd:{provider:'uk'},time:1880,path:'uk'}]};},
+    createLayer(){return context.L.tileLayer('https://example.org/uk',{opacity:0});}
+  };
+  const city=async(country,latitude,longitude)=>{
+    context.GregleRadar.setLocation({country,latitude,longitude});
+    await h.flush();
+  };
+  await city('GB',51.51,-.13);
+  assert.equal(element('highResControl').hidden,false);
+  assert.equal(element('radarHDControls').hidden,true);
+  assert.equal(h.stationOverlay.visible,false);
+  assert.match(element('radarMode').textContent,/UK Met Office/);
+  await city('NO',59.91,10.75);
+  assert.equal(element('highResControl').hidden,true);
+  assert.equal(element('radarOverlaySwitches').hidden,true);
+  assert.equal(element('radarHighResToggle').checked,false);
+  assert.equal(element('radarHDLegend').hidden,true);
+  assert.equal(element('radarMode').textContent,'Observed precipitation');
+  await city('CA',48.42,-123.39);
+  assert.equal(element('radarHighResToggle').checked,true);
+  assert.equal(h.hdCalls.at(-1).station,'CASAG');
+  await city('US',47.6,-122.3);
+  assert.equal(element('highResControl').hidden,false);
+});

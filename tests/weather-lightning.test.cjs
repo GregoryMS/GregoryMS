@@ -51,3 +51,29 @@ test('stale metadata and failed refresh do not leave apparently current lightnin
   const h=await setup();h.layers.at(-1).events.load();h.fail();h.api.refresh();await h.flush();
   assert(h.layers.at(-1).removed);assert.match(h.element('lightningStatus').textContent,/unavailable/);
 });
+
+test('UK lightning uses recent five-minute samples and drops Canadian layers abroad',async()=>{
+  const end=Date.parse('2026-12-15T19:45Z');
+  const times=core.timesFrom('2025-05-30T15:00:00Z/2026-12-15T19:45:00Z/PT5M',true);
+  assert.equal(times.length,37);
+  assert.equal(core.matchTime(times,end/1000-60),end-300000);
+  const h=await setup(),old=h.layers.at(-1);
+  h.context.DOMParser=class {parseFromString(){return {getElementsByTagName:()=>[{getAttribute:()=> 'time',textContent:'2025-05-30T15:00:00Z/'+new Date(h.end).toISOString()+'/PT5M'}]};}};
+  h.api.setLocation({country:'GB',timezone:'Europe/London'});
+  h.api.setFrame({time:h.end/1000});
+  await h.flush();
+  assert.equal(old.removed,true);
+  const layer=h.layers.at(-1);
+  assert.match(layer.url,/view.eumetsat.int/);
+  assert.equal(layer.options.layers,'li_afa');
+  assert.equal(h.element('lightningKey').hidden,true);
+  assert.equal(h.element('ukLightningKey').hidden,false);
+  for(const country of ['US','NO','SE','FR']){
+    h.api.setLocation({country});h.api.setFrame({time:h.end/1000});await h.flush();
+    assert.equal(h.element('lightningControl').hidden,true);
+    assert.equal(h.element('lightningStatus').hidden,true);
+    assert.equal(h.layers.at(-1),layer);assert.equal(layer.removed,true);
+  }
+  h.api.setLocation({country:'CA'});
+  assert.equal(h.element('lightningControl').hidden,false);
+});
