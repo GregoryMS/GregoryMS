@@ -60,7 +60,7 @@
       const next=win.L.imageOverlay(frame.image,data.bounds,{opacity:0,interactive:false});
       const loaded=await new Promise(resolve=>{
         let settled=false;
-        const finish=ok=>{if(settled)return;settled=true;win.clearTimeout(timeout);next.off();resolve(ok);};
+        const finish=ok=>{if(settled)return;settled=true;win.clearTimeout(timeout);next.off('load');next.off('error');resolve(ok);};
         const timeout=win.setTimeout(()=>finish(false),15000);
         pending={cancel:()=>{finish(false);map?.removeLayer(next);}};
         next.on('load',()=>finish(true));next.on('error',()=>finish(false));next.addTo(map);

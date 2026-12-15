@@ -154,7 +154,8 @@
     request++;buffering=false;imageFailed=false;
     for(const [path,layer] of layers) {
       if(path===keepPath)continue;
-      layer.cancelRadar();layer.off();map.removeLayer(layer);layers.delete(path);
+      // Leaflet uses its remove event to detach map listeners. Keep it until removal.
+      layer.cancelRadar();map.removeLayer(layer);layer.off();layers.delete(path);
     }
   }
   async function refresh(force=false) {

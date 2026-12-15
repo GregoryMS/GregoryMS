@@ -264,3 +264,14 @@ test('Canadian station selection survives reload and shows rainfall-rate metadat
   assert.match(h.element('radarHDLegendTitle').textContent,/dBZ/);
 });
 
+
+test('city changes let Leaflet detach map listeners before clearing layer callbacks',async()=>{
+  const h=await setup();
+  const old=h.layer(1800);
+  assert.ok(old);
+  const off=old.off;
+  old.off=function(){assert.equal(this.removed,true);off.call(this);};
+  h.context.GregleRadar.setLocation({latitude:59.91,longitude:10.75,name:'Oslo',timezone:'Europe/Oslo'});
+  assert.equal(old.removed,true);
+  assert.equal(h.views.at(-1)[0][0],59.91);
+});

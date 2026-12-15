@@ -38,12 +38,20 @@
   <script src="assets/weather-theme-placement.js?v=20261119-theme2" defer></script>
   <link rel="canonical" href="https://weather.gregle.uk/">
   <style>
-    #precipHour { margin:20px 0 0; padding:16px 0 0; border-top:1px solid var(--line); font-size:.94rem; }
-    #precipMessage { margin:5px 0 10px; }
-    #precipBars { display:grid; grid-template-columns:repeat(60,minmax(0,1fr)); align-items:end; gap:2px; height:52px; border-bottom:1px solid var(--line); background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 33.333%; }
-    #precipBars i { background:linear-gradient(#49caff,#1687da); border-radius:6px; }
-    .precipTicks { display:grid; grid-template-columns:repeat(6,1fr); margin:5px 0 7px; font-size:.78rem; opacity:.8; }
-    #precipHour a { color:inherit; font-size:.73rem; opacity:.8; }
+    .weather-shortcuts .pill[aria-pressed="true"] { background:var(--weather-accent); color:white; }
+    #precipHour:not([hidden]) { display:grid; gap:14px; align-items:center; padding:16px; border-radius:18px; background:linear-gradient(115deg,rgba(35,159,235,.12),rgba(65,136,239,.045)); }
+    .precipHeading { display:flex; align-items:center; gap:8px; font-size:.88rem; }
+    .precipHeading svg { color:var(--weather-accent-text); }
+    #precipMessage { margin:6px 0 4px; font-size:.95rem; line-height:1.4; }
+    #precipPeak { color:var(--muted); font-size:.78rem; margin-bottom:4px; }
+    #precipSource { color:var(--muted); font-size:.74rem; text-underline-offset:3px; }
+    #precipBars { display:grid; grid-template-columns:repeat(60,minmax(0,1fr)); align-items:end; gap:clamp(1px,.2vw,3px); height:62px; border-bottom:1px solid var(--line); background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 33.333%; }
+    #precipBars i { background:linear-gradient(to top,#2576d8,#43c8f7); border-radius:5px 5px 2px 2px; }
+    .precipTicks { display:flex; justify-content:space-between; margin-top:6px; font-size:.73rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+    @media(min-width:701px) {
+      #precipHour:not([hidden]) { grid-column:1/-1; grid-row:2; grid-template-columns:minmax(210px,1fr) 2fr; padding:18px 24px; gap:28px; }
+      .current-next { grid-column:2; grid-row:1; }
+    }
   </style>
 </head>
 <body>
@@ -122,14 +130,19 @@
             </div>
             <div><span>Pressure</span><b id="pressure">—</b></div>
           </div>
-          <section id="precipHour" hidden aria-live="polite">
-            <strong id="precipTitle"></strong>
-            <div id="precipMessage"></div>
-            <div id="precipBars" role="img"></div>
-            <div class="precipTicks" aria-hidden="true"><span>Now</span><span>10m</span><span>20m</span><span>30m</span><span>40m</span><span>50m</span></div>
-            <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo · 15-minute estimates</a>
-          </section>
         </div>
+        <section id="precipHour" hidden aria-live="polite">
+          <div class="precipCopy">
+            <div class="precipHeading"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 15a4.5 4.5 0 0 1-.2-9 6 6 0 0 1 11.4 1 4 4 0 0 1 .8 8M9 14l-2 5m6-5-3 8m7-8-2 5"/></svg><strong id="precipTitle"></strong></div>
+            <div id="precipMessage"></div>
+            <div id="precipPeak"></div>
+            <a id="precipSource" href="https://open-meteo.com/" target="_blank" rel="noopener"></a>
+          </div>
+          <div class="precipPlot">
+            <div id="precipBars" role="img"></div>
+            <div class="precipTicks" aria-hidden="true"><span>Now</span><span>15m</span><span>30m</span><span>45m</span><span>1h</span></div>
+          </div>
+        </section>
         <div class="current-next"><p class="weather-moon" id="currentMoon" hidden><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true" focusable="false"><circle class="weather-moon-disc" cx="20" cy="20" r="17"/><path class="weather-moon-lit" id="currentMoonLight"/><circle class="weather-moon-rim" cx="20" cy="20" r="17"/></svg><span><span class="weather-moon-label">Current moon</span><span id="currentMoonName"></span></span></p><p class="eyebrow" id="nextPeriod">Next forecast</p><details class="next-forecast-details" id="nextForecastDetails" open><summary>Read forecast</summary><p class="next-summary" id="nextSummary">Your forecast is on its way.</p></details><div class="range"><div><span class="range-label">High</span><span class="range-value" id="currentHigh">—</span></div><div><span class="range-label">Low</span><span class="range-value low" id="currentLow">—</span></div></div></div>
       </section>
       <section id="forecast" aria-labelledby="forecast-heading">
@@ -258,21 +271,22 @@
   </main>
   <script src="assets/weather-mobile.js?v=20261022-mobile-search"></script>
   <script src="assets/weather-core.js?v=20261211-wind-gusts"></script>
-  <script src="assets/weather-hourly.js?v=20261201-hourly-fallback"></script>
+  <script src="assets/weather-regional.js?v=20261215-regional"></script>
+  <script src="assets/weather-hourly.js?v=20261215-regional"></script>
   <script src="assets/weather-photography.js?v=20261022-photo-weather-card"></script>
   <script src="assets/weather-details.js?v=20261016-feels"></script>
   <script src="assets/weather-context.js?v=20261022-timeline-24h"></script>
   <script src="assets/weather-alerts.js?v=20261208-startup"></script>
   <script src="assets/weather-transparency.js?v=20261110-transparency-slider"></script>
   <script src="assets/weather-basemap.js?v=20261123-map-fullscreen1"></script>
-  <script src="assets/weather-smoke.js?v=20261123-pct"></script>
-  <script src="assets/weather-precip-type.js?v=20261123-pct"></script>
+  <script src="assets/weather-smoke.js?v=20261215-regional"></script>
+  <script src="assets/weather-precip-type.js?v=20261215-regional"></script>
   <script src="assets/weather-map-layers.js?v=20261123-map-fullscreen1"></script>
-  <script src="assets/weather-lightning.js?v=20261123-pct"></script>
+  <script src="assets/weather-lightning.js?v=20261215-regional"></script>
   <script src="assets/weather-radar-canada.js?v=20261119-canada1"></script>
   <script src="assets/weather-radar-hd.js?v=20261119-canada1"></script>
   <script src="assets/weather-radar-stations.js?v=20261212-radar-anchor"></script>
-  <script src="assets/weather-radar.js?v=20261212-radar-anchor"></script>
+  <script src="assets/weather-radar.js?v=20261215-regional"></script>
   <script src="assets/tide-core.js?v=20261119-weather-pwa1"></script>
   <script src="assets/tide-data.js"></script>
   <script src="assets/tide-ui.js?v=20261119-weather-pwa1"></script>
@@ -426,8 +440,8 @@
       forecastTimezone = weather.timezone;
       $('currentLabel').textContent = 'Modelled conditions';
       $('temperature').textContent = Number.isFinite(current.temperature_2m) ? `${Math.round(current.temperature_2m)}°C` : '--°C';
-      $('condition').textContent = weatherCore.condition(current.weather_code);
-      $('currentIcon').innerHTML = weatherIcon(weatherCore.condition(current.weather_code),current.is_day===0);
+      $('condition').textContent = (current.description || weatherCore.condition(current.weather_code));
+      $('currentIcon').innerHTML = weatherIcon((current.description || weatherCore.condition(current.weather_code)),current.is_day===0);
       $('currentDetails').textContent = `${current.time.replace('T',' ')} · ${weather.timezone.replaceAll('_',' ')}`;
       $('humidity').textContent = Number.isFinite(current.relative_humidity_2m) ? `${current.relative_humidity_2m}%` : '—';
       const directions=['N','NE','E','SE','S','SW','W','NW'];
@@ -482,6 +496,15 @@
     }
     function firstForecast(location, canadianForecast, signal) {
       const model = async (requestSignal=signal) => {
+        const regional=globalThis.GregleRegional;
+        if(regional && ['GB','NO'].includes(location.country)) {
+          const {value,source}=await regional.preferred(location,weatherCore.forecastURL(location),requestSignal,data=>{
+            const model=weatherCore.globalWeather(data);
+            if(!Number.isFinite(model.current.temperature_2m) || !model.days.some(d=>Number.isFinite(d.high) && Number.isFinite(d.low))) throw Error('Incomplete model');
+            return model;
+          },regional.daily);
+          return {model:{...value,source}};
+        }
         const data = await fetchJSON(weatherCore.forecastURL(location),requestSignal);
         const parsed=weatherCore.globalWeather(data);
         if(!Number.isFinite(parsed.current.temperature_2m)) throw Error('No modelled conditions');
@@ -526,17 +549,18 @@
       void loadStationChoices(location,station,id,signal);
     }
     function precipitationHour(series, now) {
+      const minutes=series?.minutes || 15;
       const bins = series?.time?.map((end,i) => ({
-        from:(end-now)/60-15, to:(end-now)/60,
-        mm:series.precipitation?.[i], snow:series.snowfall?.[i]
+        from:(end-now)/60-minutes, to:(end-now)/60,
+        mm:series.precipitation?.[i], rate:series.precipitation?.[i]*60/minutes, snow:series.snowfall?.[i]
       })).filter(b=>b.to>0 && b.from<60);
       if (!bins?.length || bins[0].from>0 || bins.at(-1).to<60 ||
           bins.some((b,i)=>!Number.isFinite(b.mm) || b.mm<0 ||
             (i && Math.abs(b.from-bins[i-1].to)>.001))) return null;
-      const first=bins.find(b=>b.mm>=.1);
+      const first=bins.find(b=>b.rate>=.4);
       if (!first) return null;
       const type=first.snow>0 ? 'Snow' : first.snow===0 ? 'Rain' : 'Precipitation';
-      const from=Math.floor(first.from), to=Math.ceil(first.to);
+      const from=Math.floor(first.from), to=Math.min(60,Math.ceil(first.to));
       const message=first.from<=0 ? type+' expected now.' :
         from<1 ? type+' may start within '+to+' min.' :
         type+' may start in '+from+'–'+to+' min.';
@@ -554,16 +578,40 @@
         latitude:location.latitude,longitude:location.longitude,timeformat:'unixtime',
         minutely_15:'precipitation,snowfall',past_minutely_15:1,forecast_minutely_15:8
       });
-      let series, requested=0, pending=false;
+      const regional=globalThis.GregleRegional;
+      let series, requested=0, pending=false, source;
+      async function readSeries() {
+        if(location.country==='NO' && regional) {
+          try {
+            const data=regional.nowcast(await regional.met(location,'nowcast'));
+            const now=Date.now()/1000;
+            if(data.time[0]-300<=now && data.time.at(-1)>=now+3600 &&
+               data.precipitation.every(Number.isFinite)) {
+              source='MET Norway';
+              return data;
+            }
+          } catch { /* Use 15-minute estimates outside radar coverage. */ }
+        }
+        const url='https://api.open-meteo.com/v1/forecast?'+params;
+        const timeout=AbortSignal.any([signal,AbortSignal.timeout(12000)]);
+        if(location.country==='GB' && regional) {
+          const result=await regional.preferred(location,url,timeout,data=>{
+            if(!data.minutely_15?.precipitation?.some(Number.isFinite)) throw Error('No estimates');
+            return data.minutely_15;
+          });
+          source=result.source;
+          return result.value;
+        }
+        source='Open-Meteo';
+        return (await fetchJSON(url,timeout)).minutely_15;
+      }
       async function update() {
         if (signal.aborted || document.hidden || pending) return;
-        if (Date.now()-requested>=600000 || !requested) {
+        if (Date.now()-requested>=(location.country==='NO'?300000:600000) || !requested) {
           requested=Date.now();
           pending=true;
           try {
-            const data=await fetchJSON('https://api.open-meteo.com/v1/forecast?'+params,
-              AbortSignal.any([signal,AbortSignal.timeout(12000)]));
-            series=data.minutely_15;
+            series=await readSeries();
           } catch { series=null; requested=0; }
           finally { pending=false; }
         }
@@ -571,16 +619,20 @@
         const hour=precipitationHour(series,Date.now()/1000);
         card.hidden=!hour;
         if (!hour) return;
-        $('precipTitle').textContent=hour.type+' forecast';
+        const peak=Math.max(...hour.bins.map(b=>b.rate));
+        $('precipTitle').textContent=hour.type+' · Next hour';
+        $('precipSource').textContent=source+' · '+(series.minutes || 15)+'-min estimates';
+        $('precipSource').href=source==='MET Norway'?'https://api.met.no/weatherapi/nowcast/2.0/documentation':'https://open-meteo.com/';
+        $('precipPeak').textContent='Peak rate '+peak.toFixed(1)+' mm/h';
         $('precipMessage').textContent=hour.message;
         const chart=$('precipBars');
         chart.setAttribute('aria-label',hour.bins.map(b=>
-          Math.max(0,Math.floor(b.from))+'–'+Math.min(60,Math.ceil(b.to))+' min: '+(b.mm*4).toFixed(1)+' mm/h'
+          Math.max(0,Math.floor(b.from))+'–'+Math.min(60,Math.ceil(b.to))+' min: '+b.rate.toFixed(1)+' mm/h'
         ).join(', '));
         chart.replaceChildren(...Array.from({length:60},(_,i)=>{
           const bar=document.createElement('i');
-          const amount=hour.bins.find(b=>b.to>i+.5)?.mm || 0;
-          bar.style.height=amount>=.1 ? Math.min(100,Math.sqrt(amount)*48)+'%' : '0';
+          const amount=hour.bins.find(b=>b.to>i+.5)?.rate || 0;
+          bar.style.height=amount>0 ? Math.max(5,amount/Math.max(3,peak)*100)+'%' : '0';
           return bar;
         }));
       }
@@ -594,12 +646,17 @@
       activeController?.abort();
       const id = ++requestId, location = selectedLocation;
       const controller = new AbortController(); activeController = controller;
+      resetWeather();
+      $('rangeNote').textContent='';
+      $('precipHour').hidden=true;
+      $('precipMessage').textContent='';
+      $('precipBars').replaceChildren();
       watchPrecipitation(location,controller.signal);
       globalThis.GregleWeatherContext?.setLocation(location);
       // Daily and hourly use the same station response if Open-Meteo is unavailable.
       const canadianForecast=location.country==='CA' ? loadCanadianForecast(location,controller.signal) : null;
       globalThis.GregleWeatherHourly?.setLocation(location,canadianForecast);
-      resetWeather(); globalThis.GregleWeatherDetails?.setLocation(location); retryButton.disabled = true; $('weatherContent').setAttribute('aria-busy','true');
+      globalThis.GregleWeatherDetails?.setLocation(location); retryButton.disabled = true; $('weatherContent').setAttribute('aria-busy','true');
       $('currentLabel').textContent='Right now'; $('sourceCredit').textContent='Checking forecast source…';
       statusEl.textContent = `Loading ${location.name} weather…`; $('weatherFallback').style.display = 'none';
       forecastTimezone=location.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -614,6 +671,20 @@
         }
         $('stationControl').hidden=true;
         renderGlobal(model); sourceLinks(false,location);
+        const regional=globalThis.GregleRegional;
+        if(regional && (model.source===regional.uk || model.source===regional.norway)) {
+          const no=model.source===regional.norway;
+          const licence=document.createElement('a');
+          licence.href='https://creativecommons.org/licenses/'+(no?'by':'by-sa')+'/4.0/';
+          licence.textContent=no?'CC BY 4.0':'CC BY-SA 4.0';
+          $('sourceCredit').replaceChildren('Forecast adapted from '+model.source+' (',licence,'). Supplementary data by Open-Meteo.');
+          $('officialLink').href=no?'https://www.yr.no/en/forecast/daily-table/'+location.latitude+','+location.longitude:'https://weather.metoffice.gov.uk/';
+          $('officialLink').textContent=no?'Yr forecast ↗':'UK Met Office ↗';
+          if(no) {
+            $('updated').textContent='Forecast issued '+formatDate(model.issued);
+            $('rangeNote').textContent='Oslo time · Today covers the remaining hours. Daily conditions are sampled near midday, with highs and lows from forecast intervals.';
+          }
+        }
         globalThis.GregleWeatherContext?.renderNormals(null);
         statusEl.textContent=canadianForecast ? `${location.name} · Showing the Open-Meteo forecast.` : '';
         if(canadianForecast) void canadianForecast.then(({station,weather})=>{
@@ -645,16 +716,19 @@
       }
       cancelLocationLookup(); selectedCity=key; selectedLocation=location;
       globalThis.GregleWeatherSelectedLocation={...location};
-      globalThis.GregleWeatherNotifications?.setLocation({...location});
       selectedStationId=null; availableStations=[]; $('stationControl').hidden=true; $('weatherStation').replaceChildren();
       $('cityResults').replaceChildren(); $('cityName').textContent=location.name;
       $('locationMeta').textContent=`${location.region || location.country || 'Local forecast'}`;
       document.title=`${location.name} weather · Gregle`;
       $('locationStatus').textContent='';
+      document.querySelectorAll('[data-city]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.city===key)));
+      const forecast=loadWeather();
+      globalThis.GregleWeatherNotifications?.setLocation({...location});
       globalThis.GregleTideUI.weatherPreview(location);
-      globalThis.GregleRadar?.setLocation(location);
       globalThis.GregleWeatherAlerts?.setLocation(location);
-      return loadWeather();
+      try { globalThis.GregleRadar?.setLocation(location); }
+      catch (error) { console.warn('Weather map could not recenter',error); }
+      return forecast;
     }
     function selectCity(key) {
       if(!Object.hasOwn(LOCATIONS,key)) return;

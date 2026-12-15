@@ -130,11 +130,27 @@
       try {
         let forecast,source='Open-Meteo (CC BY 4.0)',name=location.name;
         try {
-          const response=await win.fetch(forecastURL(location),{signal:request.signal});
-          if(!response.ok) throw Error('Service unavailable');
-          const data=await response.json();
-          if(request.signal.aborted) throw Error('Hourly request cancelled');
-          forecast=parseHours(data,now());
+          const regional=win.GregleRegional;
+          if(regional && ['GB','NO'].includes(location.country)) {
+            const result=await regional.preferred(location,forecastURL(location),request.signal,
+              data=>parseHours(data,now()),data=>regional.hourly(data,now(),hourlyLabels('Europe/Oslo')));
+            forecast=result.value;
+            source=result.source;
+            if(source===regional.norway && win.SunCalc && id===version) {
+              const daily={sunrise:[],sunset:[]};
+              for(const offset of [-1,0,1,2]) {
+                const times=win.SunCalc.getTimes(new Date(now()+offset*86400000),location.latitude,location.longitude);
+                for(const key of Object.keys(daily)) daily[key].push(times[key].getTime()/1000);
+              }
+              forecast.events=solarEvents(daily,forecastWindow(now()),hourlyLabels(forecast.timezone));
+            }
+          } else {
+            const response=await win.fetch(forecastURL(location),{signal:request.signal});
+            if(!response.ok) throw Error('Service unavailable');
+            const data=await response.json();
+            if(request.signal.aborted) throw Error('Hourly request cancelled');
+            forecast=parseHours(data,now());
+          }
         } catch(error) {
           if(id!==version || !active) return;
           if(!backup) throw error;

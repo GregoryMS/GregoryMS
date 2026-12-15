@@ -19,7 +19,7 @@
   let enabled=true,active=true,version=0,lastChecked=0,failed=false,shownTime=null;
   function remove() {
     version++;clearTimeout(tileTimer);tileTimer=null;shownTime=null;
-    if(layer){layer.off();map.removeLayer(layer);layer=null;}
+    if(layer){map.removeLayer(layer);layer.off();layer=null;}
   }
   function stamp(value) {
     let zone=location?.timezone || 'UTC';

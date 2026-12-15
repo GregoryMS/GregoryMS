@@ -140,3 +140,17 @@ test('switching to an international city hides choices and ignores late Canadian
   assert.equal(env.get('temperature').textContent,'15°C');
   assert.equal(env.get('stationControl').hidden,true);
 });
+
+test('one shortcut click clears previous readings even if radar recentering fails',async()=>{
+  const env=environment(normalFetch);
+  await env.run('selectCity("victoria")');
+  env.context.console={warn(){}};
+  env.context.GregleRadar={setLocation(){throw Error('Detached layer');}};
+  const pending=env.run('selectCity("london")');
+  assert.equal(env.get('temperature').textContent,'--°C');
+  assert.equal(env.get('currentDetails').textContent,'');
+  assert.equal(env.get('precipHour').hidden,true);
+  await pending;
+  assert.equal(env.get('cityName').textContent,'London');
+  assert.equal(env.get('temperature').textContent,'15°C');
+});
