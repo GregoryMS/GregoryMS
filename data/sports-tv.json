@@ -3,21 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-14T10:45:26.692212+00:00",
+      "checkedAt": "2026-12-15T08:00:19.292676+00:00",
       "listings": [
-        {
-          "home": "Hull City",
-          "away": "Tottenham Hotspur",
-          "start": "2026-12-14T20:00:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky Sports Main Event",
-            "Sky Sports Main Event UHD",
-            "Sky Sports Premier League",
-            "Sky Sports UHD 1",
-            "Sky Sports+ app"
-          ]
-        },
         {
           "home": "Manchester City",
           "away": "Bradford City",
@@ -167,22 +154,26 @@
             "Sky Sports UHD 1",
             "Sky Sports+ app"
           ]
+        },
+        {
+          "home": "Chelsea",
+          "away": "Aston Villa",
+          "start": "2026-12-21T20:00:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Main Event",
+            "Sky Sports Main Event UHD",
+            "Sky Sports Premier League",
+            "Sky Sports UHD 1",
+            "Sky Sports+ app"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-14T10:45:26.692212+00:00",
+      "checkedAt": "2026-12-15T08:00:19.292676+00:00",
       "listings": [
-        {
-          "home": "Hull City",
-          "away": "Tottenham Hotspur",
-          "start": "2026-12-14T20:00:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "Fubo Sports CA"
-          ]
-        },
         {
           "home": "Manchester City",
           "away": "Bradford City",
@@ -224,7 +215,9 @@
             "Apple TV (US)",
             "RDS",
             "TSN",
-            "TSN+"
+            "TSN+",
+            "TSN1",
+            "TSN5"
           ]
         },
         {
@@ -298,23 +291,22 @@
             "DAZN Canada",
             "Fubo Sports CA"
           ]
+        },
+        {
+          "home": "Chelsea",
+          "away": "Aston Villa",
+          "start": "2026-12-21T20:00:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-14T10:45:26.692212+00:00",
+      "checkedAt": "2026-12-15T08:00:19.292676+00:00",
       "listings": [
-        {
-          "home": "Hull City",
-          "away": "Tottenham Hotspur",
-          "start": "2026-12-14T20:00:00+00:00",
-          "channels": [
-            "TV3+ NO",
-            "V sport Premier League NO",
-            "Viaplay NO"
-          ]
-        },
         {
           "home": "Manchester City",
           "away": "Bradford City",
@@ -454,23 +446,23 @@
             "V sport Premier League NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Chelsea",
+          "away": "Aston Villa",
+          "start": "2026-12-21T20:00:00+00:00",
+          "channels": [
+            "TV3+ NO",
+            "V sport Premier League NO",
+            "Viaplay NO"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-14T10:45:26.692212+00:00",
+      "checkedAt": "2026-12-15T08:00:19.292676+00:00",
       "listings": [
-        {
-          "home": "Hull City",
-          "away": "Tottenham Hotspur",
-          "start": "2026-12-14T20:00:00+00:00",
-          "channels": [
-            "V Sport Premium",
-            "V Ultra HD",
-            "Viaplay SE"
-          ]
-        },
         {
           "home": "Manchester City",
           "away": "Bradford City",
@@ -577,7 +569,16 @@
           "away": "Arsenal (W)",
           "start": "2026-12-20T12:00:00+00:00",
           "channels": [
+            "TV4 Play Sport",
             "TV4 Sportkanalen"
+          ]
+        },
+        {
+          "home": "Manchester City (W)",
+          "away": "Everton (W)",
+          "start": "2026-12-20T12:00:00+00:00",
+          "channels": [
+            "TV4 Play Sport"
           ]
         },
         {
@@ -602,6 +603,17 @@
           "away": "Manchester United",
           "start": "2026-12-20T16:30:00+00:00",
           "channels": [
+            "V Sport Premium",
+            "V Ultra HD",
+            "Viaplay SE"
+          ]
+        },
+        {
+          "home": "Chelsea",
+          "away": "Aston Villa",
+          "start": "2026-12-21T20:00:00+00:00",
+          "channels": [
+            "V Sport Premium",
             "V Ultra HD",
             "Viaplay SE"
           ]
@@ -610,18 +622,8 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-14T10:45:26.692212+00:00",
+      "checkedAt": "2026-12-15T08:00:19.292676+00:00",
       "listings": [
-        {
-          "home": "Hull City",
-          "away": "Tottenham Hotspur",
-          "start": "2026-12-14T20:00:00+00:00",
-          "channels": [
-            "Sky Sport Premier League",
-            "Sky Top Event",
-            "WOW"
-          ]
-        },
         {
           "home": "Manchester City",
           "away": "Bradford City",
@@ -678,6 +680,7 @@
           "away": "Werder Bremen",
           "start": "2026-12-18T19:30:00+00:00",
           "channels": [
+            "SAT. 1",
             "Sky Bundesliga",
             "Sky Bundesliga 1",
             "Sky Bundesliga UHD",
@@ -755,6 +758,17 @@
           "home": "Arsenal",
           "away": "Manchester United",
           "start": "2026-12-20T16:30:00+00:00",
+          "channels": [
+            "Sky Sport Premier League",
+            "Sky Top Event",
+            "Sky Ultra HD",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Chelsea",
+          "away": "Aston Villa",
+          "start": "2026-12-21T20:00:00+00:00",
           "channels": [
             "Sky Sport Premier League",
             "Sky Top Event",
