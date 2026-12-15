@@ -154,3 +154,27 @@ test('one shortcut click clears previous readings even if radar recentering fail
   assert.equal(env.get('cityName').textContent,'London');
   assert.equal(env.get('temperature').textContent,'15°C');
 });
+
+test('next-hour chart includes light London drizzle but hides past rain and dry or incomplete forecasts',()=>{
+  const env=environment(normalFetch);
+  const now=Date.parse('2026-12-15T20:08:00Z')/1000;
+  const series={time:Array.from({length:7},(_,i)=>now-480+900*i),precipitation:[.13,0,0,0,0,0,0],snowfall:Array(7).fill(0)};
+  env.context.series=series;env.context.now=now;
+  const read=()=>env.run('precipitationHour(series,now)');
+  assert.equal(read(),null,'the interval ending at 20:00 is in the past');
+  assert.equal(env.run('precipitationBins(series,now)').length,5,'a dry forecast is valid');
+  series.precipitation[2]=.01;
+  const drizzle=read();
+  assert.equal(drizzle.bins[1].rate,.04);
+  assert.equal(drizzle.message,'Rain may start in 7–22 min.');
+  series.precipitation[1]=.05;
+  assert.equal(read().message,'Rain expected now.');
+  series.precipitation[3]=null;
+  assert.equal(read(),null);
+  series.precipitation.fill(0);
+  assert.equal(read(),null);
+  series.precipitation[6]=.5;
+  assert.equal(read(),null,'later rain is outside the hour');
+  series.time.splice(2,1);
+  assert.equal(env.run('precipitationBins(series,now)'),null);
+});
