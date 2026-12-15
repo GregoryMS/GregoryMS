@@ -29,7 +29,7 @@
     function cancelPending(){renderVersion++;if(pending){pending.cancel();pending=null;}}
     function stop(){playing=false;win.clearTimeout(playTimer);cancelPending();$('ptypePlay').textContent='▶ Play';$('ptypePlay').setAttribute('aria-pressed','false');if(layer)status('Paused · Drag the timeline or select Play to explore precipitation types.');}
     function controls(enabled){$('ptypeTime').disabled=!enabled;$('ptypePlay').disabled=!enabled || frames.length<2;}
-    function removeLayer(){if(layer){layer.off();map.removeLayer(layer);layer=null;}}
+    function removeLayer(){if(layer){map.removeLayer(layer);layer.off();layer=null;}}
     function recenter(){if(map && location)map.setView([location.latitude,location.longitude],7);}
     function ensureMap() {
       if(map)return;
@@ -51,7 +51,7 @@
       const next=win.L.tileLayer.wms(ENDPOINT,layerOptions(time));
       const loaded=await new Promise(resolve=>{
         let settled=false;
-        const finish=ok=>{if(settled)return;settled=true;win.clearTimeout(timeout);next.off();resolve(ok);};
+        const finish=ok=>{if(settled)return;settled=true;win.clearTimeout(timeout);next.off('load');next.off('tileerror');resolve(ok);};
         const timeout=win.setTimeout(()=>finish(false),15000);
         pending={cancel:()=>{finish(false);map?.removeLayer(next);}};
         next.on('load',()=>finish(true));next.on('tileerror',()=>finish(false));next.addTo(map);
