@@ -3,21 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-15T08:00:19.292676+00:00",
+      "checkedAt": "2026-12-16T03:44:33.751149+00:00",
       "listings": [
-        {
-          "home": "Manchester City",
-          "away": "Bradford City",
-          "start": "2026-12-15T20:00:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky Sports Football",
-            "Sky Sports Main Event",
-            "Sky Sports Main Event UHD",
-            "Sky Sports UHD 1",
-            "Sky Sports+ app"
-          ]
-        },
         {
           "home": "Newcastle United (W)",
           "away": "Manchester United (W)",
@@ -121,8 +108,7 @@
           "start": "2026-12-20T14:00:00+00:00",
           "channels": [
             "NOW",
-            "Sky Sports Main Event",
-            "Sky Sports Main Event UHD",
+            "Sky Sports Premier League",
             "Sky Sports+ app"
           ]
         },
@@ -172,16 +158,8 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-15T08:00:19.292676+00:00",
+      "checkedAt": "2026-12-16T03:44:33.751149+00:00",
       "listings": [
-        {
-          "home": "Manchester City",
-          "away": "Bradford City",
-          "start": "2026-12-15T20:00:00+00:00",
-          "channels": [
-            "DAZN Canada"
-          ]
-        },
         {
           "home": "Inter (W)",
           "away": "Arsenal (W)",
@@ -215,9 +193,7 @@
             "Apple TV (US)",
             "RDS",
             "TSN",
-            "TSN+",
-            "TSN1",
-            "TSN5"
+            "TSN+"
           ]
         },
         {
@@ -305,18 +281,8 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-15T08:00:19.292676+00:00",
+      "checkedAt": "2026-12-16T03:44:33.751149+00:00",
       "listings": [
-        {
-          "home": "Manchester City",
-          "away": "Bradford City",
-          "start": "2026-12-15T20:00:00+00:00",
-          "channels": [
-            "TV 2 Play (NO)",
-            "TV3+ NO",
-            "Viaplay NO"
-          ]
-        },
         {
           "home": "Bayern München (W)",
           "away": "Barcelona (W)",
@@ -461,17 +427,8 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-15T08:00:19.292676+00:00",
+      "checkedAt": "2026-12-16T03:44:33.751149+00:00",
       "listings": [
-        {
-          "home": "Manchester City",
-          "away": "Bradford City",
-          "start": "2026-12-15T20:00:00+00:00",
-          "channels": [
-            "V Sport Premium",
-            "Viaplay SE"
-          ]
-        },
         {
           "home": "Newcastle United (W)",
           "away": "Manchester United (W)",
@@ -622,18 +579,8 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-15T08:00:19.292676+00:00",
+      "checkedAt": "2026-12-16T03:44:33.751149+00:00",
       "listings": [
-        {
-          "home": "Manchester City",
-          "away": "Bradford City",
-          "start": "2026-12-15T20:00:00+00:00",
-          "channels": [
-            "Sky Sport Premier League",
-            "Sky Top Event",
-            "WOW"
-          ]
-        },
         {
           "home": "Bayern München (W)",
           "away": "Barcelona (W)",
