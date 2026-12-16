@@ -19,6 +19,22 @@ try {
     contentType: 'text/html', body: '<!doctype html><title>Seasonal timetables</title>'
   }), { times: 1 });
   await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  // Download only public timetable HTML. Use Node for HTTP and Chromium for DOM parsing.
+  await page.route(origin + 'routes-fares/schedules/seasonal/**', async route => {
+    try {
+      const response = await fetch(route.request().url(), {
+        headers: { Accept: 'text/html' },
+        signal: AbortSignal.timeout(25000)
+      });
+      await route.fulfill({
+        status: response.status, contentType: 'text/html; charset=utf-8',
+        body: await response.text()
+      });
+    } catch (error) {
+      console.warn('Timetable request failed:', error.message);
+      await route.abort().catch(() => {});
+    }
+  });
   await page.addScriptTag({ content: core });
   await page.addScriptTag({ content: collector });
   const { results, failures } = await page.evaluate(() => window.collectBCFerriesSeasonal());
