@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-16T14:55:06+00:00",
-  "fetchedAt": "2026-12-16T14:55:15.036572+00:00",
+  "feedUpdatedAt": "2026-12-16T22:33:39+00:00",
+  "fetchedAt": "2026-12-16T22:33:51.480697+00:00",
   "items": [
     {
-      "title": "How will the BBC licence fee change?",
-      "link": "https://www.bbc.co.uk/news/articles/cz9k27yy839o?at_medium=RSS&at_campaign=rss"
+      "title": "New BBC licence fee plan for every household set out by culture secretary",
+      "link": "https://www.bbc.co.uk/news/articles/cq782p35yp4ko?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "West Ham co-owner David Sullivan faces new sexual misconduct claims from 12 women",
-      "link": "https://www.bbc.co.uk/news/articles/cqdjvv8zgrzdo?at_medium=RSS&at_campaign=rss"
+      "title": "What does the new BBC funding plan mean for you?",
+      "link": "https://www.bbc.co.uk/news/videos/cq33gxxmyev2o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "UK inflation rate holds steady as cheaper fuel offsets higher food costs",
-      "link": "https://www.bbc.co.uk/news/articles/ck1ewx698w3qo?at_medium=RSS&at_campaign=rss"
+      "title": "Burnham to unveil 10-year plan to 'put power back into people's hands'",
+      "link": "https://www.bbc.co.uk/news/articles/cwjd7m7kyke9o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Man who plotted terror attacks jailed for 20 years",
+      "link": "https://www.bbc.co.uk/news/articles/cmzx9l2w4920o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Four UN peacekeepers killed by Israeli artillery in southern Syria, agency says",
+      "link": "https://www.bbc.co.uk/news/articles/c6j9mkke711no?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'Fear of race riots' led to grooming gang failings, ex-detective tells inquiry",
+      "link": "https://www.bbc.co.uk/news/articles/cm782p85ew04o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'We had a great chat': New Harry Potter on meeting Daniel Radcliffe",
+      "link": "https://www.bbc.co.uk/news/videos/cqn83d823z4no?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Travelodge criticised for ending bookings for rough sleepers",
+      "link": "https://www.bbc.co.uk/news/articles/c91436106dleo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Tommy Robinson given suspended jail sentence for harassing journalists",
       "link": "https://www.bbc.co.uk/news/articles/cj62pyx5w6qgo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Burnham warns AI-led cyber attacks could target bank accounts",
-      "link": "https://www.bbc.co.uk/news/articles/cwjd7mpxl0dvo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Banksy unveils mysterious new artwork in Wales",
+      "title": "Banksy reveals he's behind smiley yellow balloon artwork in Wales",
       "link": "https://www.bbc.co.uk/news/articles/cw8dvznpd19yo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Clashes erupt in Beirut amid Hezbollah crackdown threat",
-      "link": "https://www.bbc.co.uk/news/videos/cwkgr51gxm90o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "US envoys Kushner and Witkoff attend largest Ukraine-Russia prisoner swap",
-      "link": "https://www.bbc.co.uk/news/articles/cwdr18prkzj2o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Harry and Meghan share Christmas card with Archie and Lilibet at their home",
-      "link": "https://www.bbc.co.uk/news/articles/cmzx9l1l6191o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Landlords who fail to fix properties face fast-track seizure",
-      "link": "https://www.bbc.co.uk/news/articles/c6m2ldj30rmwo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
