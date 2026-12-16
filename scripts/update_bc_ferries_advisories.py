@@ -70,9 +70,10 @@ def read_notice(soup):
 
 
 def download(url, parse):
-    for attempt in range(3):
+    mirror = "https://gregle-bc-ferries.square-rain-5ded.workers.dev/notices" + url[len(SOURCE):]
+    for attempt, endpoint in enumerate((mirror, url, mirror)):
         try:
-            with urlopen(url, timeout=25) as response:
+            with urlopen(endpoint, timeout=25) as response:
                 return parse(BeautifulSoup(response.read(), "html.parser"))
         except (URLError, TimeoutError, ValueError) as error:
             if attempt == 2:
