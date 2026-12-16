@@ -14,11 +14,21 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   const origin = 'https://www.bcferries.com/';
-  // Keep downloaded markup inert. Only the local collector runs in this document.
-  await page.route(origin, route => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), { times: 1 });
-  await page.goto(origin);
+  const index = await page.goto(origin + 'routes-fares/schedules', {
+    waitUntil: 'domcontentloaded', timeout: 30000
+  }).catch(error => console.warn(error.message));
+  if (!index?.ok()) {
+    await page.route(origin, route => route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }), { times: 1 });
+    await page.goto(origin);
+  }
   let workerHits = 0;
   await page.route(origin + 'routes-fares/schedules/seasonal/**', async route => {
+    if (index?.ok()) {
+      try {
+        const direct = await route.fetch({ timeout: 10000 });
+        if (direct.ok() && (await direct.text()).includes('data-schedule-day')) return route.fulfill({ response: direct });
+      } catch (error) { console.warn('Direct timetable:', error.message); }
+    }
     const url = new URL(route.request().url());
     const path = url.pathname.slice('/routes-fares/schedules'.length) + url.search;
     try {
@@ -31,11 +41,12 @@ try {
         }
       }
     } catch (error) { console.warn('Worker:', error.message); }
+    if (index?.ok()) return route.fulfill({ status: 503, body: 'Timetable unavailable' });
     await route.continue();
   });
   try {
     const response = await fetch(provider + '/today', { signal: AbortSignal.timeout(18000) });
-    if (!response.ok) throw Error('HTTP ' + response.status);
+    if (!response.ok) throw Error(response.headers.get('X-Ferry-Error') || 'HTTP ' + response.status);
     const { date, routes } = await response.json();
     console.log('Verified daily API pairs for', date, Object.keys(routes).sort());
   } catch (error) { console.warn('Optional daily feed:', error.message); }

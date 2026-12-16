@@ -98,26 +98,46 @@ async function supplement(url, headers, ctx) {
   const [target, ttl, marker] = spec;
   const key = new Request(url.origin + '/cache/supplement-v1/' + encodeURIComponent(target));
   let result = await caches.default.match(key);
-  if (!result) {
+  const previous = result;
+  if (!result || Date.now() - Date.parse(result.headers.get('X-Timetable-Fetched')) >= ttl * 1000) {
     try {
       const upstream = await fetch(target, { signal: AbortSignal.timeout(15000) });
       if (!upstream.ok) throw Error('HTTP ' + upstream.status);
       let body = await upstream.text();
       if (body.length > MAX_BYTES || (marker && !body.includes(marker))) throw Error('Invalid ferry response');
-      if (!marker) body = JSON.stringify(daily(JSON.parse(body)));
+      if (!marker) {
+        const update = daily(JSON.parse(body));
+        body = JSON.stringify(update);
+      }
       result = new Response(body, { headers: {
-        'Cache-Control': 'public, max-age=' + ttl,
+        'Cache-Control': 'public, max-age=' + (marker ? ttl : 21600),
         'Content-Type': marker ? 'text/plain; charset=utf-8' : 'application/json',
         'X-Timetable-Fetched': new Date().toISOString()
       } });
       ctx.waitUntil(caches.default.put(key, result.clone()).catch(e => console.warn(e.message)));
     } catch (error) {
       console.warn('Ferry supplement:', error.message);
+      if (!marker && previous) {
+        const saved = await previous.json();
+        if (saved.date === new Date(Date.now() - 7 * 3600000).toISOString().slice(0, 10)) {
+          for (const pair of Object.keys(saved.routes)) {
+            if (!(Date.now() - Date.parse(saved.routes[pair].observedAt) < 6 * 3600000)) delete saved.routes[pair];
+          }
+          if (Object.keys(saved.routes).length) {
+            headers.set('Cache-Control', 'no-store');
+            return Response.json(saved, { headers });
+          }
+        }
+      }
+      headers.set('X-Ferry-Error', /^HTTP \d{3}$/.test(error.message) ? error.message :
+        error.message === 'Daily feed unavailable' ? 'stale-or-incomplete' :
+        error.message === 'Invalid ferry response' ? 'missing-markup' : error.name);
       headers.set('Cache-Control', 'no-store');
-      return new Response('Ferry source unavailable', { status: 503, headers });
+      return new Response('Ferry source unavailable: ' + headers.get('X-Ferry-Error'), { status: 503, headers });
     }
   }
   result.headers.forEach((value, name) => headers.set(name, value));
+  headers.set('Cache-Control', 'public, max-age=' + ttl);
   headers.set('Content-Security-Policy', "default-src 'none'; sandbox");
   return new Response(result.body, { headers });
 }
