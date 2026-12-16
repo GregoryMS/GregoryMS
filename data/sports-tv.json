@@ -3,48 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-16T03:44:33.751149+00:00",
+      "checkedAt": "2026-12-16T22:38:14.187431+00:00",
       "listings": [
-        {
-          "home": "Newcastle United (W)",
-          "away": "Manchester United (W)",
-          "start": "2026-12-16T19:00:00+00:00",
-          "channels": [
-            "MUTV"
-          ]
-        },
-        {
-          "home": "Bayern München (W)",
-          "away": "Barcelona (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ (UK)"
-          ]
-        },
-        {
-          "home": "Inter (W)",
-          "away": "Arsenal (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ (UK)"
-          ]
-        },
-        {
-          "home": "Manchester City (W)",
-          "away": "Austria Wien (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ (UK)"
-          ]
-        },
-        {
-          "home": "Oud-Heverlee Leuven (W)",
-          "away": "Chelsea (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ (UK)"
-          ]
-        },
         {
           "home": "Panathinaikos",
           "away": "Brighton & Hove Albion",
@@ -109,7 +69,8 @@
           "channels": [
             "NOW",
             "Sky Sports Premier League",
-            "Sky Sports+ app"
+            "Sky Sports+ app",
+            "WSL YouTube"
           ]
         },
         {
@@ -158,16 +119,8 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-16T03:44:33.751149+00:00",
+      "checkedAt": "2026-12-16T22:38:14.187431+00:00",
       "listings": [
-        {
-          "home": "Inter (W)",
-          "away": "Arsenal (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "OneSoccer"
-          ]
-        },
         {
           "home": "Panathinaikos",
           "away": "Brighton & Hove Albion",
@@ -281,42 +234,8 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-16T03:44:33.751149+00:00",
+      "checkedAt": "2026-12-16T22:38:14.187431+00:00",
       "listings": [
-        {
-          "home": "Bayern München (W)",
-          "away": "Barcelona (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ Norge"
-          ]
-        },
-        {
-          "home": "Inter (W)",
-          "away": "Arsenal (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ Norge",
-            "NRK TV",
-            "NRK2"
-          ]
-        },
-        {
-          "home": "Manchester City (W)",
-          "away": "Austria Wien (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ Norge"
-          ]
-        },
-        {
-          "home": "Oud-Heverlee Leuven (W)",
-          "away": "Chelsea (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ Norge"
-          ]
-        },
         {
           "home": "Panathinaikos",
           "away": "Brighton & Hove Albion",
@@ -427,48 +346,8 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-16T03:44:33.751149+00:00",
+      "checkedAt": "2026-12-16T22:38:14.187431+00:00",
       "listings": [
-        {
-          "home": "Newcastle United (W)",
-          "away": "Manchester United (W)",
-          "start": "2026-12-16T19:00:00+00:00",
-          "channels": [
-            "MUTV"
-          ]
-        },
-        {
-          "home": "Bayern München (W)",
-          "away": "Barcelona (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ Sverige"
-          ]
-        },
-        {
-          "home": "Inter (W)",
-          "away": "Arsenal (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ Sverige"
-          ]
-        },
-        {
-          "home": "Manchester City (W)",
-          "away": "Austria Wien (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ Sverige"
-          ]
-        },
-        {
-          "home": "Oud-Heverlee Leuven (W)",
-          "away": "Chelsea (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ Sverige"
-          ]
-        },
         {
           "home": "Panathinaikos",
           "away": "Brighton & Hove Albion",
@@ -579,41 +458,8 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-16T03:44:33.751149+00:00",
+      "checkedAt": "2026-12-16T22:38:14.187431+00:00",
       "listings": [
-        {
-          "home": "Bayern München (W)",
-          "away": "Barcelona (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ (DE)",
-            "ZDF Livestream"
-          ]
-        },
-        {
-          "home": "Inter (W)",
-          "away": "Arsenal (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ (DE)"
-          ]
-        },
-        {
-          "home": "Manchester City (W)",
-          "away": "Austria Wien (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ (DE)"
-          ]
-        },
-        {
-          "home": "Oud-Heverlee Leuven (W)",
-          "away": "Chelsea (W)",
-          "start": "2026-12-16T20:00:00+00:00",
-          "channels": [
-            "Disney+ (DE)"
-          ]
-        },
         {
           "home": "Panathinaikos",
           "away": "Brighton & Hove Albion",
@@ -659,6 +505,7 @@
           "away": "Chelsea (W)",
           "start": "2026-12-19T12:45:00+00:00",
           "channels": [
+            "OneFootball Deutschland",
             "Sportdigital+",
             "Sportdigital1+"
           ]
@@ -678,6 +525,7 @@
           "away": "Everton (W)",
           "start": "2026-12-20T12:00:00+00:00",
           "channels": [
+            "OneFootball Deutschland",
             "Sportdigital+",
             "Sportdigital1+"
           ]
