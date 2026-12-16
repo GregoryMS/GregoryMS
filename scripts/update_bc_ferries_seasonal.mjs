@@ -12,8 +12,13 @@ catch (error) { if (error.code !== 'ENOENT') throw error; }
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
-  const response = await page.goto('https://www.bcferries.com/routes-fares/schedules', { waitUntil: 'domcontentloaded', timeout: 30000 });
-  if (!response?.ok()) throw new Error(`BC Ferries schedules HTTP ${response?.status()}`);
+  // The collector only needs a same-origin document for relative timetable URLs.
+  // Serve an empty document locally so the schedules index cannot block a refresh.
+  const origin = 'https://www.bcferries.com/';
+  await page.route(origin, route => route.fulfill({
+    contentType: 'text/html', body: '<!doctype html><title>Seasonal timetables</title>'
+  }), { times: 1 });
+  await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.addScriptTag({ content: core });
   await page.addScriptTag({ content: collector });
   const { results, failures } = await page.evaluate(() => window.collectBCFerriesSeasonal());
