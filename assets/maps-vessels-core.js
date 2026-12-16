@@ -45,9 +45,9 @@
       'M5 21h8l4-5h3v-4h11l5 6 8 2-7 6H11Z', 'M5 21h38l-6 5H11Z', 'M23 12V8h6v4m-8 4h11m-3 6-3 3'
     ] },
     { label: 'Military', color: '#5a7042', profileColor: '#53667c', profile: [
-      'M2 21h7l3-2h5v-3h4l3-6h6l4 6h2l1 3h3l6-2-3 7-4 3H8ZM25 10l2-6h3l1 6Z',
-      'M2 21h34l10-4-3 7-4 3H8Z',
-      'M23 4h11M24 13h7m-13 5h10m9 2v-3h3l4-2'
+      'M2 27l1-4h7v-2h3v-3h2l-.5-5h3l.5 5h3l.5-5h3l-.5 5h2v-6h5l3 3h1l2 5 9-1q-3 4-3 8Z',
+      'M2 27l1-4h29l3-3 11-1q-3 4-3 8Z',
+      'M28 12V5m-2 3h4m-5 2h6m-4 5h7m-19 5h5m17 0 1-2h3'
     ] },
     { label: 'Dredging', color: '#9b702b', profile: [
       'M4 22h6v-9h8v9h4v-7h8v7h13l-5 5H9Z', 'M4 22h39l-5 5H9Z', 'M24 22V7h4l10 14m-12-10 8 10m4 0v7l4 1'
