@@ -360,6 +360,7 @@
         const base = covered ? core.departures(schedule, origin, destination, date) : [];
         const extras = fallback.filter(id => (!destination || destination === id) && (!known.has(id) || !covered));
         const gaps = [], other = [];
+        let saved = false;
         for (const id of extras) {
           const daily = date === core.today() && dailyFeed?.date === date
             ? dailyFeed.routes[core.officialRoute(origin, id)] : null;
@@ -373,13 +374,21 @@
           }
           const rows = core.officialRows(seasonal?.[core.officialRoute(origin, id)], date, id, core.officialURL(origin, id));
           if (rows === null) gaps.push(id);
-          else other.push(...rows);
+          else {
+            saved = true;
+            other.push(...rows.map(row => ({ ...row, detail: ['Saved schedule', row.detail].filter(Boolean).join(' · ') })));
+          }
         }
         const message = destination && !known.has(destination) && !fallback.includes(destination) && schedule
           ? 'No direct sailing between these terminals in the published timetable.'
           : !schedule && scheduleError && !extras.length ? 'The timetable is temporarily unavailable.'
             : !covered && !extras.length ? 'This date is outside the published timetable.' : '';
         display([...base, ...other].sort((a, b) => a.departure - b.departure), gaps, message);
+        if (saved) {
+          const hint = make('p', 'Saved seasonal times may change. ');
+          hint.append(link('Check BC Ferries', destination && fallback.includes(destination) ? core.officialURL(origin, destination) : core.timetableURL));
+          body.append(hint);
+        }
       }
       const point = terminals.get(popupAnchor)?.point || terminals.get(origin).point;
       if (!popup.getLatLng()?.equals(point)) popup.setLatLng(point);
