@@ -39,6 +39,89 @@ async function download() {
   } });
 }
 
+
+const pairs = new Set(["BEC-PBB","BEC-POF","BEC-PPH","BEC-SHW","PBB-BEC","PBB-POF","PBB-SHW","POF-BEC","POF-PBB","POF-PPH","POF-SHW","PPH-BEC","PPH-POF","PPH-SHW","SHW-BEC","SHW-PBB","SHW-POF","SHW-PPH","TSA-NAN"]);
+function seconds(value) {
+  const m = /^(\d{1,2}):([0-5]\d)\s*(am|pm)?$/i.exec(String(value).trim());
+  if (!m || (m[3] ? +m[1] < 1 || +m[1] > 12 : +m[1] > 23)) return NaN;
+  const h = m[3] ? +m[1] % 12 + (/pm/i.test(m[3]) ? 12 : 0) : +m[1];
+  return h * 3600 + +m[2] * 60;
+}
+
+export function daily(data, now = Date.now()) {
+  if (data?.meta?.stale !== false || !Array.isArray(data.routes)) throw Error('Daily feed unavailable');
+  const date = new Date(now - 7 * 3600000).toISOString().slice(0, 10);
+  const tomorrow = new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10);
+  const routes = {};
+  for (const r of data.routes) {
+    const pair = String(r?.routeCode).replace(/^([A-Z]{3})([A-Z]{3})$/, '$1-$2');
+    const age = now - Date.parse(r?.observedAt);
+    if (!pairs.has(pair) || r.serviceDate !== date || r.dataStatus !== 'available' ||
+        !(age >= -300000 && age < 6 * 3600000) || !Array.isArray(r.sailings) || !r.sailings.length) continue;
+    const rows = [];
+    for (const s of r.sailings) {
+      if (s?.serviceDate !== date || ![date, tomorrow].includes(s.arrivalDate)) break;
+      const departure = seconds(s.scheduledTime || s.time);
+      const arrival = seconds(s.arrivalTime) + (s.arrivalDate === tomorrow ? 86400 : 0);
+      if (!(arrival > departure && arrival - departure <= 86400)) break;
+      const note = [s.status === 'cancelled' || s.status === 'canceled' ? 'Cancelled' : '', s.vesselStatus]
+        .filter(v => typeof v === 'string' && v).join(' · ').slice(0, 300);
+      rows.push({ departure, arrival, note });
+    }
+    if (rows.length === r.sailings.length) routes[pair] = { rows, observedAt: r.observedAt };
+  }
+  return { date, routes };
+}
+
+function source(url) {
+  const pair = url.pathname.split('/').pop();
+  const period = url.searchParams.get('departureDate');
+  if (url.pathname === '/today') return ['https://bcferriesapi.ca/v2/noncapacity/', 900, null];
+  if (url.pathname === '/seasonal/' + pair && pairs.has(pair) &&
+      (!period || /^20\d{6}-20\d{6}$/.test(period))) {
+    return ['https://www.bcferries.com/routes-fares/schedules/seasonal/' + pair +
+      (period ? '?departureDate=' + period : ''), 3600, 'data-schedule-day'];
+  }
+  if (url.pathname === '/notices') {
+    const base = 'https://www.bcferries.com/current-conditions/service-notices';
+    if (!url.search) return [base, 300, 'serviceNoticeSection'];
+    const code = url.searchParams.get('serviceNoticeCode');
+    const route = url.searchParams.get('subscriptionRoute');
+    if (/^\d{1,15}$/.test(code) && /^[A-Z]{3}(?:-[A-Z]{3}){1,10}$/.test(route))
+      return [base + '?serviceNoticeCode=' + code + '&subscriptionRoute=' + route, 300, 'service-notice'];
+  }
+}
+
+async function supplement(url, headers, ctx) {
+  const spec = source(url);
+  if (!spec) return new Response('Not found', { status: 404, headers });
+  const [target, ttl, marker] = spec;
+  const key = new Request(url.origin + '/cache/supplement-v1/' + encodeURIComponent(target));
+  let result = await caches.default.match(key);
+  if (!result) {
+    try {
+      const upstream = await fetch(target, { signal: AbortSignal.timeout(15000) });
+      if (!upstream.ok) throw Error('HTTP ' + upstream.status);
+      let body = await upstream.text();
+      if (body.length > MAX_BYTES || (marker && !body.includes(marker))) throw Error('Invalid ferry response');
+      if (!marker) body = JSON.stringify(daily(JSON.parse(body)));
+      result = new Response(body, { headers: {
+        'Cache-Control': 'public, max-age=' + ttl,
+        'Content-Type': marker ? 'text/plain; charset=utf-8' : 'application/json',
+        'X-Timetable-Fetched': new Date().toISOString()
+      } });
+      ctx.waitUntil(caches.default.put(key, result.clone()).catch(e => console.warn(e.message)));
+    } catch (error) {
+      console.warn('Ferry supplement:', error.message);
+      headers.set('Cache-Control', 'no-store');
+      return new Response('Ferry source unavailable', { status: 503, headers });
+    }
+  }
+  result.headers.forEach((value, name) => headers.set(name, value));
+  headers.set('Content-Security-Policy', "default-src 'none'; sandbox");
+  return new Response(result.body, { headers });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -48,11 +131,11 @@ export default {
       headers.set('Access-Control-Allow-Origin', origin);
       headers.set('Access-Control-Expose-Headers', 'X-Timetable-Fetched');
     }
-    if (url.pathname !== '/timetable') return new Response('Not found', { status: 404, headers });
     if (request.method !== 'GET') {
       headers.set('Allow', 'GET');
       return new Response('GET required', { status: 405, headers });
     }
+    if (url.pathname !== '/timetable') return supplement(url, headers, ctx);
     const cache = caches.default;
     const key = new Request(new URL('/cache/timetable-v1', url));
     let response = await cache.match(key);

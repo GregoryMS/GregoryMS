@@ -66,7 +66,7 @@
     }
     const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Etc/GMT+7', hour: '2-digit', minute: '2-digit' });
     const stamp = new Intl.DateTimeFormat('en-GB', { timeZone: 'Etc/GMT+7', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-    let enabled = false, generation = 0, controller, aisTimer, timetableTimer, schedule, seasonal, hullo, fetchedAt;
+    let enabled = false, generation = 0, controller, aisTimer, timetableTimer, schedule, seasonal, dailyFeed, hullo, fetchedAt;
     let scheduleTask, aisTask, scheduleError = false, hulloError = false, aisError = false, scheduleNext = 0, aisNext = 0;
     let advisories = new Map(), advisorySnapshot, advisoryTask, advisoryNext = 0;
     let from = '', to = '', popupAnchor = '', day = core.today();
@@ -196,6 +196,10 @@
       if (!enabled || document.hidden || scheduleTask || Date.now() < scheduleNext) return;
       const version = generation;
       scheduleTask = (async () => {
+        const dailyTask = load(provider + '/today', 7000).then(response => response.json())
+          .then(data => {
+            if (version === generation && data.date === core.today() && data.routes) dailyFeed = data;
+          }).catch(() => {});
         const supplemental = load('/data/bc-ferries-seasonal.json', 8000).then(response => response.json())
           .then(data => { if (version === generation && data.routes) seasonal = data.routes; }).catch(() => {});
         const hulloTask = load('/data/hullo-schedule.json', 8000).then(response => response.json())
@@ -229,7 +233,7 @@
             } catch {}
           }
         } finally {
-          await Promise.all([supplemental, hulloTask]);
+          await Promise.all([supplemental, hulloTask, dailyTask]);
           if (version === generation) {
             scheduleTask = null;
             report();
@@ -357,6 +361,16 @@
         const extras = fallback.filter(id => (!destination || destination === id) && (!known.has(id) || !covered));
         const gaps = [], other = [];
         for (const id of extras) {
+          const daily = date === core.today() && dailyFeed?.date === date
+            ? dailyFeed.routes[core.officialRoute(origin, id)] : null;
+          if (daily?.rows?.length && Date.now() - Date.parse(daily.observedAt) < 6 * 3600000) {
+            other.push(...daily.rows.map(row => ({
+              ...row, to: id, stops: [], route: { name: '', url: core.officialURL(origin, id) },
+              detail: 'bcferriesapi.ca', status: /^Cancelled/.test(row.note) ? 'not_sailing' : '',
+              note: row.note.replace(/^Cancelled(?: · )?/, '')
+            })));
+            continue;
+          }
           const rows = core.officialRows(seasonal?.[core.officialRoute(origin, id)], date, id, core.officialURL(origin, id));
           if (rows === null) gaps.push(id);
           else other.push(...rows);
