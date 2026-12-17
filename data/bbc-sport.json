@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-17T01:24:25+00:00",
-  "fetchedAt": "2026-12-17T01:24:32.239223+00:00",
+  "feedUpdatedAt": "2026-12-17T07:40:24+00:00",
+  "fetchedAt": "2026-12-17T07:40:30.425731+00:00",
   "items": [
+    {
+      "title": "I've always been called slow & now I know why - Joyce",
+      "link": "https://www.bbc.co.uk/sport/boxing/articles/cme3d0g0wglno?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "'Special' Nyoni impresses as youngsters bring excitement back to Anfield",
       "link": "https://www.bbc.co.uk/sport/football/articles/ckp800ld82mpo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "After slow revolution, England run the Bullring",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/c9m2j6j0mnzgo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Why Arsenal & Man City enter play-offs without fear",
       "link": "https://www.bbc.co.uk/sport/football/articles/c8p3vv946kdvo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Hearn considering offers for Matchroom Sport",
-      "link": "https://www.bbc.co.uk/sport/articles/c6vg22wv0eqxo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Baker becomes IPL's most expensive England player & Stokes returns",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/cmz9d824x33vo?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "Solid start for Humphries as flu-hit Barney beats Hayter",
       "link": "https://www.bbc.co.uk/sport/darts/articles/cw23jdx5r7npo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Scheffler equals Woods record with fifth PGA Tour award",
-      "link": "https://www.bbc.co.uk/sport/golf/articles/c6jd7mmm78yxo?at_medium=RSS&at_campaign=rss"
+      "title": "Can Palmer salvage his season with Chelsea?",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cm702pze6r5no?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Smith out of first Test with illness, Tribe debuts",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/c83vggwg2x9ro?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'We moved our Christmas do' - now Cod Army aim to spoil Everton's party",
+      "link": "https://www.bbc.co.uk/sport/articles/cm93rvwpg4r4o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Welsh teams 'not a serious option' to join Prem",
       "link": "https://www.bbc.co.uk/sport/rugby-union/articles/c3zxvjvp80yxo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Man Utd target Schlotterbeck move - Thursday's gossip",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cx62pyme4d35o?at_medium=RSS&at_campaign=rss"
+      "title": "Who am I? Plus today's other quizzes",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c9vg2251rgpjo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Five sports added to Ahmedabad Commonwealth Games",
-      "link": "https://www.bbc.co.uk/sport/articles/cwrkgy517xj4o?at_medium=RSS&at_campaign=rss"
+      "title": "Man Utd target Schlotterbeck move - Thursday's gossip",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cx62pyme4d35o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
