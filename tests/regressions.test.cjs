@@ -1092,3 +1092,29 @@ test('Batman spotlight stays on until the trigger is removed without changing th
     assert.equal(writes.some(([key]) => key === 'gregle-theme'), false);
   }
 });
+
+test('each distinct TARDIS trigger starts one flight on input or composition commit', () => {
+  const env = environment('index.html');
+  const input = env.get('searchInput');
+  let flights = 0;
+  env.context.playTardisFlight = () => flights++;
+  function type(value, expected) {
+    input.value = value;
+    input.listeners.input();
+    assert.equal(flights, expected, value);
+    assert.equal(input.value, value);
+  }
+  type('doctor', 0);
+  type('doctor who', 1);
+  type('  Doctor   Who ', 1);
+  type('TARDIS', 2);
+  type('tardis ', 2);
+  type('Doctor?', 3);
+  type('tardis blueprints', 3);
+  type('tardis', 4);
+  type('', 4);
+  input.listeners.compositionstart();
+  type('Doctor Who', 4);
+  input.listeners.compositionend();
+  type('Doctor Who', 5);
+});
