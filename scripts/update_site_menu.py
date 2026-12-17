@@ -72,6 +72,13 @@ def menu(page):
     # Weather and Earthquakes move their switch between this slot and mobile Settings.
     prefix = {'weather.html': 'weather', 'earthquakes.html': 'quake'}.get(page)
     theme_switch = f'<div class="{prefix}-menu-theme" id="{prefix}MenuThemeHome" hidden><span>Dark mode</span></div>' if prefix else '<button class="gregle-theme-switch" id="themeToggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Dark mode"></button>' 
+    if page == 'index.html':
+        theme_switch += (
+            '<button type="button" id="homeSettingsButton" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="homeSettings">'
+            '<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">'
+            '<path d="M10 2h4l.6 2.4 2 .9 2.2-1.2 2.8 2.8-1.3 2.2.8 2 2.4.6v4l-2.4.6-.8 2 1.3 2.2-2.8 2.8-2.2-1.2-2 .9-.6 2.4h-4L9.4 23l-2-.9-2.2 1.2-2.8-2.8 1.3-2.2-.8-2-2.4-.6v-4l2.4-.6.8-2-1.3-2.2 2.8-2.8 2.2 1.2 2-.9Z" transform="translate(1.68 .22) scale(.86)"/>'
+            '<circle cx="12" cy="12" r="3.4"/></svg></button>'
+        )
     return '\n'.join([
         '<!-- Gregle app menu -->',
         '<details class="gregle-app-menu" id="gregleAppMenu" data-gregle-menu>',
