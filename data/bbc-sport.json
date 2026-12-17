@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-17T14:46:55+00:00",
-  "fetchedAt": "2026-12-17T14:47:08.677518+00:00",
+  "feedUpdatedAt": "2026-12-17T19:28:56+00:00",
+  "fetchedAt": "2026-12-17T19:29:02.813500+00:00",
   "items": [
+    {
+      "title": "Nortje derails England's solid start to Fleming era",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/ckd6112259v1o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Fan protests, relegation fears -  Lazio are Serie A's surprise leaders",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cmn0d6wep3eko?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Two men charged as Spurs' Udogie allegedly threatened with gun",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cr894483je4eo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Smith poised to join Hearn's expanding rugby stable",
+      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/c54gnnzkvpyxo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Olympic gold medallist Dixon dies aged 91",
+      "link": "https://www.bbc.co.uk/sport/articles/c84gnnv3925lo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Ex-England star Ince charged with assaulting police officer",
+      "link": "https://www.bbc.co.uk/news/articles/cm78224qvzq5o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Bunting wins scrappy affair to reach round two",
+      "link": "https://www.bbc.co.uk/sport/darts/articles/ckpdwwj6jqy3o?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "McIlroy goes close to hole-in-one with putter",
       "link": "https://www.bbc.co.uk/sport/golf/articles/cm0l33n1pwk6o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Talksport apologises for Nicholas' suicide remark",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/c9m2jjklrxe6o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Belgian FA considers legal action against Fifa over Balogun",
-      "link": "https://www.bbc.co.uk/sport/football/articles/crlyee33l4x1o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "I've always been called slow & now I know why - Joyce",
-      "link": "https://www.bbc.co.uk/sport/boxing/articles/cme3d0g0wglno?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Rangers' Neil out for two months after operation",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c94gnn5jg4x1o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Ferrari want 'confident humility' from new team boss",
-      "link": "https://www.bbc.co.uk/sport/formula1/articles/cq1433epmm2zo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Allianz Stadium to stage more events to boost revenue",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cvwy00663nwro?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "England's World Cup group stage TV picks revealed",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cq4gnnez1928o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Man Utd target Schlotterbeck move - Thursday's gossip",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cx62pyme4d35o?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "Will Sheikh Mansour be forced to sell Man City?",
       "link": "https://www.bbc.co.uk/sport/football/articles/cm20qyn31l4zo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Talksport apologises for Nicholas' suicide remark",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/c9m2jjklrxe6o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
