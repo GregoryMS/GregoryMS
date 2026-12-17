@@ -15,13 +15,22 @@
   const layerNames=['radar','future','ptype','satellite','wind','clouds','smoke','fog'];
   let selected='radar',location=null,frame=null,timer=null,version=0,ready=false;
   let placeTools=()=>{};
+  function revealLayer() {
+    const row=$('weatherLayerSwitches');
+    if(!row.clientWidth || row.scrollWidth<=row.clientWidth)return;
+    const tab=$('radarLayer-'+selected).parentElement.getBoundingClientRect();
+    const box=row.getBoundingClientRect();
+    // Scroll only the tab row, never the page or the map.
+    if(tab.left<box.left+5)row.scrollLeft+=tab.left-box.left-5;
+    else if(tab.right>box.right-5)row.scrollLeft+=tab.right-box.right+5;
+  }
   function setupFullscreen() {
     const viewport=$('weatherMapViewport'), dialog=$('weatherMapFullscreenDialog');
     if(!viewport || !dialog || (!viewport.requestFullscreen && !dialog.showModal))return;
     const tools=$('weatherMapTools'), toggle=$('weatherMapFullscreenToggle');
     const picker=$('weatherMapPicker'), pickerToggle=$('weatherMapPickerToggle');
     const layerSwitches=$('weatherLayerSwitches'), overlaySwitches=$('radarOverlaySwitches');
-    const inlineControls=[layerSwitches,overlaySwitches,$('radarHDControls')].map(element=>({
+    const inlineControls=[layerSwitches,$('futureField'),overlaySwitches,$('radarHDControls')].map(element=>({
       element,parent:element.parentElement,next:element.nextElementSibling
     }));
     const icon=toggle.querySelector('path'), enterPath=icon.getAttribute('d');
@@ -35,6 +44,7 @@
     let requesting=false;
     function setPickerOpen(open) {
       picker.hidden=!open;
+      if(open)revealLayer();
       pickerToggle.setAttribute('aria-expanded',String(open));
     }
     function syncFullscreen() {
@@ -54,11 +64,12 @@
         for(const {element,parent,next} of inlineControls)parent.insertBefore(element,next);
         placeTools();
       }
+      revealLayer();
       toggle.focus({preventScroll:true});
     }
     pickerToggle.addEventListener('click',()=>setPickerOpen(picker.hidden));
     picker.addEventListener('change',event=>{
-      if(!layerSwitches.contains(event.target) && selected!=='radar')select('radar');
+      if(!layerSwitches.contains(event.target) && event.target!==$('futureSource') && selected!=='radar')select('radar');
     });
     document.addEventListener('pointerdown',event=>{
       if(!picker.hidden && !tools.contains(event.target))setPickerOpen(false);
@@ -120,6 +131,7 @@
     selected=layer;
     const radar=layer==='radar';
     for(const name of layerNames)$(`radarLayer-${name}`).checked=name===layer;
+    $('futureField').hidden=layer!=='future';
     $('radarObserved').hidden=!radar;
     $('radarForecast').hidden=radar || layer==='smoke' || layer==='ptype' || layer==='future';
     $('radarFuture').hidden=layer!=='future';
@@ -130,7 +142,8 @@
     root.GreglePrecipType?.setActive(layer==='ptype');
     root.GregleSmoke?.setActive(layer==='smoke');
     root.GregleLightning?.setActive(radar);
-    $('radarMode').textContent=radar?'Observed precipitation':layer==='future'?'Precipitation forecast · Environment Canada':layer==='ptype'?'Surface precipitation type · Environment Canada':layer==='smoke'?'Wildfire smoke forecast · PM₂.₅':layer==='wind'?'Wind forecast · km/h':layer==='fog'?'Fog forecast':layer==='satellite'?'Satellite · NOAA':'Clouds & rain forecast';
+    $('radarMode').textContent=radar?'Observed precipitation':layer==='future'?'Precipitation forecast':layer==='ptype'?'Surface precipitation type · Environment Canada':layer==='smoke'?'Wildfire smoke forecast · PM₂.₅':layer==='wind'?'Wind forecast · km/h':layer==='fog'?'Fog forecast':layer==='satellite'?'Satellite · NOAA':'Clouds & rain forecast';
+    revealLayer();
     if(!radar)root.GregleRadar?.pause();
     else root.GregleRadar?.resumeView();
     load();
@@ -151,6 +164,14 @@
     }
     $('radarForecastRefresh').addEventListener('click',load);
     $('radarForecastRecenter').addEventListener('click',load);
+    const row=$('weatherLayerSwitches');
+    if(root.ResizeObserver)new root.ResizeObserver(revealLayer).observe(row);
+    row.addEventListener('wheel',event=>{
+      if(event.ctrlKey || event.shiftKey || event.deltaX || row.scrollWidth<=row.clientWidth)return;
+      const before=row.scrollLeft;
+      row.scrollLeft+=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?row.clientWidth:1);
+      if(row.scrollLeft!==before)event.preventDefault();
+    },{passive:false});
     setupFullscreen();
     // Reset restored form state to match the initial visible panel.
     select('radar');

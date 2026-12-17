@@ -106,3 +106,20 @@ test('precipitation type uses its own panel and keeps forecast embeds separate',
   h.select('smoke');assert.equal(h.element('radarPrecipType').hidden,true);
   h.select('radar');assert.equal(h.element('radarPrecipType').hidden,true);assert.equal(h.api.active(),false);
 });
+
+test('Futurecast opens its own controls and reveals the active tab without scrolling the page',()=>{
+  const h=setup(),row=h.element('weatherLayerSwitches');
+  Object.assign(row,{scrollLeft:0,clientWidth:280,scrollWidth:700,getBoundingClientRect:()=>({left:10,right:290})});
+  h.element('radarLayer-future').parentElement={getBoundingClientRect:()=>({left:220,right:320})};
+  h.select('future');
+  assert.equal(row.scrollLeft,35);
+  assert.equal(h.element('futureField').hidden,false);
+  assert.equal(h.element('radarFuture').hidden,false);
+  assert.equal(h.element('radarObserved').hidden,true);
+  assert.equal(h.frames.length,0);
+  h.element('radarLayer-radar').parentElement={getBoundingClientRect:()=>({left:-20,right:65})};
+  h.select('radar');
+  assert.equal(row.scrollLeft,0);
+  assert.equal(h.element('futureField').hidden,true);
+  assert.equal(h.element('radarFuture').hidden,true);
+});

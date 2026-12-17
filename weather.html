@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="assets/weather.css?v=20261211-wind-gusts2">
   <link rel="stylesheet" href="assets/tides.css">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="assets/weather-radar.css?v=20261123-map-controls2">
+  <link rel="stylesheet" href="assets/weather-radar.css?v=forecast-hd2">
   <script src="assets/vendor/leaflet/leaflet.js" defer></script>
   <link rel="stylesheet" href="assets/installed-app.css?v=20261002-radio">
   <script src="assets/vendor/suncalc.js" defer></script>
@@ -207,17 +207,22 @@
       <details id="radarHDCredit" class="radar-source-note" hidden><summary>About high-resolution radar</summary><p id="radarHDCreditText" class="radar-meta radar-credit">Reflectivity observations from <a href="https://opengeo.ncep.noaa.gov/geoserver/www/index.html">NOAA / NWS</a>. The MRMS mosaic combines US radar observations at 1 km resolution; individual stations provide super-resolution base reflectivity. This mode does not classify rain and snow. The timeline uses published observation times from the past two hours. Coverage varies, especially outside the US and behind terrain; blank areas can mean no coverage or missing data. Standard radar remains available with High Res off.</p></details>
       </div>
       <div class="weather-map-layer" id="radarFuture" hidden>
-        <div class="radar-actions"><label class="radar-source-field">Forecast
-          <select id="futureSource" class="pill"><option value="radar">Radar · 6 min</option><option value="global">Global · hourly</option></select>
+        <div class="radar-actions"><label id="futureField" class="radar-source-field">Forecast
+          <select id="futureSource" class="pill">
+            <option value="radar">Radar · 1 km · 6 min</option>
+            <option value="regional">High res · 2.5 km · hourly</option>
+            <option value="nordic">Nordic radar · 1 km · 5 min</option>
+            <option value="global">Global · 15 km · hourly</option>
+          </select>
         </label><button class="pill" id="futureRecenter" type="button">◎ Recenter</button><button class="pill" id="futureRefresh" type="button">↻ Refresh</button></div>
         <div class="radar-panel">
-          <div id="futureMap" class="radar-map" role="region" aria-label="Environment Canada precipitation forecast map" tabindex="0"></div>
-          <div class="radar-controls"><button class="pill weather-glass" id="futurePlay" type="button" aria-pressed="false" disabled>▶ Play</button><div class="radar-timeline weather-glass"><label for="futureTime"><span>Futurecast</span> <output id="futureTimestamp" for="futureTime">Loading…</output></label><input id="futureTime" type="range" min="0" max="0" value="0" step="1" disabled><div class="radar-range"><span id="futureStart"></span><span id="futureEnd"</span></div></div></div>
+          <div id="futureMap" class="radar-map" role="region" aria-label="Precipitation forecast map" tabindex="0"></div>
+          <div class="radar-controls"><button class="pill weather-glass" id="futurePlay" type="button" aria-pressed="false" disabled>▶ Play</button><div class="radar-timeline weather-glass"><label for="futureTime"><span>Futurecast</span> <output id="futureTimestamp" for="futureTime">Loading…</output></label><input id="futureTime" type="range" min="0" max="0" value="0" step="1" disabled><div class="radar-range"><span id="futureStart"></span><span id="futureEnd"></span></div></div></div>
         </div>
         <p id="futureStatus" class="radar-meta" role="status"></p>
         <details class="radar-source-note"><summary>Precipitation rate · mm/h</summary>
-          <img id="futureLegend" style="background:white;max-width:100%" alt="Environment Canada precipitation rate colour scale in millimetres per hour">
-          <p class="radar-meta">Environment Canada projects the movement of existing radar echoes up to 72 minutes from the source scan. New showers and changes in intensity are harder to predict. Blank areas can indicate gaps in coverage. Choose Global for six hourly forecasts from the 15 km GDPS model.</p>
+          <img id="futureLegend" style="background:white;max-width:100%" alt="Precipitation rate colour scale in millimetres per hour">
+          <p class="radar-meta" id="futureNote"></p>
         </details>
       </div>
       <div class="weather-map-layer" id="radarPrecipType" hidden>
@@ -300,8 +305,8 @@
   <script src="assets/weather-transparency.js?v=20261110-transparency-slider"></script>
   <script src="assets/weather-basemap.js?v=20261123-map-fullscreen1"></script>
   <script src="assets/weather-smoke.js?v=611f8e13"></script>
-  <script src="assets/weather-precip-type.js?v=future5445018"></script>
-  <script src="assets/weather-map-layers.js?v=future1"></script>
+  <script src="assets/weather-precip-type.js?v=forecast-hd2"></script>
+  <script src="assets/weather-map-layers.js?v=forecast-hd2"></script>
   <script src="assets/weather-lightning.js?v=nordic1"></script>
   <script src="assets/weather-radar-canada.js?v=20261119-canada1"></script>
   <script src="assets/weather-radar-hd.js?v=20261119-canada1"></script>

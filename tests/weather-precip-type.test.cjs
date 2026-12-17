@@ -18,7 +18,9 @@ async function setup(future=false){
   const tileLayer=()=>layer({});tileLayer.wms=(url,options)=>layer(options);
   const win={Date:{now:()=>end+60000},AbortController,document:{hidden:false,getElementById:element,addEventListener(k,f){events[k]=f;}},
     setTimeout(f){timers.set(++nextTimer,f);return nextTimer;},clearTimeout(id){timers.delete(id);},setInterval(){},addEventListener(k,f){events[k]=f;},
-    fetch:async url=>{if(held)await held;if(fail)throw Error('offline');return {ok:true,text:async()=>url.includes('GDPS_')?'2026-10-11T02:00:00Z,2026-10-11T03:00:00Z':
+    fetch:async url=>{if(held)await held;if(fail)throw Error('offline');return {ok:true,text:async()=>url.includes('HRDPS.CONTINENTAL_RT')?'2026-10-10T19:00:00Z/2026-10-12T18:00:00Z/PT1H':
+      url.includes('nordic.nc')?'2026-10-11T00:55:00.000Z/2026-10-11T02:50:00.000Z/PT5M':
+      url.includes('GDPS_')?'2026-10-11T02:00:00Z,2026-10-11T03:00:00Z':
       future?'2026-10-11T00:48:00Z/2026-10-11T02:00:00Z/PT6M':dimension};},
     DOMParser:class{parseFromString(text){return {getElementsByTagName:()=>[{getAttribute:()=> 'time',textContent:text}]};}},
     L:{tileLayer,circleMarker:()=>({addTo(){return this;},setLatLng(){}}),map(){const map={events:{},on(k,f){this.events[k]=f;},setView(){},invalidateSize(){},removeLayer(l){l.removed=true;},remove(){this.removed=true;}};maps.push(map);return map;}}
@@ -77,7 +79,54 @@ test('Futurecast skips elapsed steps, plays forward and switches to global forec
   h.api.setActive(false);assert(h.latest().removed);
 });
 test('Futurecast rejects expired radar and limits global times to six hours',()=>{
-  assert.throws(()=>core.forecastTimes(dimension,false,end));
+  assert.throws(()=>core.forecastTimes(dimension,'radar',end));
   const times=Array.from({length:10},(_,i)=>new Date(end+i*3600000).toISOString());
-  assert.deepEqual(core.forecastTimes(times.join(','),true,end),times.slice(1,7).map(Date.parse));
+  assert.deepEqual(core.forecastTimes(times.join(','),'global',end),times.slice(1,7).map(Date.parse));
+});
+test('Victoria can switch directly from an in-flight projection to six hourly HRDPS frames',async()=>{
+  const h=await setup(true);
+  h.api.setActive(true);await h.flush();
+  const old=h.latest(),late=old.events.load,source=h.element('futureSource');
+  source.value='regional';source.events.change();late();await h.flush();
+  assert(old.removed);
+  const {options}=h.latest();
+  assert.equal(options.layers,'HRDPS.CONTINENTAL_RT');
+  assert.equal(options.styles,'PRECIPPRTMMH');
+  assert.equal(options.time,'2026-10-11T02:00:00Z');
+  assert.equal(h.element('futureTime').max,'5');
+  await h.load();
+  assert.match(h.element('futureStatus').textContent,/2\.5 km/);
+  assert.match(h.element('futureLegend').src,/layer=HRDPS.CONTINENTAL_RT/);
+  h.element('futureTime').value='5';h.element('futureTime').events.input();
+  assert.equal(h.latest().options.time,'2026-10-11T07:00:00Z');
+  h.fail();await h.api.refresh();
+  assert(h.element('futureLegend').hidden);
+  assert.equal(h.element('futureEnd').textContent,'');
+});
+test('Nordic projections use the latest radar file, skipping the analysed and elapsed times',async()=>{
+  const h=await setup(true),hd={endpoint:'https://thredds.met.no/nordic.nc',time:'2026-10-11T00:55:00.000Z'};
+  h.win.GregleNorwayRadar={
+    load:async()=>({frames:[{hd}]}),
+    createLayer:frame=>h.win.L.tileLayer.wms(frame.hd.endpoint,{layers:'lwe_precipitation_rate',time:frame.hd.time}),
+    legend:frame=>frame.hd.endpoint+'?legend'
+  };
+  h.api.setLocation({latitude:59.91,longitude:10.75,country:'NO',timezone:'Europe/Oslo'});
+  h.api.setActive(true);await h.flush();
+  assert.equal(h.element('futureSource').value,'nordic');
+  assert.equal(h.latest().options.time,'2026-10-11T01:05:00.000Z');
+  assert.equal(h.element('futureLegend').src,hd.endpoint+'?legend');
+  await h.load();
+  assert.match(h.element('futureStatus').textContent,/MET Norway/);
+  assert.equal(hd.time,'2026-10-11T00:55:00.000Z');
+  h.element('futurePlay').events.click();
+  assert.equal(h.latest().options.time,'2026-10-11T01:10:00.000Z');
+});
+test('regional sources are location-specific and invalid forecast intervals are rejected',()=>{
+  assert.deepEqual(core.availableSources({latitude:48.43,longitude:-123.36}),['radar','regional','global']);
+  assert.deepEqual(core.availableSources({latitude:51.5,longitude:-.13}),['global']);
+  assert.deepEqual(core.availableSources({latitude:59.33,longitude:18.07,country:'SE'}),['nordic','global']);
+  for(const name of ['regional','nordic','radar']){
+    assert.throws(()=>core.forecastTimes('2026-10-11T00:00:00Z/2026-10-12T02:00:00Z/PT5M',name,end));
+    assert.throws(()=>core.forecastTimes('2026-10-11T00:00:00Z/2026-10-11T00:30:00Z/PT5M',name,end));
+  }
 });
