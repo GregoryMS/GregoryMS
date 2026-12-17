@@ -12,7 +12,7 @@
   }
   if(typeof module!=='undefined' && module.exports){module.exports={embedURL};return;}
   const $=id=>document.getElementById(id);
-  const layerNames=['radar','ptype','satellite','wind','clouds','smoke','fog'];
+  const layerNames=['radar','future','ptype','satellite','wind','clouds','smoke','fog'];
   let selected='radar',location=null,frame=null,timer=null,version=0,ready=false;
   let placeTools=()=>{};
   function setupFullscreen() {
@@ -99,7 +99,7 @@
   }
   function load() {
     unload();
-    if(selected==='radar' || selected==='smoke' || selected==='ptype' || !location)return;
+    if(selected==='radar' || selected==='smoke' || selected==='future' || selected==='ptype' || !location)return;
     const token=version,layer=selected;
     const status=$('radarLayerStatus');
     status.hidden=false;status.textContent=`Loading ${layer} map…`;
@@ -121,14 +121,16 @@
     const radar=layer==='radar';
     for(const name of layerNames)$(`radarLayer-${name}`).checked=name===layer;
     $('radarObserved').hidden=!radar;
-    $('radarForecast').hidden=radar || layer==='smoke' || layer==='ptype';
+    $('radarForecast').hidden=radar || layer==='smoke' || layer==='ptype' || layer==='future';
+    $('radarFuture').hidden=layer!=='future';
     $('radarSmoke').hidden=layer!=='smoke';
     $('radarPrecipType').hidden=layer!=='ptype';
     placeTools();
+    root.GregleFuturecast?.setActive(layer==='future');
     root.GreglePrecipType?.setActive(layer==='ptype');
     root.GregleSmoke?.setActive(layer==='smoke');
     root.GregleLightning?.setActive(radar);
-    $('radarMode').textContent=radar?'Observed precipitation':layer==='ptype'?'Surface precipitation type · Environment Canada':layer==='smoke'?'Wildfire smoke forecast · PM₂.₅':layer==='wind'?'Wind forecast · km/h':layer==='fog'?'Fog forecast':layer==='satellite'?'Satellite · NOAA':'Clouds & rain forecast';
+    $('radarMode').textContent=radar?'Observed precipitation':layer==='future'?'Precipitation forecast · Environment Canada':layer==='ptype'?'Surface precipitation type · Environment Canada':layer==='smoke'?'Wildfire smoke forecast · PM₂.₅':layer==='wind'?'Wind forecast · km/h':layer==='fog'?'Fog forecast':layer==='satellite'?'Satellite · NOAA':'Clouds & rain forecast';
     if(!radar)root.GregleRadar?.pause();
     else root.GregleRadar?.resumeView();
     load();
@@ -138,7 +140,7 @@
     refresh:()=>{if(ready)load();},
     setLocation(value){
       const changed=location?.latitude!==value.latitude || location?.longitude!==value.longitude || location?.name!==value.name;
-      location=value;root.GreglePrecipType?.setLocation(value);root.GregleSmoke?.setLocation(value);if(ready && changed)load();
+      location=value;root.GregleFuturecast?.setLocation(value);root.GreglePrecipType?.setLocation(value);root.GregleSmoke?.setLocation(value);if(ready && changed)load();
     }
   };
   document.addEventListener('DOMContentLoaded',()=>{
