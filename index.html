@@ -898,6 +898,75 @@
       }
     }
 
+    /* Temporary search theme, independent of the shared Gregle preference. */
+    html.bat-signal, html.bat-signal body {
+      color-scheme: dark;
+      --bg: #000;
+      --panel-strong: #101010;
+      --text: #f6f5ef;
+      --muted: #bebdb7;
+      --border: #30302e;
+      --shadow: 0 8px 32px #0009;
+      --signal: #ffdb35;
+      background: var(--bg);
+    }
+
+    html.bat-signal .gregle-app-menu {
+      --gm-bg: var(--panel-strong);
+      --gm-ink: var(--text);
+      --gm-muted: var(--muted);
+      --gm-line: var(--border);
+      --gm-hover: #24241f;
+      --gm-active: #393118;
+      --gm-accent: var(--signal);
+    }
+
+    .bat-signal .brand { position: relative; isolation: isolate; }
+    .bat-signal .brand::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      inset: -48% -32% -56%;
+      background: radial-gradient(ellipse closest-side,
+        #ffdd3829, #ffce141a 56%, #ffda3526 69%, #ffc4000d 76%, transparent);
+    }
+
+    .bat-signal .logo-main {
+      color: #ffe34a;
+      text-shadow: 0 0 .045em #ffed75, 0 0 .16em #ffd000bb, 0 0 .45em #ffbc0077;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .bat-signal .logo-main, .bat-signal .brand::before { animation: signal-on .45s ease-out; }
+      @keyframes signal-on { from { opacity: .25; } to { opacity: 1; } }
+    }
+
+    .bat-signal .search-input { caret-color: var(--signal); }
+    .bat-signal .search-input:focus {
+      border-color: #ac8d26;
+      box-shadow: 0 0 20px #ffcf0014;
+    }
+    .bat-signal .chatgpt-search::before, .bat-signal .chatgpt-search::after { display: none; }
+    .bat-signal .search-actions button:is(:hover, :focus-visible) { color: var(--signal); }
+    html.bat-signal .autocomplete-item:is(:hover, .active) { background: #ffda351c; }
+    html.bat-signal .svt-logo { filter: invert(1); }
+    html.bat-signal #gregleSearch, html.bat-signal #braveSearch {
+      color: var(--text);
+      background: var(--panel-strong);
+      border-color: var(--border);
+      box-shadow: none;
+    }
+    html.bat-signal #braveSearch {
+      background: var(--signal);
+      border-color: var(--signal);
+      color: #080808;
+    }
+    html.bat-signal .button-row .search-button:is(:hover, :focus-visible) {
+      box-shadow: 0 0 18px #ffcf003b;
+      border-color: var(--signal);
+    }
+
     /* The fly-by exists only while the search Easter egg is playing. */
     .tardis-flight {
       position: fixed;
@@ -1174,6 +1243,7 @@
     function chooseSuggestion(index) {
       if (!suggestionItems[index]) return;
       searchInput.value = suggestionItems[index];
+      updateBatSignal();
       closeAutocomplete();
       searchForm.requestSubmit();
     }
@@ -1444,6 +1514,16 @@
       c.restore();
     }
 
+    const browserColour = document.querySelector('meta[name="theme-color"]');
+    const normalColour = browserColour.content;
+    function updateBatSignal() {
+      const active = getQuery().toLowerCase().includes('batman');
+      if (active === document.documentElement.classList.contains('bat-signal')) return;
+      document.documentElement.classList.toggle('bat-signal', active);
+      browserColour.content = active ? '#000000' : normalColour;
+    }
+    window.addEventListener('pageshow', updateBatSignal);
+
     let doctorMatched = false;
     function checkDoctorQuery() {
       const matched = getQuery().toLowerCase() === 'doctor?';
@@ -1532,11 +1612,13 @@
     });
     searchInput.addEventListener('compositionend', () => {
       composingSearch = false;
+      updateBatSignal();
       checkDoctorQuery();
       if (searchInput.value.trim()) queueSuggestions();
     });
     searchInput.addEventListener('input', () => {
       if (composingSearch) return;
+      updateBatSignal();
       checkDoctorQuery();
       activeSuggestionIndex = -1;
       if (searchInput.value.trim().length >= 1) {
