@@ -13,6 +13,143 @@ document.addEventListener('DOMContentLoaded', () => {
     return c;
   }
 
+  function paintSpace({ c, w, h, preview, tickerBottom, rand, disc, glow }) {
+    const narrow = w < 600;
+    const radius = preview ? Math.min(h * 0.22, 49) : Math.min(w * 0.062, h * 0.087, 104);
+    const planetX = w - radius * 2.46;
+    const planetY = preview ? h * 0.41 : tickerBottom + radius * 1.45 + (narrow ? 10 : 24);
+    const haze = (x, y, rx, ry, angle, colour) => {
+      c.save();
+      c.translate(x, y);
+      c.rotate(angle);
+      c.scale(rx, ry);
+      glow(0, 0, 1, colour);
+      c.restore();
+    };
+
+    // A sparse field of brighter stars over finer, more distant points.
+    const colours = ['#bad9ff', '#ffffff', '#fbd7ad', '#c1bbff'];
+    for (let i = 0; i < Math.min((w * h) / 480, 5200); i++) {
+      const x = rand() * w,
+        y = rand() * h,
+        magnitude = rand() ** 8;
+      const size = 0.3 + magnitude * 0.95;
+      c.globalAlpha = 0.28 + rand() * 0.65;
+      if (magnitude > 0.88) glow(x, y, 6, '#82bcff91');
+      disc(x, y, size, colours[Math.floor(rand() * colours.length)]);
+    }
+    c.globalAlpha = 1;
+
+    // Tilt the spiral arms together, leaving open sky behind the wordmark.
+    const gx = w * 0.145;
+    const brand = logo.parentElement.getBoundingClientRect();
+    let gy = preview ? h * 0.49 : brand.top + window.scrollY + brand.height * 0.7;
+    // On phones, use the space below the controls or the gap above the logo.
+    if (narrow) gy = h > 620 ? h * 0.78 : planetY;
+    const span = Math.min(w * 0.235, h * 0.42);
+    c.save();
+    c.translate(gx, gy);
+    c.rotate(-0.54);
+    c.scale(span, span * 0.33);
+    c.globalCompositeOperation = 'lighter';
+    glow(0, 0, 1.55, '#4334a780');
+    glow(0, 0, 0.84, '#7474ee68');
+    for (let i = 0; i < 6200; i++) {
+      const r = 0.04 + rand() ** 1.5;
+      const angle = 4.5 * Math.log(r + 0.16) + (i % 2) * Math.PI + (rand() + rand() - 1) * 0.88;
+      const x = r * Math.cos(angle),
+        y = r * Math.sin(angle) + (rand() - 0.5) * 0.11;
+      const size = 0.004 + rand() ** 4 * 0.015;
+      c.globalAlpha = (1 - r * 0.94) * 0.32;
+      c.fillStyle = i % 5 === 0 ? '#ffd6ef' : '#8eaaff';
+      c.fillRect(x, y, size, size * 1.7);
+    }
+    c.globalAlpha = 1;
+    glow(0, 0, 0.38, '#ffa68fb0');
+    glow(0, 0, 0.19, '#ffead4e0');
+    c.restore();
+
+    // Draw the far half of the rings, banded globe, then the near half.
+    haze(planetX, planetY, radius * 3.8, radius * 2.6, -0.35, '#6851c945');
+    c.save();
+    c.translate(planetX, planetY);
+    c.rotate(-0.36);
+    c.scale(radius, radius);
+    const rings = (front) => {
+      const light = c.createLinearGradient(-2, 0, 2, 0);
+      light.addColorStop(0, '#ffdbb0');
+      light.addColorStop(0.53, '#e8c29e');
+      light.addColorStop(0.8, '#978eb6');
+      light.addColorStop(1, '#b0abdf');
+      c.strokeStyle = light;
+      for (let i = 0; i < 84; i++) {
+        if (i >= 50 && i <= 55) continue;
+        const r = 1.2 + i * 0.011;
+        c.lineWidth = 0.013;
+        c.globalAlpha = (0.55 + rand() * 0.45) * (i < 16 ? 0.33 : i < 50 ? 1 : 0.72);
+        c.beginPath();
+        c.ellipse(0, 0, r, r * 0.235, 0, front ? 0 : Math.PI, front ? Math.PI : tau);
+        c.stroke();
+      }
+      c.globalAlpha = 1;
+    };
+    rings(false);
+    c.save();
+    c.beginPath();
+    c.ellipse(0, 0, 1, 0.92, 0, 0, tau);
+    c.clip();
+    c.fillStyle = '#f4d1a6';
+    c.fillRect(-1, -1, 2, 2);
+    for (let i = -55; i <= 55; i++) {
+      const latitude = i / 59;
+      c.strokeStyle = ['#b17761', '#fff2c7', '#bc836a', '#ffeac5'][Math.floor(rand() * 4)];
+      c.globalAlpha = 0.08 + rand() * 0.34;
+      c.lineWidth = 0.028;
+      c.beginPath();
+      c.moveTo(-1, latitude);
+      c.quadraticCurveTo(0, latitude + 0.36, 1, latitude);
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+    const shade = c.createRadialGradient(-0.79, -0.32, 0.12, -0.55, -0.23, 1.48);
+    shade.addColorStop(0, '#fff6dc70');
+    shade.addColorStop(0.25, '#fcbe8a17');
+    shade.addColorStop(0.46, '#9d557979');
+    shade.addColorStop(0.67, '#291c42f7');
+    shade.addColorStop(1, '#10142e');
+    c.fillStyle = shade;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+    rings(true);
+    c.restore();
+
+    // A thin atmosphere along the curved horizon, with the sun just below it.
+    const rise = Math.min(h * 0.155, w * 0.19);
+    const R = (w * w) / (8 * rise) + rise / 2;
+    const cy = h - rise + R;
+    const sky = c.createRadialGradient(w / 2, cy, R - rise, w / 2, cy, R + rise * 0.8);
+    for (const [at, col] of [
+      [0, '#020513'],
+      [0.35, '#091638'],
+      [0.51, '#245da2'],
+      [0.55, '#80ceff'],
+      [0.558, '#b1edff'],
+      [0.58, '#448dff9e'],
+      [0.72, '#394de935'],
+      [1, '#274dee00'],
+    ])
+      sky.addColorStop(at, col);
+    c.fillStyle = sky;
+    c.fillRect(0, h - rise * 1.8, w, rise * 1.8);
+    const dx = -0.18 * w,
+      sunY = cy - Math.sqrt(R * R - dx * dx);
+    c.globalCompositeOperation = 'lighter';
+    haze(w * 0.32, sunY, rise * 1.6, rise * 0.31, (-0.18 * w) / R, '#617fffbc');
+    glow(w * 0.32, sunY, rise * 0.31, '#fff3cece');
+    haze(w * 0.32, sunY, rise * 0.45, rise * 0.043, (-0.18 * w) / R, 'white');
+    c.globalCompositeOperation = 'source-over';
+  }
+
   // Render the same scene in the settings cards at a smaller scale.
   function paint(canvas, kind, preview = false) {
     if (!canvas.clientWidth || !canvas.clientHeight) return;
@@ -43,6 +180,9 @@ document.addEventListener('DOMContentLoaded', () => {
       g.addColorStop(1, 'transparent');
       disc(x, y, r, g);
     };
+    if (kind === 'space') {
+      return paintSpace({ c, w, h, preview, tickerBottom, rand, disc, glow });
+    }
     function star(x, y, r, col, n = 4) {
       const pts = [];
       for (let i = 0; i < n * 2; i++) {
@@ -383,7 +523,7 @@ document.addEventListener('DOMContentLoaded', () => {
       p.arc(54, -16, 11, 0, tau);
       p.fill();
     } else {
-      p.fillStyle = kind === 'village' ? '#ffda88' : '#d8fff8';
+      p.fillStyle = { village: '#ffda88', northern: '#d8fff8', space: '#c6d7ff' }[kind];
       p.shadowColor = p.fillStyle;
       p.shadowBlur = 9;
       for (const [x, y, r] of [
