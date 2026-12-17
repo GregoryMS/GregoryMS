@@ -1,27 +1,19 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-17T19:59:52+00:00",
-  "fetchedAt": "2026-12-17T19:59:55.738950+00:00",
+  "feedUpdatedAt": "2026-12-17T23:28:53+00:00",
+  "fetchedAt": "2026-12-17T23:28:59.464828+00:00",
   "items": [
     {
-      "title": "Watch: Will PM's 10-year plan build more council homes in England?",
-      "link": "https://www.bbc.co.uk/news/videos/c6z0kkn8e8kmo?at_medium=RSS&at_campaign=rss"
+      "title": "House of Lords to be scrapped in Burnham's 10-year plan as Palace seeks assurances on details",
+      "link": "https://www.bbc.co.uk/news/articles/c50mddrpy3j4o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "What's in the prime minister's 10-year plan?",
+      "title": "What's in the prime minister's plan?",
       "link": "https://www.bbc.co.uk/news/articles/cry866qv85q1o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Housing, health and welfare: BBC reporters on what PM's plan means for you",
-      "link": "https://www.bbc.co.uk/news/articles/cmp866zy9ydjo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Does Andy Burnham's 10-year plan add up?",
-      "link": "https://www.bbc.co.uk/news/articles/cwvg22nvemm7o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "What is the House of Lords and how is Andy Burnham proposing to change it?",
-      "link": "https://www.bbc.co.uk/news/articles/cw33gg677lxno?at_medium=RSS&at_campaign=rss"
+      "title": "New Epstein files bill becomes law after US Congress overrides Trump veto",
+      "link": "https://www.bbc.co.uk/news/articles/cqj9mmre7v1mo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Analysis: Trump faces fresh Republican fury as Epstein backlash erupts again",
@@ -42,6 +34,14 @@
     {
       "title": "Five countries first to receive cash from UN loss and damage climate fund",
       "link": "https://www.bbc.co.uk/news/articles/c699eeg377vgo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Fiona Harvey denies antisemitic harassment of lawyer",
+      "link": "https://www.bbc.co.uk/news/articles/c38x00rw0qvxo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Medics viewed tiger attack victim's body without permission, inquest told",
+      "link": "https://www.bbc.co.uk/news/articles/c3y0xxvdvnnzo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
