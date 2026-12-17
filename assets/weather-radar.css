@@ -62,10 +62,26 @@ html:has(#weatherMapFullscreenDialog[open]) { overflow:hidden; }
 
 .radar-section [hidden] { display:none !important; }
 .radar-map-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
-.radar-layer-switches { display:flex; gap:4px; padding:4px; border:1px solid var(--line); border-radius:999px; background:var(--soft); }
-.radar-layer-switches label { position:relative; cursor:pointer; }
+/* The same row moves into the full-screen layer picker. */
+.radar-layer-switches {
+  display:flex;
+  flex-wrap:nowrap;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scroll-padding-inline:6px;
+  scrollbar-width:thin;
+  gap:4px;
+  padding:4px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:var(--soft);
+}
+.radar-layer-switches label { flex:none; position:relative; cursor:pointer; }
 .radar-layer-switches input { position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
-.radar-layer-switches span { display:flex; align-items:center; justify-content:center; min-height:42px; min-width:84px; padding:0 14px; border-radius:999px; color:var(--muted); font-size:13px; font-weight:500; }
+.radar-layer-switches span { white-space:nowrap; display:flex; align-items:center; justify-content:center; min-height:42px; min-width:84px; padding:0 14px; border-radius:999px; color:var(--muted); font-size:13px; font-weight:500; }
 .radar-layer-switches input:checked + span { background:var(--panel); color:var(--text); box-shadow:0 2px 6px #00000012; }
 .radar-layer-switches input:focus-visible + span { outline:2px solid var(--rain); outline-offset:2px; }
 .radar-layer-switches input:disabled + span { opacity:0.55; }
@@ -78,22 +94,8 @@ html:has(#weatherMapFullscreenDialog[open]) { overflow:hidden; }
 .radar-source-note { color:var(--muted); font-size:11px; margin-top:14px; }
 .radar-source-note summary { cursor:pointer; padding:8px 0; }
 @media(max-width:600px) {
-  .radar-layer-switches {
-    display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    width:100%;
-    gap:6px;
-    padding:6px;
-    border-radius:28px;
-  }
-  .radar-layer-switches label { min-width:0; }
   .radar-layer-switches span {
-    min-width:0;
-    min-height:44px;
-    padding:0 6px;
     border:1px solid transparent;
-    border-radius:999px;
-    font-size:12px;
     transition:background .18s,color .18s,border-color .18s;
   }
   .radar-layer-switches label:hover input:not(:disabled):not(:checked) + span {
@@ -149,8 +151,11 @@ html:has(#weatherMapFullscreenDialog[open]) { overflow:hidden; }
 .lightning-legend-ticks span:last-child { justify-content:flex-end; }
 @media(max-width:600px) { #radarObserved > .radar-actions { flex-wrap:wrap; } .lightning-toggle { flex-basis:100%; } }
 
-.radar-layer-switches { flex-wrap:wrap; }
-.radar-layer-switches span { white-space:nowrap; }
+#futureField { min-width:0; margin-right:auto; font-size:13px; color:var(--muted); }
+#futureSource { min-width:0; max-width:100%; color:var(--text); background:var(--panel); }
+.weather-map-picker #futureField { display:grid; width:100%; gap:5px; }
+/* Observed radar switches would otherwise change layers during a forecast. */
+.weather-map-picker #futureField:not([hidden]) ~ :is(#radarOverlaySwitches,#radarHDControls) { display:none; }
 .ptype-legend { display:flex; flex-wrap:wrap; gap:12px 20px; margin-top:16px; color:var(--text); font-size:11px; }
 .ptype-legend > span { display:flex; align-items:center; gap:7px; }
 .ptype-legend i { display:block; width:48px; height:10px; border-radius:5px; box-shadow:inset 0 0 0 1px #00000015; }
@@ -166,9 +171,9 @@ html:has(#weatherMapFullscreenDialog[open]) { overflow:hidden; }
 @media (max-width:700px) {
   .radar-section { margin-top:30px; }
   .radar-map-toolbar { gap:10px; }
-  .radar-layer-switches { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; gap:6px; padding:6px; border-radius:28px; }
-  .radar-layer-switches label { min-width:0; }
-  .radar-layer-switches span { min-width:0; min-height:46px; padding:0 4px; font-size:14px; }
+  .radar-layer-switches { width:100%; border-radius:28px; }
+  #futureField { width:100%; }
+  .radar-layer-switches span { min-width:0; min-height:46px; padding:0 14px; font-size:14px; }
   .radar-mode,.radar-meta,.radar-source-note,.radar-forecast-caption { font-size:13px; line-height:1.65; }
   .radar-actions { flex-wrap:wrap; }
   .radar-actions .pill { flex:1; min-height:44px; }
@@ -349,14 +354,12 @@ html:has(#weatherMapFullscreenDialog[open]) { overflow:hidden; }
   border-radius:20px;
 }
 .weather-map-picker .radar-layer-switches {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:4px;
-  padding:0;
+  width:100%;
+  padding:3px;
   border:0;
   background:transparent;
 }
-.weather-map-picker .radar-layer-switches span { min-width:0; min-height:44px; padding:0 4px; font-size:13px; }
+.weather-map-picker .radar-layer-switches span { min-width:0; min-height:44px; padding:0 12px; font-size:13px; }
 .weather-map-picker .radar-layer-switches input:checked + span {
   border-color:transparent;
   color:var(--weather-accent-text);
