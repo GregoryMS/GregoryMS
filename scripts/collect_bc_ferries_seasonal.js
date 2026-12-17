@@ -9,19 +9,20 @@ window.collectBCFerriesSeasonal = async () => {
     const maxAttempts = 3;
     for (let attempt = 1; ; attempt++) {
       let failure;
-      let retryable;
+      let retryable, unavailable;
       try {
         const response = await fetch(path, { signal: AbortSignal.timeout(30000) });
         if (response.ok) return await response.text();
         failure = new Error(`HTTP ${response.status}`);
         retryable = response.status >= 500;
+        unavailable = retryable || [403, 429].includes(response.status);
       } catch (error) {
         failure = error;
-        retryable = ['TimeoutError', 'AbortError'].includes(error.name) || error instanceof TypeError;
+        unavailable = retryable = ['TimeoutError', 'AbortError'].includes(error.name) || error instanceof TypeError;
       }
 
       if (!retryable || attempt === maxAttempts) {
-        throw new Error(`${path}: ${failure.message}`, { cause: failure });
+        throw Object.assign(new Error(`${path}: ${failure.message}`, { cause: failure }), { unavailable });
       }
       await new Promise(resolve => setTimeout(resolve, 1000 * 2 ** (attempt - 1)));
     }
@@ -50,7 +51,7 @@ window.collectBCFerriesSeasonal = async () => {
     while (pending.length) {
       const pair = pending.shift();
       try { results[pair] = await collect(pair); }
-      catch (error) { failures[pair] = error.message; }
+      catch (error) { failures[pair] = { message: error.message, unavailable: error.unavailable === true }; }
     }
   }));
   return { results, failures };
