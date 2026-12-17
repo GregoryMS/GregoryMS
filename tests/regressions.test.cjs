@@ -1059,3 +1059,36 @@ test('cached homepage weather keeps its own location and rejects invalid cached 
 
 
 
+
+test('Batman spotlight stays on until the trigger is removed without changing the saved homepage theme', () => {
+  for (const theme of ['light', 'dark']) {
+    const writes = [];
+    const env = environment('index.html', undefined, {
+      getItem: key => key === 'gregle-theme' ? theme : null,
+      setItem: (...args) => writes.push(args)
+    });
+    const input = env.get('searchInput');
+    const root = env.context.document.documentElement;
+    function check(value, expected) {
+      input.value = value;
+      input.listeners.input();
+      assert.equal(root.classList.contains('bat-signal'), expected);
+      assert.equal(root.classList.contains('dark-mode'), theme === 'dark');
+      assert.equal(input.value, value);
+    }
+    check('batma', false);
+    check('batman', true);
+    check('batman returns', true);
+    check('BATMAN returns soundtrack', true);
+    check('BATMAN', true);
+    check('Batman: Year One', true);
+    check('the batman movie', true);
+    check('the batma movie', false);
+    input.listeners.compositionstart();
+    check('  Batman  ', false);
+    input.listeners.compositionend();
+    assert.ok(root.classList.contains('bat-signal'));
+    check('', false);
+    assert.equal(writes.some(([key]) => key === 'gregle-theme'), false);
+  }
+});
