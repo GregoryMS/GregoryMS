@@ -7,7 +7,7 @@ import re
 import time
 from urllib.error import URLError
 from urllib.parse import parse_qs, urljoin, urlsplit
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup, NavigableString
 
@@ -73,7 +73,11 @@ def download(url, parse):
     mirror = "https://gregle-bc-ferries.square-rain-5ded.workers.dev/notices" + url[len(SOURCE):]
     for attempt, endpoint in enumerate((mirror, url, mirror)):
         try:
-            with urlopen(endpoint, timeout=25) as response:
+            request = Request(endpoint, headers={
+                "User-Agent": "GregleMaps/1.0 (+https://maps.gregle.uk/)",
+                "Accept": "text/html,text/plain",
+            })
+            with urlopen(request, timeout=25) as response:
                 return parse(BeautifulSoup(response.read(), "html.parser"))
         except (URLError, TimeoutError, ValueError) as error:
             if attempt == 2:

@@ -33,3 +33,21 @@ class FerryAdvisoryTests(unittest.TestCase):
             with self.subTest(code=code, route=route):
                 with self.assertRaisesRegex(ValueError, 'Unexpected service notice link'):
                     read_index(listing(link(code, route, 'Invalid notice')))
+
+    def test_refresh_identifies_itself_and_retries_the_operator_when_mirror_is_down(self):
+        from unittest.mock import patch
+        from urllib.error import HTTPError
+        from io import BytesIO
+        from scripts.update_bc_ferries_advisories import SOURCE, download
+
+        page = str(listing(link('101', 'HSB-DEP', 'Nanaimo'))).encode()
+        with patch('scripts.update_bc_ferries_advisories.time.sleep'), \
+             patch('scripts.update_bc_ferries_advisories.urlopen', side_effect=[
+                 HTTPError(SOURCE, 503, 'Unavailable', {}, None), BytesIO(page)
+             ]) as request:
+            self.assertIn('101', download(SOURCE, read_index))
+        mirror, direct = [call.args[0] for call in request.call_args_list]
+        self.assertTrue(mirror.full_url.endswith('/notices'))
+        self.assertEqual(direct.full_url, SOURCE)
+        for req in [mirror, direct]:
+            self.assertIn('maps.gregle.uk', req.get_header('User-agent'))
