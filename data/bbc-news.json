@@ -1,8 +1,12 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-16T22:33:39+00:00",
-  "fetchedAt": "2026-12-16T22:33:51.480697+00:00",
+  "feedUpdatedAt": "2026-12-17T02:44:03+00:00",
+  "fetchedAt": "2026-12-17T02:44:08.794382+00:00",
   "items": [
+    {
+      "title": "Burnham to unveil 10-year plan to 'put power back into people's hands'",
+      "link": "https://www.bbc.co.uk/news/articles/cwjd7m7kyke9o?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "New BBC licence fee plan for every household set out by culture secretary",
       "link": "https://www.bbc.co.uk/news/articles/cq782p35yp4ko?at_medium=RSS&at_campaign=rss"
@@ -12,36 +16,32 @@
       "link": "https://www.bbc.co.uk/news/videos/cq33gxxmyev2o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Burnham to unveil 10-year plan to 'put power back into people's hands'",
-      "link": "https://www.bbc.co.uk/news/articles/cwjd7m7kyke9o?at_medium=RSS&at_campaign=rss"
+      "title": "2026 will be warmest year ever for UK, Met Office says",
+      "link": "https://www.bbc.co.uk/news/articles/cmvg269xzpppo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Man who plotted terror attacks jailed for 20 years",
-      "link": "https://www.bbc.co.uk/news/articles/cmzx9l2w4920o?at_medium=RSS&at_campaign=rss"
+      "title": "Blair was keen to build relationship with Putin, new files containing 1999 phone call reveal",
+      "link": "https://www.bbc.co.uk/news/articles/cq98xz602kepo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Four UN peacekeepers killed by Israeli artillery in southern Syria, agency says",
-      "link": "https://www.bbc.co.uk/news/articles/c6j9mkke711no?at_medium=RSS&at_campaign=rss"
+      "title": "Britain's tap water is overwhelmingly safe. So why are some people worried?",
+      "link": "https://www.bbc.co.uk/news/articles/cke89rm31487o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "'Fear of race riots' led to grooming gang failings, ex-detective tells inquiry",
-      "link": "https://www.bbc.co.uk/news/articles/cm782p85ew04o?at_medium=RSS&at_campaign=rss"
+      "title": "Nvidia boss Huang admitted more sexual encounters with foreigners to members of US Congress",
+      "link": "https://www.bbc.co.uk/news/articles/crly5ke0gx7eo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Miscarriage of justice victims deserve payouts for failings, report urges",
+      "link": "https://www.bbc.co.uk/news/articles/ck868z8017p6o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Interest rate vote on knife-edge ahead of decision",
+      "link": "https://www.bbc.co.uk/news/articles/c6ly7lr2zzr1o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "'We had a great chat': New Harry Potter on meeting Daniel Radcliffe",
       "link": "https://www.bbc.co.uk/news/videos/cqn83d823z4no?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Travelodge criticised for ending bookings for rough sleepers",
-      "link": "https://www.bbc.co.uk/news/articles/c91436106dleo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Tommy Robinson given suspended jail sentence for harassing journalists",
-      "link": "https://www.bbc.co.uk/news/articles/cj62pyx5w6qgo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Banksy reveals he's behind smiley yellow balloon artwork in Wales",
-      "link": "https://www.bbc.co.uk/news/articles/cw8dvznpd19yo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
