@@ -69,6 +69,8 @@ function launcher(saved = null, sharedDestination = false, display = {}) {
   },remove(){if(this.parentElement)this.parentElement.children.splice(this.parentElement.children.indexOf(this),1);this.parentElement=null;}});
   Object.assign(themeHome,domNode());Object.assign(header,domNode());
   themeHome.append(themeSwitch);header.append(menu);
+  const settingsButton = display.home ? node() : null;
+  if (settingsButton) themeHome.append(settingsButton);
   menu.before=child=>{header.children.splice(header.children.indexOf(menu),0,child);child.parentElement=header;};
   document.createElement=domNode;
   themeSwitch.attrs['aria-checked']='true';
@@ -86,7 +88,7 @@ function launcher(saved = null, sharedDestination = false, display = {}) {
   let stored=saved;
   const localStorage={getItem(){return stored;},setItem(k,v){assert.equal(k,'gregle-app-order');stored=v;}};
   menu.open=false; menu.hasAttribute=()=>true;
-  menu.querySelector=s=>({'#themeToggle':themeSwitch,'summary':summary,'nav':panel,'.gregle-app-grid':grid,'[data-gregle-app-status]':status})[s];
+  menu.querySelector=s=>({'#themeToggle':themeSwitch,'#homeSettingsButton':settingsButton,'summary':summary,'nav':panel,'.gregle-app-grid':grid,'[data-gregle-app-status]':status})[s];
   menu.style={setProperty(){}};
   menu.contains=n=>[menu,summary,panel,...apps].includes(n);
   summary.getBoundingClientRect=()=>({bottom:60});
@@ -202,5 +204,16 @@ test('installed apps expose the original working theme switch and restore it in 
   assert.equal(launcher(null,false,{ios:true}).header.children[0].className,'gregle-installed-theme-control');
 });
 
-
-
+test('homepage settings cog follows the dark switch between the launcher and installed header', () => {
+  const source = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(source, /id="themeToggle"[^>]*><\/button><button [^>]*id="homeSettingsButton"[^>]*aria-controls="homeSettings"/);
+  const {themeHome, themeSwitch, header, media} = launcher(null, false, {home:true});
+  const cog = themeHome.children[1];
+  assert.ok(cog);
+  media.matches = true;
+  media.change();
+  assert.deepEqual(header.children[0].children, [themeSwitch, cog]);
+  media.matches = false;
+  media.change();
+  assert.deepEqual(themeHome.children, [themeSwitch, cog]);
+});

@@ -4,6 +4,7 @@
   if (!menu?.hasAttribute?.('data-gregle-menu')) return;
   // iOS Home Screen apps also expose navigator.standalone.
   const themeSwitch = menu.querySelector('#themeToggle');
+  const settingsButton = menu.querySelector('#homeSettingsButton');
   const themeHome = themeSwitch?.parentElement;
   let installedThemeControl = null;
   const appDisplay = window.matchMedia?.('(display-mode: standalone), (display-mode: minimal-ui)');
@@ -22,8 +23,10 @@
         }
         // Move the existing control so its theme handlers and saved state survive.
         if (themeSwitch.parentElement !== installedThemeControl) installedThemeControl.append(themeSwitch);
+        if (settingsButton && settingsButton.parentElement !== installedThemeControl) installedThemeControl.append(settingsButton);
       } else if (installedThemeControl) {
         themeHome.append(themeSwitch);
+        if (settingsButton) themeHome.append(settingsButton);
         installedThemeControl.remove();
         installedThemeControl = null;
       }
