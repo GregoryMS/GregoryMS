@@ -333,31 +333,6 @@ document.addEventListener('DOMContentLoaded', () => {
             (37 + rand() * 50 + Math.pow(Math.abs(x / w - 0.5) * 2, 4) * 120) * (w < 540 ? 0.66 : 1),
             '#04121e',
           );
-        for (let [t, y, r] of [
-          [0.075, 194, 16],
-          [0.13, 156, 10],
-          [0.86, 176, 12],
-          [0.931, 215, 19],
-        ]) {
-          let x = w * t;
-          y = tickerBottom + (y - 100) * (w < 540 ? 0.72 : 1);
-          if (w < 490) r *= 0.68;
-          c.strokeStyle = '#ffe4a992';
-          c.lineWidth = 1;
-          c.beginPath();
-          c.moveTo(x, 0);
-          c.lineTo(x, y - r);
-          c.stroke();
-          c.fillStyle = '#f5d897';
-          c.fillRect(x - r * 0.21, y - r - 3, r * 0.42, 5);
-          const g = c.createRadialGradient(x - r * 0.45, y - r * 0.5, 1, x, y, r * 1.2);
-          g.addColorStop(0, '#fffbe7');
-          g.addColorStop(0.33, '#efcb84');
-          g.addColorStop(0.72, '#b57f36');
-          g.addColorStop(1, '#594322');
-          disc(x, y, r, g);
-          for (let i = -3; i <= 3; i++) star(x + i * r * 0.27, y + 2 * Math.sin(i * 1.7), r * 0.13, '#fff2ba');
-        }
       }
     }
     c.save();

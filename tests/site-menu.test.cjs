@@ -204,16 +204,16 @@ test('installed apps expose the original working theme switch and restore it in 
   assert.equal(launcher(null,false,{ios:true}).header.children[0].className,'gregle-installed-theme-control');
 });
 
-test('homepage settings cog follows the dark switch between the launcher and installed header', () => {
+test('homepage settings button follows the dark switch between the launcher and installed header', () => {
   const source = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(source, /id="themeToggle"[^>]*><\/button><button [^>]*id="homeSettingsButton"[^>]*aria-controls="homeSettings"/);
   const {themeHome, themeSwitch, header, media} = launcher(null, false, {home:true});
-  const cog = themeHome.children[1];
-  assert.ok(cog);
+  const settings = themeHome.children[1];
+  assert.ok(settings);
   media.matches = true;
   media.change();
-  assert.deepEqual(header.children[0].children, [themeSwitch, cog]);
+  assert.deepEqual(header.children[0].children, [themeSwitch, settings]);
   media.matches = false;
   media.change();
-  assert.deepEqual(themeHome.children, [themeSwitch, cog]);
+  assert.deepEqual(themeHome.children, [themeSwitch, settings]);
 });
