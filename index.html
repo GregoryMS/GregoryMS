@@ -1524,13 +1524,17 @@
     }
     window.addEventListener('pageshow', updateBatSignal);
 
-    let doctorMatched = false;
-    function checkDoctorQuery() {
-      const matched = getQuery().toLowerCase() === 'doctor?';
-      if (matched === doctorMatched) return;
-      doctorMatched = matched;
-      if (!matched) return;
+    const tardisTriggers = new Set(['doctor?', 'tardis', 'doctor who']);
+    let lastTardisTrigger = '';
+    function checkTardisQuery() {
+      const query = getQuery().toLowerCase().replace(/\s+/g, ' ');
+      const trigger = tardisTriggers.has(query) ? query : '';
+      if (trigger === lastTardisTrigger) return;
+      lastTardisTrigger = trigger;
+      if (trigger) playTardisFlight();
+    }
 
+    function playTardisFlight() {
       document.querySelector('.tardis-flight')?.remove();
       const flight = document.getElementById('tardisTemplate').content.firstElementChild.cloneNode(true);
       // Follow the visible screen when the phone keyboard is open.
@@ -1613,13 +1617,13 @@
     searchInput.addEventListener('compositionend', () => {
       composingSearch = false;
       updateBatSignal();
-      checkDoctorQuery();
+      checkTardisQuery();
       if (searchInput.value.trim()) queueSuggestions();
     });
     searchInput.addEventListener('input', () => {
       if (composingSearch) return;
       updateBatSignal();
-      checkDoctorQuery();
+      checkTardisQuery();
       activeSuggestionIndex = -1;
       if (searchInput.value.trim().length >= 1) {
         queueSuggestions();
