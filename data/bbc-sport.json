@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-17T19:28:56+00:00",
-  "fetchedAt": "2026-12-17T19:29:02.813500+00:00",
+  "feedUpdatedAt": "2026-12-17T23:04:06+00:00",
+  "fetchedAt": "2026-12-17T23:04:14.055783+00:00",
   "items": [
     {
-      "title": "Nortje derails England's solid start to Fleming era",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/ckd6112259v1o?at_medium=RSS&at_campaign=rss"
+      "title": "Third seed Price knocked out of World Championship",
+      "link": "https://www.bbc.co.uk/sport/darts/articles/ckpdwwj6jqy3o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "How debutant Tribe seized the day in the Bullring",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/cxlyll07zm1qo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Man City to face Everton, Liverpool land Palace in EFL Cup semis",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cklyeeld5eg3o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "British equestrian stars 'blindsided' by Brisbane 2032 decision",
+      "link": "https://www.bbc.co.uk/sport/olympics/articles/cqpv99djj2rno?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Fan protests, relegation fears -  Lazio are Serie A's surprise leaders",
       "link": "https://www.bbc.co.uk/sport/football/articles/cmn0d6wep3eko?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Two men charged as Spurs' Udogie allegedly threatened with gun",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cr894483je4eo?at_medium=RSS&at_campaign=rss"
+      "title": "Ex-England star Ince charged with assaulting police officer",
+      "link": "https://www.bbc.co.uk/news/articles/cm78224qvzq5o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Smith poised to join Hearn's expanding rugby stable",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/c54gnnzkvpyxo?at_medium=RSS&at_campaign=rss"
+      "title": "Talksport commentator Nicholas apologises for suicide remark",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/c9m2jjklrxe6o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Two men charged as Spurs' Udogie allegedly threatened with gun",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cr894483je4eo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Olympic gold medallist Dixon dies aged 91",
       "link": "https://www.bbc.co.uk/sport/articles/c84gnnv3925lo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Ex-England star Ince charged with assaulting police officer",
-      "link": "https://www.bbc.co.uk/news/articles/cm78224qvzq5o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Bunting wins scrappy affair to reach round two",
-      "link": "https://www.bbc.co.uk/sport/darts/articles/ckpdwwj6jqy3o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "McIlroy goes close to hole-in-one with putter",
-      "link": "https://www.bbc.co.uk/sport/golf/articles/cm0l33n1pwk6o?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "Will Sheikh Mansour be forced to sell Man City?",
       "link": "https://www.bbc.co.uk/sport/football/articles/cm20qyn31l4zo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Talksport apologises for Nicholas' suicide remark",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/c9m2jjklrxe6o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
