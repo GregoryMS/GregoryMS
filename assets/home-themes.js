@@ -4,7 +4,7 @@
   const key = 'gregle-home-theme';
   const root = document.documentElement;
   function choice(value) {
-    return ['original', 'village', 'lights', 'northern'].includes(value) ? value : 'automatic';
+    return ['original', 'village', 'lights', 'northern', 'space'].includes(value) ? value : 'automatic';
   }
   let selected = 'automatic';
   try { selected = choice(localStorage.getItem(key)); } catch {}
