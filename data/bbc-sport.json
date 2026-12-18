@@ -1,15 +1,15 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-18T19:54:36+00:00",
-  "fetchedAt": "2026-12-18T19:54:42.747097+00:00",
+  "feedUpdatedAt": "2026-12-18T23:27:48+00:00",
+  "fetchedAt": "2026-12-18T23:27:53.388087+00:00",
   "items": [
     {
       "title": "A day later, England show glimpses of new era",
       "link": "https://www.bbc.co.uk/sport/cricket/articles/c6r7g7nrxj5vo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Why Arsenal spent £850k to make Cushing head coach",
-      "link": "https://www.bbc.co.uk/sport/articles/crpdwgxw92d2o?at_medium=RSS&at_campaign=rss"
+      "title": "Russell leads Bath to record away win at Newcastle",
+      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cv36gly600e8o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Nyoni - the teenage midfielder who saved Liverpool a fortune",
@@ -20,12 +20,16 @@
       "link": "https://www.bbc.co.uk/sport/football/articles/cqx2e20mdg6ko?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Debutant Coates, 20, beats two-time winner Wright",
+      "title": "Van Gerwen through and Coates beats Wright",
       "link": "https://www.bbc.co.uk/sport/darts/articles/crz6q6xyge6yo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Football regulator opens investigation into Hull City",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cj3vgvk9g54zo?at_medium=RSS&at_campaign=rss"
+      "title": "Why Arsenal spent £850k to make Cushing head coach",
+      "link": "https://www.bbc.co.uk/sport/articles/crpdwgxw92d2o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Chiesa seeking Liverpool exit - Saturday's gossip",
+      "link": "https://www.bbc.co.uk/sport/football/articles/ck3wgwpjpypjo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Dujardin secures double triumph in London",
@@ -36,12 +40,8 @@
       "link": "https://www.bbc.co.uk/sport/football/articles/cjkgkgwvv9yko?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Middlesex & Cornish guilty of conduct breaches against female staff",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/c5y4j4d47dg9o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Sutton's predictions v Mr Blobby & The Wild Things",
-      "link": "https://www.bbc.co.uk/sport/football/articles/ck9870ey46d1o?at_medium=RSS&at_campaign=rss"
+      "title": "Plymouth boss Cleverley on brink of leaving for Rosenborg",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c98r7r5pdrejo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
