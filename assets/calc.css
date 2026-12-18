@@ -62,4 +62,9 @@
   padding:max(4px,env(safe-area-inset-top,0px)) max(4px,env(safe-area-inset-right,0px)) max(4px,env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px));
 }
 
+/* On Home Screen launch WebKit can leave 100% and 100dvh one status bar
+   short. Size the document itself, including in scientific mode (:has). */
+html.calculator-ios,html.calculator-ios body {height:100vh!important}
+html.calculator-ios .page.calc-page {height:100vh}
+
 .calc-offline-status {font:10px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}

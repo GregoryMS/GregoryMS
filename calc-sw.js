@@ -1,6 +1,6 @@
 /* Calculator-only offline cache. ROMs and user data stay in IndexedDB/localStorage. */
 'use strict';
-const VERSION='20261212-shift1';
+const VERSION='20261218-ios1';
 const PREFIX='gregle-calculator-';
 const refresh=self.location.hostname==='calc.gregle.uk' ? new URL(self.location.href).searchParams.get('calc-refresh') : '';
 const CACHE=PREFIX+VERSION+(/^[a-z0-9-]{1,40}$/.test(refresh || '') ? '-refresh-'+refresh : '');
@@ -57,7 +57,7 @@ const ASSETS=[
   '/assets/installed-app.css?v=20261002-radio',
   '/assets/tools.css',
   '/assets/fonts/gregle-wordmark-300.woff?v=20261102-heading1',
-  '/assets/calc.css?v=20261102-heading1',
+  '/assets/calc.css?v=20261218-ios1',
   '/assets/calc-graph.css?v=20261101-dpad-restored1',
   '/assets/calc-emulator.css?v=20261126-hardware-colours1',
   '/assets/site-menu.css?v=20261117-app-theme2',
@@ -65,7 +65,7 @@ const ASSETS=[
   '/assets/theme.js?v=20261113-shared-device1',
   '/assets/site-menu.js?v=20261117-app-theme2',
   '/assets/calc-scientific.css?v=20261212-science1',
-  '/assets/calc-viewport.js?v=20261118-evo1',
+  '/assets/calc-viewport.js?v=20261218-ios1',
   '/assets/calc-haptics.js?v=20261117-haptics1',
   '/assets/calc-picker.js?v=20261118-evo1',
   '/assets/calc-scientific.js?v=20261212-science1',

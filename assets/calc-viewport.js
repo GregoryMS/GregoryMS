@@ -1,4 +1,4 @@
-/* Keep touches in the Home Screen scientific calculator from scrolling the page. */
+/* Size the Home Screen calculator and keep scientific keypad touches from scrolling. */
 (() => {
   'use strict';
   const root = document.documentElement, page = document.getElementById('calcPage');
@@ -6,6 +6,37 @@
   const native = () => page.matches('.scientific-only:not(.emulator-active):not(.ti89-active):not(.tinspire-active):not(.evo-active)');
   const enabled = () => root.classList.contains('calculator-standalone') && mobile.matches && native();
   let touchX = 0, touchY = 0;
+
+  if (root.classList.contains('calculator-ios')) {
+    const viewport = window.visualViewport;
+    let frame, timer;
+    function fitVisibleArea() {
+      if (document.hidden || (viewport && viewport.scale !== 1)) return;
+      // Leave the root at 100vh so WebKit can expand it. If the iOS window
+      // still clips the page, keep the last row usable until it expands.
+      const height = window.innerHeight;
+      const clipped = height > 0 && root.offsetHeight > height + 1 &&
+        (!viewport || Math.abs(viewport.height - height) <= 1);
+      page.style.maxHeight = clipped ? height + 'px' : '';
+    }
+    function refresh() {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      if (document.hidden) return;
+      frame = requestAnimationFrame(() => {
+        // Use the same layout pass as the model picker without switching models.
+        window.dispatchEvent(new Event('resize'));
+      });
+      // iOS can finish resizing after pageshow without sending another event.
+      timer = setTimeout(fitVisibleArea, 1200);
+    }
+    window.addEventListener('resize', fitVisibleArea);
+    viewport?.addEventListener('resize', fitVisibleArea);
+    window.addEventListener('pageshow', refresh);
+    window.addEventListener('orientationchange', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    refresh();
+  }
 
   // Position the cursor directly instead of invoking iOS input-focus scrolling.
   document.addEventListener('pointerdown',event => {

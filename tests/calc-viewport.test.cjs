@@ -44,3 +44,46 @@ test('the viewport and installed-app mode are established before stylesheet load
   assert(html.indexOf('name="viewport"')<html.indexOf('assets/preferences.js'));
   assert(html.indexOf("classList.toggle('calculator-standalone'")<html.indexOf('<link rel="stylesheet"'));
 });
+
+test('iOS launch, resume and rotation follow the visible window without locking in a short height', () => {
+  const window = new EventTarget(), viewport = new EventTarget(), document = new EventTarget();
+  const root = {offsetHeight:874, classList:{contains:() => true}};
+  const page = {style:{}};
+  Object.assign(document, {documentElement:root, getElementById:() => page});
+  Object.assign(window, {innerHeight:812, visualViewport:viewport, matchMedia:() => ({matches:true})});
+  Object.assign(viewport, {height:812, scale:1});
+  let frame, timer, layouts = 0;
+  window.addEventListener('resize', () => layouts++);
+  vm.runInNewContext(source, {
+    document, window, Event,
+    requestAnimationFrame:fn => {frame=fn;}, cancelAnimationFrame:() => {frame=null;},
+    setTimeout:fn => {timer=fn;}, clearTimeout:() => {timer=null;}
+  });
+  frame();
+  assert.equal(layouts,1);
+  assert.equal(page.style.maxHeight,'812px');
+  window.innerHeight = viewport.height = 874;
+  timer(); // WebKit finishes the launch without a resize event.
+  assert.equal(page.style.maxHeight,'');
+  document.hidden = true;
+  document.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(timer,null);
+  document.hidden = false;
+  window.innerHeight = viewport.height = 812;
+  document.dispatchEvent(new Event('visibilitychange'));
+  frame();
+  assert.equal(page.style.maxHeight,'812px');
+  window.innerHeight = viewport.height = 874;
+  viewport.dispatchEvent(new Event('resize'));
+  assert.equal(page.style.maxHeight,'');
+  viewport.scale = 2;
+  window.innerHeight = viewport.height = 437;
+  viewport.dispatchEvent(new Event('resize'));
+  assert.equal(page.style.maxHeight,'');
+  viewport.scale = 1;
+  root.offsetHeight = window.innerHeight = viewport.height = 402;
+  window.dispatchEvent(new Event('orientationchange'));
+  frame();
+  assert.equal(page.style.maxHeight,'');
+  assert.equal(layouts,3);
+});

@@ -11,6 +11,7 @@
     const installed = navigator.standalone === true || display.matches;
     document.documentElement.classList.toggle('calculator-popout',popout || installed);
     document.documentElement.classList.toggle('calculator-standalone',installed);
+    document.documentElement.classList.toggle('calculator-ios',navigator.standalone === true);
   }
   updateDisplay();
   if (display.addEventListener) display.addEventListener('change',updateDisplay);
@@ -27,7 +28,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/calc-app/favicon-32.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/calc-app/icon.svg">
 <link rel="stylesheet" href="assets/installed-app.css?v=20261002-radio">
-<link rel="stylesheet" href="assets/tools.css"><link rel="stylesheet" href="assets/calc.css?v=20261102-heading1"><link rel="stylesheet" href="assets/calc-graph.css?v=20261101-dpad-restored1"><link rel="stylesheet" href="assets/calc-scientific.css?v=20261212-science1"><link rel="stylesheet" href="assets/calc-emulator.css?v=20261126-hardware-colours1"><link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
+<link rel="stylesheet" href="assets/tools.css"><link rel="stylesheet" href="assets/calc.css?v=20261218-ios1"><link rel="stylesheet" href="assets/calc-graph.css?v=20261101-dpad-restored1"><link rel="stylesheet" href="assets/calc-scientific.css?v=20261212-science1"><link rel="stylesheet" href="assets/calc-emulator.css?v=20261126-hardware-colours1"><link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
 <script src="assets/theme.js?v=20261113-shared-device1" defer></script><script src="assets/site-menu.js?v=20261117-app-theme2" defer></script>
 <script src="assets/calc-core.js?v=20261117-fractions1" defer></script><script src="assets/calc.js?v=20261212-lab1" defer></script>
 <script src="assets/calc-graph-core.js?v=20261029-graph" defer></script><script src="assets/calc-graph.js?v=20261031-clean-labels" defer></script>
@@ -41,7 +42,7 @@
 <script src="assets/calc-formulas.js?v=20261212-lab1" defer></script>
 <script src="assets/calc-units.js?v=20261118-unit-converter1" defer></script>
 <script src="assets/calc-haptics.js?v=20261117-haptics1" defer></script>
-<script src="assets/calc-viewport.js?v=20261118-evo1" defer></script>
+<script src="assets/calc-viewport.js?v=20261218-ios1" defer></script>
 <link rel="stylesheet" href="assets/calc-lab.css?v=20261212-studio1">
 <script src="assets/calc-studio.js?v=20261212-studio1" defer></script>
 <script src="assets/calc-lab.js?v=20261212-shift1" defer></script>
