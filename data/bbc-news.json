@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-18T08:51:10+00:00",
-  "fetchedAt": "2026-12-18T08:51:16.515598+00:00",
+  "feedUpdatedAt": "2026-12-18T15:25:02+00:00",
+  "fetchedAt": "2026-12-18T15:25:12.043158+00:00",
   "items": [
     {
-      "title": "Has the PM upset the Palace with his plan for the Lords?",
-      "link": "https://www.bbc.co.uk/news/videos/cx9877qvz432o?at_medium=RSS&at_campaign=rss"
+      "title": "Britain can't be a 'museum state', says Burnham on Lords plans",
+      "link": "https://www.bbc.co.uk/news/articles/c9rkggkp74lpo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Why has the King got involved in Burnham's Lords plan?",
+      "link": "https://www.bbc.co.uk/news/videos/cjlyddyg22rxo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Trump says he has 'nothing to hide' after Congress overrides Epstein files veto",
       "link": "https://www.bbc.co.uk/news/articles/cqj9mmre7v1mo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Analysis: Trump faces onslaught from Congress in preview of what's to come",
+      "title": "Analysis: Republican loyalty to Trump in Congress suddenly comes crashing down",
       "link": "https://www.bbc.co.uk/news/articles/c6n4kkwwvyl3o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Drivers risking lives for online views at illegal street races and car meets, police warn",
-      "link": "https://www.bbc.co.uk/news/articles/cm8e08nerdz7o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "How one AI tool is supercharging hacking",
-      "link": "https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Why some cyclists run red lights - and what could stop them",
-      "link": "https://www.bbc.co.uk/news/articles/c6kgrr3kxl47o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Grand Theft Auto VI release boosts UK retail sales",
-      "link": "https://www.bbc.co.uk/news/articles/ckvg22dl1nq2o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Ukraine strikes Russian bridge to Crimea, Moscow-installed official says",
+      "title": "Ukraine strikes Russian bridge to Crimea, Russia says",
       "link": "https://www.bbc.co.uk/news/articles/cvglrr7804rro?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Elizabeth Holmes seeks to overturn fraud conviction saying evidence was concealed",
-      "link": "https://www.bbc.co.uk/news/articles/cqx2ee6evd8eo?at_medium=RSS&at_campaign=rss"
+      "title": "Schoolgirl from viral BBC clip now senior lawyer with an OBE",
+      "link": "https://www.bbc.co.uk/news/articles/ck4gnn13rr6mo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "UK's first plastic wet wipes ban begins in Wales but enforcement is limited",
-      "link": "https://www.bbc.co.uk/news/articles/cw1mddpmd47po?at_medium=RSS&at_campaign=rss"
+      "title": "Huge demand for Grand Theft Auto VI drives up shop sales",
+      "link": "https://www.bbc.co.uk/news/articles/ckvg22dl1nq2o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Justin Timberlake tells documentary he was abused as a toddler",
+      "link": "https://www.bbc.co.uk/news/articles/cw05334vvlv8o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "German states back commission to assess possible ban on far-right AfD",
+      "link": "https://www.bbc.co.uk/news/articles/cm7022219kl4o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Girlfriend will help choose my new eyes, says blind BBC journalist after surgery",
+      "link": "https://www.bbc.co.uk/news/articles/cwdr117m45pvo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
