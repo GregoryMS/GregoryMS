@@ -1,18 +1,14 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-18T02:37:54+00:00",
-  "fetchedAt": "2026-12-18T02:38:05.820927+00:00",
+  "feedUpdatedAt": "2026-12-18T08:51:10+00:00",
+  "fetchedAt": "2026-12-18T08:51:16.515598+00:00",
   "items": [
     {
-      "title": "House of Lords to be scrapped in Burnham's 10-year plan as Palace seeks assurances on details",
-      "link": "https://www.bbc.co.uk/news/articles/c50mddrpy3j4o?at_medium=RSS&at_campaign=rss"
+      "title": "Has the PM upset the Palace with his plan for the Lords?",
+      "link": "https://www.bbc.co.uk/news/videos/cx9877qvz432o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "What's in the prime minister's plan?",
-      "link": "https://www.bbc.co.uk/news/articles/cry866qv85q1o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "New Epstein files bill becomes law after US Congress overrides Trump veto",
+      "title": "Trump says he has 'nothing to hide' after Congress overrides Epstein files veto",
       "link": "https://www.bbc.co.uk/news/articles/cqj9mmre7v1mo?at_medium=RSS&at_campaign=rss"
     },
     {
@@ -20,11 +16,11 @@
       "link": "https://www.bbc.co.uk/news/articles/c6n4kkwwvyl3o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "How MI5 stopped an Iran 'assassination' plot in London",
-      "link": "https://www.bbc.co.uk/news/articles/cqz0kvd457r4o?at_medium=RSS&at_campaign=rss"
+      "title": "Drivers risking lives for online views at illegal street races and car meets, police warn",
+      "link": "https://www.bbc.co.uk/news/articles/cm8e08nerdz7o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "'Chaos phase of cyber security is here' - how one AI tool is supercharging hacking",
+      "title": "How one AI tool is supercharging hacking",
       "link": "https://www.bbc.co.uk/news/articles/cm879zv1v791o?at_medium=RSS&at_campaign=rss"
     },
     {
@@ -32,16 +28,20 @@
       "link": "https://www.bbc.co.uk/news/articles/c6kgrr3kxl47o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Medical experts submit new report to challenge Letby appeal evidence",
-      "link": "https://www.bbc.co.uk/news/articles/cwkgrr3y0zreo?at_medium=RSS&at_campaign=rss"
+      "title": "Grand Theft Auto VI release boosts UK retail sales",
+      "link": "https://www.bbc.co.uk/news/articles/ckvg22dl1nq2o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Tragedy of a social media moderator in Spain and her family's fight for justice",
-      "link": "https://www.bbc.co.uk/news/articles/cjdx13drg319o?at_medium=RSS&at_campaign=rss"
+      "title": "Ukraine strikes Russian bridge to Crimea, Moscow-installed official says",
+      "link": "https://www.bbc.co.uk/news/articles/cvglrr7804rro?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "With one week to go will it be a white Christmas?",
-      "link": "https://www.bbc.co.uk/weather/articles/cq4gnne4p849o?at_medium=RSS&at_campaign=rss"
+      "title": "Elizabeth Holmes seeks to overturn fraud conviction saying evidence was concealed",
+      "link": "https://www.bbc.co.uk/news/articles/cqx2ee6evd8eo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "UK's first plastic wet wipes ban begins in Wales but enforcement is limited",
+      "link": "https://www.bbc.co.uk/news/articles/cw1mddpmd47po?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
