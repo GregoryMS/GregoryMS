@@ -103,6 +103,8 @@
   syncAngle();
   // Preserve the expression selection when tapping a key on a phone.
   controls.addEventListener('pointerdown',event => {
+    // Allow WebKit to handle the native switch's touch gesture.
+    if (event.pointerType === 'touch' && event.target.classList.contains('scientific-haptic-surface')) return;
     if (event.target.closest('button') && event.isPrimary !== false) event.preventDefault();
   });
   controls.addEventListener('click',event => {

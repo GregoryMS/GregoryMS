@@ -1,21 +1,32 @@
-/* Safari exposes switch haptics instead of the Vibration API.
-   A real tap must activate the switch; calling click() from JS is insufficient.
-   Keep the original buttons available to keyboards and assistive technology. */
+/* iOS supplies feedback for a direct tap on a native switch. Keep the
+   calculator button as the keyboard and accessibility target. */
 (() => {
   'use strict';
   if (typeof navigator.vibrate === 'function') return;
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const ios = navigator.standalone === true || /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (!ios || !('switch' in document.createElement('input'))) return;
-  document.querySelectorAll('#scientificControls button').forEach(button => {
-    const surface = document.createElement('label');
-    surface.className = 'scientific-haptic-surface';
-    surface.setAttribute('aria-hidden','true');
-    Object.assign(surface.style,{position:'absolute',inset:'0',borderRadius:'inherit',touchAction:'manipulation'});
-    const pulse = document.createElement('input');
-    pulse.type = 'checkbox'; pulse.setAttribute('switch',''); pulse.tabIndex = -1;
-    Object.assign(pulse.style,{position:'absolute',width:'1px',height:'1px',margin:'0',visibility:'hidden',pointerEvents:'none'});
-    // The label's forwarded activation must not enter the calculation twice.
-    pulse.addEventListener('click',event => event.stopPropagation());
-    surface.append(pulse); button.style.position = 'relative'; button.append(surface);
-  });
+
+  const controls = document.getElementById('scientificControls');
+  function syncKeys() {
+    for (const button of controls.querySelectorAll('button')) {
+      if (button.querySelector('.scientific-haptic-surface')) continue;
+      const pulse = document.createElement('input');
+      pulse.type = 'checkbox';
+      pulse.setAttribute('switch','');
+      pulse.setAttribute('aria-hidden','true');
+      pulse.tabIndex = -1;
+      pulse.className = 'scientific-haptic-surface';
+      Object.assign(pulse.style,{
+        position:'absolute',inset:'0',width:'100%',height:'100%',margin:'0',
+        opacity:'0',zIndex:'1',borderRadius:'inherit',touchAction:'manipulation',
+        cursor:'inherit',webkitTapHighlightColor:'transparent'
+      });
+      // The original click bubbles to the existing key handler exactly once.
+      button.append(pulse);
+    }
+  }
+  syncKeys();
+  // Tools creates keys after startup and replaces the switcher's text on Shift.
+  new MutationObserver(syncKeys).observe(controls,{childList:true,subtree:true});
 })();
