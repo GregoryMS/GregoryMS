@@ -3,17 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-17T20:48:13.086478+00:00",
+      "checkedAt": "2026-12-18T00:35:15.216325+00:00",
       "listings": [
-        {
-          "home": "Panathinaikos",
-          "away": "Brighton & Hove Albion",
-          "start": "2026-12-17T20:00:00+00:00",
-          "channels": [
-            "HBO Max (UK)",
-            "TNT Sports 1"
-          ]
-        },
         {
           "home": "Bayern München",
           "away": "Werder Bremen",
@@ -119,16 +110,8 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-17T20:48:13.086478+00:00",
+      "checkedAt": "2026-12-18T00:35:15.216325+00:00",
       "listings": [
-        {
-          "home": "Panathinaikos",
-          "away": "Brighton & Hove Albion",
-          "start": "2026-12-17T20:00:00+00:00",
-          "channels": [
-            "DAZN Canada"
-          ]
-        },
         {
           "home": "Bayern München",
           "away": "Werder Bremen",
@@ -234,18 +217,8 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-17T20:48:13.086478+00:00",
+      "checkedAt": "2026-12-18T00:35:15.216325+00:00",
       "listings": [
-        {
-          "home": "Panathinaikos",
-          "away": "Brighton & Hove Albion",
-          "start": "2026-12-17T20:00:00+00:00",
-          "channels": [
-            "TV 2 Play (NO)",
-            "TV3+ NO",
-            "Viaplay NO"
-          ]
-        },
         {
           "home": "Bayern München",
           "away": "Werder Bremen",
@@ -347,16 +320,8 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-17T20:48:13.086478+00:00",
+      "checkedAt": "2026-12-18T00:35:15.216325+00:00",
       "listings": [
-        {
-          "home": "Panathinaikos",
-          "away": "Brighton & Hove Albion",
-          "start": "2026-12-17T20:00:00+00:00",
-          "channels": [
-            "Disney+ Sverige"
-          ]
-        },
         {
           "home": "Bayern München",
           "away": "Werder Bremen",
@@ -459,16 +424,8 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-17T20:48:13.086478+00:00",
+      "checkedAt": "2026-12-18T00:35:15.216325+00:00",
       "listings": [
-        {
-          "home": "Panathinaikos",
-          "away": "Brighton & Hove Albion",
-          "start": "2026-12-17T20:00:00+00:00",
-          "channels": [
-            "RTL+"
-          ]
-        },
         {
           "home": "Bayern München",
           "away": "Werder Bremen",
