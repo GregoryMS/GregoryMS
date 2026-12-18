@@ -3,17 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-18T17:54:44.446154+00:00",
+      "checkedAt": "2026-12-18T21:59:02.523647+00:00",
       "listings": [
-        {
-          "home": "Bayern München",
-          "away": "Werder Bremen",
-          "start": "2026-12-18T19:30:00+00:00",
-          "channels": [
-            "BBC Sport online",
-            "BBC iPlayer"
-          ]
-        },
         {
           "home": "Vancouver Whitecaps",
           "away": "New England Revolution",
@@ -110,17 +101,8 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-18T17:54:44.446154+00:00",
+      "checkedAt": "2026-12-18T21:59:02.523647+00:00",
       "listings": [
-        {
-          "home": "Bayern München",
-          "away": "Werder Bremen",
-          "start": "2026-12-18T19:30:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "OneSoccer"
-          ]
-        },
         {
           "home": "Vancouver Whitecaps",
           "away": "New England Revolution",
@@ -217,18 +199,8 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-18T17:54:44.446154+00:00",
+      "checkedAt": "2026-12-18T21:59:02.523647+00:00",
       "listings": [
-        {
-          "home": "Bayern München",
-          "away": "Werder Bremen",
-          "start": "2026-12-18T19:30:00+00:00",
-          "channels": [
-            "TV 2 Play (NO)",
-            "V sport 1 NO",
-            "Viaplay NO"
-          ]
-        },
         {
           "home": "Vancouver Whitecaps",
           "away": "New England Revolution",
@@ -320,17 +292,8 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-18T17:54:44.446154+00:00",
+      "checkedAt": "2026-12-18T21:59:02.523647+00:00",
       "listings": [
-        {
-          "home": "Bayern München",
-          "away": "Werder Bremen",
-          "start": "2026-12-18T19:30:00+00:00",
-          "channels": [
-            "V Sport Premium",
-            "Viaplay SE"
-          ]
-        },
         {
           "home": "Vancouver Whitecaps",
           "away": "New England Revolution",
@@ -424,23 +387,8 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-18T17:54:44.446154+00:00",
+      "checkedAt": "2026-12-18T21:59:02.523647+00:00",
       "listings": [
-        {
-          "home": "Bayern München",
-          "away": "Werder Bremen",
-          "start": "2026-12-18T19:30:00+00:00",
-          "channels": [
-            "SAT. 1",
-            "Sky Bundesliga",
-            "Sky Bundesliga 1",
-            "Sky Bundesliga UHD",
-            "Sky Showcase",
-            "Sky Sport News",
-            "Sky Top Event",
-            "WOW"
-          ]
-        },
         {
           "home": "Vancouver Whitecaps",
           "away": "New England Revolution",
