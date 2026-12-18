@@ -153,3 +153,15 @@ test('scientific memory keeps a signed value across calculations and recalls it 
   press('clear');
   assert.equal(app.storage.get('gregle-calc-scientific-memory'),'null');
 });
+
+test('a direct iOS switch tap keeps native touch handling and enters one digit', () => {
+  const app=setup({vibration:'absent'});
+  const button={dataset:{scientificInsert:'7'}};
+  const target={
+    classList:{contains:name=>name==='scientific-haptic-surface'},
+    closest:selector=>selector==='button'?button:null
+  };
+  app.events.pointerdown({target,pointerType:'touch',isPrimary:true,preventDefault(){assert.fail('touch cancelled');}});
+  app.events.click({target,isTrusted:true,detail:1});
+  assert.deepEqual(app.calls.filter(([action])=>action==='insert'),[['insert','7']]);
+});
