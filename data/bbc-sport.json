@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-19T18:58:28+00:00",
-  "fetchedAt": "2026-12-19T18:58:35.018121+00:00",
+  "feedUpdatedAt": "2026-12-19T22:04:19+00:00",
+  "fetchedAt": "2026-12-19T22:04:26.276011+00:00",
   "items": [
+    {
+      "title": "Gakpo nets twice as Liverpool beat Spurs to keep pressure on top two",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cx8dvllr906vo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Haaland scores twice as Man City beat Hull to keep pressure on Arsenal",
+      "link": "https://www.bbc.co.uk/sport/football/videos/ck868ee7wx5no?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Barnes scores twice as Newcastle come back to thrash Brentford",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cw7v2vjddpv5o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Calvert-Lewin at the double as Leeds see off 10-man Fulham",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cmq5v990lle9o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Coventry earn late point to extend Bournemouth's winless run",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cmy8611vnp78o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Two-goal Gakpo offers Liverpool timely reminder of quality",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cr5y1yz7g0k3o?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Brook defended after ugly dismissal in first Test",
       "link": "https://www.bbc.co.uk/sport/cricket/articles/cwe85846nl2ro?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "Donnarumma slips up again to leave questions over Man City keeper",
+      "link": "https://www.bbc.co.uk/sport/football/articles/ckq6e6jmd102o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "McClaren takes interim charge of Rotherham after Bruce sacking",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cqx2vzknk8p8o?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "Greaves last woman standing as Chisnall beats Ashton",
       "link": "https://www.bbc.co.uk/sport/darts/articles/cm5y1yvveql2o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Jaissle's improving Newcastle are Premier League's best away team",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cwx2e23g8zvxo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Emotional Root leads England before Ackerman ton",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/cvy0e07rdr96o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Ford guides Sale to shock win at leaders Leicester",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cmj4r7neknr9o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Chiesa seeking Liverpool exit - Saturday's gossip",
-      "link": "https://www.bbc.co.uk/sport/football/articles/ck3wgwpjpypjo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Sir Alex-owned 25-1 shot Wade Out wins Ascot's Long Walk",
-      "link": "https://www.bbc.co.uk/sport/horse-racing/articles/cqy7r7jp6175o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "World title storm brewing between Cacace and Ball",
-      "link": "https://www.bbc.co.uk/sport/boxing/articles/cvrlgl3rg905o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Funeral home worker Sevada aiming to shock Littler",
-      "link": "https://www.bbc.co.uk/sport/darts/articles/c6e9k9ynypgpo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Door 'even more closed' on Endrick exit - Mourinho",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c9vg2g8ejk0no?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
