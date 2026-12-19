@@ -3,18 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-19T13:14:39.203262+00:00",
+      "checkedAt": "2026-12-19T17:40:17.646745+00:00",
       "listings": [
-        {
-          "home": "Brentford",
-          "away": "Newcastle United",
-          "start": "2026-12-19T12:30:00+00:00",
-          "channels": [
-            "HBO Max (UK)",
-            "TNT Sports 1",
-            "TNT Sports Ultimate"
-          ]
-        },
         {
           "home": "Charlton (W)",
           "away": "Arsenal (W)",
@@ -93,35 +83,8 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-19T13:14:39.203262+00:00",
+      "checkedAt": "2026-12-19T17:40:17.646745+00:00",
       "listings": [
-        {
-          "home": "Brentford",
-          "away": "Newcastle United",
-          "start": "2026-12-19T12:30:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "Fubo Sports CA"
-          ]
-        },
-        {
-          "home": "Brighton (W)",
-          "away": "Chelsea (W)",
-          "start": "2026-12-19T12:45:00+00:00",
-          "channels": [
-            "Sportsnet NOW",
-            "Sportsnet One"
-          ]
-        },
-        {
-          "home": "Manchester City",
-          "away": "Hull City",
-          "start": "2026-12-19T15:00:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "Fubo Sports CA"
-          ]
-        },
         {
           "home": "Charlton (W)",
           "away": "Arsenal (W)",
@@ -180,34 +143,8 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-19T13:14:39.203262+00:00",
+      "checkedAt": "2026-12-19T17:40:17.646745+00:00",
       "listings": [
-        {
-          "home": "Brentford",
-          "away": "Newcastle United",
-          "start": "2026-12-19T12:30:00+00:00",
-          "channels": [
-            "V sport Premier League NO",
-            "Viaplay NO"
-          ]
-        },
-        {
-          "home": "Brighton (W)",
-          "away": "Chelsea (W)",
-          "start": "2026-12-19T12:45:00+00:00",
-          "channels": [
-            "VG TV"
-          ]
-        },
-        {
-          "home": "Manchester City",
-          "away": "Hull City",
-          "start": "2026-12-19T15:00:00+00:00",
-          "channels": [
-            "V sport Premier League NO",
-            "Viaplay NO"
-          ]
-        },
         {
           "home": "Charlton (W)",
           "away": "Arsenal (W)",
@@ -265,35 +202,8 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-19T13:14:39.203262+00:00",
+      "checkedAt": "2026-12-19T17:40:17.646745+00:00",
       "listings": [
-        {
-          "home": "Brentford",
-          "away": "Newcastle United",
-          "start": "2026-12-19T12:30:00+00:00",
-          "channels": [
-            "V Sport Premium",
-            "Viaplay SE"
-          ]
-        },
-        {
-          "home": "Brighton (W)",
-          "away": "Chelsea (W)",
-          "start": "2026-12-19T12:45:00+00:00",
-          "channels": [
-            "TV4 Play Sport",
-            "TV4 Sportkanalen"
-          ]
-        },
-        {
-          "home": "Manchester City",
-          "away": "Hull City",
-          "start": "2026-12-19T15:00:00+00:00",
-          "channels": [
-            "V Sport Premium",
-            "Viaplay SE"
-          ]
-        },
         {
           "home": "Charlton (W)",
           "away": "Arsenal (W)",
@@ -352,37 +262,8 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-19T13:14:39.203262+00:00",
+      "checkedAt": "2026-12-19T17:40:17.646745+00:00",
       "listings": [
-        {
-          "home": "Brentford",
-          "away": "Newcastle United",
-          "start": "2026-12-19T12:30:00+00:00",
-          "channels": [
-            "Sky Sport Premier League",
-            "WOW"
-          ]
-        },
-        {
-          "home": "Brighton (W)",
-          "away": "Chelsea (W)",
-          "start": "2026-12-19T12:45:00+00:00",
-          "channels": [
-            "OneFootball Deutschland",
-            "Sportdigital+",
-            "Sportdigital1+"
-          ]
-        },
-        {
-          "home": "Manchester City",
-          "away": "Hull City",
-          "start": "2026-12-19T15:00:00+00:00",
-          "channels": [
-            "RTL+",
-            "Sky Sport Premier League",
-            "WOW"
-          ]
-        },
         {
           "home": "Charlton (W)",
           "away": "Arsenal (W)",
