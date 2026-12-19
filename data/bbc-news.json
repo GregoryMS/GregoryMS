@@ -1,15 +1,19 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-18T23:29:46+00:00",
-  "fetchedAt": "2026-12-18T23:29:48.720808+00:00",
+  "feedUpdatedAt": "2026-12-19T02:30:45+00:00",
+  "fetchedAt": "2026-12-19T02:30:50.518072+00:00",
   "items": [
     {
       "title": "Luigi Mangione sentenced to more than 35 years in prison for killing healthcare CEO",
       "link": "https://www.bbc.co.uk/news/articles/ck1l00re22gyo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Britain can't be a 'museum state', says Burnham on Lords plans",
-      "link": "https://www.bbc.co.uk/news/articles/c9rkggkp74lpo?at_medium=RSS&at_campaign=rss"
+      "title": "Emotional testimony and an apology: Inside Luigi Mangione’s sentencing",
+      "link": "https://www.bbc.co.uk/news/videos/c68x0x8pp517o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Married at First Sight UK cast members urge Ofcom to investigate show",
+      "link": "https://www.bbc.co.uk/news/articles/cmlydvp4wdw5o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Chris Mason: Burnham seems determined to scrap the Lords - but can he deliver?",
@@ -30,10 +34,6 @@
     {
       "title": "Schoolgirl from viral BBC clip now senior lawyer with an OBE",
       "link": "https://www.bbc.co.uk/news/articles/ck4gnn13rr6mo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Chinese chef Liang Jie Cai, who was killed in subway attack, remembered at NYC memorial",
-      "link": "https://www.bbc.co.uk/news/articles/c6greryl1xlvo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Grooming gangs made victims 'dig their own graves', inquiry told",
