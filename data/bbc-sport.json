@@ -1,39 +1,23 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-19T08:39:00+00:00",
-  "fetchedAt": "2026-12-19T08:39:06.290128+00:00",
+  "feedUpdatedAt": "2026-12-19T14:41:48+00:00",
+  "fetchedAt": "2026-12-19T14:41:54.890233+00:00",
   "items": [
     {
-      "title": "Muller helps Vancouver Whitecaps win first MLS Cup",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cmx272925q9do?at_medium=RSS&at_campaign=rss"
+      "title": "Funeral home worker Sevada aiming to shock Littler",
+      "link": "https://www.bbc.co.uk/sport/darts/articles/c6e9k9ynypgpo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Russell leads Bath to record away win at Newcastle",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cv36gly600e8o?at_medium=RSS&at_campaign=rss"
+      "title": "New Zealand lead despite another Head century",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/cwrkgkjkr12ko?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Second Test evenly poised after Head hits 151 - Australia v New Zealand scorecard",
-      "link": "https://www.bbc.co.uk/sport/cricket/scorecard/e-237190?at_medium=RSS&at_campaign=rss"
+      "title": "Door 'even more closed' on Endrick exit - Mourinho",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c9vg2g8ejk0no?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Fernandez v Cherki - Man City's revolving door at number 10",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cmgrevlzevzwo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Van Gerwen through and Coates beats Wright",
-      "link": "https://www.bbc.co.uk/sport/darts/articles/crz6q6xyge6yo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "The future is now? Breaking down Netflix's £3.1bn World Cup swoop",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cqx2e20mdg6ko?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Frank 'irritated and angry' as Palace face 14 matches in 45 days",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cjkgkgwvv9yko?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Dujardin secures double triumph in London",
-      "link": "https://www.bbc.co.uk/sport/equestrian/articles/cr78289l533go?at_medium=RSS&at_campaign=rss"
+      "title": "Beauden who? Russell shows off Prem star quality",
+      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cmwy0y7x4pgno?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "How swimming is trying to catch the eye beyond the Olympics",
@@ -42,6 +26,22 @@
     {
       "title": "Chiesa seeking Liverpool exit - Saturday's gossip",
       "link": "https://www.bbc.co.uk/sport/football/articles/ck3wgwpjpypjo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Fernandez v Cherki - Man City's revolving door at number 10",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cmgrevlzevzwo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Muller and Gauld help Vancouver win first MLS Cup",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cmx272925q9do?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Van Gerwen through and Coates beats Wright",
+      "link": "https://www.bbc.co.uk/sport/darts/articles/crz6q6xyge6yo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Diaz and Upamecano earn Bayern win over Werder Bremen",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cr4gngwy0l24o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
