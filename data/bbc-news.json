@@ -1,15 +1,15 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-19T18:42:20+00:00",
-  "fetchedAt": "2026-12-19T18:42:30.704148+00:00",
+  "feedUpdatedAt": "2026-12-19T21:43:13+00:00",
+  "fetchedAt": "2026-12-19T21:43:22.404448+00:00",
   "items": [
     {
       "title": "Romania accuses Russia of attacking three cargo ships in Nato country's waters",
       "link": "https://www.bbc.co.uk/news/articles/ck1wrwzzd1vxo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Cambridge chancellor denies misconduct towards students after university investigation",
-      "link": "https://www.bbc.co.uk/news/articles/c60747znxpkro?at_medium=RSS&at_campaign=rss"
+      "title": "First Lady Melania Trump calls Republican's Epstein allegations 'lies'",
+      "link": "https://www.bbc.co.uk/news/articles/c6wy4y2m19vdo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Sir Ranulph Fiennes's stepson says countless are desperate to see him after court ruling",
@@ -22,6 +22,10 @@
     {
       "title": "Your ultimate guide to 2026's best albums and songs - plus the stories behind them",
       "link": "https://www.bbc.co.uk/news/resources/idt-42ea7c0f-7a62-4065-9ad3-b4016b28881d?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Watch: Naga Munchetty's emotional farewell to BBC Breakfast after 17 years",
+      "link": "https://www.bbc.co.uk/news/videos/cm0rkr4zz71ko?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Churchill's last surviving female spy tells how she smuggled secrets past the Nazis",
@@ -38,10 +42,6 @@
     {
       "title": "Activist Joshua Wong was jailed for 10 years - his friends say he's worried they'll forget him",
       "link": "https://www.bbc.co.uk/news/articles/crkgvv488pj9o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Watch: Naga Munchetty's emotional farewell to BBC Breakfast after 17 years",
-      "link": "https://www.bbc.co.uk/news/videos/cm0rkr4zz71ko?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
