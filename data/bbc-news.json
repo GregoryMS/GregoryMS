@@ -1,38 +1,34 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-19T08:25:56+00:00",
-  "fetchedAt": "2026-12-19T08:26:02.851492+00:00",
+  "feedUpdatedAt": "2026-12-19T14:30:01+00:00",
+  "fetchedAt": "2026-12-19T14:30:09.125308+00:00",
   "items": [
     {
       "title": "Cambridge chancellor denies misconduct towards students after university investigation",
       "link": "https://www.bbc.co.uk/news/articles/c60747znxpkro?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Sir Ranulph Fiennes' sister-in-law says power of attorney ruling a 'massive relief'",
+      "title": "Sir Ranulph Fiennes's stepson says countless are desperate to see him after court ruling",
       "link": "https://www.bbc.co.uk/news/articles/cwj3k3xz4rjzo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Luigi Mangione sentenced to more than 35 years in prison for killing healthcare CEO",
-      "link": "https://www.bbc.co.uk/news/articles/ck1l00re22gyo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Married at First Sight UK cast members urge Ofcom to investigate show",
       "link": "https://www.bbc.co.uk/news/articles/cmlydvp4wdw5o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Chris Mason: Burnham seems determined to scrap the Lords - but can he deliver?",
-      "link": "https://www.bbc.co.uk/news/articles/cqn0d03ywprro?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Grooming gangs made victims 'dig their own graves', inquiry told",
-      "link": "https://www.bbc.co.uk/news/articles/crgj3j26q4x4o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Chinese premiere of Dune: Part Three cancelled",
+      "title": "Dune distributor apologises for costume designer's comments after China premiere cancelled",
       "link": "https://www.bbc.co.uk/news/articles/c6y80857zv9no?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "The best albums and songs of 2026",
+      "title": "Sydney to host William's environmental Earthshot Prize in 2027",
+      "link": "https://www.bbc.co.uk/news/articles/c9m2j2kre53po?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Watch: Naga Munchetty's emotional farewell to BBC Breakfast after 17 years",
+      "link": "https://www.bbc.co.uk/news/videos/cm0rkr4zz71ko?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Your ultimate guide to 2026's best albums and songs - plus the stories behind them",
       "link": "https://www.bbc.co.uk/news/resources/idt-42ea7c0f-7a62-4065-9ad3-b4016b28881d?at_medium=RSS&at_campaign=rss"
     },
     {
@@ -40,7 +36,11 @@
       "link": "https://www.bbc.co.uk/news/articles/cr62ppey5peeo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "You love your partner, but who wins the fight over where to spend Christmas?",
+      "title": "Activist Joshua Wong was jailed for 10 years - his friends say he's worried they'll forget him",
+      "link": "https://www.bbc.co.uk/news/articles/crkgvv488pj9o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "You love your partner, but whose family gets you for Christmas?",
       "link": "https://www.bbc.co.uk/news/articles/c65y112nrr1vo?at_medium=RSS&at_campaign=rss"
     }
   ]
