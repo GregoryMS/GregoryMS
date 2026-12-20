@@ -1,15 +1,15 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-20T00:04:52+00:00",
-  "fetchedAt": "2026-12-20T00:04:54.099650+00:00",
+  "feedUpdatedAt": "2026-12-20T04:44:54+00:00",
+  "fetchedAt": "2026-12-20T04:45:00.347773+00:00",
   "items": [
     {
       "title": "Briefings against King over Lords plan must stop, says No 10",
       "link": "https://www.bbc.co.uk/news/articles/cwdr1rvyz3n7o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Romania accuses Russia of attacking three cargo ships in Nato country's waters",
-      "link": "https://www.bbc.co.uk/news/articles/ck1wrwzzd1vxo?at_medium=RSS&at_campaign=rss"
+      "title": "Police officers injured as Israel anti-government protests turn violent",
+      "link": "https://www.bbc.co.uk/news/articles/cqp9d9l7lxr5o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "First Lady Melania Trump calls Republican's Epstein allegations 'lies'",
@@ -20,6 +20,10 @@
       "link": "https://www.bbc.co.uk/news/articles/c6x2999jqdnzo?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "Romania accuses Russia of attacking three cargo ships in Nato country's waters",
+      "link": "https://www.bbc.co.uk/news/articles/ck1wrwzzd1vxo?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "King's Christmas message to come from Highgrove for first time",
       "link": "https://www.bbc.co.uk/news/articles/c617478zl2q8o?at_medium=RSS&at_campaign=rss"
     },
@@ -28,20 +32,16 @@
       "link": "https://www.bbc.co.uk/news/articles/cq98x89164weo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Watch: Naga Munchetty's emotional farewell to BBC Breakfast after 17 years",
-      "link": "https://www.bbc.co.uk/news/videos/cm0rkr4zz71ko?at_medium=RSS&at_campaign=rss"
+      "title": "Discovering birdsong's secret language during my painful year",
+      "link": "https://www.bbc.co.uk/news/articles/c933gxxexlkpo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Kylie Minogue on her new track: 'I'm not expecting a Christmas number one'",
+      "link": "https://www.bbc.co.uk/news/articles/cq702dgxz9wdo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "His stunning exam results sparked suspicions of AI cheating - then he was found dead",
       "link": "https://www.bbc.co.uk/news/articles/cwgklldrp8lko?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Your ultimate guide to 2026's best albums and songs - plus the stories behind them",
-      "link": "https://www.bbc.co.uk/news/resources/idt-42ea7c0f-7a62-4065-9ad3-b4016b28881d?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Churchill's last surviving female spy tells how she smuggled secrets past the Nazis",
-      "link": "https://www.bbc.co.uk/news/articles/cr62ppey5peeo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
