@@ -98,7 +98,7 @@ function board(g,names,select=false){
     const body=`<span><i style="background:${colours[i]}"></i>${esc(name)}${g.dealer===i?' <em>♣ Crib</em>':''}</span><strong>${g.scores[i]}</strong>`
     return select?button('seat-'+i,body,'score '+(choice===i?'chosen':'')):`<div class="score">${body}</div>`
   }).join('')}</div>
-  <div class="wood"><svg role="img" aria-label="Peg board to ${g.goal}" viewBox="0 0 400 ${height*3-8}"><g fill="#452311" stroke="#e1ab70" stroke-width=".55">${holes}</g>
+  <div class="wood"><svg role="img" aria-label="Peg board to ${g.goal}" viewBox="0 0 400 ${height*3}"><g fill="#452311" stroke="#e1ab70" stroke-width=".55">${holes}</g>
     <path stroke="#754423" fill="none" stroke-width="1.6" d="M380 ${height/2}q19 ${height/2} 0 ${height}M17 ${height*1.5}q-19 ${height/2} 0 ${height}"/>${pegs}</svg></div>
   <div class="meta"><span>Deal ${g.round}</span><span>First to ${g.goal}</span></div>`
 }
