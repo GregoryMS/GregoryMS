@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 244" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+ <linearGradient id="paper" x1="0" y1="0" x2=".35" y2="1"><stop stop-color="#fffdf1"/><stop offset="1" stop-color="#f3e5c5"/></linearGradient>
+ <filter id="lift" x="-60%" y="-50%" width="220%" height="220%"><feDropShadow dx="-3" dy="5" stdDeviation="5" flood-opacity=".32"/></filter>
+ <g id="base"><rect x="146" y="18" width="128" height="177" rx="10" fill="url(#paper)" stroke="#d4be95"/><rect x="152" y="24" width="116" height="165" rx="6" fill="none" stroke="#c39c56" stroke-width=".7"/></g>
+ <path id="s" d="M0-13C-4-7-12-4-12 3C-12 9-4 13-1 5Q-1 11-5 13H5Q1 11 1 5C4 13 12 9 12 3C12-4 4-7 0-13Z"/>
+ <path id="h" d="M0 12C-25-8-7-18 0-7C7-18 25-8 0 12Z"/>
+ <path id="d" d="M0-13 10 0 0 13-10 0Z"/>
+ <path id="c" d="M-4-2C-16-18 16-18 4-2C18-7 13 17 1 5Q1 11 5 13H-5Q-1 11-1 5C-13 17-18-7-4-2Z"/>
+ <g id="ace"><text x="167" y="53">A</text><use xlink:href="#s" transform="translate(167 67) scale(.66)"/></g>
+ <path id="spark" d="M0-12Q1 0 8 0Q1 0 0 12Q-1 0-8 0Q-1 0 0-12Z"/>
+</defs>
+<g fill="#e4c07d">
+ <use xlink:href="#spark" x="37" y="49"/><use xlink:href="#spark" x="382" y="49"/>
+ <use xlink:href="#spark" transform="translate(38 82) scale(.55)"/><use xlink:href="#spark" transform="translate(381 75) scale(.6)"/>
+ <g stroke="#e4c07d" stroke-width="1.5" stroke-linecap="round"><path d="m54 115-24-5m30-8-13-8m4 34-12 1m327-14 24-5m-30-8 13-8m-4 34 12 1"/></g>
+</g>
+<g text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="29">
+ <g filter="url(#lift)" transform="rotate(-27 210 282)" fill="#ba3036">
+ <use xlink:href="#base"/><text x="167" y="53">5</text><use xlink:href="#d" transform="translate(167 67) scale(.69)"/>
+ <use xlink:href="#d" x="187" y="149"/><use xlink:href="#d" x="187" y="66"/><use xlink:href="#d" x="210" y="106"/><use xlink:href="#d" x="233" y="149"/><use xlink:href="#d" x="233" y="66"/></g>
+ <g filter="url(#lift)" transform="rotate(-9 210 282)" fill="#112b28">
+ <use xlink:href="#base"/><text x="167" y="53">5</text><use xlink:href="#c" transform="translate(167 67) scale(.69)"/>
+ <use xlink:href="#c" x="187" y="149"/><use xlink:href="#c" x="187" y="66"/><use xlink:href="#c" x="210" y="106"/><use xlink:href="#c" x="233" y="149"/><use xlink:href="#c" x="233" y="66"/></g>
+ <g filter="url(#lift)" transform="rotate(9 210 282)" fill="#ba3036">
+ <use xlink:href="#base"/><text x="167" y="53">5</text><use xlink:href="#h" transform="translate(167 67) scale(.69)"/>
+ <use xlink:href="#h" x="187" y="149"/><use xlink:href="#h" x="187" y="66"/><use xlink:href="#h" x="210" y="106"/><use xlink:href="#h" x="233" y="149"/><use xlink:href="#h" x="233" y="66"/></g>
+ <g filter="url(#lift)" transform="rotate(27 210 282)" fill="#112b28">
+ <use xlink:href="#base"/><use xlink:href="#ace"/><use xlink:href="#ace" transform="rotate(180 210 106.5)"/>
+ <g transform="translate(210 106)">
+ <use xlink:href="#s" transform="scale(2.8)"/>
+ <use xlink:href="#s" transform="scale(2.36)" fill="none" stroke="#d9b468" stroke-width=".55"/>
+ <path fill="#d9b468" d="M0-17Q1-2 15 3Q1 5 0 15Q-1 5-15 3Q-1-2 0-17Z"/>
+ <circle r="4" cy="2" fill="#112b28"/>
+ <g fill="#b58a44"><use xlink:href="#spark" transform="translate(0 -52) scale(.6)"/><use xlink:href="#spark" transform="translate(0 52) scale(.6)"/></g>
+ </g></g></g></svg>
