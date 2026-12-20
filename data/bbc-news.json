@@ -1,7 +1,7 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-20T19:36:53+00:00",
-  "fetchedAt": "2026-12-20T19:37:04.291287+00:00",
+  "feedUpdatedAt": "2026-12-20T22:44:50+00:00",
+  "fetchedAt": "2026-12-20T22:45:04.749302+00:00",
   "items": [
     {
       "title": "Tens of thousands of Hezbollah supporters stage mass protest in central Beirut",
@@ -28,6 +28,10 @@
       "link": "https://www.bbc.co.uk/weather/articles/c60rrwgerpzno?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "UK warns Saudi Arabia that diplomats must obey law after report two fled country",
+      "link": "https://www.bbc.co.uk/news/articles/cw98859qnl0do?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "'Get yourself up here!': Vance calls out heckler after being booed during speech",
       "link": "https://www.bbc.co.uk/news/articles/c933g3k08dd7o?at_medium=RSS&at_campaign=rss"
     },
@@ -38,10 +42,6 @@
     {
       "title": "Safety warning issued two years before Glasgow carnival ride accident",
       "link": "https://www.bbc.co.uk/news/articles/c83vvxr5k903o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Root leads England to statement win in South Africa",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/cw055jgm3dn2o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
