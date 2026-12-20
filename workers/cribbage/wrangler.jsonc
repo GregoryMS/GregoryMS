@@ -1,0 +1,10 @@
+{
+  "name":"gregle-cribbage",
+  "main":"worker.js",
+  "compatibility_date":"2026-11-01",
+  "workers_dev":false,
+  "routes":[{"pattern":"cribbage.gregle.uk","custom_domain":true},{"pattern":"gregle.uk/cribbage/*","zone_name":"gregle.uk"}],
+  "build":{"command":"node build.mjs"},
+  "durable_objects":{"bindings":[{"name":"TABLES","class_name":"Table"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["Table"]}]
+}
