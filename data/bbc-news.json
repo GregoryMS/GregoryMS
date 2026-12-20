@@ -1,19 +1,19 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-20T15:46:53+00:00",
-  "fetchedAt": "2026-12-20T15:46:58.859259+00:00",
+  "feedUpdatedAt": "2026-12-20T19:36:53+00:00",
+  "fetchedAt": "2026-12-20T19:37:04.291287+00:00",
   "items": [
     {
       "title": "Tens of thousands of Hezbollah supporters stage mass protest in central Beirut",
       "link": "https://www.bbc.co.uk/news/articles/cq3dd9xlz8x9o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Briefings against King over Lords plan must stop, says No 10",
-      "link": "https://www.bbc.co.uk/news/articles/cwdr1rvyz3n7o?at_medium=RSS&at_campaign=rss"
+      "title": "Watch: BBC reports from Hezbollah protest in Beirut",
+      "link": "https://www.bbc.co.uk/news/videos/cqkgg2n19l4ro?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "'Get yourself up here!': Vance calls out heckler after being booed during speech",
-      "link": "https://www.bbc.co.uk/news/articles/c933g3k08dd7o?at_medium=RSS&at_campaign=rss"
+      "title": "Briefings against King over Lords plan must stop, says No 10",
+      "link": "https://www.bbc.co.uk/news/articles/cwdr1rvyz3n7o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "William drags Christmas tree as family laugh in festive photos",
@@ -24,24 +24,24 @@
       "link": "https://www.bbc.co.uk/news/articles/cxnvvyqjeldzo?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "Snow is on the way - but will it last until Christmas?",
+      "link": "https://www.bbc.co.uk/weather/articles/c60rrwgerpzno?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'Get yourself up here!': Vance calls out heckler after being booed during speech",
+      "link": "https://www.bbc.co.uk/news/articles/c933g3k08dd7o?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "Maldives says it has documents showing historic claim to Chagos Islands",
       "link": "https://www.bbc.co.uk/news/articles/cjvggrk1g2vgo?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "Safety warning issued two years before Glasgow carnival ride accident",
+      "link": "https://www.bbc.co.uk/news/articles/c83vvxr5k903o?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "Root leads England to statement win in South Africa",
       "link": "https://www.bbc.co.uk/sport/cricket/articles/cw055jgm3dn2o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "This family share a home with young offenders - and say it's tougher than regular prison",
-      "link": "https://www.bbc.co.uk/news/articles/cjy5x549lenro?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Discovering birdsong's secret language during my painful year",
-      "link": "https://www.bbc.co.uk/news/articles/c933gxxexlkpo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "His stunning exam results sparked suspicions of cheating, then he was found dead",
-      "link": "https://www.bbc.co.uk/news/articles/cwgklldrp8lko?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
