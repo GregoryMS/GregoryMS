@@ -1,23 +1,35 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-20T20:37:29+00:00",
-  "fetchedAt": "2026-12-20T20:37:39.951397+00:00",
+  "feedUpdatedAt": "2026-12-20T23:51:41+00:00",
+  "fetchedAt": "2026-12-20T23:51:51.933195+00:00",
   "items": [
     {
       "title": "Man Utd bottom of the table at Christmas - what does history tell us?",
       "link": "https://www.bbc.co.uk/sport/football/articles/c6jrrd7gr1d2o?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "Arsenal edge five-goal contest to leave Man Utd bottom at Christmas",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cxr5g11e830do?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "Ipswich sack manager O'Neil after just six months",
       "link": "https://www.bbc.co.uk/sport/football/articles/cx8dvz2yeprdo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Arsenal edge out five-goal contest to leave Man Utd bottom at Christmas",
-      "link": "https://www.bbc.co.uk/sport/football/videos/cxr5g11e830do?at_medium=RSS&at_campaign=rss"
+      "title": "Man Utd hit rock bottom but Pochettino sure 'disaster' only temporary",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cj200r4ev26po?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "England still 'miles off' despite SA win - Root",
       "link": "https://www.bbc.co.uk/sport/cricket/articles/cmkggw12wrzpo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Greaves makes history with comeback & Littler wins",
+      "link": "https://www.bbc.co.uk/sport/darts/articles/cwx22yn6jdzeo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Arsenal eye winger Nusa as Arteta bids to boost attack",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c65yylgk5jn7o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Palace squander two-goal lead as Sunderland leave it late to earn point",
@@ -30,18 +42,6 @@
     {
       "title": "Brighton dismantle Ipswich to bring O'Neil's reign to an end",
       "link": "https://www.bbc.co.uk/sport/football/videos/c9rkkm27rn2po?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Gakpo nets twice as Liverpool beat Spurs to keep pressure on top two",
-      "link": "https://www.bbc.co.uk/sport/football/videos/cx8dvllr906vo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Spurs make WSL strides as Man Utd seek forward power",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cm7003e48ed6o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Moyes questions desire as Everton's season continues to drift",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c6399kvl4re1o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
