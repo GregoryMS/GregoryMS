@@ -1,7 +1,7 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-19T22:04:19+00:00",
-  "fetchedAt": "2026-12-19T22:04:26.276011+00:00",
+  "feedUpdatedAt": "2026-12-20T00:54:01+00:00",
+  "fetchedAt": "2026-12-20T00:54:07.903832+00:00",
   "items": [
     {
       "title": "Gakpo nets twice as Liverpool beat Spurs to keep pressure on top two",
@@ -24,6 +24,10 @@
       "link": "https://www.bbc.co.uk/sport/football/videos/cmy8611vnp78o?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "Pochettino was once his 'protection', now Arteta is the benchmark",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cr15e59v5ggdo?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "Two-goal Gakpo offers Liverpool timely reminder of quality",
       "link": "https://www.bbc.co.uk/sport/football/articles/cr5y1yz7g0k3o?at_medium=RSS&at_campaign=rss"
     },
@@ -32,15 +36,11 @@
       "link": "https://www.bbc.co.uk/sport/cricket/articles/cwe85846nl2ro?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Donnarumma slips up again to leave questions over Man City keeper",
-      "link": "https://www.bbc.co.uk/sport/football/articles/ckq6e6jmd102o?at_medium=RSS&at_campaign=rss"
+      "title": "Cacace beats Ball in thriller to retain world title",
+      "link": "https://www.bbc.co.uk/sport/boxing/articles/cme393g545n1o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "McClaren takes interim charge of Rotherham after Bruce sacking",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cqx2vzknk8p8o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Greaves last woman standing as Chisnall beats Ashton",
+      "title": "India's Kumar extends Asia record as Aspinall shines",
       "link": "https://www.bbc.co.uk/sport/darts/articles/cm5y1yvveql2o?at_medium=RSS&at_campaign=rss"
     }
   ]
