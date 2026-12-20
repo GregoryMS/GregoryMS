@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-20T04:44:54+00:00",
-  "fetchedAt": "2026-12-20T04:45:00.347773+00:00",
+  "feedUpdatedAt": "2026-12-20T10:26:33+00:00",
+  "fetchedAt": "2026-12-20T10:26:43.517516+00:00",
   "items": [
     {
       "title": "Briefings against King over Lords plan must stop, says No 10",
       "link": "https://www.bbc.co.uk/news/articles/cwdr1rvyz3n7o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Police officers injured as Israel anti-government protests turn violent",
+      "title": "Eisenkot says government 'will not surrender' as Israel protests turn violent",
       "link": "https://www.bbc.co.uk/news/articles/cqp9d9l7lxr5o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "First Lady Melania Trump calls Republican's Epstein allegations 'lies'",
-      "link": "https://www.bbc.co.uk/news/articles/c6wy4y2m19vdo?at_medium=RSS&at_campaign=rss"
+      "title": "Vance calls out hecklers as he's booed at conservative conference",
+      "link": "https://www.bbc.co.uk/news/articles/c933g3k08dd7o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Strictly Come Dancing crowns its latest winner",
-      "link": "https://www.bbc.co.uk/news/articles/c6x2999jqdnzo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Romania accuses Russia of attacking three cargo ships in Nato country's waters",
-      "link": "https://www.bbc.co.uk/news/articles/ck1wrwzzd1vxo?at_medium=RSS&at_campaign=rss"
+      "title": "Serbia seeks international help to investigate factory explosion",
+      "link": "https://www.bbc.co.uk/news/articles/c8r4g4v691xgo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "King's Christmas message to come from Highgrove for first time",
       "link": "https://www.bbc.co.uk/news/articles/c617478zl2q8o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Glasgow carnival ride accident 'was like watching a car crash'",
-      "link": "https://www.bbc.co.uk/news/articles/cq98x89164weo?at_medium=RSS&at_campaign=rss"
+      "title": "Strictly Come Dancing crowns its latest winner",
+      "link": "https://www.bbc.co.uk/news/articles/c6x2999jqdnzo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Discovering birdsong's secret language during my painful year",
+      "title": "The remarkable science of birdsong - and how it helped me through a painful year",
       "link": "https://www.bbc.co.uk/news/articles/c933gxxexlkpo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Kylie Minogue on her new track: 'I'm not expecting a Christmas number one'",
-      "link": "https://www.bbc.co.uk/news/articles/cq702dgxz9wdo?at_medium=RSS&at_campaign=rss"
+      "title": "This family share a home with young offenders - and say it's tougher than regular prison",
+      "link": "https://www.bbc.co.uk/news/articles/cjy5x549lenro?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "His stunning exam results sparked suspicions of AI cheating - then he was found dead",
+      "title": "His stunning exam results sparked suspicions of cheating, then he was found dead",
       "link": "https://www.bbc.co.uk/news/articles/cwgklldrp8lko?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "I asked an AI bot to make my phone calls. Here's what happened",
+      "link": "https://www.bbc.co.uk/news/articles/cm0eve81dlxro?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
