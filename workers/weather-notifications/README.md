@@ -4,6 +4,8 @@ Web Push for the Weather PWA. The shared root service worker loads `weather-sw.j
 
 The Cloudflare Worker checks every minute for sunrise and sunset reminders and Environment Canada and UK Met Office warnings, updates and withdrawals. It processes warnings ahead of the five-minute rain forecast check. Active warnings use high Web Push urgency and expire at their validity deadline or the five-minute delivery limit. It reuses the site's tested warning parsers and SunCalc. Native 15-minute model rain data is requested for supported North American and Central European locations; other locations and provider failures fall back to hourly forecasts. Alert text states the interval. These are weather-model forecasts, not minute-by-minute radar nowcasts.
 
+For Canadian alerts, a slow or invalid GeoMet response triggers a direct check of the matching Environment Canada Datamart XML file. The Worker uses the bundled station directory when the live lookup fails. Run `python3 scripts/build_weather_stations.py` from the repository root and rebuild the Worker to refresh the station mappings. An unavailable feed or a snapshot older than a pending alert leaves the previous notification state intact.
+
 ## Deploy
 
 Apply `schema.sql` to the D1 database without removing existing subscription data. Deploy `worker.mjs` with Wrangler, or run `node build.mjs <output-path>` for a dependency-free module upload. Preserve the `VAPID_PRIVATE` Worker secret when uploading. `VAPID_PUBLIC` is a public configuration value in `wrangler.jsonc`. Generate the corresponding ECDSA P-256 private JWK once and store it as the `VAPID_PRIVATE` secret; never commit it or rotate it casually, as subscriptions are tied to that key pair.

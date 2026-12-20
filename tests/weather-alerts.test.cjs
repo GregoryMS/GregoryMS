@@ -340,3 +340,26 @@ test('Canadian detail failures retain the warning and allow retry; location chan
   resolve(response(bulletin('Late text')));await pending;
   assert.equal(h.node('weatherAlertList').children.length,0);assert.equal(h.timers.size,0);
 });
+
+test('official text loads even if GeoMet never responds, then cancels the stalled request',async()=>{
+  const h=harness();
+  h.win.location={hostname:'weather.gregle.uk'};
+  h.win.DOMParser=class {parseFromString(){return {body:{textContent:'Official statement'}};}};
+  let stalled;
+  h.setFetch(async (url,options)=>{
+    if(url.includes('/weather-alerts/')) {
+      stalled=options.signal;
+      return new Promise((_,reject)=>stalled.addEventListener('abort',()=>reject(stalled.reason)));
+    }
+    if(url.startsWith('/api/weather/bulletin?')) return response({issued:iso(NOW-3600000),text:'Official statement'});
+    return response(feed([alert({type:'statement',description:'Special weather statement',url:{en:bulletinURL}})]));
+  });
+  await h.controller.setLocation(victoria);
+  const details=h.node('weatherAlertList').children[0].children[0];
+  details.open=true;
+  const task=details.ontoggle();
+  assert.ok(h.calls.some(c=>c.url.startsWith('/api/weather/bulletin?')));
+  await task;
+  assert.equal(details.children[3].textContent,'Official statement');
+  assert.equal(stalled.aborted,true);
+});

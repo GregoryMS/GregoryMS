@@ -2,6 +2,18 @@
 import {readFile, writeFile} from 'node:fs/promises';
 const file = path => new URL(path, import.meta.url);
 let code = await readFile(file('./worker.mjs'), 'utf8');
+const stations = await readFile(file('../../assets/weather-stations-ca.json'), 'utf8');
+const reader = (await readFile(file('../canadian-weather/worker.mjs'), 'utf8'))
+  .replace(/export default .*/,'').replace(/export /g,'');
+const canada = (await readFile(file('./canadian-warnings.mjs'), 'utf8'))
+  .replace(/^import .*$/gm,'').replace(/export /g,'');
+code = code.replace("import {localDirectory, datamart} from './canadian-warnings.mjs';", () =>
+  `const {localDirectory,datamart} = (() => {
+    const stations=${stations};
+    ${reader}
+    ${canada}
+    return {localDirectory,datamart};
+  })();`);
 for (const [name, path] of [['SunCalc','../../assets/vendor/suncalc.js'], ['weather','../../assets/weather-core.js'], ['alerts','../../assets/weather-alerts.js']]) {
   let source = await readFile(file(path), 'utf8');
   // The bundled alert helper uses the already inlined weather module on Workers.

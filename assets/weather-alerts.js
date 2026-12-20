@@ -161,23 +161,24 @@
         content.textContent = 'Loading the Environment Canada bulletin…';
         const timeout = win.setTimeout(() => request.abort(), 15000);
         try {
-          let text;
-          try {
-            text = canadianAlertText(await fetchJSON(url, request.signal), alert, now());
-          } catch (error) {
-            const reportURL = win.location?.hostname === 'weather.gregle.uk' && canadianReportURL(alert);
-            if (!reportURL || request.signal.aborted || alert.expires <= now()) throw error;
-            const report = await fetchJSON(reportURL, request.signal);
-            if (Math.floor(Date.parse(report.issued) / 1000) !== Math.floor(alert.issued / 1000) ||
-                typeof report.text !== 'string' || !report.text.trim()) throw Error('Matching bulletin unavailable');
-            text = new win.DOMParser().parseFromString('<p>' + report.text.replace(/</g, '&lt;'), 'text/html').body.textContent;
+          // GeoMet can stall beyond the entire request deadline. Start the independent
+          // region report immediately and accept only a matching bulletin revision.
+          const sources = [fetchJSON(url, request.signal).then(data => canadianAlertText(data, alert, now()))];
+          const reportURL = win.location?.hostname === 'weather.gregle.uk' && canadianReportURL(alert);
+          if (reportURL) {
+            sources.push(fetchJSON(reportURL, request.signal).then(report => {
+              if (Math.floor(Date.parse(report.issued) / 1000) !== Math.floor(alert.issued / 1000) ||
+                  typeof report.text !== 'string' || !report.text.trim()) throw Error('Matching bulletin unavailable');
+              return new win.DOMParser().parseFromString('<p>' + report.text.replace(/</g, '&lt;'), 'text/html').body.textContent;
+            }));
           }
+          const text = await Promise.any(sources);
           if (current !== version || alert.expires <= now()) return;
           content.textContent = text; loaded = true;
         } catch (_) {
           if (current === version) content.textContent = 'The bulletin text could not be loaded. Use the Environment Canada link below, or close and reopen these details to retry.';
         } finally {
-          loading = false; detailRequests.delete(request); win.clearTimeout(timeout);
+          request.abort(); loading = false; detailRequests.delete(request); win.clearTimeout(timeout);
         }
       });
       details.open = expanded.has(key);
