@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-20T12:04:34+00:00",
-  "fetchedAt": "2026-12-20T12:04:43.258181+00:00",
+  "feedUpdatedAt": "2026-12-20T17:16:37+00:00",
+  "fetchedAt": "2026-12-20T17:16:47.638467+00:00",
   "items": [
+    {
+      "title": "England begin Fleming era with statement win in South Africa",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/cw055jgm3dn2o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Scratch golfer Drayton reaches third round on debut",
+      "link": "https://www.bbc.co.uk/sport/darts/articles/cwx22yn6jdzeo?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Man Utd's January signings need 'mentality for a relegation battle'",
       "link": "https://www.bbc.co.uk/sport/football/articles/c60md3zxl27do?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "New Zealand declare to set up thrilling finish v Australia",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/cvkggjjg8304o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Pochettino was once his 'protection', now Arteta is the benchmark",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cr15e59v5ggdo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "From Achilles rupture to gold - Sawyers' remarkable comeback",
-      "link": "https://www.bbc.co.uk/sport/athletics/articles/c9vg2mmr4jg4o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Why Real Madrid are thriving in Europe but stumbling in La Liga",
-      "link": "https://www.bbc.co.uk/sport/football/articles/crq5v57611yzo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "'Get me Foster' - Cacace targets unification bout",
-      "link": "https://www.bbc.co.uk/sport/boxing/articles/cwm2j21z0zp8o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Bucks fined $15m for Trent Jr salary cap breach",
-      "link": "https://www.bbc.co.uk/sport/basketball/articles/c6kgg2meyx8do?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "'I don't bounce any more' - Whitaker still jumping at 71",
-      "link": "https://www.bbc.co.uk/sport/equestrian/articles/cxzd9d10qz27o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Wu ends Higgins' home title hopes in last-frame thriller",
-      "link": "https://www.bbc.co.uk/sport/snooker/articles/cqn88lygmlneo?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "Gakpo nets twice as Liverpool beat Spurs to keep pressure on top two",
       "link": "https://www.bbc.co.uk/sport/football/videos/cx8dvllr906vo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Haaland scores twice as Man City beat Hull to keep pressure on Arsenal",
+      "link": "https://www.bbc.co.uk/sport/football/videos/ck868ee7wx5no?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Barnes scores twice as Newcastle come back to thrash Brentford",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cw7v2vjddpv5o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Calvert-Lewin at the double as Leeds see off 10-man Fulham",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cmq5v990lle9o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Coventry earn late point to extend Bournemouth's winless run",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cmy8611vnp78o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Has Tribe created selection decision? SA-England player ratings",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/cmz773q30djlo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "New Zealand declare to set up thrilling finish v Australia",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/cvkggjjg8304o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
