@@ -61,8 +61,13 @@
         if(place.country==='CA') {
           const lat=place.latitude,lon=place.longitude,dx=Math.min(180,0.5/Math.max(.1,Math.cos(lat*Math.PI/180)));
           const bbox=[Math.max(-180,lon-dx),Math.max(-90,lat-.5),Math.min(180,lon+dx),Math.min(90,lat+.5)].join(',');
-          const data=await json('https://api.weather.gc.ca/collections/aqhi-observations-realtime/items?f=json&latest=true&limit=1000&bbox='+bbox,signal);
-          reading=aqhiObservation(data,place,win.GregleWeather.distance,win.Date.now());
+          const parse=data=>{
+            const result=aqhiObservation(data,place,win.GregleWeather.distance,win.Date.now());
+            if(!result) throw Error('No current nearby air quality data');
+            return result;
+          };
+          const live=()=>json('https://api.weather.gc.ca/collections/aqhi-observations-realtime/items?f=json&latest=true&limit=1000&bbox='+bbox,signal).then(parse);
+          reading=await (win.GregleCanada?.preferred(live,()=>win.GregleCanada.air(place,signal).then(parse),signal) ?? live());
           if(!reading || reading.value<4) return;
           scale='AQHI'; label=reading.value>10?'Very high risk':reading.value>=7?'High risk':'Moderate risk';
           risk=reading.value>10?'very-high':reading.value>=7?'high':'moderate';

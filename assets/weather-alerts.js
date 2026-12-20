@@ -265,15 +265,21 @@
             if (selected.id) forecastStation = selected;
             else {
               let cities = directory;
-              if (!cities) cities = await fetchJSON('https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&limit=1000&properties=identifier,name.en,name.fr', request.signal);
+              if (!cities) {
+                const live = () => fetchJSON('https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&limit=1000&properties=identifier,name.en,name.fr', request.signal);
+                cities = await (win.GregleCanada?.preferred(live,win.GregleCanada.directory,request.signal,500) ?? live());
+              }
               if (current !== version) return;
               forecastStation = win.GregleWeather.nearestStation(cities, selected); directory = cities;
               if (forecastStation.id === 'bc-85') forecastStation = {...forecastStation, id:'bc-75', name:'Victoria Harbour'};
             }
           }
-          const data = await fetchJSON('https://api.weather.gc.ca/collections/citypageweather-realtime/items/' + forecastStation.id + '?f=json', request.signal);
+          const live = signal => fetchJSON('https://api.weather.gc.ca/collections/citypageweather-realtime/items/' + forecastStation.id + '?f=json', signal);
+          const validate = data => activeAlerts(data, now());
+          active = win.GregleCanada
+            ? await win.GregleCanada.station(forecastStation.id,request.signal,live,validate)
+            : validate(await live(request.signal));
           if (current !== version) return;
-          active = activeAlerts(data, now());
         }
         station = forecastStation; alerts = active; lastCheck = now(); note.hidden = true; note.replaceChildren(); render();
       } catch (_) { if (current === version) unavailable(); }
