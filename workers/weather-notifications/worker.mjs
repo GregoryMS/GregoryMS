@@ -1,3 +1,4 @@
+import {localDirectory, datamart} from './canadian-warnings.mjs';
 import SunCalc from '../../assets/vendor/suncalc.js';
 import weather from '../../assets/weather-core.js';
 import alerts from '../../assets/weather-alerts.js';
@@ -68,8 +69,8 @@ export function rainEvent(data, loc, now, fine) {
   }
   return null;
 }
-async function getJSON(url, ttl = 240) {
-  const response = await fetch(url, {signal:AbortSignal.timeout(12000), cf:{cacheTtl:ttl, cacheEverything:true}});
+async function getJSON(url, ttl = 240, timeout = 12000) {
+  const response = await fetch(url, {signal:AbortSignal.timeout(timeout), cf:{cacheTtl:ttl, cacheEverything:true}});
   if (!response.ok) throw Error('Weather provider unavailable');
   const data = await response.json(); if (data.error) throw Error('Weather provider rejected request'); return data;
 }
@@ -84,7 +85,7 @@ async function rainForecast(loc) {
     return {data:await getJSON(url), fine:false};
   }
 }
-async function officialWarnings(loc, getDirectory) {
+async function officialWarnings(loc, getDirectory, previous) {
   if (loc.country === 'GB') return alerts.ukAlerts(await getJSON(alerts.ukAlertsURL(loc), WARNING_CACHE_SECONDS));
   if (loc.country !== 'CA') return [];
   let id = loc.id;
@@ -92,7 +93,21 @@ async function officialWarnings(loc, getDirectory) {
     id = weather.nearestStation(await getDirectory(), loc).id;
     if (id === 'bc-85') id = 'bc-75';
   }
-  return alerts.activeAlerts(await getJSON('https://api.weather.gc.ca/collections/citypageweather-realtime/items/' + id + '?f=json', WARNING_CACHE_SECONDS));
+  function validate(data) {
+    const active = alerts.activeAlerts(data);
+    // A lagging source must not withdraw a bulletin published after its snapshot.
+    const updated = Date.parse(data.properties.lastUpdated);
+    if (previous.some(item=>Number(item.id.split(':').at(-1)) > updated && item.expires > Date.now())) {
+      throw Error('Warning snapshot predates current alert');
+    }
+    return active;
+  }
+  try {
+    const url = 'https://api.weather.gc.ca/collections/citypageweather-realtime/items/' + id + '?f=json';
+    return validate(await getJSON(url, WARNING_CACHE_SECONDS, 3000));
+  } catch {
+    return validate(await datamart(id));
+  }
 }
 async function remove(env, endpoint) {
   await env.DB.batch([env.DB.prepare('DELETE FROM deliveries WHERE endpoint=?').bind(endpoint), env.DB.prepare('DELETE FROM subscriptions WHERE endpoint=?').bind(endpoint)]);
@@ -127,7 +142,13 @@ export async function tick(env, now = Date.now(), {checkRain = true} = {}) {
   if (!env.VAPID_PRIVATE || !env.VAPID_PUBLIC) throw Error('Push signing is not configured');
   const memo = new Map();
   const once = (key, fn) => { if (!memo.has(key)) memo.set(key, Promise.resolve().then(fn)); return memo.get(key); };
-  const getDirectory = () => once('directory', () => getJSON('https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&limit=1000&properties=identifier,name.en,name.fr', 3600));
+  const getDirectory = () => once('directory', async () => {
+    try {
+      const data = await getJSON('https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&limit=1000&properties=identifier,name.en,name.fr', 3600, 2000);
+      if (!data.features?.length || data.links?.some(link=>link.rel==='next')) throw Error('Incomplete station directory');
+      return data;
+    } catch { return localDirectory(); }
+  });
   let after = '', checked = 0, failures = 0;
   do {
     const {results:rows} = await env.DB.prepare('SELECT * FROM subscriptions WHERE endpoint>? ORDER BY endpoint LIMIT 50').bind(after).all();
@@ -142,8 +163,8 @@ export async function tick(env, now = Date.now(), {checkRain = true} = {}) {
         let nextWarnings;
         if (prefs.weatherNotifyWarnings && ['CA','GB'].includes(loc.country)) {
           try {
-            const active = await once('warnings:' + cacheKey, () => officialWarnings(loc, getDirectory));
             const old = JSON.parse(row.pending || '[]');
+            const active = await once('warnings:' + cacheKey + ':' + (row.pending || ''), () => officialWarnings(loc, getDirectory, old));
             nextWarnings = [];
             for (const alert of active) {
               const id = `warning:${alert.title}:${alert.issued}`;

@@ -260,3 +260,43 @@ test('turning Weather off on the original shared origin preserves the earthquake
   await page.click('weatherPushEnable');await page.change('weatherNotifyEnabled',false);
   assert.equal(page.unsubscriptions(),0);assert.ok(page.requests.some(r=>r.url.endsWith('/unsubscribe')));
 });
+
+test('a searched city falls back to Datamart without duplicate or false ended pushes',async()=>{
+  const {env,sql,sub}=await setup();
+  const {default:worker,tick}=await import(workerPath);
+  const city={name:'Abbotsford',country:'CA',latitude:49.05,longitude:-122.3,timezone:'America/Vancouver'};
+  await worker.fetch(request('/subscribe',{subscription:sub,preferences:prefs,location:city}),env);
+  const original=global.fetch, now=Math.floor(Date.now()/1000)*1000;
+  const stamp=t=>new Date(t).toISOString().replace(/\D/g,'').slice(0,14);
+  const date=(name,t)=>'<dateTime name="'+name+'" zone="UTC"><timeStamp>'+stamp(t)+'</timeStamp></dateTime>';
+  const name=stamp(now).slice(0,8)+'T'+stamp(now).slice(8)+'.001Z_MSC_CitypageWeather_s0000758_en.xml';
+  const title='SPECIAL WEATHER STATEMENT';
+  const issue=now-60000, expires=now+3600000;
+  const event='<event type="statement" description="'+title+'" expiryTime="'+stamp(expires)+'">'+date('eventIssue',issue)+'</event>';
+  let sends=0, state='xml';
+  global.fetch=async input=>{
+    if(input instanceof Request){sends++;return new Response(null,{status:201});}
+    if(input.includes('api.weather.gc.ca')){
+      if(state==='api' && input.includes('/bc-81?'))return Response.json({properties:{lastUpdated:new Date(now).toISOString(),
+        warnings:[{type:'statement',description:title,eventIssue:new Date(issue).toISOString(),expiryTime:new Date(expires).toISOString()}]}});
+      return new Response(null,{status:503});
+    }
+    assert.ok(input.startsWith('https://dd.weather.gc.ca/'));
+    if(input.endsWith('/'))return new Response('<a href="'+name+'">');
+    assert.ok(input.endsWith(name));
+    const warnings=state==='malformed'?'<warnings><unknown/></warnings>':state==='old'||state==='clear'?'<warnings/>':'<warnings>'+event+'</warnings>';
+    return new Response('<siteData>'+date('xmlCreation',state==='old'?issue-1000:now)+'<location><name code="s0000758">Abbotsford</name></location>'+warnings+'</siteData>');
+  };
+  try {
+    await tick(env,now);
+    assert.equal(sends,1);
+    const pending=()=>JSON.parse(sql.prepare('SELECT pending FROM subscriptions').get().pending);
+    assert.equal(pending()[0].id,'warning:'+title+':'+issue);
+    for(const s of ['api','xml','malformed','old']){
+      state=s; await tick(env,now);
+      assert.equal(sends,1);assert.equal(pending().length,1);
+    }
+    state='clear';await tick(env,now);await tick(env,now);
+    assert.equal(sends,2);assert.deepEqual(pending(),[]);
+  }finally{global.fetch=original;}
+});
