@@ -1,8 +1,12 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-19T21:43:13+00:00",
-  "fetchedAt": "2026-12-19T21:43:22.404448+00:00",
+  "feedUpdatedAt": "2026-12-20T00:04:52+00:00",
+  "fetchedAt": "2026-12-20T00:04:54.099650+00:00",
   "items": [
+    {
+      "title": "Briefings against King over Lords plan must stop, says No 10",
+      "link": "https://www.bbc.co.uk/news/articles/cwdr1rvyz3n7o?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Romania accuses Russia of attacking three cargo ships in Nato country's waters",
       "link": "https://www.bbc.co.uk/news/articles/ck1wrwzzd1vxo?at_medium=RSS&at_campaign=rss"
@@ -12,36 +16,32 @@
       "link": "https://www.bbc.co.uk/news/articles/c6wy4y2m19vdo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Sir Ranulph Fiennes's stepson says countless are desperate to see him after court ruling",
-      "link": "https://www.bbc.co.uk/news/articles/cwj3k3xz4rjzo?at_medium=RSS&at_campaign=rss"
+      "title": "Strictly Come Dancing crowns its latest winner",
+      "link": "https://www.bbc.co.uk/news/articles/c6x2999jqdnzo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "King's Christmas message to come from Highgrove for first time",
+      "link": "https://www.bbc.co.uk/news/articles/c617478zl2q8o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Glasgow carnival ride accident 'was like watching a car crash'",
       "link": "https://www.bbc.co.uk/news/articles/cq98x89164weo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Your ultimate guide to 2026's best albums and songs - plus the stories behind them",
-      "link": "https://www.bbc.co.uk/news/resources/idt-42ea7c0f-7a62-4065-9ad3-b4016b28881d?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "Watch: Naga Munchetty's emotional farewell to BBC Breakfast after 17 years",
       "link": "https://www.bbc.co.uk/news/videos/cm0rkr4zz71ko?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "His stunning exam results sparked suspicions of AI cheating - then he was found dead",
+      "link": "https://www.bbc.co.uk/news/articles/cwgklldrp8lko?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Your ultimate guide to 2026's best albums and songs - plus the stories behind them",
+      "link": "https://www.bbc.co.uk/news/resources/idt-42ea7c0f-7a62-4065-9ad3-b4016b28881d?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "Churchill's last surviving female spy tells how she smuggled secrets past the Nazis",
       "link": "https://www.bbc.co.uk/news/articles/cr62ppey5peeo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "I make unsettling, spiky outfits out of the tools I used as a child labourer",
-      "link": "https://www.bbc.co.uk/news/articles/credq33yx69vo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "You love your partner, but whose family gets you for Christmas?",
-      "link": "https://www.bbc.co.uk/news/articles/c65y112nrr1vo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Activist Joshua Wong was jailed for 10 years - his friends say he's worried they'll forget him",
-      "link": "https://www.bbc.co.uk/news/articles/crkgvv488pj9o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
