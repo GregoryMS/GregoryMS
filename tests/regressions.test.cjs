@@ -300,6 +300,17 @@ test('Vancouver loads current conditions and forecasts directly and safely', asy
   assert.equal(env.timers.size, 0);
 });
 
+test('a blank station sky report does not label measured conditions unavailable', async () => {
+  const data = vancouverWeather();
+  data.properties.currentConditions.condition.en = '';
+  const env = environment('weather.html', async () => response(data));
+  await flush();
+  assert.equal(env.get('condition').textContent, 'Sky not reported');
+  assert.equal(env.get('temperature').textContent, '0°C');
+  assert.equal(env.get('humidity').textContent, '80%');
+  assert.match(env.get('currentDetails').textContent, /Vancouver/);
+});
+
 test('Vancouver keeps the forecast available if observations are missing', async () => {
   const data = vancouverWeather();
   delete data.properties.currentConditions;
