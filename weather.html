@@ -407,9 +407,9 @@
     }
     function renderCurrent(current) {
       globalThis.GregleWeatherDetails?.setObservation(current);
-      const condition = current?.condition?.en || 'Unavailable';
-      $('condition').textContent = condition;
       const temperature = current?.temperature?.value?.en;
+      const condition = current?.condition?.en?.trim() || (Number.isFinite(temperature) ? 'Sky not reported' : 'Unavailable');
+      $('condition').textContent = condition;
       $('temperature').textContent = Number.isFinite(temperature) ? `${Math.round(temperature)}°C` : '--°C';
       const code = current?.iconCode?.value;
       $('currentIcon').innerHTML = weatherIcon(condition, Number.isFinite(code) && code >= 30 && code < 40);
