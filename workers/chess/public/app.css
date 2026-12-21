@@ -81,5 +81,5 @@ aside{grid-row:2;height:calc(var(--size) - 48px);padding:0}nav{gap:5px}#notice{f
 @media(min-width:900px) and (min-height:601px){:root{--size:min(63vw,100dvh - var(--safe) - 166px,730px)}}
 @media(orientation:landscape) and (max-height:600px){#mode{font-size:12px;padding:0 6px}header{padding:0;gap:0}#settings{width:32px}h1{font-size:16px}}
 nav button{padding-inline:8px;min-width:0}
-@media(min-height:711px) and (max-width:899px){:root{--size:min(96vw,690px,100dvh - var(--safe) - 308px)}}
+@media(min-height:711px) and (max-width:899px){:root{--size:min(96vw,690px,100dvh - var(--safe) - 326px)}}
 @media(max-width:380px){:root{--size:min(96vw,100dvh - var(--safe) - 258px)}}

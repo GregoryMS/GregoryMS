@@ -52,7 +52,7 @@ function show(title,html){
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
 }
-dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+dialog.onpointerdown=e=>{if(e.target===dialog)dialog.close()}
 const button=(id,text,cl='')=>'<button id="'+id+'" class="'+cl+'">'+text+'</button>'
 function selectRow(id,title,items,v){
   return '<label class="row">'+title+'<select id="'+id+'">'+Object.entries(items).map(([k,t])=>'<option value="'+k+'" '+(k==v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
