@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-21T03:55:24+00:00",
-  "fetchedAt": "2026-12-21T03:55:29.195616+00:00",
+  "feedUpdatedAt": "2026-12-21T11:44:16+00:00",
+  "fetchedAt": "2026-12-21T11:44:23.107176+00:00",
   "items": [
+    {
+      "title": "New Zealand pull off last-gasp win over Australia",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/cmpqqjwe7918o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Tottenham agree to sell Richarlison to Trabzonspor",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cmdxx6kdr9p7o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Professional & disciplined England is just what was needed - Agnew",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/cmy00nd86w46o?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Man Utd bottom of the table at Christmas - what does history tell us?",
       "link": "https://www.bbc.co.uk/sport/football/articles/c6jrrd7gr1d2o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Arsenal edge five-goal contest to leave Man Utd bottom at Christmas",
-      "link": "https://www.bbc.co.uk/sport/football/videos/cxr5g11e830do?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Ipswich sack manager O'Neil after just six months",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cx8dvz2yeprdo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Man Utd hit rock bottom but Pochettino sure 'disaster' only temporary",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cj200r4ev26po?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "England still 'miles off' despite SA win - Root",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/cmkggw12wrzpo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Greaves makes history with comeback & Littler wins",
       "link": "https://www.bbc.co.uk/sport/darts/articles/cwx22yn6jdzeo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Palace squander two-goal lead as Sunderland leave it late to earn point",
-      "link": "https://www.bbc.co.uk/sport/football/videos/cr4gn88p23xno?at_medium=RSS&at_campaign=rss"
+      "title": "Pocognoli - from humble beginnings to Scotland job",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cm9wwjne728qo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Forest withstand nervy finish to earn win over Everton",
-      "link": "https://www.bbc.co.uk/sport/football/videos/cqn7088ev33eo?at_medium=RSS&at_campaign=rss"
+      "title": "Ipswich sack manager O'Neil after just six months",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cx8dvz2yeprdo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Brighton dismantle Ipswich to bring O'Neil's reign to an end",
-      "link": "https://www.bbc.co.uk/sport/football/videos/c9rkkm27rn2po?at_medium=RSS&at_campaign=rss"
+      "title": "Panthers and Jags clinch division titles - NFL week 15",
+      "link": "https://www.bbc.co.uk/sport/american-football/articles/c5wyy7v14dyxo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Gakpo nets twice as Liverpool beat Spurs to keep pressure on top two",
-      "link": "https://www.bbc.co.uk/sport/football/videos/cx8dvllr906vo?at_medium=RSS&at_campaign=rss"
+      "title": "'I felt I was representing all girls' - life as a female Premier League official",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c6kgrr711g04o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Overeem's new challenge after 27 years in MMA & kickboxing",
+      "link": "https://www.bbc.co.uk/sport/boxing/articles/c30rkq4qnxp7o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
