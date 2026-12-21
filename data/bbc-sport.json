@@ -1,7 +1,7 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-20T23:51:41+00:00",
-  "fetchedAt": "2026-12-20T23:51:51.933195+00:00",
+  "feedUpdatedAt": "2026-12-21T03:55:24+00:00",
+  "fetchedAt": "2026-12-21T03:55:29.195616+00:00",
   "items": [
     {
       "title": "Man Utd bottom of the table at Christmas - what does history tell us?",
@@ -28,10 +28,6 @@
       "link": "https://www.bbc.co.uk/sport/darts/articles/cwx22yn6jdzeo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Arsenal eye winger Nusa as Arteta bids to boost attack",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c65yylgk5jn7o?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "Palace squander two-goal lead as Sunderland leave it late to earn point",
       "link": "https://www.bbc.co.uk/sport/football/videos/cr4gn88p23xno?at_medium=RSS&at_campaign=rss"
     },
@@ -42,6 +38,10 @@
     {
       "title": "Brighton dismantle Ipswich to bring O'Neil's reign to an end",
       "link": "https://www.bbc.co.uk/sport/football/videos/c9rkkm27rn2po?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Gakpo nets twice as Liverpool beat Spurs to keep pressure on top two",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cx8dvllr906vo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
