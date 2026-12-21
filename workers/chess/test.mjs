@@ -39,3 +39,59 @@ test('room seats, move validation, restart, expiry and resignation',async()=>{
   room.state.expiry=1;await room.alarm()
   assert.equal((await call(a,'read')).status,404)
 })
+
+import {newClock,remaining,switchClock,freeze,flag,formatTime} from './clock.js'
+test('a clock charges only the moving side, adds increments, pauses and stops',()=>{
+  assert.equal(newClock('off'),null)
+  assert.equal(newClock('not-a-preset'),null)
+  const c=newClock('3+2',1000)
+  assert.equal(remaining(c,'w','w',11000),170000)
+  assert.equal(remaining(c,'b','w',11000),180000)
+  switchClock(c,'w',11000,false)
+  assert.equal(c.w,172000)
+  freeze(c,'b',18000)
+  assert.equal(remaining(c,'b','b',60000),173000)
+  c.at=60000
+  switchClock(c,'b',61000,true)
+  assert.equal(c.at,null)
+  assert.equal(c.b,174000)
+  assert.equal(formatTime(9980),'10.0')
+  assert.equal(formatTime(0),'00:00')
+  assert.equal(formatTime(61000),'01:01')
+})
+test('time expires at the deadline, and a bare king cannot win on time',()=>{
+  const state={clock:newClock('1+0',10)}
+  const g=replay([])
+  assert.equal(flag(state,g,60009),false)
+  assert.equal(flag(state,g,60010),true)
+  assert.equal(state.end,'Black wins on time')
+  assert.equal(state.clock.w,0)
+  g.load('8/8/8/8/8/2k5/8/K6R w - - 0 1')
+  const draw={clock:newClock('1+0',0)}
+  assert.equal(flag(draw,g,60000),true)
+  assert.match(draw.end,/^Draw/)
+})
+test('online clocks wait for a second seat, reject late moves and persist the result',async()=>{
+  const db=new DatabaseSync(':memory:')
+  const ctx={getWebSockets:()=>[],storage:{setAlarm(){},sql:{exec:(sql,...a)=>{
+    const rows=db.prepare(sql).all(...a)
+    return {toArray:()=>rows}
+  }}}}
+  let room=new ChessRoom(ctx)
+  const [a,b]=[crypto.randomUUID(),crypto.randomUUID()]
+  const request=async(key,action,extra={})=>(await room.fetch(new Request('https://room/ABCDEFGH2345',{
+    method:'POST',body:JSON.stringify({action,key,...extra})
+  }))).json()
+  assert.equal((await request(a,'create',{control:'3+2'})).clock.at,null)
+  assert.ok((await request(b,'join',{control:'off'})).clock.at)
+  const first=await request(a,'move',{ply:0,move:'e2e4',clock:{b:1}})
+  assert.equal(first.clock.b,180000)
+  assert.equal(first.clock.inc,2000)
+  room.state.clock.at-=180001
+  const late=await request(b,'move',{ply:1,move:'e7e5'})
+  assert.equal(late.end,'White wins on time')
+  assert.deepEqual(late.moves,['e2e4'])
+  room=new ChessRoom(ctx)
+  assert.equal((await request(a,'read')).clock.b,0)
+  assert.equal((await request(b,'read')).end,late.end)
+})

@@ -1,7 +1,9 @@
+import {controls,newClock,remaining,freeze,switchClock,flag,formatTime} from './clock.js'
 import {piece,names} from './pieces.js'
 import {replay,play,result,opposite,colour} from './rules.js'
 const $=s=>document.querySelector(s), board=$('#board'), dialog=$('dialog'), sheet=$('#sheet')
 const paths={
+ pause:'M8 5v14m8-14v14',play:'M6 4v16l13-8Z',
  local:'M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2 M9.5 4a3.5 3.5 0 1 0 .01 0M16 4a3.5 3.5 0 0 1 0 7m2 3q4 1 4 6',
  online:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18',
  cpu:'M4 4h16v12H4zM12 16v4m-5 0h10',
@@ -24,7 +26,7 @@ let selected,targets=[],drag,worker,engineTimer,loading=false,engineFailed=false
 let refresh=false,reading=false,busy=false,lost=false,socket,poll,timer,epoch=0,toastTimer,audio
 const online=()=>state.mode==='online',cpu=()=>state.mode==='cpu',local=()=>state.mode==='local'
 const ownTurn=()=>local()||game.turn()===state.me
-const canPlay=()=>!state.end&&ownTurn()&&(!online()||state.ready&&!busy&&!lost)
+const canPlay=()=>!state.paused&&!state.waitEngine&&!state.end&&ownTurn()&&(!online()||state.ready&&!busy&&!lost)
 const reversed=()=>local()&&prefs.orientation==='auto'?game.turn()==='b':state.flip
 const saveGame=()=>save('current',state)
 function toast(msg){
@@ -45,6 +47,7 @@ function sound(){
   o.connect(g);g.connect(audio.destination);o.start();o.stop(t+.12)
 }
 function show(title,html){
+  sheet.classList.toggle('from-top',title==='Promote pawn'&&across()&&game.turn()===upper())
   $('#toast').hidden=true
   sheet.innerHTML='<div class="head"><h2 id="heading">'+title+'</h2><button id="close" aria-label="Close">'+icon('close')+'</button></div>'+html+'<p id="feedback" role="status" hidden></p>'
   $('#close').onclick=()=>dialog.close()
@@ -57,7 +60,87 @@ const button=(id,text,cl='')=>'<button id="'+id+'" class="'+cl+'">'+text+'</butt
 function selectRow(id,title,items,v){
   return '<label class="row">'+title+'<select id="'+id+'">'+Object.entries(items).map(([k,t])=>'<option value="'+k+'" '+(k==v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
 }
-const orient=()=>selectRow('orientation','Board', {fixed:'Fixed',auto:'Flip each turn',across:'Face each other'},prefs.orientation)
+const across=()=>local()&&prefs.orientation==='across'
+const upper=()=>reversed()?'w':'b'
+const timeChoice=()=>selectRow('control','Chess clock',controls,'off')+'<p id="timeHelp" hidden></p>'
+function timeHint(mode){
+  const field=$('#control')
+  if(!field)return
+  field.onchange=()=>{
+    const hint=$('#timeHelp'),clock=newClock(field.value)
+    hint.hidden=!clock
+    if(!clock)return
+    hint.textContent='Each player gets '+clock.w/60000+' min'+(clock.inc?' and gains '+clock.inc/1000+' s per move':'')+'. '+
+      (mode==='online'?'White’s clock starts when both players join.':mode==='cpu'?'The clock starts when Stockfish is ready.':'White’s clock starts when you tap Start game.')
+  }
+}
+function orientationChoices(){
+  return '<div class="orient" role="group" aria-label="Board orientation">'+
+    [['fixed','Fixed'],['auto','Auto-flip'],['across','Face to face']].map(([value,title])=>
+      '<button data-orient="'+value+'" aria-pressed="'+(prefs.orientation===value)+'"><span>'+
+      (value==='auto'?icon('flip'):piece('b','n')+piece('w','n'))+'</span>'+title+'</button>').join('')+'</div>'
+}
+function setupOrientation(live){
+  const options=sheet.querySelectorAll('[data-orient]')
+  for(const el of options)el.onclick=()=>{
+    for(const item of options)item.setAttribute('aria-pressed',item===el)
+    if(live){
+      prefs.orientation=el.dataset.orient
+      state.flip=false;clearSelection();save('prefs',prefs);saveGame();render()
+    }
+  }
+}
+let clockLoop,serverOffset=0,nextCheck=0
+function updateClocks(){
+  if(!state.clock)return
+  const now=Date.now()+(online()?serverOffset:0)
+  for(const c of ['w','b']){
+    const el=$('#clock-'+c)
+    if(!el)continue
+    const left=remaining(state.clock,c,game.turn(),now),value=formatTime(left)
+    if(el.textContent!==value)el.textContent=value
+    el.classList.toggle('low',left<=10000)
+  }
+  if(state.end||state.clock.at==null)return
+  if(online()){
+    if(!remaining(state.clock,game.turn(),game.turn(),now)&&Date.now()>=nextCheck){
+      nextCheck=Date.now()+1200
+      if(!busy&&!reading&&!lost)sync()
+    }
+  }else expire(now)
+}
+function expire(now){
+  if(!flag(state,game,now))return false
+  if(dialog.open&&$('#prom-q'))dialog.close()
+  stopEngine();clearSelection();saveGame();render();sound()
+  return true
+}
+function renderClock(){
+  clearInterval(clockLoop)
+  const c=state.clock,btn=$('#pause')
+  btn.hidden=!c||online()||!!state.end||state.waitEngine
+  if(!btn.hidden){
+    const label=state.paused?'Resume':'Pause'
+    btn.setAttribute('aria-label',label+' clock')
+    btn.innerHTML=icon(state.paused?'play':'pause')+label
+  }
+  if(c?.at!=null&&!state.end)clockLoop=setInterval(updateClocks,100)
+  updateClocks()
+}
+$('#pause').onclick=()=>{
+  const now=Date.now()
+  if(online()||!state.clock||state.end||expire(now))return
+  if(state.paused){
+    state.paused=false
+    if(cpu()&&!ownTurn())state.waitEngine=true
+    else state.clock.at=now
+  }else{
+    freeze(state.clock,game.turn(),now);state.paused=true;clearSelection();stopEngine()
+  }
+  saveGame();render()
+  if(!state.paused&&cpu())runEngine()
+}
+
 const colours=()=>selectRow('side','Your pieces',{w:'White',b:'Black',random:'Random'},'w')
 const side=()=>$('#side').value==='random'?(Math.random()<.5?'w':'b'):$('#side').value
 function choose(){
@@ -65,29 +148,35 @@ function choose(){
   show('New game',card('local','Two players','Share this phone or tablet')+card('online','Play online','Invite a friend or enter a room code')+card('cpu','Play Stockfish','Four levels of difficulty')+
     (state.moves.length&&!state.end&&!online()?'<p>Starting a game replaces your current game.</p>':''))
   $('#pick-local').onclick=()=>{
-    show('Two players',orient()+'<p>White moves first. Tap a piece, then its destination, or drag it into place.</p>'+button('start','Start game','primary'))
-    $('#start').onclick=()=>{prefs.orientation=$('#orientation').value;save('prefs',prefs);start(blank())}
+    show('Two players',orientationChoices()+timeChoice()+button('start','Start game','primary'))
+    setupOrientation(false);timeHint('local')
+    $('#start').onclick=()=>{prefs.orientation=sheet.querySelector('[data-orient][aria-pressed=true]').dataset.orient
+      save('prefs',prefs);start({...blank(),clock:newClock($('#control').value,Date.now())})}
   }
   $('#pick-cpu').onclick=()=>{
-    show('Play Stockfish',colours()+selectRow('level','Difficulty',levels,state.level)+'<p>Stockfish 17.1 Lite runs on your device. The first download is about 7 MB.</p>'+button('start','Start game','primary'))
-    $('#start').onclick=()=>{const me=side();start({...blank(),mode:'cpu',me,flip:me==='b',level:Number($('#level').value)})}
+    show('Play Stockfish',colours()+selectRow('level','Difficulty',levels,state.level)+timeChoice()+'<p>Stockfish 17.1 Lite runs on your device. The first download is about 7 MB.</p>'+button('start','Start game','primary'))
+    timeHint('cpu')
+    $('#start').onclick=()=>{
+      const me=side(),clock=newClock($('#control').value)
+      start({...blank(),mode:'cpu',me,clock,waitEngine:!!clock,flip:me==='b',level:Number($('#level').value)})
+    }
   }
   $('#pick-online').onclick=()=>onlineMenu('')
 }
 function start(next){
   disconnect();stopEngine();dialog.close()
-  state=next;game=replay(state.moves);clearSelection();saveGame();render()
+  state=next;nextCheck=0;game=replay(state.moves);clearSelection();saveGame();render()
   if(online()){connect();if(!state.ready)invite()}
   if(cpu())runEngine()
 }
 function showSettings(){
   const toggle=(id,label)=>'<label class="row">'+label+'<input type="checkbox" id="'+id+'" '+(prefs[id]?'checked':'')+'></label>'
-  show('Settings',selectRow('theme','Board colour',{sage:'Sage',blue:'Ocean',wood:'Walnut'},prefs.theme)+(local()?orient():'')+
+  show('Settings',selectRow('theme','Board colour',{sage:'Sage',blue:'Ocean',wood:'Walnut'},prefs.theme)+(local()?orientationChoices():'')+
     toggle('coords','Coordinates')+toggle('hints','Show legal moves')+toggle('sound','Move sounds')+
     '<p id="offline">Checking offline availability…</p><p>On iPhone or iPad, use Share → Add to Home Screen in Safari.</p><p><a href="./credits.txt" target="_blank" rel="noopener">About &amp; licences</a> · <a href="https://links.gregle.uk/">Gregle Links</a></p>')
+  setupOrientation(true)
   for(const el of sheet.querySelectorAll('input,select'))el.onchange=()=>{
     prefs[el.id]=el.type==='checkbox'?el.checked:el.value
-    if(el.id==='orientation')state.flip=false
     save('prefs',prefs);saveGame();render()
   }
   offlineStatus()
@@ -104,8 +193,12 @@ function player(c,moveList){
   let name=local()?colour(c):mine?'You':cpu()?'Stockfish':state.ready?'Opponent':'Waiting…'
   const note=local()?'':cpu()&&!mine?levels[state.level]:colour(c)
   let info=active?(game.inCheck()?'Check':cpu()&&!mine?engineFailed?'Paused':'Thinking…':local()?'To move':mine?'Your move':'To move'):''
+  if(active&&state.paused)info='Paused'
+  if(across()&&state.end)info=state.end.startsWith('Draw')?'Draw':state.end.startsWith(colour(c))?'Won':'Lost'
+  if(active&&state.waitEngine)info=engineFailed?'Paused':'Loading…'
+  const clock=state.clock?'<span role="timer" aria-label="'+colour(c)+' clock" id="clock-'+c+'" class="clock '+(active&&state.clock.at!=null?'running':'')+'"></span>':''
   const captured=moveList.filter(m=>m.color===c&&m.captured).map(m=>piece(opposite(c),m.captured)).join('')
-  return '<div class="avatar '+(active?'active':'')+'">'+piece(c,'p')+'</div><div><strong>'+name+'</strong><small>'+note+'</small><div class="caps">'+captured+'</div></div><em class="'+(game.inCheck()?'check':'')+'">'+info+'</em>'
+  return '<div class="avatar '+(active?'active':'')+'">'+piece(c,'p')+'</div><div><strong>'+name+'</strong><small>'+note+'</small><div class="caps">'+captured+'</div></div><em class="'+(game.inCheck()?'check':'')+'">'+info+'</em>'+clock
 }
 function notation(){
   const history=game.history()
@@ -122,8 +215,10 @@ function history(){
 }
 function draw(){
   const reverse=reversed(), last=state.moves.at(-1)||'', check=game.inCheck()
-  board.classList.toggle('opposed',local()&&prefs.orientation==='across')
-  $('#top').classList.toggle('opposed',local()&&prefs.orientation==='across')
+  board.dataset.upper=across()?upper():''
+  $('#top').classList.toggle('opposed',across())
+  document.querySelector('main').classList.toggle('split',across())
+  document.querySelector('main').classList.toggle('timed',!!state.clock)
   const focus=document.activeElement?.dataset.square
   let html=''
   for(let n=0;n<64;n++){
@@ -131,7 +226,7 @@ function draw(){
     const mark=prefs.hints&&targets.some(m=>m.to===s)
     const classes=['sq',(i%8+rank)%2?'dark':'',last.includes(s)?'last':'',selected===s?'selected':'',mark?'target':'',mark&&p?'capture':'',check&&p?.type==='k'&&p.color===game.turn()?'incheck':''].join(' ')
     const label=s+(p?' '+colour(p.color)+' '+names[p.type]:'')
-    html+='<button class="'+classes+'" data-square="'+s+'" aria-label="'+label+'" aria-pressed="'+(selected===s)+'">'+(prefs.coords&&n%8===0?'<i>'+rank+'</i>':'')+(prefs.coords&&n>=56?'<b>'+file+'</b>':'')+(p?piece(p.color,p.type):'')+'</button>'
+    html+='<button class="'+classes+'" data-square="'+s+'" aria-label="'+label+'" aria-pressed="'+(selected===s)+'">'+(prefs.coords&&n%8===0?'<i>'+rank+'</i>':'')+(prefs.coords&&n>=56?'<b>'+file+'</b>':'')+(prefs.coords&&across()&&n%8===7?'<i class="far">'+rank+'</i>':'')+(prefs.coords&&across()&&n<8?'<b class="far">'+file+'</b>':'')+(p?piece(p.color,p.type):'')+'</button>'
   }
   board.innerHTML=html
   if(focus)board.querySelector('[data-square="'+focus+'"]')?.focus({preventScroll:true})
@@ -140,11 +235,13 @@ function render(){
   const palette={sage:['#679889','#e8ebd6'],blue:['#6386a6','#dce5e7'],wood:['#ab7654','#f6deb7']}[prefs.theme]
   board.style.setProperty('--dark',palette[0]);board.style.setProperty('--light',palette[1])
   draw()
-  $('#mode').innerHTML=icon(state.mode)+labels[state.mode]+icon('down')
+  $('#mode').innerHTML=icon(state.mode)+(across()?'Face to face':labels[state.mode])+icon('down')
+  $('#flip').innerHTML=icon('flip')+(across()?'Swap':'Flip')
+  $('#flip').setAttribute('aria-label',across()?'Swap player sides':'Flip board')
   const list=game.history({verbose:true})
   $('#top').innerHTML=player(reversed()?'w':'b',list);$('#bottom').innerHTML=player(reversed()?'b':'w',list)
   const moves=$('#moves')
-  moves.innerHTML=notation()||'<div class="muted">Tap or drag a piece to move</div>'
+  moves.innerHTML=state.paused?'<div class="muted">Clock paused</div>':notation()||'<div class="muted">'+(state.clock?controls[state.clock.control]+' each':'Tap or drag a piece to move')+'</div>'
   moves.scrollTop=moves.scrollHeight;moves.scrollLeft=moves.scrollWidth
   const action=$('#action')
   action.innerHTML=online()?icon('flag')+'Resign':icon('undo')+'Undo'
@@ -156,6 +253,7 @@ function render(){
   if($('#invite'))$('#invite').onclick=invite
   if($('#retry'))$('#retry').onclick=()=>sync()
   if($('#engineRetry'))$('#engineRetry').onclick=runEngine
+  renderClock()
 }
 function clearSelection(){selected=null;targets=[];removeGhost()}
 function tap(s){
@@ -176,7 +274,14 @@ function tap(s){
 }
 function move(uci){
   if(online()){sync('move',uci);return}
+  const now=Date.now(),side=game.turn()
+  if(state.paused||state.end||expire(now))return
   play(game,uci);state.moves.push(uci);state.end=result(game)
+  if(state.clock){
+    state.times??=[]
+    state.times.push({...state.clock})
+    switchClock(state.clock,side,now,state.end)
+  }
   saveGame();sound();render()
   if(cpu()&&!state.end&&!ownTurn())runEngine()
 }
@@ -198,7 +303,7 @@ board.onpointermove=e=>{
   if(!ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){
     ghost=drag.el.cloneNode(true);ghost.id='ghost'
     ghost.style.width=ghost.style.height=board.clientWidth/7+'px'
-    if(local()&&prefs.orientation==='across'&&game.turn()==='b')ghost.style.transform='translate(-50%,-62%) rotate(180deg)'
+    if(across()&&game.turn()===upper())ghost.style.transform='translate(-50%,-62%) rotate(180deg)'
     document.body.append(ghost)
     selected=drag.s;targets=game.moves({square:selected,verbose:true});draw()
     drag.el=board.querySelector('[data-square="'+selected+'"] svg');drag.el.style.visibility='hidden'
@@ -220,11 +325,15 @@ $('#action').onclick=()=>{
     return
   }
   stopEngine();clearSelection()
-  do{game.undo();state.moves.pop()}while(cpu()&&!ownTurn()&&state.moves.length)
+  do{
+    game.undo();state.moves.pop()
+    if(state.clock)state.clock=state.times.pop()
+  }while(cpu()&&!ownTurn()&&state.moves.length)
+  if(state.clock){state.clock.at=state.paused?null:Date.now();state.waitEngine=false}
   state.end='';saveGame();render()
 }
 $('#flip').onclick=()=>{
-  if(local()&&prefs.orientation!=='fixed'){
+  if(local()&&prefs.orientation==='auto'){
     state.flip=reversed();prefs.orientation='fixed';save('prefs',prefs);toast('Board set to fixed orientation')
   }
   state.flip=!state.flip;clearSelection();saveGame();render()
@@ -232,20 +341,26 @@ $('#flip').onclick=()=>{
 $('#settings').innerHTML=icon('settings');$('#settings').onclick=showSettings
 $('#history').innerHTML=icon('history');$('#history').onclick=history
 $('#new').innerHTML=icon('new')+'New game';$('#new').onclick=$('#mode').onclick=choose
-$('#flip').innerHTML=icon('flip')+'Flip'
 
 function stopEngine(){
   clearTimeout(engineTimer);worker?.terminate();worker=null;engineFailed=false;loading=false
 }
 function runEngine(){
-  if(!cpu()||state.end)return
+  if(!cpu()||state.end||state.paused)return
   if(!worker&&!navigator.serviceWorker?.controller&&'serviceWorker' in navigator){
     navigator.serviceWorker.ready.then(async()=>{
       if(!await caches.match('./sf17.1.wasm'))await fetch('./sf17.1.wasm')
     }).catch(()=>{})
   }
   engineFailed=false
-  const fail=()=>{stopEngine();engineFailed=true;render()}
+  const fail=()=>{
+    stopEngine();engineFailed=true
+    if(state.clock){
+      if(expire(Date.now()))return
+      freeze(state.clock,game.turn(),Date.now());state.waitEngine=true;saveGame()
+    }
+    render()
+  }
   function search(){
     if(ownTurn())return
     worker.postMessage('setoption name Skill Level value '+[0,5,12,20][state.level])
@@ -262,7 +377,11 @@ function runEngine(){
   worker.onmessage=({data})=>{
     if(session!==worker)return
     if(data==='uciok')worker.postMessage('isready')
-    if(data==='readyok'){clearTimeout(engineTimer);loading=false;search()}
+    if(data==='readyok'){
+      clearTimeout(engineTimer);loading=false
+      if(state.waitEngine){state.waitEngine=false;state.clock.at=Date.now();saveGame();render()}
+      search()
+    }
     if(data.startsWith('bestmove ')&&!ownTurn()){
       clearTimeout(engineTimer)
       try{move(data.split(' ')[1])}catch{fail()}
@@ -278,17 +397,20 @@ function playerKey(room){
   return key
 }
 async function api(room,body){
+  const sent=Date.now()
   const res=await fetch('./api/'+room,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)})
   const data=await res.json()
   if(!res.ok)throw Object.assign(Error(data.error||'Unable to connect'),{status:res.status})
+  data.offset=data.serverTime-(sent+Date.now())/2
   return data
 }
 function onlineMenu(code){
   const last=get('last-room')
-  show('Play online',(code?'':colours()+button('create','Create private game','primary'))+
+  show('Play online',(code?'':colours()+timeChoice()+button('create','Create private game','primary'))+
     '<input id="code" aria-label="Room code" autocapitalize="characters" autocomplete="off" placeholder="Enter room code or invite link">'+button('join','Join game',code?'primary':'')+
     (last&&last!==code?button('resume','Reopen '+last):'')+
     '<p>Share the code only with your opponent. Use the same browser to return to your seat. Games expire after seven days of inactivity.</p>')
+  timeHint('online')
   $('#code').value=code
   async function enter(room,action){
     if(room!=='new'&&!codePattern.test(room))return toast('Enter the 12-character room code')
@@ -297,9 +419,12 @@ function onlineMenu(code){
     const buttons=[...sheet.querySelectorAll('button:not(#close)')]
     buttons.forEach(b=>b.disabled=true)
     try{
-      const data=await api(room,{key,action,side:$('#side')?side():'w'})
+      const data=await api(room,{key,action,control:$('#control')?.value,side:$('#side')?side():'w'})
       save('seat-'+data.room,key);save('last-room',data.room)
-      if(dialog.open&&form===$('#code'))start({...blank(),...data,mode:'online',flip:data.me==='b'})
+      if(dialog.open&&form===$('#code')){
+        serverOffset=data.offset||0
+        start({...blank(),...data,mode:'online',flip:data.me==='b'})
+      }
     }catch(e){toast(e.status?e.message:'Could not connect. Check your internet connection.')}
     finally{buttons.forEach(b=>b.disabled=false)}
   }
@@ -309,7 +434,7 @@ function onlineMenu(code){
 }
 function invite(){
   const url=new URL('./',location.href);url.hash=state.room
-  show('Invite a friend','<p>Send your opponent this link or room code.</p><p class="code">'+state.room+'</p><input readonly aria-label="Invite link" id="link">'+button('copy','Copy link','primary')+(navigator.share?button('share','Share invite'):'')+'<p>Waiting for your opponent to join…</p>')
+  show('Invite a friend',(state.clock?'<p>'+controls[state.clock.control]+' per player. The clock starts when your opponent joins.</p>':'')+'<p>Send your opponent this link or room code.</p><p class="code">'+state.room+'</p><input readonly aria-label="Invite link" id="link">'+button('copy','Copy link','primary')+(navigator.share?button('share','Share invite'):'')+'<p>Waiting for your opponent to join…</p>')
   $('#link').value=url.href;$('#link').onclick=e=>e.target.select()
   $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(url.href);toast('Invite link copied')}catch{$('#link').select();toast('Select and copy the link')}}
   if($('#share'))$('#share').onclick=()=>navigator.share({title:'Play Gregle Chess',url:url.href}).catch(()=>{})
@@ -343,8 +468,9 @@ async function sync(action='read',move){
   try{
     const data=await api(state.room,{key:playerKey(state.room),action,move,ply:state.moves.length})
     if(gen!==epoch||read&&(busy||data.moves.length<state.moves.length||state.ready&&!data.ready))return
+    serverOffset=data.offset||0
     if(lost||data.ready!==state.ready||data.end!==state.end||data.moves.length!==state.moves.length||action!=='read'){
-      if(data.ready&&$('#link')&&dialog.open)dialog.close()
+      if(dialog.open&&((data.ready&&$('#link'))||(data.end&&$('#prom-q'))))dialog.close()
       if(data.moves.length!==state.moves.length)sound()
       lost=false;busy=false;Object.assign(state,data);game=replay(state.moves)
       clearSelection();saveGame();render()
@@ -372,7 +498,7 @@ function handleInvite(){
   }
 }
 window.addEventListener('hashchange',handleInvite)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&online()&&!state.end)sync()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(online()&&!state.end)sync();else updateClocks()}})
 window.addEventListener('online',()=>sync())
 render()
 if(online()&&!state.end)connect()
