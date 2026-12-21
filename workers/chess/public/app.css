@@ -35,7 +35,7 @@ section#table{flex-direction:column;gap:0;width:var(--size)}
 .sq.incheck{background:radial-gradient(#fd7464 40%,#e99478)}
 .sq.target:after{content:"";position:absolute;width:26%;height:26%;border-radius:50%;background:#102d2a55}
 .sq.capture:after{width:85%;height:85%;background:none;border:.98cqw solid #0c3b395e}
-#board.opposed .b,#top.opposed{transform:rotate(180deg)}
+#board[data-upper="b"] .b,#board[data-upper="w"] .w,#top.opposed,#sheet.from-top{transform:rotate(180deg)}
 #ghost{pointer-events:none;position:fixed;z-index:5;transform:translate(-50%,-62%);filter:drop-shadow(0 5px 3px #0005)}
 aside{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
 .record{display:flex;background:var(--panel);border-radius:14px;align-items:center;min-width:0;padding:0 6px}
@@ -81,5 +81,37 @@ aside{grid-row:2;height:calc(var(--size) - 48px);padding:0}nav{gap:5px}#notice{f
 @media(min-width:900px) and (min-height:601px){:root{--size:min(63vw,100dvh - var(--safe) - 166px,730px)}}
 @media(orientation:landscape) and (max-height:600px){#mode{font-size:12px;padding:0 6px}header{padding:0;gap:0}#settings{width:32px}h1{font-size:16px}}
 nav button{padding-inline:8px;min-width:0}
-@media(min-height:711px) and (max-width:899px){:root{--size:min(96vw,690px,100dvh - var(--safe) - 326px)}}
-@media(max-width:380px){:root{--size:min(96vw,100dvh - var(--safe) - 258px)}}
+@media(min-height:711px) and (max-width:899px){:root{--size:min(96vw,690px,100dvh - var(--safe) - 341px)}}
+@media(max-width:380px){:root{--size:min(96vw,100dvh - var(--safe) - 263px)}}
+[hidden]{display:none!important}
+.orient{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.orient button{flex-direction:column;white-space:normal;min-height:85px;gap:6px;font-size:14px;padding:8px 3px;border:2px solid transparent}
+.orient button[aria-pressed=true]{background:#28443b;color:var(--mint);border-color:var(--mint)}
+.orient span{display:flex;background:#87ab9b;border-radius:7px;width:54px;height:36px;align-items:center;justify-content:center;color:#132423}
+.orient .piece{width:47%;height:auto}
+.orient button[data-orient=across] .b,.sq .far{transform:rotate(180deg)}
+.sq i.far{inset:auto 5% 5% auto}.sq b.far{inset:4% auto auto 5%}
+.clock{border-radius:9px;background:#26312f;min-width:4.1em;color:#e0ece7;text-align:center;font:600 clamp(19px,5vw,23px)/1.6 ui-monospace,monospace;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin-left:auto}
+.player em:not(:empty)+.clock{margin-left:0}
+.clock.running{color:#122820;background:var(--mint)}
+.clock.low{color:#ffb6a7}.clock.running.low{background:#ffb6a7;color:#47160b}
+.timed .player{gap:7px}.timed .player>div:nth-child(2){min-width:0;white-space:nowrap;overflow:hidden}
+.timed .player small{font-size:12px}.timed .player .caps{overflow:hidden;padding-left:5px;margin:0}
+#pause{padding:0 10px;min-height:36px;font-size:14px;margin-left:auto;background:#30423d;color:var(--mint);gap:4px}
+#pause svg{width:18px}
+@media(max-width:429px){.timed .player small{display:none}.timed .player .caps svg{width:14px}.timed .player .avatar{width:30px;height:30px}.timed .player strong{font-size:14px}.timed .player em{font-size:12px}}
+@media(max-width:375px){.timed .player{gap:5px;padding:0 1px}.timed .player em:before{display:none}.timed .player em{font-size:11px}.orient button{font-size:12px}}
+@media(min-width:900px),(orientation:landscape) and (max-height:600px){
+  .timed .record{display:flex;flex-direction:column;align-items:stretch;padding-bottom:8px}
+  .timed #moves{height:auto;flex:1}
+  #pause{align-self:stretch;margin:0}
+}
+@media(orientation:landscape) and (max-height:600px){
+  main:is(.timed,.split){--size:min(52vw,100dvh - var(--safe) - 96px);grid-template-rows:48px 1fr;grid-template-columns:var(--size) min(39vw,320px)}
+  main:is(.timed,.split) #table{display:flex!important;grid-column:1;grid-row:1/3}
+  main:is(.timed,.split) .player{display:flex;height:40px;padding:0;gap:5px}
+  main:is(.timed,.split) aside{height:calc(var(--size) + 32px)}
+  main:is(.timed,.split) .player small,main:is(.timed,.split) .avatar,main:is(.timed,.split) .caps,main:is(.timed,.split) #notice:has(.compact){display:none}
+  .clock{font-size:18px}.player strong{font-size:14px}.player em{font-size:11px}
+  #mode{padding:0 5px}main:is(.timed,.split) h1{font-size:14px}
+}

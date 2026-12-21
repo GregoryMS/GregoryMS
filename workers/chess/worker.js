@@ -1,3 +1,4 @@
+import {newClock,flag,freeze,switchClock} from './clock.js'
 import {opposite,colour,replay,play,result} from './rules.js'
 import files from './assets.js'
 const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css',webmanifest:'application/manifest+json',png:'image/png',txt:'text/plain; charset=utf-8'}
@@ -70,13 +71,14 @@ export class ChessRoom {
       this.ctx.acceptWebSocket(server)
       return new Response(null,{status:101,webSocket:client})
     }
-    const {action,key,side,move,ply}=await req.json()
+    const {action,key,side,move,ply,control}=await req.json()
+    const now=Date.now()
     let s=this.state
     let changed=false
     if(action==='create'){
       if(s)return fail('Try creating another room',409)
       this.board=replay([])
-      s=this.state={seats:{[side==='b'?'b':'w']:key},moves:[],end:''}
+      s=this.state={seats:{[side==='b'?'b':'w']:key},moves:[],end:'',clock:newClock(control)}
       changed=true
     }
     if(!s||s.expiry<=Date.now())return fail('Room not found or expired',404)
@@ -84,18 +86,24 @@ export class ChessRoom {
     if(!me&&action==='join'&&(!s.seats.w||!s.seats.b)){
       me=s.seats.w?'b':'w'
       s.seats[me]=key
+      if(s.clock)s.clock.at=now
       changed=true
     }
     if(!me)return fail('This room already has two players',403)
     const ready=Boolean(s.seats.w&&s.seats.b)
-    if(action==='move'||action==='resign'){
+    if(flag(s,this.board,now))changed=true
+    else if(action==='move'||action==='resign'){
       if(!ready||s.end||ply!==s.moves.length)return fail('The game has changed',409)
-      if(action==='resign')s.end=colour(opposite(me))+' wins by resignation'
+      if(action==='resign'){
+        freeze(s.clock,this.board.turn(),now)
+        s.end=colour(opposite(me))+' wins by resignation'
+      }
       else {
         if(me!==this.board.turn())return fail('Wait for your turn',409)
         try{play(this.board,move)}catch{return fail('Illegal move',422)}
         s.moves.push(move)
         s.end=result(this.board)
+        switchClock(s.clock,me,now,s.end)
       }
       changed=true
     }
@@ -106,6 +114,6 @@ export class ChessRoom {
       for(const ws of this.ctx.getWebSockets()){try{ws.send('update')}catch{}}
       await alarm
     }
-    return reply({room:new URL(req.url).pathname.slice(1),me,ready,moves:s.moves,end:s.end})
+    return reply({room:new URL(req.url).pathname.slice(1),me,ready,moves:s.moves,end:s.end,clock:s.clock||null,serverTime:Date.now()})
   }
 }
