@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-21T02:05:02.466750+00:00",
+      "checkedAt": "2026-12-21T08:54:44.699560+00:00",
       "listings": [
         {
           "home": "Chelsea",
@@ -72,7 +72,7 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-21T02:05:02.466750+00:00",
+      "checkedAt": "2026-12-21T08:54:44.699560+00:00",
       "listings": [
         {
           "home": "Chelsea",
@@ -132,7 +132,7 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-21T02:05:02.466750+00:00",
+      "checkedAt": "2026-12-21T08:54:44.699560+00:00",
       "listings": [
         {
           "home": "Chelsea",
@@ -194,7 +194,7 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-21T02:05:02.466750+00:00",
+      "checkedAt": "2026-12-21T08:54:44.699560+00:00",
       "listings": [
         {
           "home": "Chelsea",
@@ -257,7 +257,7 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-21T02:05:02.466750+00:00",
+      "checkedAt": "2026-12-21T08:54:44.699560+00:00",
       "listings": [
         {
           "home": "Chelsea",
