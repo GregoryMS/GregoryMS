@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gregle Chess</title>
+<meta name="theme-color" content="#121918">
+<meta name="description" content="Play chess with a friend online, on one device or against Stockfish.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chess">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./180.png">
+<link rel="icon" href="./192.png">
+<link rel="stylesheet" href="./app.css">
+<script defer src="./app.js"></script>
+</head>
+<body>
+<main>
+<header><h1><img src="./192.png" alt="">Gregle <b>Chess</b></h1><button id="mode"></button><button id="settings" aria-label="Settings"></button></header>
+<section id="table" aria-label="Chess game">
+  <div id="top" class="player"></div>
+  <div id="board" aria-label="Chessboard"></div>
+  <div id="bottom" class="player"></div>
+</section>
+<aside>
+  <div class="record">
+    <div class="title"><h2>Moves</h2><button id="history" aria-label="View all moves"></button></div>
+    <div id="moves"></div>
+  </div>
+  <div id="notice" role="status"></div>
+  <nav><button id="action"></button><button id="flip"></button><button id="new" class="primary"></button></nav>
+</aside>
+</main>
+<dialog><div id="sheet"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<div class="sr" id="announce" aria-live="polite"></div>
+</body>
+</html>

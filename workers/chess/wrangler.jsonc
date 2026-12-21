@@ -1,0 +1,10 @@
+{
+  "name":"gregle-chess",
+  "main":"dist/worker.js",
+  "compatibility_date":"2026-11-01",
+  "workers_dev":false,
+  "routes":[{"pattern":"chess.gregle.uk","custom_domain":true},{"pattern":"gregle.uk/chess/*","zone_name":"gregle.uk"}],
+  "build":{"command":"node build.mjs"},
+  "durable_objects":{"bindings":[{"name":"ROOMS","class_name":"ChessRoom"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["ChessRoom"]}]
+}

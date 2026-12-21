@@ -1,0 +1,1 @@
+{"name":"Gregle Chess","short_name":"Chess","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#121918","theme_color":"#121918","icons":[{"src":"./192.png","type":"image/png","sizes":"192x192"},{"src":"./512.png","type":"image/png","sizes":"512x512","purpose":"any maskable"}]}
