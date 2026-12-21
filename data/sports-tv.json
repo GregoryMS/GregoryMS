@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-20T22:51:50.746560+00:00",
+      "checkedAt": "2026-12-21T02:05:02.466750+00:00",
       "listings": [
         {
           "home": "Chelsea",
@@ -43,12 +43,36 @@
             "Sky Sports UHD 1",
             "Sky Sports+ app"
           ]
+        },
+        {
+          "home": "Coventry City",
+          "away": "Chelsea",
+          "start": "2026-12-27T14:00:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Main Event",
+            "Sky Sports Main Event UHD",
+            "Sky Sports Premier League",
+            "Sky Sports+ app"
+          ]
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Arsenal",
+          "start": "2026-12-27T19:00:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Main Event",
+            "Sky Sports Main Event UHD",
+            "Sky Sports Premier League",
+            "Sky Sports+ app"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-20T22:51:50.746560+00:00",
+      "checkedAt": "2026-12-21T02:05:02.466750+00:00",
       "listings": [
         {
           "home": "Chelsea",
@@ -85,12 +109,30 @@
             "DAZN Canada",
             "Fubo Sports CA"
           ]
+        },
+        {
+          "home": "Coventry City",
+          "away": "Chelsea",
+          "start": "2026-12-27T14:00:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Arsenal",
+          "start": "2026-12-27T19:00:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-20T22:51:50.746560+00:00",
+      "checkedAt": "2026-12-21T02:05:02.466750+00:00",
       "listings": [
         {
           "home": "Chelsea",
@@ -128,12 +170,31 @@
             "V sport Premier League NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Coventry City",
+          "away": "Chelsea",
+          "start": "2026-12-27T14:00:00+00:00",
+          "channels": [
+            "TV3+ NO",
+            "V sport Premier League NO",
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Arsenal",
+          "start": "2026-12-27T19:00:00+00:00",
+          "channels": [
+            "V sport Premier League NO",
+            "Viaplay NO"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-20T22:51:50.746560+00:00",
+      "checkedAt": "2026-12-21T02:05:02.466750+00:00",
       "listings": [
         {
           "home": "Chelsea",
@@ -172,12 +233,31 @@
             "V Sport Premium",
             "Viaplay SE"
           ]
+        },
+        {
+          "home": "Coventry City",
+          "away": "Chelsea",
+          "start": "2026-12-27T14:00:00+00:00",
+          "channels": [
+            "V Sport Premium",
+            "Viaplay SE"
+          ]
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Arsenal",
+          "start": "2026-12-27T19:00:00+00:00",
+          "channels": [
+            "V Sport Premium",
+            "V Ultra HD",
+            "Viaplay SE"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-20T22:51:50.746560+00:00",
+      "checkedAt": "2026-12-21T02:05:02.466750+00:00",
       "listings": [
         {
           "home": "Chelsea",
@@ -218,6 +298,27 @@
           "channels": [
             "Sky Sport Premier League",
             "Sky Top Event",
+            "Sky Ultra HD",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Coventry City",
+          "away": "Chelsea",
+          "start": "2026-12-27T14:00:00+00:00",
+          "channels": [
+            "Sky Sport Premier League",
+            "Sky Top Event",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Arsenal",
+          "start": "2026-12-27T19:00:00+00:00",
+          "channels": [
+            "RTL+",
+            "Sky Sport Premier League",
             "Sky Ultra HD",
             "WOW"
           ]
