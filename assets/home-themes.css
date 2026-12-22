@@ -34,7 +34,7 @@
   --inset: clamp(16px, 4vw, 24px);
   scroll-padding-top: calc(48px + var(--inset));
 }
-:is(.dark-mode, .bat-signal, [data-scene="village"], [data-scene="northern"], [data-scene="space"], [data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="london"], [data-scene="victoria"]) #homeSettings {
+:is(.dark-mode, .bat-signal, [data-scene="village"], [data-scene="northern"], [data-scene="space"], [data-scene="pacific"], [data-scene="synth"]) #homeSettings {
   --selection: #ceabff;
 }
 #homeSettings::backdrop { background: #060e2066; backdrop-filter: blur(5px); }
@@ -146,25 +146,41 @@
 .dark-mode[data-scene="northern"] { --surface: #041723; }
 
 [data-scene="london"] {
+  --sky: linear-gradient(#86b5d7, #d1e6ee 48%, #fff1d5 80%);
+  --surface: #fffcf6;
+  --ink: #19354b;
+  --dim: #4b6374;
+  --highlight: #a72239;
+  --on-highlight: #fff;
+  --shine: none;
+}
+:is(.dark-mode[data-scene="london"], .dark-mode [data-scene="london"]) {
   --sky: linear-gradient(#101833, #293965 44%, #695887 63%, #ed9987 80%);
-  --surface: #202642;
+  --surface: #10152b;
   --ink: #fff8e7;
   --dim: #d5d6eb;
   --highlight: #ffd489;
   --on-highlight: #332232;
   --shine: 0 0 22px #ffe5d547;
 }
-.dark-mode[data-scene="london"] { --surface: #10152b; }
 [data-scene="victoria"] {
-  --sky: linear-gradient(#09273d, #1b5368 45%, #976180 64%, #ffb47e 80%);
-  --surface: #123849;
+  --sky: linear-gradient(#74c1d9, #c2edf0 49%, #fff2cb 79%);
+  --surface: #fbfffb;
+  --ink: #123e47;
+  --dim: #45666b;
+  --highlight: #006b62;
+  --on-highlight: #fff;
+  --shine: none;
+}
+:is(.dark-mode[data-scene="victoria"], .dark-mode [data-scene="victoria"]) {
+  --sky: linear-gradient(#05152e, #123351 45%, #474d79 65%, #d78b91 81%);
+  --surface: #072533;
   --ink: #fffaf0;
   --dim: #c2e0e1;
   --highlight: #ffce8c;
   --on-highlight: #143235;
   --shine: 0 0 28px #ffd18c44;
 }
-.dark-mode[data-scene="victoria"] { --surface: #072533; }
 [data-scene="vancouver"] {
   --sky: linear-gradient(#82c5ef, #caeaff 48%, #fff2d7 78%);
   --surface: #f7fcff;
@@ -246,15 +262,23 @@
   --on-highlight: #43182d;
 }
 [data-scene="city"] {
+  --sky: linear-gradient(#a4c7ef, #e1e8ff 49%, #ffe0bb 79%);
+  --surface: #fcfcff;
+  --ink: #213259;
+  --dim: #536181;
+  --highlight: #394e91;
+  --on-highlight: #fff;
+  --shine: none;
+}
+:is(.dark-mode[data-scene="city"], .dark-mode [data-scene="city"]) {
   --sky: linear-gradient(#050f26, #123263 48%, #396099 66%, #e68f91 82%);
-  --surface: #102442;
+  --surface: #06172d;
   --ink: #f5faff;
   --dim: #bdcfea;
   --highlight: #88ddff;
   --on-highlight: #061f38;
   --shine: 0 0 26px #81caff77;
 }
-.dark-mode[data-scene="city"] { --surface: #06172d; }
 [data-scene="synth"] {
   --sky: linear-gradient(#0a0629, #2a0956 45%, #76177f 68%, #fa4894 81%);
   --surface: #260e46;
@@ -307,14 +331,14 @@ html[data-scene]:not(.bat-signal) .search-input:focus { border-color: var(--high
 html[data-scene]:not(.bat-signal) .search-input::placeholder { color: var(--muted); opacity: 1; }
 html[data-scene]:not(.bat-signal) .ticker-wrap { border-color: var(--border); }
 html[data-scene]:not(.bat-signal) .button-row button:hover { filter: brightness(1.09); transform: translateY(-1px); }
-html:is([data-scene="village"], [data-scene="northern"], [data-scene="space"], [data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="london"], [data-scene="victoria"], .dark-mode[data-scene]) {
+html:is([data-scene="village"], [data-scene="northern"], [data-scene="space"], [data-scene="pacific"], [data-scene="synth"], .dark-mode[data-scene]) {
   color-scheme: dark;
   --bbc-colour: #ff918a;
   --nrk-colour: #89beff;
 }
 html[data-scene] .bbc-text { color: var(--bbc-colour, #bb1919); }
 html[data-scene] .nrk-text { color: var(--nrk-colour, #1767ce); }
-html:is([data-scene="village"], [data-scene="northern"], [data-scene="space"], [data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="london"], [data-scene="victoria"]) .svt-logo { filter: invert(1); }
+html:is([data-scene="village"], [data-scene="northern"], [data-scene="space"], [data-scene="pacific"], [data-scene="synth"]) .svt-logo { filter: invert(1); }
 html[data-scene]:not(.bat-signal) .autocomplete-item:is(:hover,.active) { background: var(--border); }
 @media (prefers-reduced-motion: no-preference) {
   html[data-scene="village"] .home-scenery::after {
