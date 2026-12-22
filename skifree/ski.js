@@ -78,7 +78,7 @@ function preview(t) {
   const step=Math.floor(t/132), x=98+Math.round(4*Math.sin(t/320));
   for (const [a,b,w] of [[36,46,32],[x-14,47,26],[114,44,29],[13,43,18],[130,49,8]]) c.fillRect(a,b,w,2);
   sprite(c,[70,71,72,73][step%4],50,46);
-  sprite(c,2,x,46-Math.round(2*Math.sin(t/100)));
+  sprite(c,5,x,46-Math.round(2*Math.sin(t/100)));
   sprite(c,49,144,43);
   c.fillStyle='#6ab6ff';
   for(let i=0;i<9;i++)c.fillRect(x-9-(step+3*i)%21,42-(i*5)%11,2,2);
@@ -115,19 +115,49 @@ function record(i,n){
   return true;
 }
 $('scores').onclick=()=>modal('Best runs',modes.map(([name],i)=>row(name,best[i]?scoreText(i,best[i]):'—')).join(''),[['Back',home]]);
-const touch=matchMedia("(any-pointer: coarse), (max-width: 940px)").matches;
+let controls='classic';
+try{if(localStorage.getItem('ski.controls')==='slider')controls='slider'}catch{}
+const rail=$('rail');
+function applyControls(){
+  const slider=controls==='slider';
+  $('pad').classList.toggle('slider',slider);
+  $('arrows').hidden=slider;
+  $('sliderPad').hidden=!slider;
+  if(game)syncSteering();
+}
+function backToMenu(){
+  if(phase==='paused')pauseMenu();
+  else home();
+}
+function settings(){
+  modal('Settings',
+    '<fieldset style="border:0;padding:0;margin:0"><legend>Steering</legend>'+
+    '<label class="choice"><input type="radio" name="controls" value="classic"><span><strong>Classic</strong>Move the mouse, touch the slope or tap the arrows to turn in steps.</span></label>'+
+    '<label class="choice"><input type="radio" name="controls" value="slider"><span><strong>Mobile slider</strong>Slide your thumb to steer. Centre to ski straight or move to either end to stop.</span></label></fieldset>',
+    [['Done',backToMenu]]);
+  for(const option of document.querySelectorAll('input[name="controls"]')){
+    option.checked=option.value===controls;
+    option.onchange=()=>{
+      controls=option.value;
+      try{localStorage.setItem('ski.controls',controls)}catch{}
+      applyControls();
+    };
+  }
+}
+$('settings').onclick=settings;
 function help(){
   modal('How to play',
-    '<p><b>Touch</b> · Hold the arrows or drag on the slope to steer. Release to ski straight. Hold Brake to slow down or Fast to tuck.</p>'+
-    '<p><b>Jump</b> over rocks and stumps. Rainbow ramps launch you higher. Tap Jump again early in the air for a flip.</p>'+
-    '<p><b>Keyboard</b> · ← → steer, ↑ brakes, F or ↓ speeds up, Space jumps. F2 restarts and F3 pauses. You can also drag with a mouse.</p>'+
+    '<p><b>Classic</b> · Tap ← or → once for a gentle turn, twice for a sharp turn and three times to stop. Move the mouse or touch the slope further to either side for tighter turns.</p>'+
+    '<p><b>Mobile slider</b> · Tap or drag to a notch. The skier holds that direction until you change it. Tap an end again to step sideways.</p>'+
+    '<p><b>Stopped?</b> Use either arrow to shuffle sideways. Press ↓ or tap Go to ski straight. Press ↑ or tap Stop to halt.</p>'+
+    '<p>Hold <b>Fast</b> or F to tuck. Tap <b>Jump</b> or Space to jump and repeat early in the air to flip. F2 restarts and F3 pauses.</p>'+
     '<p><b>On iPhone</b> · In Safari, tap Share → Add to Home Screen. Open the app online once until you see “Ready offline”.</p>',
-    [['Back',phase==='paused'?pauseMenu:home]]);
+    [['Back',backToMenu]]);
 }
 $('help').onclick=help;
 panel.oncancel=e=>{e.preventDefault();panel.close();if(phase==='paused')resume();else if(phase==='finish')continueRun();else home()};
 function pauseMenu(){
-  modal('Paused',row(modes[mode][0],distance()+' m')+row('Time',clock(game.time)),[['Resume',resume],['How to play',help],['Restart',start],['Main menu',home]]);
+  modal('Paused',row(modes[mode][0],distance()+' m')+row('Time',clock(game.time)),[['Resume',resume],['Settings',settings],['How to play',help],['Restart',start],['Main menu',home]]);
 }
 function pause(){
   if(phase!=='play')return;
@@ -148,10 +178,46 @@ function fit(){
 }
 window.addEventListener('resize',fit);
 const keys=new Set(), pointers=new Map();
-let drag=null;
+// Signed heading steps. Both control schemes use the same positions and speed factors.
+const downhill=[1,.85,.6,0], across=[0,.33,.5,0];
+const headings=['Stop left','Sharp left','Gentle left','Straight','Gentle right','Sharp right','Stop right'];
+let gesture=null;
 const held=k=>keys.has(k)||[...pointers.values()].includes(k);
+function syncSteering(){
+  const step=game.turn, stopped=Math.abs(step)===3;
+  $('brake').textContent=stopped?'Go':'Stop';
+  $('brake').classList.toggle('go',stopped);
+  $('steerLabel').textContent=headings[step+3];
+  rail.setAttribute('aria-valuenow',step);
+  rail.setAttribute('aria-valuetext',headings[step+3]);
+  rail.style.setProperty('--pos',(step+3)*100/6+'%');
+}
+function point(step){
+  if(phase!=='play'||game.crash)return;
+  if(game.air)step=clamp(step,-2,2);
+  if(step===game.turn)return;
+  game.turn=step;game.steps=0;game.stepTime=0;
+  if(Math.abs(step)===3)game.v=0;
+  syncSteering();
+}
+function shuffle(dir){
+  if(game.crash||game.air)return;
+  point(3*dir);
+  game.steps=clamp(game.steps+10*dir,-60,60);
+}
+function turn(dir){
+  if(Math.abs(game.turn)===3)shuffle(dir);
+  else point(game.turn+dir);
+}
+function command(key){
+  if(key==='jump')jump();
+  if(key==='left'||key==='right')turn(key==='left'?-1:1);
+  if(key==='straight')point(0);
+  if(key==='stop'&&!game.air)point(game.turn<0?-3:3);
+  if(key==='brake')command(Math.abs(game.turn)===3?'straight':'stop');
+}
 function clearInput(){
-  keys.clear();pointers.clear();drag=null;
+  keys.clear();pointers.clear();gesture=null;
   document.querySelectorAll('.down').forEach(b=>b.classList.remove('down'));
 }
 for(const b of document.querySelectorAll('[data-key]')){
@@ -159,23 +225,47 @@ for(const b of document.querySelectorAll('[data-key]')){
   b.onpointerdown=e=>{
     if(phase!=='play')return;
     e.preventDefault();b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,key);b.classList.add('down');
-    if(key==='jump')jump();
+    command(key);
   };
   b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>{
     pointers.delete(e.pointerId);if(!held(key))b.classList.remove('down');
   };
+  b.onclick=e=>{if(e.detail===0&&phase==='play')command(key)};
 }
-canvas.onpointerdown=e=>{
-  if(phase!=='play'||drag)return;
-  canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,turn:0};
-};
-canvas.onpointermove=e=>{
-  if(drag?.id!==e.pointerId)return;
-  drag.turn=clamp((e.clientX-drag.x)/50,-1,1);
-  drag.x=clamp(drag.x,e.clientX-50,e.clientX+50);
-};
-canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{if(drag?.id===e.pointerId)drag=null};
-const mapping={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyW:'brake',ArrowUp:'brake',KeyF:'fast',ArrowDown:'fast',Space:'jump',Numpad4:'left',Numpad6:'right',Numpad8:'brake',Numpad2:'fast'};
+function aim(e){
+  const rect=canvas.getBoundingClientRect();
+  const dx=e.clientX-rect.left-rect.width/2;
+  const skierY=rect.top+Math.max(96,height*.32)*rect.height/height;
+  // Scale the mouse bands to the viewport so even a small touchscreen can reach every angle.
+  const offset=Math.abs(dx)/(rect.width/2);
+  const level=e.clientY<=skierY||offset>=.88?3:offset>=.53?2:offset>=.135?1:0;
+  point((dx<0?-1:1)*level);
+}
+function slide(e,initial){
+  const track=$('ticks').getBoundingClientRect();
+  const step=clamp(Math.round((e.clientX-track.left)*6/track.width)-3,-3,3);
+  if(initial&&Math.abs(step)===3&&game.turn===step)shuffle(Math.sign(step));
+  else point(step);
+}
+for(const el of [canvas,rail]){
+  const slider=el===rail;
+  el.onpointerdown=e=>{
+    if(phase!=='play'||gesture||slider!==(controls==='slider'))return;
+    e.preventDefault();el.setPointerCapture(e.pointerId);
+    gesture={id:e.pointerId,el};
+    if(slider)slide(e,true);else aim(e);
+  };
+  el.onpointermove=e=>{
+    if(phase!=='play'||slider!==(controls==='slider'))return;
+    if(gesture&&gesture.id===e.pointerId&&gesture.el===el){
+      if(slider)slide(e,false);else aim(e);
+    }else if(!gesture&&!slider&&e.pointerType==='mouse')aim(e);
+  };
+  el.onlostpointercapture=el.onpointerup=el.onpointercancel=e=>{
+    if(gesture?.id===e.pointerId)gesture=null;
+  };
+}
+const mapping={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyW:'stop',ArrowUp:'stop',KeyF:'fast',ArrowDown:'straight',KeyS:'straight',Space:'jump',Numpad4:'left',Numpad6:'right',Numpad8:'stop',Numpad2:'straight'};
 window.addEventListener('keydown',e=>{
   if(panel.open){
     if(phase==='paused' && (e.code==='F3'||e.code==='KeyP')){e.preventDefault();panel.close();resume()}
@@ -190,7 +280,7 @@ window.addEventListener('keydown',e=>{
   if(phase!=='play')return;
   if(k||['Escape','KeyP','F2','F3'].includes(e.code))e.preventDefault();
   if(e.repeat)return;
-  if(k){keys.add(k);if(k==='jump')jump()}
+  if(k){keys.add(k);command(k)}
   if(['Escape','KeyP','F3'].includes(e.code))pause();
   if(e.code==='F2')start();
 });
@@ -204,11 +294,11 @@ const lane=y=>Math.sin(y/285)*69+Math.sin(y/155)*19;
 function start(){
   unlock();clearInput();$('home').hidden=true;$('run').hidden=false;$('notice').hidden=true;
   document.querySelector('meta[name=theme-color]').content='#ffffff';
-  game={x:0,y:0,v:46,turn:0,time:0,points:0,miss:0,passed:0,crash:0,shield:0,
+  game={x:0,y:0,v:46,turn:0,steps:0,stepTime:0,time:0,points:0,miss:0,passed:0,crash:0,shield:0,
     air:0,z:0,flip:0,spin:0,finished:false,toast:0,yeti:null,objects:[],trail:[],particles:[],
     band:0,gate:175,lastRecord:0,lift:[],clock:0};
-  phase='play';fit();fill();render();last=performance.now();
-  tone(490);tone(980,.2,980,.1);say(touch?'Hold arrows or drag to steer':'← →  Steer    ·    Space  Jump    ·    F  Fast',2.6);
+  phase='play';applyControls();fit();fill();render();last=performance.now();
+  tone(490);tone(980,.2,980,.1);say(controls==='slider'?'Slide to steer · Centre to go straight':matchMedia('(pointer: coarse), (max-width: 940px)').matches?'Tap arrows to turn · Three taps stop':'Move mouse or tap ← → · ↑ Stop · ↓ Go',2.6);
 }
 $('start').onclick=start;
 function say(message,seconds=.85){
@@ -287,7 +377,7 @@ function snow(n){
 }
 function crash(o){
   const g=game;
-  g.crash=.81;g.shield=1.52;g.turn=0;g.v=0;g.points=Math.max(0,g.points-25);
+  g.crash=.81;g.shield=1.52;g.turn=0;g.steps=0;g.stepTime=0;g.v=0;syncSteering();g.points=Math.max(0,g.points-25);
   if(o.id===33){o.id=35;o.vx=0}
   if(o.id===28){o.id=32;o.vx=o.vy=0}
   if(o.id===37){o.id=44;o.vx=o.vy=0}
@@ -349,12 +439,20 @@ function tick(dt){
   g.shield-=dt;
   if(g.crash>0)g.crash=Math.max(0,g.crash-dt);
   else{
-    const steer=Number(held('right'))-Number(held('left')) || drag?.turn||0;
-    g.turn+=(steer-g.turn)*dt*(g.air?4:12);
-    const target=held('brake')?0:held('fast')?268:148;
-    g.v+=clamp(target-g.v,-310*dt,dt*(g.v<60?156:90));
-    const dx=g.v*g.turn*.83*dt,dy=g.v*(1-.41*Math.abs(g.turn))*dt;
-    g.x+=dx;g.y+=dy;
+    const level=Math.abs(g.turn);
+    if(level===3&&!g.air){
+      g.v=0;
+      if(g.steps!==0){
+        const dx=clamp(g.steps,-95*dt,95*dt);
+        g.x+=dx;g.steps-=dx;g.stepTime+=dt;
+      }
+    }else{
+      const target=held('fast')?268:148;
+      g.v+=clamp(target-g.v,-310*dt,dt*(g.v<60?156:90));
+      const angle=Math.min(level,2);
+      g.x+=Math.sign(g.turn)*across[angle]*g.v*dt;
+      g.y+=downhill[angle]*g.v*dt;
+    }
     if(racing())g.x=clamp(g.x,-150,150);
     if(g.air){
       g.air=Math.max(0,g.air-dt);
@@ -369,7 +467,7 @@ function tick(dt){
     }else if(g.v>3){
       const p=g.trail.at(-1);
       if(!p||Math.hypot(p.x-g.x,p.y-g.y)>3)g.trail.push({x:g.x,y:g.y,cut:!p||g.y-p.y>12});
-      if(Math.abs(g.turn)>.55&&Math.random()<.24)snow(1);
+      if(Math.abs(g.turn)===2&&Math.random()<.24)snow(1);
     }
   }
   g.trail=g.trail.filter(p=>p.y>g.y-height*.55);
@@ -386,12 +484,8 @@ function skierFrame(g){
     if(g.flip)return [14,15,17,18,19,20,16,14][Math.floor(g.spin*7)];
     return g.duration>1?14:15;
   }
-  if(g.v<6)return 4;
-  if(g.turn>.68)return 3;
-  if(g.turn<-.68)return 6;
-  if(g.turn>.19)return 2;
-  if(g.turn<-.19)return 5;
-  return 1;
+  if(g.steps&&Math.floor(g.stepTime*18)%2)return g.turn<0?8:9;
+  return [4,3,2,1,5,6,7][g.turn+3];
 }
 function drawLift(g,ox,oy){
   for(let x=220+Math.floor((g.x-width/2-220)/870)*870;x<g.x+width/2+20;x+=870){
@@ -452,7 +546,7 @@ function render(){
   ctx.restore();
   ctx.globalAlpha=.75; drawLift(g,ox,oy);ctx.globalAlpha=1;
   $('dist').textContent=distance()+' m';
-  $('speed').textContent=Math.round(g.v/metre)+' m/s';
+  $('speed').textContent=Math.round(g.v*downhill[Math.abs(g.turn)]/metre)+' m/s';
   $('stat').textContent=racing()?'Race time':mode===3&&!g.finished?'Style':'Time';
   $('value').textContent=racing()?clock(g.time+g.miss*5):mode===3&&!g.finished?g.points:clock(g.time);
 }
