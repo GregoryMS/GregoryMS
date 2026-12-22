@@ -11,6 +11,8 @@
 }
 .intro h1 { font:700 clamp(32px,4vw,48px)/1.1 system-ui,sans-serif; letter-spacing:-.045em; margin:0; }
 .contact-card { display:inline-flex; align-items:center; gap:10px; padding:12px 20px; background:white; color:#45218b; border-radius:50px; text-decoration:none; font-size:16px; font-weight:650; box-shadow:0 4px 14px #1c084733; }
+.contact-actions { display:flex; align-items:stretch; gap:10px; }
+.contact-actions .email-link { padding:0; aspect-ratio:1; min-width:44px; min-height:44px; justify-content:center; }
 .contact-card svg { width:21px; height:21px; }
 .contact-card:hover { background:#eee9ff; }
 .contact-card:focus-visible { outline-color:white; }
