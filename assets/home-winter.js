@@ -159,12 +159,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const width = w / scale;
     const depth = (h - horizon) / scale;
     const sea = {
-      london: dark ? ['#916482', '#182046'] : ['#8cb8bd', '#42778a'],
-      victoria: dark ? ['#785784', '#072338'] : ['#76c6cf', '#176884'],
-      vancouver: dark ? ['#447694', '#0a273f'] : ['#97d3df', '#247d9d'],
+      london: dark ? '#916482' : '#8cb8bd',
+      victoria: dark ? '#785784' : '#76c6cf',
+      vancouver: dark ? '#447694' : '#97d3df',
     }[kind];
     citySky();
-    water(...sea);
+    water(sea);
     for (let i = 0; i < width / 34; i++) {
       const colour = dark ? ['#ffc8707a', '#ff978b52', '#7cdaf85e'][i % 3] : '#d4f6ff70';
       reflection(rand() * w, scale * (14 + rand() * 28), colour, 32);
@@ -866,7 +866,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Tofino beach at low tide. Use the same coastline and wave shapes in both palettes.
-  function paintTofino({ c, w, h, preview, dark, rand, disc, poly, line, glow, gradient }) {
+  function paintTofino({ c, w, h, preview, dark, waterEdge, rand, disc, poly, line, glow, gradient }) {
     const sea = h * (preview ? 0.68 : 0.785);
     const depth = h - sea;
     const size = Math.min(w * 0.48, h * (preview ? 0.65 : 0.39));
@@ -910,7 +910,7 @@ document.addEventListener('DOMContentLoaded', () => {
     c.fillRect(0, sea - size * 0.09, w, size * 0.09);
 
     // Wet sand, a bright path across the shallows and three curling breakers.
-    c.fillStyle = gradient(sea, h, dark ? '#468099' : '#ffca9d', dark ? '#0b293d' : '#80959b');
+    c.fillStyle = gradient(sea, h, dark ? '#468099' : '#ffca9d', waterEdge());
     c.fillRect(0, sea, w, depth);
     for (let j = 3; j > 0; j--) {
       const edge = [];
@@ -1134,7 +1134,8 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       seed = skylineSeed;
     }
-    function water(top, bottom) {
+    const waterEdge = () => getComputedStyle(canvas).getPropertyValue('--water-edge').trim();
+    function water(top, bottom = waterEdge()) {
       c.fillStyle = gradient(horizon, h, top, bottom);
       c.fillRect(0, horizon, w, h - horizon);
       for (let i = 0; i < w * 0.55; i++) {
@@ -1157,7 +1158,7 @@ document.addEventListener('DOMContentLoaded', () => {
         stars();
         seed = coastSeed;
       }
-      return paintTofino({ c, w, h, preview, dark, rand, disc, poly, line, glow, gradient });
+      return paintTofino({ c, w, h, preview, dark, waterEdge, rand, disc, poly, line, glow, gradient });
     }
     if (['london', 'victoria', 'vancouver'].includes(kind)) {
       return paintWaterfront(kind, { c, w, h, horizon, preview, dark, rand, disc, poly, line, glow,
@@ -1330,8 +1331,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const y = horizon - unit * 0.91, r = unit * 0.093;
       glow(x, y, r * 2.6, dark ? '#b7faff73' : '#ffd582aa', dark ? '#b7faff00' : '#ffd58200');
       disc(x, y, r, dark ? '#e4fbff' : '#fff7d1');
-      if (dark) water('#294677', '#060f28');
-      else water('#aea5cd', '#416590');
+      water(dark ? '#294677' : '#aea5cd');
       const walls = dark ? ['#324474', '#142951', '#071935'] : ['#8b97bb', '#617ca3', '#354e7b'];
       for (let j = 0; j < 3; j++) {
         const wall = walls[j];
@@ -1739,6 +1739,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const landscape = document.getElementById('homeLandscape');
   const logo = document.getElementById('homeDecoration');
   const dialog = document.getElementById('homeSettings');
+  const browserColour = document.querySelector('meta[name="theme-color"]');
+  const defaultColour = browserColour.content;
+  function syncBrowserColour() {
+    const colour = root.classList.contains('bat-signal') ? '#000000'
+      : getComputedStyle(root).getPropertyValue('--sky-top').trim() || defaultColour;
+    if (browserColour.content !== colour) browserColour.content = colour;
+  }
   function render() {
     const kind = root.dataset.scene;
     if (!kind || root.classList.contains('bat-signal')) {
@@ -1748,12 +1755,14 @@ document.addEventListener('DOMContentLoaded', () => {
     paint(landscape, kind);
     decorate(logo, kind);
   }
+  syncBrowserColour();
   const size = new ResizeObserver(render);
   for (const el of [landscape, logo.parentElement, ticker, document.querySelector('.topbar')]) size.observe(el);
   // Changes from the device or another tab can arrive with Settings still open.
   const previews = dialog.querySelectorAll('canvas');
   let lastDark = root.classList.contains('dark-mode');
   new MutationObserver(() => {
+    syncBrowserColour();
     render();
     const dark = root.classList.contains('dark-mode');
     if (dialog.open && dark !== lastDark) {

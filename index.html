@@ -9,7 +9,7 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400&display=swap" rel="stylesheet"></noscript>
   <script src="assets/preferences.js?v=20261113-shared-device1"></script>
   <meta name="theme-color" content="#7637cc">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
   <script>
     // Restore the saved appearance before the first paint.
@@ -83,6 +83,10 @@
       flex-direction: column;
       overflow-x: hidden;
       min-height: 100vh;
+      min-height: 100dvh;
+      height: 100dvh;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+               env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     }
 
     html.dark-mode,
@@ -258,6 +262,7 @@
     .home-scores { display: flex; align-items: center; gap: 10px; flex: 1 1 0; min-width: 0; overflow: hidden; }
 
     .ticker-wrap {
+      max-width: 100%;
       width: min(92vw, 980px);
       margin: 18px auto 0;
       border: 1px solid rgba(16, 24, 40, 0.08);
@@ -530,6 +535,7 @@
 
 
     .search-shell {
+      max-width: 100%;
       width: min(92vw, 720px);
       display: flex;
       flex-direction: column;
@@ -1002,9 +1008,9 @@
     }
   </style>
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
-  <link rel="stylesheet" href="assets/home-themes.css?v=20261222-auto-switch">
+  <link rel="stylesheet" href="assets/home-themes.css?v=20261222-edges">
   <script src="assets/site-menu.js?v=20261217-settings" defer></script>
-  <script src="assets/home-winter.js?v=20261222-bus-scale" defer></script>
+  <script src="assets/home-winter.js?v=20261222-edges" defer></script>
   <script src="assets/sports-core.js?v=20261028-home-scores" defer></script>
   <script src="assets/home-scores.js?v=20261028-mobile-fit" defer></script>
   <link rel="canonical" href="https://gregle.uk/">
@@ -1594,13 +1600,10 @@
       c.restore();
     }
 
-    const browserColour = document.querySelector('meta[name="theme-color"]');
-    const normalColour = browserColour.content;
     function updateBatSignal() {
       const active = getQuery().toLowerCase().includes('batman');
       if (active === document.documentElement.classList.contains('bat-signal')) return;
       document.documentElement.classList.toggle('bat-signal', active);
-      browserColour.content = active ? '#000000' : normalColour;
     }
     window.addEventListener('pageshow', updateBatSignal);
 
