@@ -153,20 +153,19 @@ document.addEventListener('DOMContentLoaded', () => {
   // City coordinates use the waterline as y=0. Keep both landmarks visible
   // on phones while allowing the waterfront between them to grow on desktop.
   function paintWaterfront(kind, { c, w, h, horizon, preview, dark, rand, disc, poly, line, glow,
-    gradient, stars, water, reflection }) {
+    gradient, citySky, water, reflection }) {
     const scale = Math.min(w / 830, h / (preview ? 440 : 760));
     const width = w / scale;
     const depth = (h - horizon) / scale;
-    const night = kind !== 'vancouver' || dark;
     const sea = {
-      london: ['#916482', '#182046'],
-      victoria: ['#c87f80', '#0a3b52'],
+      london: dark ? ['#916482', '#182046'] : ['#8cb8bd', '#42778a'],
+      victoria: dark ? ['#785784', '#072338'] : ['#76c6cf', '#176884'],
       vancouver: dark ? ['#447694', '#0a273f'] : ['#97d3df', '#247d9d'],
     }[kind];
-    if (night) stars();
+    citySky();
     water(...sea);
     for (let i = 0; i < width / 34; i++) {
-      const colour = night ? ['#ffc8707a', '#ff978b52', '#7cdaf85e'][i % 3] : '#d4f6ff70';
+      const colour = dark ? ['#ffc8707a', '#ff978b52', '#7cdaf85e'][i % 3] : '#d4f6ff70';
       reflection(rand() * w, scale * (14 + rand() * 28), colour, 32);
     }
     const rect = (x, y, dx, dy, colour) => {
@@ -188,6 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
       c.restore();
     };
     const bulbs = (x, y, length, step = 5) => {
+      if (!dark) return;
       for (let i = 0; i <= length; i += step) disc(x + i, y, 1.35, '#fff2ad');
     };
     const skyline = (colour, height, windowColour) => {
@@ -212,36 +212,37 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function paintLondon({ c, width, disc, poly, line, glow, gradient, rect, ring, at, bulbs, skyline }) {
-    const stone = '#a65e46', gold = '#ffd684', shade = '#302840', slate = '#191e36';
-    skyline('#614664', 80, '#f7b27273');
-    skyline('#3b3455', 48, '#ffcca7a6');
+  function paintLondon({ c, width, dark, disc, poly, line, glow, gradient, rect, ring, at, bulbs, skyline }) {
+    const stone = dark ? '#a65e46' : '#a37854', gold = dark ? '#ffd684' : '#f3d6a1';
+    const shade = dark ? '#302840' : '#494858', slate = dark ? '#191e36' : '#354953';
+    skyline(dark ? '#614664' : '#91a6b5', 80, dark ? '#f7b27273' : '#ddecf6a6');
+    skyline(dark ? '#3b3455' : '#546d80', 48, dark ? '#ffcca7a6' : '#afd3e2');
     // The London Eye, with two rims, 32 capsules and a pair of angled legs.
     at(width * 0.837, -122, 1, () => {
-      const light = '#ffd0df';
-      glow(0, 0, 168, '#ff91d549', '#ff91d500');
+      const light = dark ? '#ffd0df' : '#faffff';
+      if (dark) glow(0, 0, 168, '#ff91d549', '#ff91d500');
       for (let i = 0; i < 32; i++) {
         const a = i * tau / 32, x = Math.cos(a), y = Math.sin(a);
-        line([[0, 0], [100 * x, 100 * y]], '#ffd4ee80', 1.1);
-        disc(109 * x, 109 * y, 4.3, '#bc507c');
+        line([[0, 0], [100 * x, 100 * y]], dark ? '#ffd4ee80' : '#5c8297b3', 1.1);
+        disc(109 * x, 109 * y, 4.3, dark ? '#bc507c' : '#436780');
         disc(109 * x, 109 * y, 2.6, light);
       }
-      ring(0, 0, 104, '#ff93bd', 5);
+      ring(0, 0, 104, dark ? '#ff93bd' : '#62899d', 5);
       ring(0, 0, 105, light, 1.7);
       ring(0, 0, 99, light, 1.2);
-      line([[-60, 122], [0, 0], [39, 122]], '#322e4c', 9);
-      line([[-60, 122], [0, 0], [39, 122]], '#f7b9c8', 3);
+      line([[-60, 122], [0, 0], [39, 122]], dark ? '#322e4c' : '#476877', 9);
+      line([[-60, 122], [0, 0], [39, 122]], dark ? '#f7b9c8' : '#fff', 3);
       disc(0, 0, 8, '#fff4d9');
     });
     // Westminster's long river frontage and pointed turrets.
     const tower = width * 0.145;
     const end = tower + 155;
-    rect(0, -73, end, 73, gradient(-73, 0, '#f0a557', '#643b48'));
+    rect(0, -73, end, 73, dark ? gradient(-73, 0, '#f0a557', '#643b48') : gradient(-73, 0, '#e0ba7e', '#b78858'));
     for (let x = 0; x < end; x += 12) {
       rect(x, -72, 2, 72, gold);
       for (const y of [-61, -39]) {
         rect(x + 4, y, 6, 15, shade);
-        rect(x + 5, y + 2, 3, 11, '#ffc45e');
+        rect(x + 5, y + 2, 3, 11, dark ? '#ffc45e' : '#7195a3');
       }
       poly([[x, -71], [x + 1, -84], [x + 3, -71]], gold);
     }
@@ -252,17 +253,17 @@ document.addEventListener('DOMContentLoaded', () => {
       disc(x - 5, -127, 2, gold);
     }
     at(tower, 0, 1, () => {
-      // Elizabeth Tower, with a lit clock face and a stepped spire.
+      // Elizabeth Tower, with a clock face and a stepped spire.
       rect(-25, -204, 50, 204, stone);
-      rect(-24, -204, 39, 204, '#efa956');
+      rect(-24, -204, 39, 204, dark ? '#efa956' : '#d9ba89');
       for (let x = -20; x <= 17; x += 8) {
-        rect(x, -140, 4, 131, '#82463a');
+        rect(x, -140, 4, 131, dark ? '#82463a' : '#936a46');
         rect(x - 2, -140, 2, 131, gold);
       }
       for (const y of [-204, -152, -145, -109, -69]) rect(-28, y, 56, 4, gold);
       rect(-25, -198, 50, 44, shade);
-      glow(0, -176, 52, '#ffba3dcb', '#ffba3d00');
-      disc(0, -176, 20, '#fff7c7');
+      if (dark) glow(0, -176, 52, '#ffba3dcb', '#ffba3d00');
+      disc(0, -176, 20, dark ? '#fff7c7' : '#fffdf7');
       ring(0, -176, 21, gold, 2);
       for (let i = 0; i < 12; i++) {
         const a = i * tau / 12;
@@ -277,7 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
       for (const x of [-25, 25]) poly([[x - 3, -202], [x, -231], [x + 3, -202]], gold);
     });
     // Westminster Bridge and a red double-decker.
-    const bridge = '#162c3b';
+    const bridge = dark ? '#162c3b' : '#27665f';
     for (let x = 0; x < width; x += 146) {
       c.beginPath();
       c.moveTo(x, -16);
@@ -290,10 +291,11 @@ document.addEventListener('DOMContentLoaded', () => {
       c.fill();
       rect(x - 14, 26, 28, 7, bridge);
       rect(x - 1.5, -49, 3, 34, bridge);
-      glow(x, -49, 16, '#ffbb53', '#ffbb5300');
-      disc(x, -49, 3, '#fff3b0');
+      if (dark) glow(x, -49, 16, '#ffbb53', '#ffbb5300');
+      disc(x, -49, 3, dark ? '#fff3b0' : '#fff');
     }
     rect(0, -22, width, 9, bridge);
+    if (!dark) rect(0, -21, width, 3, '#8dbc9b');
     bulbs(0, -19, width, 10);
     at(width * 0.55, -22, 1, () => {
       rect(-34, -35, 68, 32, '#e52a3d');
@@ -305,26 +307,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function paintVictoria({ c, width, depth, rand, disc, poly, line, glow, gradient, rect, at, bulbs, skyline }) {
-    const copper = '#287271', light = '#ffeb9d', wall = '#754a54', ink = '#213449';
+  function paintVictoria({ c, width, depth, dark, rand, disc, poly, line, glow, gradient, rect, at, bulbs, skyline }) {
+    const copper = dark ? '#287271' : '#37968a', light = dark ? '#ffeb9d' : '#a6d6d9';
+    const wall = dark ? '#754a54' : '#d9c6a8', ink = dark ? '#213449' : '#374e59';
+    const hills = dark ? ['#855c7d', '#483f63'] : ['#93b7bf', '#4d8289'];
     const centre = Math.max(206, Math.min(width * 0.22, 252));
-    glow(width * 0.585, -84, 220, '#ffbd71b8', '#ffbd7100');
-    disc(width * 0.585, -84, 36, '#fff0bd');
+    const orbX = width * 0.585;
+    glow(orbX, -107, 158, dark ? '#97cdff9c' : '#ffdd7eaa', dark ? '#97cdff00' : '#ffdd7e00');
+    disc(orbX, -107, 32, dark ? '#f4f9ff' : '#fff9ce');
     for (let j = 0; j < 2; j++) {
       const ridge = [[0, 0]];
       for (let i = 0; i <= 160; i++) {
         const t = i / 160;
         ridge.push([t * width, -64 + 24 * j + 16 * Math.sin(t * 22 + j) + 6 * Math.sin(t * 39) + rand() * 6]);
       }
-      poly([...ridge, [width, 0]], j ? '#584661' : '#a86578');
+      poly([...ridge, [width, 0]], hills[j]);
     }
-    skyline('#42394c', 37, '#ffe19c');
+    skyline(dark ? '#42394c' : '#46727a', 37, dark ? '#ffe19c' : '#a7d3d6');
     function windows(x, y, count, pitch) {
       for (let i = 0; i < count; i++) {
         const px = x + i * pitch;
         disc(px, y, 3.4, ink);
         rect(px - 3.4, y, 6.8, 12, ink);
-        rect(px - 2, y + 1, 4, 10, rand() > 0.18 ? light : '#bf7859');
+        rect(px - 2, y + 1, 4, 10, rand() > 0.18 ? light : (dark ? '#bf7859' : '#6597ab'));
       }
     }
     function dome() {
@@ -358,7 +363,7 @@ document.addEventListener('DOMContentLoaded', () => {
       bulbs(-198, -62, 396);
       bulbs(-198, -34, 396);
       for (const x of [-172, -80, 80, 172]) {
-        rect(x - 19, -82, 38, 82, '#965956');
+        rect(x - 19, -82, 38, 82, dark ? '#965956' : '#bca78b');
         windows(x - 11, -60, 3, 11);
         windows(x - 11, -34, 3, 11);
         at(x, -80, 0.62, dome);
@@ -368,7 +373,7 @@ document.addEventListener('DOMContentLoaded', () => {
       at(0, -108, 1.23, dome);
       windows(-38, -94, 7, 12.5);
       poly([[-57, -63], [0, -85], [57, -63]], ink);
-      line([[-57, -63], [0, -85], [57, -63]], light, 2.5);
+      line([[-57, -63], [0, -85], [57, -63]], dark ? light : '#ffeed3', 2.5);
       for (const x of [-40, -20, 0, 20, 40]) {
         disc(x, -44, 7.5, ink);
         rect(x - 7.5, -44, 15, 26, ink);
@@ -380,7 +385,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     // Steep château roofs of the Empress on the opposite side of the harbour.
     at(width - Math.max(154, Math.min(width * 0.17, 226)), 0, 1, () => {
-      rect(-134, -101, 284, 101, '#ad6656');
+      rect(-134, -101, 284, 101, dark ? '#ad6656' : '#cc825a');
       poly([[-145, -100], [-115, -144], [130, -144], [159, -100]], ink);
       for (let i = 0; i < 5; i++) windows(-124, -92 + i * 18, 19, 14);
       for (let x = -112; x < 132; x += 28) {
@@ -389,7 +394,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       for (const x of [-106, -16, 75, 116]) {
         const roof = x === -16 ? -200 : -162;
-        rect(x - 17, -117, 34, 117, '#834a4b');
+        rect(x - 17, -117, 34, 117, dark ? '#834a4b' : '#b76648');
         poly([[x - 21, -117], [x, roof], [x + 21, -117]], ink);
         line([[x - 21, -117], [x, roof], [x, roof - 9]], '#537674', 2);
         for (let i = 0; i < 5; i++) windows(x - 8, -106 + i * 19, 2, 16);
@@ -401,19 +406,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     for (let x = 0; x < width; x += 8) {
       const height = Math.abs(x - centre) < 65 ? 0 : rand() * 22;
-      disc(x, -9 - height / 2, 8 + height / 2, ink);
+      disc(x, -9 - height / 2, 8 + height / 2, dark ? ink : '#245e51');
     }
     rect(0, -9, width, 12, ink);
     bulbs(0, -7, width, 12);
     for (let i = 0; i < 140; i++) {
       const y = rand() * depth;
-      rect(centre + (rand() - 0.5) * 330, y, 2 + rand() * 18, 1.5, '#ffdd8577');
+      rect(centre + (rand() - 0.5) * 330, y, 2 + rand() * 18, 1.5, dark ? '#ffdd8577' : '#dbffff80');
     }
     // A little green harbour ferry with a rounded cabin and a trailing wake.
     at(width * 0.56, Math.min(88, depth * 0.54), 1, () => {
       for (let i = 0; i < 24; i++) rect(-45 - rand() * 110, rand() * 13, rand() * 42, 1.7, '#ffe5c191');
       poly([[-50, -15], [54, -15], [36, 4], [-38, 4]], '#073a38');
-      rect(-47, -14, 94, 4, light);
+      rect(-47, -14, 94, 4, '#ffeb9d');
       rect(-34, -40, 66, 25, '#fff2bf');
       for (let x = -30; x < 29; x += 12) rect(x, -37, 10, 17, '#24475a');
       poly([[-40, -39], [-28, -49], [25, -49], [39, -39]], '#09614b');
@@ -468,7 +473,8 @@ document.addEventListener('DOMContentLoaded', () => {
       rect(x + span * 0.69, -height, span * 0.31, height, ink);
       rect(x + 4, -height - 5, span * 0.7, 5, ink);
       for (let y = -height + 4; y < -2; y += 7) {
-        rect(x, y, span * 0.68, 2, dark && rand() > 0.73 ? light : '#b3dee690');
+        const lit = rand() > 0.73;
+        rect(x, y, span * 0.68, 2, dark && lit ? light : '#b3dee690');
       }
       x += span + 2;
     }
@@ -811,6 +817,27 @@ document.addEventListener('DOMContentLoaded', () => {
         else disc(x, y, 0.35 + rand() ** 4, '#fffaff91');
       }
     }
+    // Sky details must not move the seeded buildings when the mode changes.
+    function citySky() {
+      const skylineSeed = seed;
+      if (dark) {
+        stars();
+      } else {
+        for (let i = 0; i < 12; i++) {
+          const x = w * (i % 2 ? 1 - rand() * 0.32 : rand() * 0.32);
+          const y = horizon - unit * (0.59 + rand() * 0.74);
+          const span = unit * (0.1 + rand() * 0.28);
+          c.beginPath();
+          c.moveTo(x - span, y);
+          c.quadraticCurveTo(x - span * 0.7, y - span * 0.13, x - span * 0.42, y - span * 0.09);
+          c.bezierCurveTo(x - span * 0.12, y - span * 0.37, x + span * 0.24, y - span * 0.25, x + span * 0.32, y - span * 0.11);
+          c.quadraticCurveTo(x + span * 0.6, y - span * 0.15, x + span, y);
+          c.fillStyle = gradient(y - span * 0.24, y, '#ffffffbf', '#ffffff38');
+          c.fill();
+        }
+      }
+      seed = skylineSeed;
+    }
     function water(top, bottom) {
       c.fillStyle = gradient(horizon, h, top, bottom);
       c.fillRect(0, horizon, w, h - horizon);
@@ -838,7 +865,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (['london', 'victoria', 'vancouver'].includes(kind)) {
       return paintWaterfront(kind, { c, w, h, horizon, preview, dark, rand, disc, poly, line, glow,
-        gradient, stars, water, reflection });
+        gradient, citySky, water, reflection });
     }
     if (kind === 'pacific') {
       const x = w * 0.75, y = horizon - unit * 0.22;
@@ -1002,14 +1029,16 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     if (kind === 'city') {
-      stars();
+      citySky();
       const x = w * (w >= 960 ? 0.865 : 0.79);
       const y = horizon - unit * 0.91, r = unit * 0.093;
-      glow(x, y, r * 2.6, '#b7faff73', '#b7faff00');
-      disc(x, y, r, '#e4fbff');
-      water('#294677', '#060f28');
+      glow(x, y, r * 2.6, dark ? '#b7faff73' : '#ffd582aa', dark ? '#b7faff00' : '#ffd58200');
+      disc(x, y, r, dark ? '#e4fbff' : '#fff7d1');
+      if (dark) water('#294677', '#060f28');
+      else water('#aea5cd', '#416590');
+      const walls = dark ? ['#324474', '#142951', '#071935'] : ['#8b97bb', '#617ca3', '#354e7b'];
       for (let j = 0; j < 3; j++) {
-        const wall = ['#324474', '#142951', '#071935'][j];
+        const wall = walls[j];
         for (let left = 0; left < w;) {
           const width = unit * (0.053 + rand() * 0.115);
           const t = Math.abs(2 * left / w - 1);
@@ -1022,7 +1051,7 @@ document.addEventListener('DOMContentLoaded', () => {
             c.fillRect(left + width / 2, top - unit * 0.09, 1, unit * 0.09);
             disc(left + width / 2, top - unit * 0.09, 1.45, '#ff8373');
           }
-          const light = ['#ffdd98', '#62dcff', '#ff92ac'][Math.floor(3 * rand())];
+          const light = (dark ? ['#ffdd98', '#62dcff', '#ff92ac'] : ['#ffdfbd', '#cae7ff', '#fffafa'])[Math.floor(3 * rand())];
           const step = Math.max(3, unit / 55);
           for (let wy = top + step; wy < horizon - step; wy += step) {
             for (let wx = left + step / 2; wx < left + width - step / 2; wx += step) {
@@ -1036,13 +1065,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
       // Suspended deck across the harbour.
+      const steel = dark ? '#041128' : '#28355b';
       const deck = horizon + unit * 0.035, span = w * 0.56, rise = unit * 0.34;
       for (const px of [w * 0.22, w * 0.78]) {
-        c.fillStyle = '#041128';
+        c.fillStyle = steel;
         c.fillRect(px - unit * 0.016, deck - rise, unit * 0.032, rise + unit * 0.13);
         c.fillRect(px - unit * 0.034, deck + unit * 0.09, unit * 0.068, unit * 0.04);
-        glow(px, deck - rise, 9, '#ff5777', '#ff577700');
-        disc(px, deck - rise, 1.8, '#fff5cf');
+        if (dark) glow(px, deck - rise, 9, '#ff5777', '#ff577700');
+        disc(px, deck - rise, 1.8, dark ? '#fff5cf' : steel);
       }
       for (let i = -1; i <= 1; i++) {
         const points = [];
@@ -1050,12 +1080,12 @@ document.addEventListener('DOMContentLoaded', () => {
           const t = k / 64, px = w * 0.22 + span * (i + t);
           const py = deck - rise * (0.14 + 0.78 * (t * 2 - 1) ** 2);
           points.push([px, py]);
-          if (k%2 === 0) line([[px, py], [px, deck]], '#051833', 1.4);
-          disc(px, deck - 2, 1.4, '#ffd58f');
+          if (k % 2 === 0) line([[px, py], [px, deck]], steel, 1.4);
+          if (dark) disc(px, deck - 2, 1.4, '#ffd58f');
         }
-        line(points, '#ffdc9f', 1.6);
+        line(points, dark ? '#ffdc9f' : steel, 1.6);
       }
-      line([[0, deck], [w, deck]], '#041128', unit * 0.024);
+      line([[0, deck], [w, deck]], steel, unit * 0.024);
       return;
     }
     if (kind === 'synth') {
@@ -1424,9 +1454,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const size = new ResizeObserver(render);
   for (const el of [landscape, logo.parentElement, ticker, document.querySelector('.topbar')]) size.observe(el);
-  new MutationObserver(render).observe(root, { attributes: true, attributeFilter: ['data-scene', 'class'] });
+  // Changes from the device or another tab can arrive with Settings still open.
+  const previews = dialog.querySelectorAll('canvas');
+  let lastDark = root.classList.contains('dark-mode');
+  new MutationObserver(() => {
+    render();
+    const dark = root.classList.contains('dark-mode');
+    if (dialog.open && dark !== lastDark) {
+      for (const canvas of previews) paint(canvas, canvas.dataset.scene, true);
+    }
+    lastDark = dark;
+  }).observe(root, { attributes: true, attributeFilter: ['data-scene', 'class'] });
   const cards = new ResizeObserver((entries) => {
     for (const { target } of entries) paint(target, target.dataset.scene, true);
   });
-  for (const canvas of dialog.querySelectorAll('canvas')) cards.observe(canvas);
+  for (const canvas of previews) cards.observe(canvas);
 });
