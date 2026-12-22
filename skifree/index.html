@@ -20,6 +20,7 @@
   <div class="mountains"></div>
   <nav>
     <button id="audio" aria-label="Toggle sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-5v16l-5-5H3z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="muted" d="m16 10 5 5m0-5-5 5"/></svg></button>
+    <button id="settings" aria-label="Settings"><svg viewBox="0 0 24 24" stroke-width="2"><path d="m10 2-.6 2.5-2 .9L5 4.3 2.6 8.2l2 1.8v4l-2 1.8L5 19.7l2.4-1.1 2 .9L10 22h4l.6-2.5 2-.9 2.4 1.1 2.4-3.9-2-1.8v-4l2-1.8L19 4.3l-2.4 1.1-2-.9L14 2z"/><circle cx="12" cy="12" r="3.4"/></svg></button>
     <button id="scores" aria-label="Best runs"><svg viewBox="0 0 24 24"><path d="M6 4H3v4q0 5 6 5M18 4h3v4q0 5-6 5M12 15v5m-4 1h8"/><path fill="#ffcf30" d="M6 3h12v4q0 7-6 8-6-1-6-8z"/></svg></button>
     <button id="help" aria-label="How to play">?</button>
   </nav>
@@ -42,9 +43,15 @@
   <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path stroke-width="5" d="M8 5v14m8-14v14"/></svg></button></div>
   <div id="notice" role="status" hidden></div>
   <div id="pad">
-    <div><button data-key="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <div id="arrows"><button data-key="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
     <button data-key="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
-    <div><button data-key="brake">Brake</button><button data-key="fast">Fast</button><button data-key="jump">Jump</button></div>
+    <div id="sliderPad" hidden>
+      <span id="steerLabel" aria-hidden="true">Straight</span>
+      <div id="rail" role="slider" tabindex="0" aria-label="Steering" aria-valuemin="-3" aria-valuemax="3" aria-valuenow="0">
+        <div id="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b></b></div>
+      </div>
+    </div>
+    <div><button data-key="brake" id="brake">Stop</button><button data-key="fast">Fast</button><button data-key="jump">Jump</button></div>
   </div>
 </section>
 <dialog id="panel" aria-labelledby="heading"><h2 id="heading"></h2><div id="details"></div><div id="actions"></div></dialog>
