@@ -10,11 +10,19 @@
     linear-gradient(110deg,#291758,#6334c2 55%,#464acf);
 }
 .intro h1 { font:700 clamp(32px,4vw,48px)/1.1 system-ui,sans-serif; letter-spacing:-.045em; margin:0; }
-.contact-card { display:inline-flex; align-items:center; gap:10px; padding:12px 20px; background:white; color:#45218b; border-radius:50px; text-decoration:none; font-size:16px; font-weight:650; box-shadow:0 4px 14px #1c084733; }
-.contact-actions { display:flex; align-items:stretch; gap:10px; }
-.contact-actions .email-link { padding:0; aspect-ratio:1; min-width:44px; min-height:44px; justify-content:center; }
-.contact-card svg { width:21px; height:21px; }
-.contact-card:hover { background:#eee9ff; }
+.contact-actions { display:flex; gap:10px; }
+.contact-card {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  min-height:46px; padding:10px 18px; border-radius:11px;
+  color:white; background:#24125266; border:1px solid #ffffff80;
+  font-size:15px; font-weight:600; text-decoration:none;
+}
+.contact-card svg {
+  width:21px; height:21px; flex:none; fill:none; stroke:currentColor;
+  stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;
+}
+.contact-card:hover, .contact-card:focus-visible { background:#241252bb; border-color:white; }
+.contact-card:active { background:#241252; }
 .contact-card:focus-visible { outline-color:white; }
 .tools-search { margin-top:20px; }
 .tools-search-field { display:flex; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:0 16px; }
@@ -59,12 +67,17 @@
 @media(max-width:700px) {
   .topbar, .tools-page { padding-inline:16px; }
   .intro { padding:24px; border-radius:19px; }
-  .contact-card { padding:10px 16px; font-size:15px; }
+  .contact-actions { gap:8px; }
+  .contact-card { padding:9px 12px; font-size:14px; gap:7px; }
   .filters { gap:6px; }
   .filters button { padding:8px 11px; font-size:13px; }
   .tools-page section { margin-top:22px; }
   .tools-page .tool-grid, #media .tool-grid, #games .tool-grid { grid-template-columns:1fr; gap:9px; }
   .tools-page .tool-card { padding:16px; gap:3px 12px; }
+}
+@media(max-width:520px) {
+  .contact-actions { width:100%; }
+  .contact-card { flex:1 0 auto; padding-inline:6px; }
 }
 @media(prefers-reduced-motion:reduce) {
   .tools-page .tool-card:hover { transition:none; transform:none; }
