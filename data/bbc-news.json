@@ -1,19 +1,27 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-22T18:18:34+00:00",
-  "fetchedAt": "2026-12-22T18:18:41.442535+00:00",
+  "feedUpdatedAt": "2026-12-22T23:15:40+00:00",
+  "fetchedAt": "2026-12-22T23:15:48.973606+00:00",
   "items": [
     {
       "title": "Police hunt seventh suspect in Joanne Young case",
       "link": "https://www.bbc.co.uk/news/articles/c6vgglnmgjymo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Russia and Ukraine step up attacks on bridges ahead of first Christmas ceasefire",
-      "link": "https://www.bbc.co.uk/news/articles/cre33wvjq8qno?at_medium=RSS&at_campaign=rss"
+      "title": "What we know about Ukraine's new ballistic missile",
+      "link": "https://www.bbc.co.uk/news/videos/c9lyylzgen4xo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Man convicted of threatening Andrew Mountbatten-Windsor",
-      "link": "https://www.bbc.co.uk/news/articles/cw200mzxd5y2o?at_medium=RSS&at_campaign=rss"
+      "title": "Man's trial gives rare glimpse into Andrew Mountbatten-Windsor's world",
+      "link": "https://www.bbc.co.uk/news/articles/cqrkkd74gl1yo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "SpaceX makes historic double catch of Starship rocket",
+      "link": "https://www.bbc.co.uk/news/videos/cq988yn96773o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Pair jailed for stealing cars worth £2.6m to ship to UAE",
+      "link": "https://www.bbc.co.uk/news/articles/c61wr0jjdzp7o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Festive 1p supermarket veg sale causes farmer fury",
@@ -24,24 +32,16 @@
       "link": "https://www.bbc.co.uk/news/articles/cq9vvpgzyl84o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Pair jailed for stealing cars worth £2.6m to ship to UAE",
-      "link": "https://www.bbc.co.uk/news/articles/c61wr0jjdzp7o?at_medium=RSS&at_campaign=rss"
+      "title": "Severe weather threatens busy US holiday travel",
+      "link": "https://www.bbc.co.uk/news/articles/crn88j3z3w00o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Avengers: Doomsday post-credits scene added to all screenings after outcry",
-      "link": "https://www.bbc.co.uk/news/articles/cwy7780gjj2do?at_medium=RSS&at_campaign=rss"
+      "title": "PM 'wrong' to focus on Lords but not set out defence funding, says Badenoch",
+      "link": "https://www.bbc.co.uk/news/articles/cjr44xq451gwo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Bodycam shows parents pleading with boy, 14, to talk about murdering teenager",
-      "link": "https://www.bbc.co.uk/news/articles/cmeqq5wqy1jxo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Trump announces deal to sell Red Cross building to his library foundation",
-      "link": "https://www.bbc.co.uk/news/articles/ck5yy3p0py7qo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "HMRC denies 'covering up' hack stealing 8.5 million people's data",
-      "link": "https://www.bbc.co.uk/news/articles/cjlyy6wxwpkxo?at_medium=RSS&at_campaign=rss"
+      "title": "Russia and Ukraine step up attacks on bridges ahead of first Christmas ceasefire",
+      "link": "https://www.bbc.co.uk/news/articles/cre33wvjq8qno?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
