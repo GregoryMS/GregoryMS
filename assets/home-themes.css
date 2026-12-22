@@ -395,3 +395,11 @@ html:is([data-scene="london"], [data-scene="victoria"], [data-scene="vancouver"]
     & .login-button { padding-inline: 10px; }
   }
 }
+
+/* Keep the edges of both skylines visible on smaller phones in landscape. */
+@media (min-width: 550px) and (max-width: 789px) and (max-height: 480px) and (min-aspect-ratio: 145/100) {
+  html:is([data-scene="london"], [data-scene="vancouver"]) {
+    & .search-shell { width: max(286px, 46vw); }
+    & .search-button { min-width: 0; padding-inline: 10px; font-size: .875rem; }
+  }
+}
