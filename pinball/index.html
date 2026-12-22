@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pinball">
+<title>3D Pinball · Space Cadet</title>
+<link rel="icon" href="192.png">
+<link rel="apple-touch-icon" href="180.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script defer src="synth.js"></script>
+<script defer src="cadet.js"></script>
+<script defer src="play.js"></script>
+</head>
+<body>
+<main id="machine">
+<header>
+<h1><i aria-hidden="true"></i>Space Cadet <small>3D Pinball</small></h1>
+<button id="sound" title="Mute sound" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<button id="expand" title="Full screen" aria-label="Full screen" hidden><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+<button id="pause" title="Pause and settings" aria-label="Pause and settings"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 6v12m8-12v12"/></svg></button>
+</header>
+<section id="telemetry" aria-label="Scoreboard">
+<div><span>Score</span><b id="score">0</b></div><div><span>Ball</span><b id="ball">1</b></div><div><span>Best</span><b id="best">0</b></div>
+<p id="mission"></p><p id="info"></p>
+</section>
+<div id="field">
+<canvas id="table" width="600" height="416" aria-label="Space Cadet pinball table"></canvas>
+<div id="load" role="status">Loading table…</div>
+</div>
+<div id="pad">
+<button data-key="0" id="left" aria-label="Left flipper"><svg viewBox="0 0 58 28"><path d="M11 4a9 9 0 1 0-1 18l39 3c6 .3 8-7 2-9Z"/><circle cx="11" cy="13" r="3.5"/></svg><span>Left</span></button>
+<button data-key="2" id="launch" aria-label="Hold to pull, release to launch"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M5 19l7-7 7 7"/></svg>Launch</button>
+<button data-key="1" id="right" aria-label="Right flipper"><svg viewBox="0 0 58 28"><path d="M11 4a9 9 0 1 0-1 18l39 3c6 .3 8-7 2-9Z"/><circle cx="11" cy="13" r="3.5"/></svg><span>Right</span></button>
+</div>
+</main>
+<dialog id="menu" aria-labelledby="heading">
+<h2 id="heading">Paused</h2>
+<p id="summary"></p>
+<button id="resume">Resume</button>
+<button id="restart">New game</button>
+<label>Sound effects<input type="checkbox" id="effects" checked></label>
+<label>Music<select id="music"><option value="0">Off</option><option value="1">Pinball</option><option value="2">Pinball 2</option></select></label>
+<label>Classic scoreboard<input type="checkbox" id="classic"></label>
+<details><summary>Controls &amp; installation</summary>
+<p>Tap Launch for full power or hold and release to choose the strength. Tap either half of the table or use the flipper buttons. Tap the top quarter to nudge.</p>
+<p>Use Z and / or the left and right arrows for flippers. Hold Space to launch. X, . and ↑ nudge. P pauses and F2 starts again.</p>
+<p>On iPhone, open this page in Safari and choose Share → Add to Home Screen. Open the installed app once online until it says “Ready offline”.</p>
+<a href="credits.txt" target="_blank" rel="noopener">Credits and licences ↗</a></details>
+<footer id="cache">Preparing offline play…</footer>
+</dialog>
+</body></html>
