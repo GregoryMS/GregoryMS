@@ -64,15 +64,43 @@
   overflow: hidden;
 }
 #homeSettings label:hover { border-color: var(--muted); }
-#homeSettings label:has(:checked) {
+#homeSettings .home-theme-grid label:has(:checked) {
   background: color-mix(in srgb, var(--selection) 8%, transparent);
   border-color: var(--selection);
   box-shadow: 0 0 0 1px var(--selection);
 }
 #homeSettings label:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
 #homeSettings input { accent-color: var(--selection); width: 16px; height: 16px; margin: 0; flex-shrink: 0; }
-.automatic-theme { align-items: center; gap: 12px; margin-bottom: 12px; padding: 14px; }
+.automatic-theme { align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding: 14px; }
 .automatic-theme small { display: block; margin-top: 4px; font-size: .8rem; color: var(--muted); font-weight: 400; line-height: 1.4; }
+#homeSettings #homeThemeAuto {
+  appearance: none;
+  width: 44px;
+  height: 26px;
+  padding: 3px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--muted);
+  cursor: pointer;
+}
+#homeThemeAuto::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #0003;
+}
+#homeSettings #homeThemeAuto:checked { background: #7536c2; }
+#homeThemeAuto:checked::before { transform: translateX(18px); }
+@media (prefers-reduced-motion: no-preference) {
+  #homeThemeAuto::before { transition: transform .16s ease; }
+}
+@media (forced-colors: active) {
+  #homeSettings #homeThemeAuto { appearance: auto; }
+  #homeThemeAuto::before { display: none; }
+}
 .home-theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .home-theme-grid label { flex-direction: column; }
 .home-theme-grid label:last-child:nth-child(odd) { grid-column: 1 / -1; }
