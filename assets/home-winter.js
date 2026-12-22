@@ -651,8 +651,9 @@ document.addEventListener('DOMContentLoaded', () => {
       for (let i = -9; i <= 9; i++) {
         const x = i * 10;
         rect(x - 4, -21, 8, 15, glass);
-        rect(x - 4, -18, 8, 3, light);
-        const led = Math.abs(i) < 3 ? '#fff3e2' : Math.abs(i) < 7 ? '#fd537c' : '#8575ff';
+        rect(x - 4, -18, 8, 3, dark ? '#a8ddff' : light);
+        // Whitecaps match-night colours.
+        const led = Math.abs(i) < 3 ? '#ffffff' : '#087cff';
         const top = -60 + i * i * 0.11;
         poly([[x - 6, top], [x + 6, top], [x + 4, -24], [x - 4, -24]], dark ? led : '#d6ebf0');
         line([[x - 5, top], [x + 4, -24]], dark ? '#ffffff70' : '#83a9bf', 1.4);
@@ -662,7 +663,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const x = i * 16, y = -113 + i * i * 0.38;
         line([[x * 0.55, -67], [x, y], [x * 1.05, -49]], cable, 1.2);
         line([[x, y], [x * 0.92, -43]], snow, 3);
-        disc(x, y, 1.8, dark ? '#ff7786' : snow);
+        disc(x, y, 1.8, dark ? '#ffffff' : snow);
       }
       line([[-99, -51], [0, -59], [99, -51]], cable, 4);
       rect(-94, -26, 188, 4, snow);
