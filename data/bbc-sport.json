@@ -1,8 +1,36 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-21T20:39:53+00:00",
-  "fetchedAt": "2026-12-21T20:40:06.311237+00:00",
+  "feedUpdatedAt": "2026-12-22T02:25:45+00:00",
+  "fetchedAt": "2026-12-22T02:25:48.129048+00:00",
   "items": [
+    {
+      "title": "One rushed and one overturned - Aston Villa's red card chaos",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cx7vv5vzr7reo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Man City appeal hearing concludes with outcome expected in January",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cwlyyn435g1xo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Self, 17, wins thriller but Aspinall out of Worlds",
+      "link": "https://www.bbc.co.uk/sport/darts/articles/ck4ggl3r5209o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Alysson double helps 10-man Villa beat Chelsea to extend unbeaten run",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cxj05vve9lr1o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'She's world-class' - Greaves' stock continues to rise",
+      "link": "https://www.bbc.co.uk/sport/darts/articles/c8lyywrkxzz3o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Who has made Troy's Premier League team of the week?",
+      "link": "https://www.bbc.co.uk/sport/football/articles/ck988582qyngo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'People expected us to get smashed' - Atkinson on 'huge' win",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/c39wwjej42jjo?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Striker, centre-back, left-back - rock bottom Man Utd's January transfer plan",
       "link": "https://www.bbc.co.uk/sport/football/articles/cmvggxz6ve3wo?at_medium=RSS&at_campaign=rss"
@@ -12,36 +40,8 @@
       "link": "https://www.bbc.co.uk/sport/football/articles/cwp99rp8emgzo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "'She's world-class' - Greaves' stock continues to rise",
-      "link": "https://www.bbc.co.uk/sport/darts/articles/c8lyywrkxzz3o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "'People expected us to get smashed' - Atkinson on 'huge' win",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/c39wwjej42jjo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Burnley under transfer embargo for late accounts",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c9m22n6kzz5do?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Pizza delivery driver Gawlas makes slice of darts history",
-      "link": "https://www.bbc.co.uk/sport/darts/articles/ck4ggl3r5209o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Tottenham agree to sell Richarlison to Trabzonspor",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cmdxx6kdr9p7o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Stokes named Kolkata Knight Riders captain",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/c6p99rexd8kvo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Wimbledon expansion plans survive legal challenge",
-      "link": "https://www.bbc.co.uk/news/articles/c5744lry7g0po?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Sale set sail, Itoje's retro role and a dual-sport draw - Prem talking points",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/c9p881lynx65o?at_medium=RSS&at_campaign=rss"
+      "title": "Alysson outshines Estevao as Villa's £10m Brazilian find impresses again",
+      "link": "https://www.bbc.co.uk/sport/football/articles/ck0jjpj3d238o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
