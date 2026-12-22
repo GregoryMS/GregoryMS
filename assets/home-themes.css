@@ -23,7 +23,7 @@
 #homeSettings {
   --selection: #7536c2;
   width: min(464px, calc(100% - 24px));
-  max-height: calc(100dvh - 32px);
+  max-height: calc(100dvh - 32px - 2 * max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)));
   padding: var(--inset);
   color: var(--text);
   background: var(--panel-strong);
@@ -174,7 +174,9 @@
 .dark-mode[data-scene="northern"] { --surface: #041723; }
 
 [data-scene="london"] {
-  --sky: linear-gradient(#86b5d7, #d1e6ee 48%, #fff1d5 80%);
+  --sky-top: #86b5d7;
+  --water-edge: #42778a;
+  --sky: linear-gradient(var(--sky-top), #d1e6ee 48%, #fff1d5 80%);
   --surface: #fffcf6;
   --ink: #19354b;
   --dim: #4b6374;
@@ -183,7 +185,9 @@
   --shine: none;
 }
 :is(.dark-mode[data-scene="london"], .dark-mode [data-scene="london"]) {
-  --sky: linear-gradient(#101833, #293965 44%, #695887 63%, #ed9987 80%);
+  --sky-top: #101833;
+  --water-edge: #182046;
+  --sky: linear-gradient(var(--sky-top), #293965 44%, #695887 63%, #ed9987 80%);
   --surface: #10152b;
   --ink: #fff8e7;
   --dim: #d5d6eb;
@@ -192,7 +196,9 @@
   --shine: 0 0 22px #ffe5d547;
 }
 [data-scene="victoria"] {
-  --sky: linear-gradient(#74c1d9, #c2edf0 49%, #fff2cb 79%);
+  --sky-top: #74c1d9;
+  --water-edge: #176884;
+  --sky: linear-gradient(var(--sky-top), #c2edf0 49%, #fff2cb 79%);
   --surface: #fbfffb;
   --ink: #123e47;
   --dim: #45666b;
@@ -201,7 +207,9 @@
   --shine: none;
 }
 :is(.dark-mode[data-scene="victoria"], .dark-mode [data-scene="victoria"]) {
-  --sky: linear-gradient(#05152e, #123351 45%, #474d79 65%, #d78b91 81%);
+  --sky-top: #05152e;
+  --water-edge: #072338;
+  --sky: linear-gradient(var(--sky-top), #123351 45%, #474d79 65%, #d78b91 81%);
   --surface: #072533;
   --ink: #fffaf0;
   --dim: #c2e0e1;
@@ -210,7 +218,9 @@
   --shine: 0 0 28px #ffd18c44;
 }
 [data-scene="vancouver"] {
-  --sky: linear-gradient(#82c5ef, #caeaff 48%, #fff2d7 78%);
+  --sky-top: #82c5ef;
+  --water-edge: #247d9d;
+  --sky: linear-gradient(var(--sky-top), #caeaff 48%, #fff2d7 78%);
   --surface: #f7fcff;
   --ink: #103856;
   --dim: #396480;
@@ -219,7 +229,9 @@
   --shine: none;
 }
 :is(.dark-mode[data-scene="vancouver"], .dark-mode [data-scene="vancouver"]) {
-  --sky: linear-gradient(#071632, #193f64 46%, #82afc1 69%, #ffca99 81%);
+  --sky-top: #071632;
+  --water-edge: #0a273f;
+  --sky: linear-gradient(var(--sky-top), #193f64 46%, #82afc1 69%, #ffca99 81%);
   --surface: #0b2740;
   --ink: #f3fbff;
   --dim: #c1dfef;
@@ -228,7 +240,9 @@
 }
 
 [data-scene="tofino"] {
-  --sky: linear-gradient(#8ebec6, #d8e7e0 45%, #ffd5ad 68%, #ffa17a 80%);
+  --sky-top: #8ebec6;
+  --water-edge: #80959b;
+  --sky: linear-gradient(var(--sky-top), #d8e7e0 45%, #ffd5ad 68%, #ffa17a 80%);
   --surface: #fcfbf4;
   --ink: #163f43;
   --dim: #466564;
@@ -237,7 +251,9 @@
   --shine: none;
 }
 :is(.dark-mode[data-scene="tofino"], .dark-mode [data-scene="tofino"]) {
-  --sky: linear-gradient(#031123, #0b324b 48%, #24647b 72%, #78b8bb 80%);
+  --sky-top: #031123;
+  --water-edge: #0b293d;
+  --sky: linear-gradient(var(--sky-top), #0b324b 48%, #24647b 72%, #78b8bb 80%);
   --surface: #092c3e;
   --ink: #f1fffc;
   --dim: #b6dadc;
@@ -290,7 +306,9 @@
   --on-highlight: #43182d;
 }
 [data-scene="city"] {
-  --sky: linear-gradient(#a4c7ef, #e1e8ff 49%, #ffe0bb 79%);
+  --sky-top: #a4c7ef;
+  --water-edge: #416590;
+  --sky: linear-gradient(var(--sky-top), #e1e8ff 49%, #ffe0bb 79%);
   --surface: #fcfcff;
   --ink: #213259;
   --dim: #536181;
@@ -299,7 +317,9 @@
   --shine: none;
 }
 :is(.dark-mode[data-scene="city"], .dark-mode [data-scene="city"]) {
-  --sky: linear-gradient(#050f26, #123263 48%, #396099 66%, #e68f91 82%);
+  --sky-top: #050f26;
+  --water-edge: #060f28;
+  --sky: linear-gradient(var(--sky-top), #123263 48%, #396099 66%, #e68f91 82%);
   --surface: #06172d;
   --ink: #f5faff;
   --dim: #bdcfea;
@@ -334,6 +354,17 @@ html[data-scene]:not(.bat-signal) .home-scenery {
   z-index: -1;
   inset: 0;
   overflow: hidden;
+}
+/* Keep the sky and the canvas in the same viewport. Behind Safari's bars
+   the page itself continues the colours at the two edges of the scene. */
+html:is([data-scene="london"], [data-scene="victoria"], [data-scene="vancouver"], [data-scene="tofino"], [data-scene="city"]):not(.bat-signal) {
+  background: var(--sky-top) linear-gradient(var(--sky-top) 30%, var(--water-edge) 70%) no-repeat;
+  background-size: 100% 100lvh;
+  & body { background: transparent; }
+  & .home-scenery {
+    height: 100dvh;
+    background: var(--sky);
+  }
 }
 #homeLandscape { display: block; width: 100%; height: 100%; }
 html[data-scene]:not(.bat-signal) .brand-theme-toggle { position: relative; }
