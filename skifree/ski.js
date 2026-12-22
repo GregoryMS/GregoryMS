@@ -287,6 +287,9 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>keys.delete(mapping[e.code]));
 // World coordinates are sprite pixels. Use a fixed step for collisions on 60 and 120 Hz displays.
 const metre=5, end=1000*metre;
+// The reference advances five sprite pixels per 20 ms, independent of display refresh.
+const cruiseSpeed=250, fastSpeed=2*cruiseSpeed;
+const acceleration=cruiseSpeed/.4;
 const distance=()=>Math.floor(game.y/metre);
 const race=()=>mode===1||mode===2;
 const racing=()=>race()&&!game.finished;
@@ -425,7 +428,7 @@ function hunt(dt){
     phase='eaten';g.eaten=0;clearInput();record(0,distance());$('notice').hidden=true;
     tone(90,.42,25);return;
   }
-  const step=Math.min(207+Math.floor((distance()-2000)/300)*7,315)*dt;
+  const step=Math.min(cruiseSpeed*1.2+Math.floor((distance()-2000)/300)*12,fastSpeed*1.1)*dt;
   m.x+=dx*step/d;m.y+=dy*step/d;
 }
 function tick(dt){
@@ -447,8 +450,8 @@ function tick(dt){
         g.x+=dx;g.steps-=dx;g.stepTime+=dt;
       }
     }else{
-      const target=held('fast')?268:148;
-      g.v+=clamp(target-g.v,-310*dt,dt*(g.v<60?156:90));
+      const target=held('fast')?fastSpeed:cruiseSpeed;
+      g.v+=clamp(target-g.v,-acceleration*dt,acceleration*dt);
       const angle=Math.min(level,2);
       g.x+=Math.sign(g.turn)*across[angle]*g.v*dt;
       g.y+=downhill[angle]*g.v*dt;

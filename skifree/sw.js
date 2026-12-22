@@ -1,4 +1,4 @@
-const version = 'gregle-skifree-v3.1';
+const version = 'gregle-skifree-v3.2';
 const files = ['./','index.html','style.css','ski.js','sprites.png','summit.webp','180.png','192.png','512.png','app.webmanifest'];
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(version);
