@@ -1,10 +1,20 @@
-/* Compact directory layout, scoped to Tools & Links. */
-.tools-page { width:min(100%,1180px); }
-.tools-page .hero { text-align:left; padding:28px 0 22px; }
-.tools-page .hero .eyebrow { margin-bottom:10px; }
-.tools-page .hero h1 { font-size:clamp(34px,4.5vw,46px); margin-bottom:12px; }
-.tools-page .hero .subtitle { margin:0; max-width:none; font-size:14px; }
-.tools-search { margin:0 0 18px; }
+.topbar { max-width:1200px; padding:20px 24px; }
+.tools-page { width:min(100%,1200px); padding-inline:24px; --accent:#6035bd; }
+.dark-mode .tools-page { --accent:#c3aaff; }
+.tools-page [hidden] { display:none !important; }
+.intro {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  gap:18px; padding:38px 40px; border-radius:24px; color:white;
+  background:
+    repeating-radial-gradient(ellipse 36% 200% at 76% 155%,transparent 0 5%,#ffffff21 5.1% 5.25%,transparent 5.35% 7%),
+    linear-gradient(110deg,#291758,#6334c2 55%,#464acf);
+}
+.intro h1 { font:700 clamp(32px,4vw,48px)/1.1 system-ui,sans-serif; letter-spacing:-.045em; margin:0; }
+.contact-card { display:inline-flex; align-items:center; gap:10px; padding:12px 20px; background:white; color:#45218b; border-radius:50px; text-decoration:none; font-size:16px; font-weight:650; box-shadow:0 4px 14px #1c084733; }
+.contact-card svg { width:21px; height:21px; }
+.contact-card:hover { background:#eee9ff; }
+.contact-card:focus-visible { outline-color:white; }
+.tools-search { margin-top:20px; }
 .tools-search-field { display:flex; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:0 16px; }
 .tools-search-field:focus-within { outline:2px solid #9850ff80; outline-offset:2px; }
 .tools-search-field > svg { flex:none; color:var(--muted); }
@@ -12,36 +22,48 @@
 .tools-search-field input::placeholder { color:var(--muted); }
 .tools-search-field input::-webkit-search-cancel-button { display:none; }
 .tools-clear { min-height:44px; padding:8px 4px; flex:none; }
-.tools-count { margin:10px 2px 0; font-size:12px; color:var(--muted); }
-.tools-page .tool-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:0 0 28px; }
-.tools-page .tool-card { display:grid; grid-template-columns:38px minmax(0,1fr) 16px; column-gap:12px; row-gap:8px; align-content:start; padding:20px; border-radius:20px; min-width:0; }
-.tools-page .card-top { display:contents; }
-.tools-page .tool-icon { grid-column:1; grid-row:1 / 3; width:38px; height:38px; border-radius:12px; }
-.tools-page .tool-icon svg { width:22px; height:22px; }
-.tools-page .arrow { grid-column:3; grid-row:1; font-size:18px; line-height:1.4; }
-.tools-page .tool-card :is(h2,h3) { font-family:Montserrat,sans-serif; font-weight:400; grid-column:2; grid-row:1; font-size:18px; line-height:1.35; letter-spacing:-.4px; margin:0; overflow-wrap:anywhere; }
-.tools-page .tool-card p { grid-column:2 / 4; grid-row:2; margin:0; font-size:12px; line-height:1.6; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
-.tools-page .card-label { grid-column:2 / 4; grid-row:3; font-size:9px; letter-spacing:.08em; padding-top:2px; margin:0; }
-.tools-page .tool-card:hover { transform:translateY(-2px); }
-.tools-empty { border:1px dashed var(--line); border-radius:20px; padding:30px 20px; text-align:center; }
-.tools-empty h2 { font-size:20px; font-weight:500; margin:0 0 8px; }
-.tools-empty p { color:var(--muted); font-size:14px; margin:0 0 18px; }
-.tools-page [hidden] { display:none !important; }
-.tools-page footer { margin-top:24px; }
-@media(min-width:1000px) { .tools-page .tool-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-@media(max-width:620px) { .tools-page .tool-grid { grid-template-columns:1fr; gap:10px; } .tools-page .tool-card { padding:16px; } .tools-page .hero { padding:24px 0 20px; } .tools-page .card-label { font-size:10px; } }
-
-/* Featured contact destination stays part of the searchable directory. */
-.tools-page .contact-card { grid-column:1 / -1; grid-template-columns:38px minmax(0,1fr) auto; border-color:#9850ff66; background:linear-gradient(110deg,#9850ff0b,#9850ff03),var(--panel); box-shadow:0 3px 16px #9850ff0a; }
-.tools-page .contact-card .tool-icon { background:#9850ff17; color:#8242cc; }
-.tools-page .contact-card h2 { font-size:20px; font-weight:500; }
-.tools-page .contact-card p { grid-column:2; -webkit-line-clamp:unset; }
-.contact-domain { grid-column:3; grid-row:1 / 3; align-self:center; display:inline-flex; align-items:center; gap:14px; padding:9px 16px; border-radius:999px; color:#7540b4; background:#9850ff12; font-size:14px; font-weight:500; white-space:nowrap; }
-:root.dark-mode .contact-domain,:root.dark-mode .tools-page .contact-card .tool-icon { color:#cba8ff; }
-.tools-page .contact-card:hover { border-color:#9850ff; box-shadow:0 5px 20px #9850ff1c; }
-@media(max-width:620px) { .tools-page .contact-card { grid-template-columns:38px minmax(0,1fr); } .contact-domain { grid-column:2; grid-row:3; justify-self:start; margin-top:2px; padding:6px 12px; font-size:12px; } }
-
-/* External references have a separate section below the Gregle tools. */
-.useful-links { border-top:1px solid var(--line); margin-top:30px; padding-top:24px; }
-.tools-page .useful-links > h2 { margin:0 0 16px; font:400 24px/1.3 Montserrat,sans-serif; letter-spacing:-.5px; }
-.tools-page .useful-links .tool-grid { margin-bottom:0; }
+.filters { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.filters button { background:var(--panel); color:var(--text); border:1px solid var(--line); padding:8px 16px; border-radius:32px; font-size:14px; font-weight:550; }
+.filters button:hover { border-color:var(--accent); }
+.filters [aria-pressed=true] { color:var(--panel); background:var(--accent); }
+.tools-page section { margin-top:32px; --tone:#7341df; }
+#nature { --tone:#00826a; }
+#driving { --tone:#bb5806; }
+#media { --tone:#2c65d9; }
+#games { --tone:#c93472; }
+#external { --tone:#516580; }
+.tools-page section h2 { display:flex; align-items:center; gap:16px; font-size:21px; letter-spacing:-.03em; margin:0 0 12px; }
+.tools-page section h2::after { content:""; flex:1; height:1px; background:var(--line); }
+.tools-page .tool-grid { margin:0; gap:12px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+#media .tool-grid, #games .tool-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.tools-page .tool-card {
+  display:grid; grid-template-columns:44px 1fr; grid-template-rows:auto 1fr;
+  gap:4px 14px; padding:20px; border-radius:17px; position:relative;
+  box-shadow:0 2px 5px #15143505;
+}
+.tools-page .tool-card:hover { transform:translateY(-2px); border-color:var(--tone); box-shadow:var(--shadow); }
+.tools-page .card-top { grid-row:1/3; align-self:start; margin:0; }
+.tools-page .tool-icon { width:44px; height:44px; border-radius:13px; color:var(--tone); background:color-mix(in srgb,var(--tone) 11%,var(--panel)); }
+.dark-mode .tool-icon { color:color-mix(in srgb,var(--tone) 48%,white); }
+.tool-icon img { border-radius:6px; }
+.tools-page .arrow { position:absolute; top:17px; right:15px; font-size:16px; }
+.tools-page h3 { margin:0; padding-right:16px; line-height:1.35; font-size:16px; letter-spacing:-.025em; overflow-wrap:anywhere; }
+.tools-page .tool-card p { margin:0; font-size:13px; line-height:1.5; }
+.tools-empty { text-align:center; padding:32px 0; }
+.tools-page footer { justify-content:center; font-size:14px; }
+@media(max-width:1080px) {
+  .tools-page .tool-grid, #media .tool-grid, #games .tool-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:700px) {
+  .topbar, .tools-page { padding-inline:16px; }
+  .intro { padding:24px; border-radius:19px; }
+  .contact-card { padding:10px 16px; font-size:15px; }
+  .filters { gap:6px; }
+  .filters button { padding:8px 11px; font-size:13px; }
+  .tools-page section { margin-top:22px; }
+  .tools-page .tool-grid, #media .tool-grid, #games .tool-grid { grid-template-columns:1fr; gap:9px; }
+  .tools-page .tool-card { padding:16px; gap:3px 12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .tools-page .tool-card:hover { transition:none; transform:none; }
+}

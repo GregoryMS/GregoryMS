@@ -6,29 +6,46 @@
   const count = document.getElementById('toolCount');
   const empty = document.getElementById('toolsEmpty');
   const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('en-GB').replace(/\s+/g, ' ').trim();
-  const cards = Array.from(document.querySelectorAll('.tools-page .tool-card'), card => ({card, text:normalize(card.textContent)}));
+  const buttons = Array.from(form.querySelectorAll('[data-group]'));
+  const groups = Array.from(document.querySelectorAll('#toolGrid section'), section => ({
+    section,
+    cards: Array.from(section.querySelectorAll('.tool-card'), card => ({
+      card,
+      text: normalize([section.querySelector('h2').textContent, card.textContent, card.dataset.search, card.hostname].join(' '))
+    }))
+  }));
+  let active = 'all';
   function filter() {
-    const query = input.value.trim();
-    const terms = normalize(query).split(' ').filter(Boolean);
+    const terms = normalize(input.value).split(' ').filter(Boolean);
     let visible = 0;
-    for (const {card, text} of cards) {
-      const matches = terms.every(term => text.includes(term));
-      card.hidden = !matches;
-      if (matches) visible++;
-    }
-    for (const group of [document.getElementById('toolGrid'), document.getElementById('usefulLinks')]) {
-      group.hidden = !group.querySelector('.tool-card:not([hidden])');
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.group === active));
+    for (const {section, cards} of groups) {
+      const included = active === 'all' || active === section.id;
+      let matches = 0;
+      for (const {card, text} of cards) {
+        card.hidden = !included || !terms.every(term => text.includes(term));
+        if (!card.hidden) matches++;
+      }
+      section.hidden = matches === 0;
+      visible += matches;
     }
     clear.hidden = !input.value;
     empty.hidden = visible > 0;
-    count.textContent = query ? `${visible} ${visible === 1 ? 'result' : 'results'} for “${query}”` : `${cards.length} tools & links`;
+    count.textContent = visible + (visible === 1 ? ' result' : ' results');
+  }
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      active = button.dataset.group;
+      filter();
+    });
   }
   function reset() { input.value = ''; filter(); input.focus(); }
   form.addEventListener('submit', event => { event.preventDefault(); filter(); });
   input.addEventListener('input', filter);
   input.addEventListener('keydown', event => { if (event.key === 'Escape' && input.value) { event.preventDefault(); reset(); } });
   clear.addEventListener('click', reset);
-  document.getElementById('resetToolSearch').addEventListener('click', reset);
+  document.getElementById('resetToolSearch').addEventListener('click', () => { active = 'all'; reset(); });
   filter();
   form.hidden = false;
 })();
+

@@ -5,19 +5,19 @@
   <script src="assets/preferences.js?v=20261113-shared-device1"></script>
   <meta name="theme-color" content="#7637cc">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A collection of useful tools from Gregle: fuel and EV costs, comic search and more.">
+  <meta name="description" content="Browse Gregle tools, maps, forecasts, games and more, or get in touch with Gregory.">
   <title>Tools &amp; Links · Gregle</title>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg">
   <link rel="stylesheet" href="assets/tools.css">
-  <link rel="stylesheet" href="assets/links.css?v=20261015-useful">
-  <script src="assets/links.js?v=20261015-useful" defer></script>
+  <link rel="stylesheet" href="assets/links.css?v=20261222-directory">
+  <script src="assets/links.js?v=20261222-directory" defer></script>
   <script src="assets/theme.js?v=20261113-shared-device1" defer></script>
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
   <script src="assets/site-menu.js?v=20261117-app-theme2" defer></script>
   <link rel="canonical" href="https://links.gregle.uk/">
 </head>
-<body>
+<body id="top">
   <header class="gregle-menu-header topbar">
     <div class="brand-wrap"><a class="brand" href="https://gregle.uk/" aria-label="Gregle home">Gregle</a><span class="breadcrumb">Tools &amp; Links</span></div>
     <div class="top-actions"><a class="pill" href="https://gregle.uk/" aria-label="Home" title="Home" style="width:44px;padding:0"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v12h5v-7h4v7h5V9"/></svg></a><!-- Gregle app menu -->
@@ -48,189 +48,187 @@
 <!-- /Gregle app menu --></div>
   </header>
   <main class="page tools-page">
-    <div class="hero">
-      <p class="eyebrow">The useful little things</p>
+    <div class="intro">
       <h1>Tools &amp; Links</h1>
-      <p class="subtitle">Useful tools, quick searches and everyday links.</p>
+      <a class="contact-card" href="https://gsuth.net/"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>Contact me <span aria-hidden="true">↗</span></a>
     </div>
     <form class="tools-search" id="toolsSearchForm" role="search" aria-label="Search tools and links" hidden>
-      <div class="tools-search-field"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><label class="sr-only" for="toolSearch">Search tools and links</label><input id="toolSearch" type="search" placeholder="Search tools and links…" autocomplete="off" aria-controls="toolGrid usefulLinkGrid" spellcheck="false"><button class="text-button tools-clear" id="clearToolSearch" type="button" hidden>Clear</button></div>
-      <p class="tools-count" id="toolCount" role="status" aria-live="polite" aria-atomic="true"></p>
+      <div class="tools-search-field"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><label class="sr-only" for="toolSearch">Search tools and links</label><input id="toolSearch" type="search" placeholder="Search tools and links…" autocomplete="off" aria-controls="toolGrid" spellcheck="false"><button class="text-button tools-clear" id="clearToolSearch" type="button" hidden>Clear</button></div>
+      <div class="filters" role="group" aria-label="Filter by category">
+        <button type="button" aria-pressed="true" data-group="all">All</button>
+        <button type="button" aria-pressed="false" data-group="everyday">Everyday tools</button>
+        <button type="button" aria-pressed="false" data-group="nature">Maps &amp; nature</button>
+        <button type="button" aria-pressed="false" data-group="driving">Driving</button>
+        <button type="button" aria-pressed="false" data-group="media">News &amp; media</button>
+        <button type="button" aria-pressed="false" data-group="games">Games</button>
+        <button type="button" aria-pressed="false" data-group="external">Other sites</button>
+      </div>
+      <span id="toolCount" class="sr-only" role="status"></span>
     </form>
-    <nav class="tool-grid" id="toolGrid" aria-label="Gregle tools and links">
-      <a class="tool-card contact-card" href="https://gsuth.net/">
-        <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span>
-        <h2>Contact me</h2>
-        <p>Get in touch with Gregory.</p>
-        <span class="contact-domain">gsuth.net <span aria-hidden="true">↗</span></span>
-      </a>
-      <a class="tool-card" href="https://calc.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 6h8M8 11h1m3 0h1m3 0h.1M8 15h1m3 0h1m3 0h.1M8 19h1m3 0h4"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Calculator</h2><p>Plot functions and explore curves with a graphing calculator, plus scientific calculations and saved history.</p><span class="card-label">Numbers · Graphing &amp; scientific</span>
-      </a>
-      <a class="tool-card" href="https://maps.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Maps</h2>
-        <p>Explore OpenStreetMap with Gregle. Find a place, drop a pin, see your location and share somewhere worth finding.</p>
-        <span class="card-label">Places · Maps &amp; addresses</span>
-      </a>
-      <a class="tool-card" href="https://satellites.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m13 5 6 6-6 6-6-6 6-6ZM5 3l4 4-4 4-4-4 4-4Zm14 10 4 4-4 4-4-4 4-4ZM7 7l2 2m6 6 2 2M5 15a4 4 0 0 1 4 4m-6-4a6 6 0 0 1 6 6"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Satellites</h2>
-        <p>Explore Earth's satellites with a current catalogue, a lightweight mobile view and adjustable desktop graphics.</p>
-        <span class="card-label">Space · Satellite tracking</span>
-      </a>
-      <!-- Add a tool by copying one of these cards and changing its link, title and description. -->
-      <a class="tool-card" href="https://news.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h8M8 12h3M8 16h3M14 12h2M14 16h2"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>News</h2>
-        <p>Read your favourite RSS feeds, import your OPML subscriptions and save interesting stories for later.</p>
-        <span class="card-label">News · RSS reader</span>
-      </a>
-      <a class="tool-card" href="https://dictionary.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h13a1 1 0 0 1 1 1v17H6a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2Z"/><path d="M6 3v13m-3 2a2 2 0 0 1 2-2h14M10 12l2.5-6 2.5 6m-4-2h3"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Dictionary &amp; Thesaurus</h2>
-        <p>Explore meanings and synonyms in British English, French, Norwegian and German, with Oxford English references.</p>
-        <span class="card-label">Words · Definitions · Synonyms</span>
-      </a>
-      <a class="tool-card" href="https://translate.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h12M9 2v2m4 0c-1 6-4 9-9 12m1-9c2 4 4 6 8 8m1 6 4-11 4 11m-7-3h6"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Translate</h2>
-        <p>Translate text in a clean Gregle interface, with quick links to DeepL, Google Translate, Microsoft and more.</p>
-        <span class="card-label">Languages · Translation</span>
-      </a>
-      <a class="tool-card" href="https://sports.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 7 5 4-2 6H9l-2-6 5-4Zm0-4v4m8 0-3 4m2 9-4-3M5 20l4-3M4 7l3 4"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Sports tracker</h2>
-        <p>Follow your football clubs and national teams, with upcoming fixtures, recent results and current league standings.</p>
-        <span class="card-label">Football · Fixtures &amp; tables</span>
-      </a>
-      <a class="tool-card" href="https://bill-splitter.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 7h6M9 11h6M9 15h2m4-1v2m-1-1h2"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Bill splitter</h2>
-        <p>Split a bill equally or by each person’s costs, add tax and tip, and see what everyone owes.</p>
-        <span class="card-label">Everyday · Calculator</span>
-      </a>
-      <a class="tool-card" href="https://petrol.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M2 21h14M4 11h10M7 6h4M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V8l-4-4M20 6v4h2"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Fuel cost calculator</h2>
-        <p>Plan a route, estimate the fuel you’ll use and work out what the trip will cost.</p>
-        <span class="card-label">Travel · Calculator</span>
-      </a>
-      <a class="tool-card" href="https://ev.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="16" height="14" rx="3"/><path d="M19 10h2v4h-2M12 8l-4 5h6l-4 4"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>EV cost calculator</h2>
-        <p>Plan an electric journey and estimate its charging cost, including energy lost while charging.</p>
-        <span class="card-label">Travel · Calculator</span>
-      </a>
-      <a class="tool-card" href="https://charging.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v6m8-6v6M6 9h12v3a6 6 0 0 1-6 6v3m0-3a6 6 0 0 1-6-6V9Z"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Charging cost calculator</h2>
-        <p>Estimate home EV charging costs, battery percentage, charging time and monthly electricity costs using BC Hydro rates.</p>
-        <span class="card-label">Electric vehicles · Home charging</span>
-      </a>
-      <a class="tool-card" href="https://xkcd.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="15" rx="3"/><path d="m7 18-2 4 7-4M7 8l3 3-3 3m7-6 3 3-3 3"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>xkcd search</h2>
-        <p>Find that comic by its title, number or the little bit you remember about it.</p>
-        <span class="card-label">Comics · Search</span>
-      </a>
-      <a class="tool-card" href="https://gc.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm-9 5 9 5 9-5m-9 5v10"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Gregle GameCube</h2>
-        <p>Play GameCube games in your browser with touch controls or a gamepad.</p>
-        <span class="card-label">Games · GameCube emulator</span>
-      </a>
-      <a class="tool-card" href="https://dvg.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><img src="https://dvg.gregle.uk/icon-192.png" width="24" height="24" alt="" loading="lazy" decoding="async"></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Dead Valley</h2>
-        <p>Play Doug McInnes’s zombie survival game in landscape with touch controls and offline play.</p>
-        <span class="card-label">Games · Survival</span>
-      </a>
-      <a class="tool-card" href="https://cribbage.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><img src="https://cribbage.gregle.uk/192.png" width="24" height="24" alt="" loading="lazy" decoding="async"></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Gregle Cribbage</h2>
-        <p>Play against the computer, invite a friend online or keep score with real cards.</p>
-        <span class="card-label">Games · Cribbage</span>
-      </a>
-      <a class="tool-card" href="https://chess.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><img src="https://chess.gregle.uk/192.png" width="24" height="24" alt="" loading="lazy" decoding="async"></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Gregle Chess</h2>
-        <p>Invite a friend online, share a board on one device or play against Stockfish.</p>
-        <span class="card-label">Games · Chess</span>
-      </a>
-      <a class="tool-card" href="https://bookmarks.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Bookmarks</h2>
-        <p>Browse my saved websites and reading, or search the collection by title, website or folder.</p>
-        <span class="card-label">Websites · Reading</span>
-      </a>
-      <a class="tool-card" href="https://radio.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M6 7l13-5M6 11h12M15 15h3M15 18h3"/><circle cx="8" cy="16" r="2"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Internet radio</h2>
-        <p>Listen to BBC Radio 1, NRK P3 and stations from around the world. Find your next favourite by country.</p>
-        <span class="card-label">Music · Live radio</span>
-      </a>
-      <a class="tool-card" href="https://finance.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M6 15l5-5 4 3 6-8M16 5h5v5"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Finance tracker</h2>
-        <p>Follow world markets, search stocks and currencies, and keep your favourite symbols close at hand.</p>
-        <span class="card-label">Finance · Markets &amp; currencies</span>
-      </a>
-      <a class="tool-card" href="https://weather.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16a4 4 0 1 1 .6-7.95A5.5 5.5 0 0 1 18 10a3 3 0 0 1 0 6H7Z"/><path d="m8 19-1 2m6-2-1 2m6-2-1 2"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Weather</h2>
-        <p>Check your local forecast or search worldwide, with Environment Canada forecasts for Canadian locations.</p>
-        <span class="card-label">Weather · Local &amp; worldwide</span>
-      </a>
-      <a class="tool-card" href="https://astro.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/><path d="m17 2 .7 2.3L20 5l-2.3.7L17 8l-.7-2.3L14 5l2.3-.7Z"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Astronomy observations</h2>
-        <p>Plan a night under the stars with observing conditions, Clear Sky Charts and a searchable map of observing sites and light pollution.</p>
-        <span class="card-label">Astronomy · Forecasts &amp; dark skies</span>
-      </a>
-      <a class="tool-card" href="https://tides.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7c3-4 7 4 10 0s7 4 10 0M2 12c3-4 7 4 10 0s7 4 10 0M2 17c3-4 7 4 10 0s7 4 10 0"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Tide tracker</h2>
-        <p>Find high and low tides, follow the tide curve and explore the days ahead for your coastal location.</p>
-        <span class="card-label">Coast · Tides</span>
-      </a>
-      <a class="tool-card" href="https://earthquakes.gregle.uk/">
-        <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-7 4 14 2-7h7"/><path d="M3 4h3m12 16h3"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
-        <h2>Earthquakes &amp; tsunamis</h2>
-        <p>Follow recent earthquakes on the map and check tsunami warnings, watches and advisories.</p>
-        <span class="card-label">Earth · Live activity</span>
-      </a>
-    </nav>
-    <div class="tools-empty" id="toolsEmpty" hidden><h2>No matching tools or links</h2><p>Try another word, such as “weather”, “words” or “calculator”.</p><button class="pill" id="resetToolSearch" type="button">Show all tools &amp; links</button></div>
-    <section class="useful-links" id="usefulLinks" aria-labelledby="usefulLinksTitle">
-      <h2 id="usefulLinksTitle">Useful links</h2>
-      <nav class="tool-grid" id="usefulLinkGrid" aria-label="Useful external links">
-        <a class="tool-card" href="https://spaceweather.com/">
+    <div id="toolGrid">
+      <section id="everyday" aria-labelledby="everyday-title">
+        <h2 id="everyday-title">Everyday tools</h2>
+        <div class="tool-grid">
+        <a data-search="Plot functions and explore curves with a graphing calculator, plus scientific calculations and saved history. Numbers · Graphing &amp; scientific" class="tool-card" href="https://calc.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M8 6h8M8 11h1m3 0h1m3 0h.1M8 15h1m3 0h1m3 0h.1M8 19h1m3 0h4"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Calculator</h3>
+          <p>Graph functions and run scientific calculations.</p>
+        </a>
+        <a data-search="Explore meanings and synonyms in British English, French, Norwegian and German, with Oxford English references. Words · Definitions · Synonyms" class="tool-card" href="https://dictionary.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h13a1 1 0 0 1 1 1v17H6a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2Z"/><path d="M6 3v13m-3 2a2 2 0 0 1 2-2h14M10 12l2.5-6 2.5 6m-4-2h3"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Dictionary &amp; Thesaurus</h3>
+          <p>Look up definitions and synonyms in four languages.</p>
+        </a>
+        <a data-search="Translate text in a clean Gregle interface, with quick links to DeepL, Google Translate, Microsoft and more. Languages · Translation" class="tool-card" href="https://translate.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h12M9 2v2m4 0c-1 6-4 9-9 12m1-9c2 4 4 6 8 8m1 6 4-11 4 11m-7-3h6"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Translate</h3>
+          <p>Translate text and compare translations.</p>
+        </a>
+        <a data-search="Split a bill equally or by each person’s costs, add tax and tip, and see what everyone owes. Everyday · Calculator" class="tool-card" href="https://bill-splitter.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 7h6M9 11h6M9 15h2m4-1v2m-1-1h2"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Bill splitter</h3>
+          <p>Divide costs, including tax and tip.</p>
+        </a>
+        <a data-search="Follow world markets, search stocks and currencies, and keep your favourite symbols close at hand. Finance · Markets &amp; currencies" class="tool-card" href="https://finance.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M6 15l5-5 4 3 6-8M16 5h5v5"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Finance tracker</h3>
+          <p>Track stocks, markets and exchange rates.</p>
+        </a>
+        <a data-search="Browse my saved websites and reading, or search the collection by title, website or folder. Websites · Reading" class="tool-card" href="https://bookmarks.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Bookmarks</h3>
+          <p>Browse my saved websites and reading list.</p>
+        </a>
+        </div>
+      </section>
+      <section id="nature" aria-labelledby="nature-title">
+        <h2 id="nature-title">Maps &amp; nature</h2>
+        <div class="tool-grid">
+        <a data-search="Explore OpenStreetMap with Gregle. Find a place, drop a pin, see your location and share somewhere worth finding. Places · Maps &amp; addresses" class="tool-card" href="https://maps.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Maps</h3>
+          <p>Find places, drop pins and share locations.</p>
+        </a>
+        <a data-search="Check your local forecast or search worldwide, with Environment Canada forecasts for Canadian locations. Weather · Local &amp; worldwide" class="tool-card" href="https://weather.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16a4 4 0 1 1 .6-7.95A5.5 5.5 0 0 1 18 10a3 3 0 0 1 0 6H7Z"/><path d="m8 19-1 2m6-2-1 2m6-2-1 2"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Weather</h3>
+          <p>Check local and worldwide forecasts.</p>
+        </a>
+        <a data-search="Find high and low tides, follow the tide curve and explore the days ahead for your coastal location. Coast · Tides" class="tool-card" href="https://tides.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7c3-4 7 4 10 0s7 4 10 0M2 12c3-4 7 4 10 0s7 4 10 0M2 17c3-4 7 4 10 0s7 4 10 0"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Tide tracker</h3>
+          <p>Check high and low tides along the coast.</p>
+        </a>
+        <a data-search="Follow recent earthquakes on the map and check tsunami warnings, watches and advisories. Earth · Live activity" class="tool-card" href="https://earthquakes.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h5l2-7 4 14 2-7h7"/><path d="M3 4h3m12 16h3"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Earthquakes &amp; tsunamis</h3>
+          <p>See recent quakes and tsunami alerts.</p>
+        </a>
+        <a data-search="Plan a night under the stars with observing conditions, Clear Sky Charts and a searchable map of observing sites and light pollution. Astronomy · Forecasts &amp; dark skies" class="tool-card" href="https://astro.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/><path d="m17 2 .7 2.3L20 5l-2.3.7L17 8l-.7-2.3L14 5l2.3-.7Z"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Astronomy observations</h3>
+          <p>Find dark skies and observing conditions.</p>
+        </a>
+        <a data-search="Explore Earth&#x27;s satellites with a current catalogue, a lightweight mobile view and adjustable desktop graphics. Space · Satellite tracking" class="tool-card" href="https://satellites.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m13 5 6 6-6 6-6-6 6-6ZM5 3l4 4-4 4-4-4 4-4Zm14 10 4 4-4 4-4-4 4-4ZM7 7l2 2m6 6 2 2M5 15a4 4 0 0 1 4 4m-6-4a6 6 0 0 1 6 6"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Satellites</h3>
+          <p>Track satellites orbiting Earth.</p>
+        </a>
+        </div>
+      </section>
+      <section id="driving" aria-labelledby="driving-title">
+        <h2 id="driving-title">Driving</h2>
+        <div class="tool-grid">
+        <a data-search="Plan a route, estimate the fuel you’ll use and work out what the trip will cost. Travel · Calculator" class="tool-card" href="https://petrol.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M2 21h14M4 11h10M7 6h4M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V8l-4-4M20 6v4h2"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Fuel cost calculator</h3>
+          <p>Estimate fuel use and cost for a route.</p>
+        </a>
+        <a data-search="Plan an electric journey and estimate its charging cost, including energy lost while charging. Travel · Calculator" class="tool-card" href="https://ev.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="16" height="14" rx="3"/><path d="M19 10h2v4h-2M12 8l-4 5h6l-4 4"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>EV cost calculator</h3>
+          <p>Estimate the charging cost of a road trip.</p>
+        </a>
+        <a data-search="Estimate home EV charging costs, battery percentage, charging time and monthly electricity costs using BC Hydro rates. Electric vehicles · Home charging" class="tool-card" href="https://charging.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v6m8-6v6M6 9h12v3a6 6 0 0 1-6 6v3m0-3a6 6 0 0 1-6-6V9Z"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Charging cost calculator</h3>
+          <p>Check home charging time and BC Hydro costs.</p>
+        </a>
+        </div>
+      </section>
+      <section id="media" aria-labelledby="media-title">
+        <h2 id="media-title">News &amp; media</h2>
+        <div class="tool-grid">
+        <a data-search="Read your favourite RSS feeds, import your OPML subscriptions and save interesting stories for later. News · RSS reader" class="tool-card" href="https://news.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM8 8h8M8 12h3M8 16h3M14 12h2M14 16h2"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>News</h3>
+          <p>Read RSS feeds and save stories for later.</p>
+        </a>
+        <a data-search="Follow your football clubs and national teams, with upcoming fixtures, recent results and current league standings. Football · Fixtures &amp; tables" class="tool-card" href="https://sports.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m12 7 5 4-2 6H9l-2-6 5-4Zm0-4v4m8 0-3 4m2 9-4-3M5 20l4-3M4 7l3 4"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Sports tracker</h3>
+          <p>Follow football fixtures, scores and standings.</p>
+        </a>
+        <a data-search="Listen to BBC Radio 1, NRK P3 and stations from around the world. Find your next favourite by country. Music · Live radio" class="tool-card" href="https://radio.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M6 7l13-5M6 11h12M15 15h3M15 18h3"/><circle cx="8" cy="16" r="2"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Internet radio</h3>
+          <p>Listen to live stations around the world.</p>
+        </a>
+        <a data-search="Find that comic by its title, number or the little bit you remember about it. Comics · Search" class="tool-card" href="https://xkcd.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="15" rx="3"/><path d="m7 18-2 4 7-4M7 8l3 3-3 3m7-6 3 3-3 3"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>xkcd search</h3>
+          <p>Find a comic by title, number or keyword.</p>
+        </a>
+        </div>
+      </section>
+      <section id="games" aria-labelledby="games-title">
+        <h2 id="games-title">Games</h2>
+        <div class="tool-grid">
+        <a data-search="Invite a friend online, share a board on one device or play against Stockfish. Games · Chess" class="tool-card" href="https://chess.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><img src="https://chess.gregle.uk/192.png" width="24" height="24" alt="" loading="lazy" decoding="async"></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Gregle Chess</h3>
+          <p>Play a friend or challenge Stockfish.</p>
+        </a>
+        <a data-search="Play against the computer, invite a friend online or keep score with real cards. Games · Cribbage" class="tool-card" href="https://cribbage.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><img src="https://cribbage.gregle.uk/192.png" width="24" height="24" alt="" loading="lazy" decoding="async"></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Gregle Cribbage</h3>
+          <p>Play online or keep score with real cards.</p>
+        </a>
+        <a data-search="Play GameCube games in your browser with touch controls or a gamepad. Games · GameCube emulator" class="tool-card" href="https://gc.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm-9 5 9 5 9-5m-9 5v10"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Gregle GameCube</h3>
+          <p>Play in your browser with touch or a gamepad.</p>
+        </a>
+        <a data-search="Play Doug McInnes’s zombie survival game in landscape with touch controls and offline play. Games · Survival" class="tool-card" href="https://dvg.gregle.uk/">
+          <div class="card-top"><span class="tool-icon" aria-hidden="true"><img src="https://dvg.gregle.uk/icon-192.png" width="24" height="24" alt="" loading="lazy" decoding="async"></span><span class="arrow" aria-hidden="true">↗</span></div>
+          <h3>Dead Valley</h3>
+          <p>Survive a zombie outbreak, even offline.</p>
+        </a>
+        </div>
+      </section>
+      <section id="external" aria-labelledby="external-title">
+        <h2 id="external-title">Other sites</h2>
+        <div class="tool-grid">
+        <a data-search="Visit SpaceWeather.com for space weather updates. Astronomy · External link" class="tool-card" href="https://spaceweather.com/">
           <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
           <h3>SpaceWeather.com</h3>
-          <p>Visit SpaceWeather.com for space weather updates.</p>
-          <span class="card-label">Astronomy · External link</span>
+          <p>Follow solar activity and aurora forecasts.</p>
         </a>
-        <a class="tool-card" href="https://www.openstreetmap.org/">
+        <a data-search="Explore the world with OpenStreetMap. Maps · External link" class="tool-card" href="https://www.openstreetmap.org/">
           <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 3 6 3 6-3v15l-6 3-6-3-6 3V6l6-3Zm0 0v15m6-12v15"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
           <h3>OpenStreetMap</h3>
-          <p>Explore the world with OpenStreetMap.</p>
-          <span class="card-label">Maps · External link</span>
+          <p>Explore a community-built world map.</p>
         </a>
-        <a class="tool-card" href="https://t3.chat/">
+        <a data-search="Start a conversation on T3 Chat. Chat · External link" class="tool-card" href="https://t3.chat/">
           <div class="card-top"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9ZM7 8h10M7 12h7"/></svg></span><span class="arrow" aria-hidden="true">↗</span></div>
           <h3>T3 Chat</h3>
-          <p>Start a conversation on T3 Chat.</p>
-          <span class="card-label">Chat · External link</span>
+          <p>Chat with AI models.</p>
         </a>
-      </nav>
-    </section>
-    <footer><p>Small tools. Made to be useful.</p></footer>
+        </div>
+      </section>
+    </div>
+    <div class="tools-empty" id="toolsEmpty" hidden><h2>No matching tools or links</h2><p>Try another word, such as “weather”, “words” or “calculator”.</p><button class="pill" id="resetToolSearch" type="button">Show all tools &amp; links</button></div>
+    <footer><a href="#top">Back to top ↑</a></footer>
   </main>
 </body>
 </html>
-
-
-
-
