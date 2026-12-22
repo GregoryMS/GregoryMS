@@ -211,13 +211,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const scene = { c, smallLandscape, width, depth, compact, clearance, dark, rand, disc, poly, line, glow, gradient,
       rect, ring, at, bulbs, skyline };
     at(0, horizon, scale, () => {
-      if (kind === 'london') paintLondon(scene);
+      if (kind === 'london') {
+        // The search field can extend over the spire in nearly square windows.
+        const field = preview ? null : document.querySelector('.search-form').getBoundingClientRect();
+        const room = field && field.left < w * 0.24 ? (horizon - field.bottom - window.scrollY - 12) / scale : 322;
+        paintLondon(scene, Math.min(1, Math.max(0.72, room / 322)));
+      }
       if (kind === 'victoria') paintVictoria(scene);
       if (kind === 'vancouver') paintVancouver(scene);
     });
   }
 
-  function paintLondon({ c, smallLandscape, width, compact, clearance, dark, disc, poly, line, glow, gradient, rect, ring, at, bulbs, skyline }) {
+  function paintLondon({ c, smallLandscape, width, compact, clearance, dark, disc, poly, line, glow, gradient, rect, ring, at, bulbs, skyline }, towerScale) {
     const stone = dark ? '#a65e46' : '#a37854', gold = dark ? '#ffd684' : '#f3d6a1';
     const shade = dark ? '#302840' : '#494858', slate = dark ? '#191e36' : '#354953';
     skyline(dark ? '#614664' : '#91a6b5', 80, dark ? '#f7b27273' : '#ddecf6a6');
@@ -318,48 +323,157 @@ document.addEventListener('DOMContentLoaded', () => {
       line([[-60, 122], [0, 0], [39, 122]], dark ? '#f7b9c8' : '#fff', 3);
       disc(0, 0, 8, '#fff4d9');
     });
-    // Westminster's long river frontage and pointed turrets.
-    const tower = width * 0.145;
-    const end = tower + 155;
-    rect(0, -73, end, 73, dark ? gradient(-73, 0, '#f0a557', '#643b48') : gradient(-73, 0, '#e0ba7e', '#b78858'));
-    for (let x = 0; x < end; x += 12) {
-      rect(x, -72, 2, 72, gold);
-      for (const y of [-61, -39]) {
-        rect(x + 4, y, 6, 15, shade);
-        rect(x + 5, y + 2, 3, 11, dark ? '#ffc45e' : '#7195a3');
-      }
-      poly([[x, -71], [x + 1, -84], [x + 3, -71]], gold);
+    // The river front runs from Victoria Tower to the clock tower at the bridge.
+    const tower = width * (compact ? 0.145 : 0.204);
+    const end = tower + 46;
+    const ashlar = dark ? '#e8a955' : '#d5b17a';
+    const recess = dark ? '#6c3832' : '#866446';
+    const pane = dark ? '#552f30' : '#395367';
+    const lead = dark ? '#233049' : '#49616a';
+    const brass = dark ? '#ffe196' : '#d9a13a';
+    function pinnacle(x, y, height) {
+      rect(x - 2.1, y - height * 0.48, 4.2, height * 0.48, stone);
+      rect(x - 2.1, y - height * 0.48, 1.6, height * 0.48, gold);
+      rect(x - 3, y - height * 0.45, 6, 1.6, gold);
+      poly([[x - 2.6, y - height * 0.48], [x, y - height], [x + 2.6, y - height * 0.48]], ashlar);
     }
-    for (let x = end; x > 0; x -= 74) {
-      rect(x - 13, -88, 17, 88, stone);
-      rect(x - 11, -88, 5, 88, gold);
-      poly([[x - 15, -88], [x - 5, -127], [x + 6, -88]], shade);
-      disc(x - 5, -127, 2, gold);
+    function lancet(x, y, span, height, colour) {
+      const half = span / 2;
+      poly([[x - half, y + height], [x - half, y + half], [x, y],
+        [x + half, y + half], [x + half, y + height]], colour);
+      rect(x - 0.6, y + half, 1.2, height - half, ashlar);
     }
-    at(tower, 0, 1, () => {
-      // Elizabeth Tower, with a clock face and a stepped spire.
-      rect(-25, -204, 50, 204, stone);
-      rect(-24, -204, 39, 204, dark ? '#efa956' : '#d9ba89');
-      for (let x = -20; x <= 17; x += 8) {
-        rect(x, -140, 4, 131, dark ? '#82463a' : '#936a46');
-        rect(x - 2, -140, 2, 131, gold);
+
+    // Victoria Tower's square parapet, four corner pinnacles and flagstaff.
+    at(29, 0, Math.min(1, tower / 200), () => {
+      rect(-1, -235, 2, 54, slate);
+      poly([[0, -235], [13, -233], [23, -235], [23, -223], [12, -221], [0, -223]], '#284771');
+      line([[1, -234], [22, -224]], '#fff', 1.6);
+      line([[1, -224], [22, -234]], '#fff', 1.6);
+      rect(10, -233, 3, 11, '#e83946');
+      rect(0, -230, 23, 3, '#e83946');
+      rect(-23, -182, 48, 122, stone);
+      rect(-22, -182, 38, 122, ashlar);
+      for (const y of [-173, -139, -105]) {
+        for (let x = -17; x <= 12; x += 9) lancet(x, y, 7, 25, recess);
+        rect(-25, y + 27, 52, 4, gold);
       }
-      for (const y of [-204, -152, -145, -109, -69]) rect(-28, y, 56, 4, gold);
-      rect(-25, -198, 50, 44, shade);
-      if (dark) glow(0, -176, 52, '#ffba3dcb', '#ffba3d00');
-      disc(0, -176, 20, dark ? '#fff7c7' : '#fffdf7');
-      ring(0, -176, 21, gold, 2);
-      for (let i = 0; i < 12; i++) {
-        const a = i * tau / 12;
-        disc(Math.cos(a) * 16.5, -176 + Math.sin(a) * 16.5, 1.45, shade);
+      for (const x of [-23, -15, 16, 24]) {
+        rect(x - 2, -181, 4, 108, gold);
+        pinnacle(x, -179, 32);
       }
-      line([[-8, -182], [0, -176], [10, -184]], slate, 3);
-      poly([[-27, -205], [-12, -230], [12, -230], [27, -205]], slate);
-      rect(-13, -249, 26, 19, stone);
-      for (let x = -11; x < 13; x += 5) rect(x, -247, 3, 15, gold);
-      poly([[-16, -249], [0, -297], [16, -249]], slate);
-      line([[-15, -249], [0, -297], [0, -308]], gold, 2);
-      for (const x of [-25, 25]) poly([[x - 3, -202], [x, -231], [x + 3, -202]], gold);
+      rect(-26, -182, 53, 4, gold);
+      for (let x = -21; x < 22; x += 6) rect(x, -188, 3, 6, ashlar);
+    });
+    // The octagonal Central Tower rises above the pitched lead roofs.
+    if (!compact) at(tower * 0.52, 0, 1, () => {
+      rect(-13, -120, 26, 48, ashlar);
+      for (let x = -10; x <= 10; x += 5) rect(x - 1, -115, 3, 18, recess);
+      poly([[-15, -120], [0, -175], [15, -120]], lead);
+      for (const x of [-14, -6, 6, 14]) line([[x, -120], [0, -175]], gold, 1.3);
+      rect(-1, -184, 2, 13, brass);
+      for (const x of [-14, 14]) pinnacle(x, -116, 25);
+    });
+    poly([[0, -78], [13, -96], [end - 15, -96], [end, -78]], lead);
+    rect(0, -82, end, 82, dark ? gradient(-82, 0, '#ffbf60', '#864334') : ashlar);
+    for (let x = 0; x < end - 10; x += 11) {
+      lancet(x + 5, -74, 7, 22, pane);
+      lancet(x + 5, -46, 7, 19, dark && x % 3 === 0 ? '#ffda7e' : pane);
+      rect(x, -81, 1.8, 61, gold);
+      rect(x + 2, -81, 1, 61, recess);
+      if (x % 22 === 0) pinnacle(x, -78, 17);
+    }
+    for (const y of [-82, -51, -28]) {
+      rect(0, y, end, 2.4, gold);
+      rect(0, y + 2.4, end, 1.5, recess);
+    }
+    // Projecting bays split the long galleries into sections.
+    const bays = Math.max(3, Math.round(end / 64));
+    for (let i = 0; i <= bays; i++) {
+      const x = 11 + i * (end - 22) / bays;
+      rect(x - 12, -99, 24, 77, stone);
+      rect(x - 11, -99, 19, 77, ashlar);
+      for (const y of [-92, -69, -46]) {
+        lancet(x - 5, y, 6, 18, dark && (i + y) % 3 === 0 ? '#ffe8a3' : pane);
+        lancet(x + 3, y, 6, 18, dark && (i + y) % 3 === 0 ? '#ffe8a3' : pane);
+        rect(x - 12, y + 19, 24, 2, gold);
+      }
+      rect(x - 13, -100, 26, 4, gold);
+      for (const dx of [-10, 9]) {
+        rect(x + dx - 1, -99, 2.6, 78, gold);
+        pinnacle(x + dx, -98, 22);
+      }
+      pinnacle(x, -97, 12);
+    }
+
+    // Elizabeth Tower. Recessed stone panels, a shaded return and a gilded clock surround.
+    at(tower, 0, towerScale, () => {
+      c.scale(0.91, 1);
+      const blue = dark ? '#0e274b' : '#153e62';
+      rect(-25, -206, 51, 184, recess);
+      rect(-25, -206, 42, 184, ashlar);
+      for (let x = -20; x <= 12; x += 8) {
+        rect(x - 2.5, -151, 5, 128, stone);
+        rect(x - 2.5, -151, 1.3, 128, recess);
+        for (let y = -147; y < -34; y += 32) lancet(x, y, 3.6, 22, shade);
+      }
+      for (const x of [-25, -22, 14, 17, 24]) rect(x, -208, 1.7, 186, gold);
+      for (const y of [-208, -164, -157, -120, -87, -54]) {
+        rect(-27, y, 55, 3, gold);
+        rect(-27, y + 3, 55, 1.6, stone);
+      }
+      rect(-25, -204, 43, 41, blue);
+      rect(18, -204, 8, 41, shade);
+      c.beginPath();
+      c.ellipse(22, -184, 3.5, 15.5, 0, 0, tau);
+      c.fillStyle = dark ? '#ffe7a7' : '#d2c8af';
+      c.fill();
+      line([[21, -193], [22, -184], [24, -190]], blue, 1.3);
+      for (const dx of [-1, 1]) {
+        for (const dy of [-1, 1]) {
+          const x = -4 + dx * 17, y = -184 + dy * 16;
+          ring(x, y, 2.4, brass, 1.4);
+          disc(x, y, 0.9, gold);
+        }
+      }
+      if (dark) glow(-4, -184, 45, '#ffb632a6', '#ffb63200');
+      at(-4, -184, 0.93, () => {
+        c.scale(1, 0.91);
+        disc(0, 0, 19, dark ? '#fffae1' : '#fffef5');
+        ring(0, 0, 19.5, brass, 2.2);
+        ring(0, 0, 17.8, blue, 0.9);
+        ring(0, 0, 11, blue, 0.8);
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.font = 'bold 5.8px serif';
+        c.fillStyle = blue;
+        for (const numeral of ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']) {
+          c.fillText(numeral, 0, -14, 6.4);
+          c.rotate(tau / 12);
+        }
+        line([[-8, -5], [0, 0], [12, -8]], blue, 2.1);
+        disc(0, 0, 1.9, blue);
+      });
+      // Open belfry, steep copper roof, Ayrton Light and the gold finial.
+      rect(-25, -228, 51, 20, stone);
+      rect(-24, -228, 41, 20, ashlar);
+      for (let x = -20; x <= 12; x += 8) {
+        rect(x - 2.6, -226, 5.2, 15, slate);
+        for (let y = -224; y < -211; y += 4) rect(x - 2.6, y, 5.2, 1, lead);
+      }
+      poly([[-27, -229], [-10, -257], [9, -257], [27, -229]], slate);
+      poly([[-27, -229], [-10, -257], [5, -257], [17, -229]], lead);
+      for (let i = 0; i <= 4; i++) line([[-26 + 10.5 * i, -230], [-10 + 3.6 * i, -257]], slate, 1.3);
+      for (const x of [-24, 16, 25]) pinnacle(x, -228, 22);
+      rect(-28, -230, 56, 3, brass);
+      rect(-10, -270, 19, 14, slate);
+      for (let x = -8; x <= 5; x += 4) rect(x, -268, 2, 10, dark ? '#fff2b8' : gold);
+      rect(-12, -257, 23, 2, brass);
+      poly([[-12, -270], [-2, -308], [11, -270]], slate);
+      poly([[-12, -270], [-2, -308], [2, -270]], lead);
+      rect(-12, -271, 23, 2, brass);
+      rect(-3, -322, 2, 15, brass);
+      disc(-2, -308, 2.5, brass);
     });
     // Westminster Bridge and a red double-decker.
     const bridge = dark ? '#162c3b' : '#27665f';
@@ -381,13 +495,62 @@ document.addEventListener('DOMContentLoaded', () => {
     rect(0, -22, width, 9, bridge);
     if (!dark) rect(0, -21, width, 3, '#8dbc9b');
     bulbs(0, -19, width, 10);
-    at(width * 0.55, -22, 1, () => {
-      rect(-34, -35, 68, 32, '#e52a3d');
-      for (const y of [-31, -17]) {
-        for (let x = -30; x < 30; x += 10) rect(x, y, 8, 9, '#2e243c');
+    // Classic Routemaster, viewed from the open rear platform side.
+    at(width * (compact ? 0.095 : 0.489), -22, compact ? 0.94 : 1.1, () => {
+      const red = dark ? '#ed2635' : '#d51527', cream = '#ffedc2', tyre = '#101a29';
+      const glazing = dark ? '#ffe29d' : '#20394b';
+      const box = (x, y, w, h, r, fill) => {
+        c.beginPath();
+        c.roundRect(x, y, w, h, r);
+        c.fillStyle = fill;
+        c.fill();
+      };
+      rect(-48, -4, 95, 4, tyre);
+      box(-48, -49, 91, 30, [9, 11, 2, 1], red);
+      box(-35, -26, 67, 21, 2, red);
+      box(30, -26, 13, 20, 3, '#b21022');
+      rect(32, -25, 10, 9, tyre);
+      box(36, -17, 16, 12, 3, red);
+      rect(-47, -26, 89, 1.6, cream);
+      rect(-43, -46, 78, 1.4, '#ff8382');
+      // Black rubber window surrounds, split panes and a curved front windscreen.
+      for (let i = 0; i < 7; i++) {
+        const x = -44 + 12 * i;
+        for (const y of [-43, -24]) {
+          if (y === -24 && i === 0) continue;
+          box(x, y, 10.5, 11, 1.6, tyre);
+          box(x + 1, y + 1, 8.5, 9, 1, glazing);
+          if (dark && (i + y) % 3 !== 0) {
+            disc(x + 5, y + 7, 1.8, '#553d40');
+            box(x + 2, y + 8, 6, 2.5, 1, '#553d40');
+          }
+          rect(x + 1, y + 3, 8.5, 1, dark ? '#97592f' : '#86a7b9');
+        }
       }
-      rect(27, -17, 7, 9, gold);
-      for (const x of [-22, 22]) disc(x, -4, 5, slate);
+      box(39, -40, 2.5, 9, 1, tyre);
+      rect(-47, -25, 12, 20, tyre);
+      rect(-48, -25, 2, 21, red);
+      rect(-42, -24, 1.4, 20, cream);
+      rect(-48, -6, 14, 2, '#c4c5c0');
+      rect(-32, -31, 32, 5.5, tyre);
+      c.fillStyle = '#fff';
+      c.font = 'bold 4.5px sans-serif';
+      c.textAlign = 'left';
+      c.fillText('12  Westminster', -31, -26.8, 30);
+      disc(1, -9, 3.1, cream);
+      disc(1, -9, 1.8, red);
+      rect(-3, -10, 8, 2, '#182e54');
+      for (const x of [-22, 29]) {
+        disc(x, -6.5, 7.9, '#8c1220');
+        disc(x, -6.5, 6.5, tyre);
+        disc(x, -6.5, 3.6, '#b7bdc0');
+        disc(x, -6.5, 2.3, '#982232');
+      }
+      box(47, -16, 5, 10, 1, tyre);
+      rect(48, -15, 1, 8, '#878992');
+      if (dark) glow(49, -10, 14, '#ffe292bb', '#ffe29200');
+      disc(45, -10, 2, '#fff8cf');
+      rect(40, -6, 13, 2, '#c1c7c8');
     });
   }
 
