@@ -512,7 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function paintVancouver({ c, smallLandscape, width, depth, compact, ring, dark, rand, disc, poly, line, glow, gradient, rect, at, skyline }) {
+  function paintVancouver({ smallLandscape, width, depth, compact, dark, rand, disc, poly, line, glow, gradient, rect, at, skyline }) {
     const skyLight = dark ? '#e6f9ff' : '#fff9d4';
     const glass = dark ? '#163956' : '#457c9b';
     const ink = dark ? '#071f37' : '#1c465e';
@@ -642,10 +642,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const sailsSize = Math.min(1, width / (smallLandscape ? 2180 : compact ? 1810 : 1110));
     const sailsX = width - Math.min(width * (smallLandscape ? 0.103 : compact ? 0.123 : 0.19), 260);
     const left = width * 0.277 + 44, right = sailsX - 196 * sailsSize;
-    const size = compact ? 0.86 : Math.min(1.1, (right - left) / 350);
+    const size = compact ? 0.86 : Math.min(1.1, (right - left) / 270);
 
     // BC Place: a shallow retractable roof suspended from a ring of leaning masts.
-    at(smallLandscape ? width * 0.21 : compact ? width * 0.26 : left + (right - left) * 0.32, 0, size, () => {
+    at(smallLandscape ? width * 0.21 : compact ? width * 0.26 : (left + right) / 2, 0, size, () => {
       const cable = dark ? '#bddfff' : '#ffffff';
       rect(-93, -48, 186, 48, ink);
       for (let i = -9; i <= 9; i++) {
@@ -668,38 +668,6 @@ document.addEventListener('DOMContentLoaded', () => {
       rect(-94, -26, 188, 4, snow);
     });
 
-    // Science World's silver geodesic dome, illuminated in colour after dark.
-    at(compact ? width * 0.056 : left + (right - left) * 0.817, 0, size, () => {
-      const frame = dark ? '#cbfaff' : '#53778d';
-      rect(-53, -29, 106, 29, glass);
-      for (let x = -48; x <= 48; x += 8) rect(x - 2, -21, 5, 13, light);
-      rect(-61, -29, 122, 6, snow);
-      at(0, -76, 1, () => {
-        const radius = 53;
-        if (dark) glow(0, 0, 75, '#52ceff94', '#52ceff00');
-        const sphere = c.createRadialGradient(-20, -25, 4, -12, -15, 71);
-        sphere.addColorStop(0, dark ? '#69fffe' : '#ffffff');
-        sphere.addColorStop(0.55, dark ? '#3880ee' : '#cce2eb');
-        sphere.addColorStop(1, dark ? '#e23ecd' : '#7093ae');
-        disc(0, 0, radius, sphere);
-        ring(0, 0, radius, frame, 2);
-        // Stagger the mesh and compress each row towards the silhouette.
-        let previous;
-        for (let i = 0; i <= 10; i++) {
-          const angle = i * Math.PI / 10, span = radius * Math.sin(angle);
-          const row = [];
-          for (let j = 0; j <= 10; j++) {
-            const t = (j + (i % 2) / 2) * Math.PI / 10;
-            row.push([-span * Math.cos(t), -radius * Math.cos(angle)]);
-            if (!i || !j) continue;
-            const apex = previous[j - 1 + i % 2];
-            line([row[j - 1], apex, row[j], row[j - 1]], frame, 1.1);
-            if (dark) disc(...apex, 1.6, '#fff');
-          }
-          previous = row;
-        }
-      });
-    });
     // Canada Place's five fabric sails and the promenade beneath them.
     at(sailsX, 0, sailsSize, () => {
       rect(-192, -39, 384, 39, glass);
