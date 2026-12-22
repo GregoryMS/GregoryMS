@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-22T02:25:45+00:00",
-  "fetchedAt": "2026-12-22T02:25:48.129048+00:00",
+  "feedUpdatedAt": "2026-12-22T09:32:54+00:00",
+  "fetchedAt": "2026-12-22T09:32:59.345385+00:00",
   "items": [
     {
-      "title": "One rushed and one overturned - Aston Villa's red card chaos",
+      "title": "One rushed and one overturned - Aston Villa's red-card chaos",
       "link": "https://www.bbc.co.uk/sport/football/articles/cx7vv5vzr7reo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Man City appeal hearing concludes with outcome expected in January",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cwlyyn435g1xo?at_medium=RSS&at_campaign=rss"
+      "title": "Catchin' Sachin - predicting when Root might break run-scoring record",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/ckg55843j572o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Self, 17, wins thriller but Aspinall out of Worlds",
       "link": "https://www.bbc.co.uk/sport/darts/articles/ck4ggl3r5209o?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "The teenager capped by three countries and tipped to replace Kane",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cx30gggeg1p0o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Rooney to star in new BBC football quiz show",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cqlyynkd3gjko?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'I used to dread Christmas' - an athlete's experience of festive challenges",
+      "link": "https://www.bbc.co.uk/sport/swimming/articles/cmrlgwx55ey4o?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "Alysson double helps 10-man Villa beat Chelsea to extend unbeaten run",
       "link": "https://www.bbc.co.uk/sport/football/videos/cxj05vve9lr1o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "'She's world-class' - Greaves' stock continues to rise",
-      "link": "https://www.bbc.co.uk/sport/darts/articles/c8lyywrkxzz3o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Who has made Troy's Premier League team of the week?",
-      "link": "https://www.bbc.co.uk/sport/football/articles/ck988582qyngo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "'People expected us to get smashed' - Atkinson on 'huge' win",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/c39wwjej42jjo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Striker, centre-back, left-back - rock bottom Man Utd's January transfer plan",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cmvggxz6ve3wo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "England assistant Barry on Ipswich job shortlist",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cwp99rp8emgzo?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "Alysson outshines Estevao as Villa's £10m Brazilian find impresses again",
       "link": "https://www.bbc.co.uk/sport/football/articles/ck0jjpj3d238o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Draper enters qualifying for Australian Open",
+      "link": "https://www.bbc.co.uk/sport/tennis/articles/ckjwwd26806xo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "The UFC fighter who also works as a paramedic",
+      "link": "https://www.bbc.co.uk/sport/mixed-martial-arts/articles/c6zxv1z9zekno?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
