@@ -72,7 +72,7 @@ test('automatic applies Christmas lights on 24–26 December only, including bef
 
 test('saved homepage choices override Christmas until Automatic is selected and never change dark mode', () => {
   const h = home(25);
-  for (const value of ['original', 'lights', 'village', 'northern', 'space', 'pacific', 'alpine', 'blossom', 'city', 'synth']) {
+  for (const value of ['original', 'lights', 'village', 'northern', 'space', 'pacific', 'alpine', 'blossom', 'city', 'synth', 'london', 'victoria', 'vancouver']) {
     h.choose(value);
     assert.deepEqual(h.checked(), [value]);
     assert.equal(h.timer, undefined);

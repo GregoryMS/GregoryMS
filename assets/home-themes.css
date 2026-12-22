@@ -34,7 +34,7 @@
   --inset: clamp(16px, 4vw, 24px);
   scroll-padding-top: calc(48px + var(--inset));
 }
-:is(.dark-mode, .bat-signal, [data-scene="village"], [data-scene="northern"], [data-scene="space"], [data-scene="pacific"], [data-scene="city"], [data-scene="synth"]) #homeSettings {
+:is(.dark-mode, .bat-signal, [data-scene="village"], [data-scene="northern"], [data-scene="space"], [data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="london"], [data-scene="victoria"]) #homeSettings {
   --selection: #ceabff;
 }
 #homeSettings::backdrop { background: #060e2066; backdrop-filter: blur(5px); }
@@ -75,6 +75,7 @@
 .automatic-theme small { display: block; margin-top: 4px; font-size: .8rem; color: var(--muted); font-weight: 400; line-height: 1.4; }
 .home-theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .home-theme-grid label { flex-direction: column; }
+.home-theme-grid label:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .home-theme-grid label > span:last-child { display: flex; align-items: center; gap: 8px; padding: 12px 9px; flex: 1; }
 .home-preview { display: grid; width: 100%; height: clamp(56px, calc(18dvh - 90px), 90px); background: var(--sky); }
 .original-preview { place-content: center; justify-items: center; background: #f4f6f8; color: #0b1726; }
@@ -143,6 +144,44 @@
 }
 .dark-mode[data-scene="village"] { --surface: #09162e; }
 .dark-mode[data-scene="northern"] { --surface: #041723; }
+
+[data-scene="london"] {
+  --sky: linear-gradient(#101833, #293965 44%, #695887 63%, #ed9987 80%);
+  --surface: #202642;
+  --ink: #fff8e7;
+  --dim: #d5d6eb;
+  --highlight: #ffd489;
+  --on-highlight: #332232;
+  --shine: 0 0 22px #ffe5d547;
+}
+.dark-mode[data-scene="london"] { --surface: #10152b; }
+[data-scene="victoria"] {
+  --sky: linear-gradient(#09273d, #1b5368 45%, #976180 64%, #ffb47e 80%);
+  --surface: #123849;
+  --ink: #fffaf0;
+  --dim: #c2e0e1;
+  --highlight: #ffce8c;
+  --on-highlight: #143235;
+  --shine: 0 0 28px #ffd18c44;
+}
+.dark-mode[data-scene="victoria"] { --surface: #072533; }
+[data-scene="vancouver"] {
+  --sky: linear-gradient(#82c5ef, #caeaff 48%, #fff2d7 78%);
+  --surface: #f7fcff;
+  --ink: #103856;
+  --dim: #396480;
+  --highlight: #006284;
+  --on-highlight: #fff;
+  --shine: none;
+}
+:is(.dark-mode[data-scene="vancouver"], .dark-mode [data-scene="vancouver"]) {
+  --sky: linear-gradient(#071632, #193f64 46%, #82afc1 69%, #ffca99 81%);
+  --surface: #0b2740;
+  --ink: #f3fbff;
+  --dim: #c1dfef;
+  --highlight: #83e2f3;
+  --on-highlight: #05283c;
+}
 
 [data-scene="pacific"] {
   --sky: linear-gradient(#24264e, #673e70 43%, #dc6779 62%, #ffb678 73%, #ffdf98 80%);
@@ -250,14 +289,14 @@ html[data-scene]:not(.bat-signal) .search-input:focus { border-color: var(--high
 html[data-scene]:not(.bat-signal) .search-input::placeholder { color: var(--muted); opacity: 1; }
 html[data-scene]:not(.bat-signal) .ticker-wrap { border-color: var(--border); }
 html[data-scene]:not(.bat-signal) .button-row button:hover { filter: brightness(1.09); transform: translateY(-1px); }
-html:is([data-scene="village"], [data-scene="northern"], [data-scene="space"], [data-scene="pacific"], [data-scene="city"], [data-scene="synth"], .dark-mode[data-scene]) {
+html:is([data-scene="village"], [data-scene="northern"], [data-scene="space"], [data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="london"], [data-scene="victoria"], .dark-mode[data-scene]) {
   color-scheme: dark;
   --bbc-colour: #ff918a;
   --nrk-colour: #89beff;
 }
 html[data-scene] .bbc-text { color: var(--bbc-colour, #bb1919); }
 html[data-scene] .nrk-text { color: var(--nrk-colour, #1767ce); }
-html:is([data-scene="village"], [data-scene="northern"], [data-scene="space"], [data-scene="pacific"], [data-scene="city"], [data-scene="synth"]) .svt-logo { filter: invert(1); }
+html:is([data-scene="village"], [data-scene="northern"], [data-scene="space"], [data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="london"], [data-scene="victoria"]) .svt-logo { filter: invert(1); }
 html[data-scene]:not(.bat-signal) .autocomplete-item:is(:hover,.active) { background: var(--border); }
 @media (prefers-reduced-motion: no-preference) {
   html[data-scene="village"] .home-scenery::after {
@@ -277,7 +316,7 @@ html[data-scene]:not(.bat-signal) .autocomplete-item:is(:hover,.active) { backgr
 }
 
 /* Leave room for the horizon on short and landscape displays. */
-html:is([data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="alpine"], [data-scene="blossom"]) {
+html:is([data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="london"], [data-scene="victoria"], [data-scene="alpine"], [data-scene="blossom"], [data-scene="vancouver"]) {
   & .hero { padding-top: clamp(14px, 36vh - 200px, 12vh); }
   @media (max-height: 700px) {
     & .brand { margin-bottom: 20px; font-size: 3.6rem; }
@@ -291,5 +330,26 @@ html:is([data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data
   }
   @media (max-width: 360px) {
     & .search-button { min-width: 0; padding: 0 12px; font-size: .875rem; }
+  }
+}
+
+/* Keep the landmarks beside the search field on short, wide screens. */
+html:is([data-scene="london"], [data-scene="victoria"], [data-scene="vancouver"]) {
+  @media (max-height: 920px) and (min-width: 640px) {
+    & .search-shell { width: clamp(360px, 49vw, 720px); }
+  }
+  @media (max-height: 620px) {
+    & .topbar { padding-top: 6px; }
+    & .ticker-wrap { margin-top: 6px; }
+    & .brand { margin-bottom: 10px; font-size: 2.65rem; }
+    & .search-shell { gap: 8px; }
+    & .search-input { height: 52px; }
+    & .search-actions { top: 4px; }
+  }
+  @media (max-width: 370px) {
+    & .left-tools { flex-basis: 180px; min-width: min-content; gap: 5px; }
+    & .weather-chip, & .utc-chip { padding-inline: 7px; font-size: .85rem; }
+    & .topbar, & .nav-tools { gap: 5px; }
+    & .login-button { padding-inline: 10px; }
   }
 }

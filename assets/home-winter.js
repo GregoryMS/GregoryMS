@@ -150,6 +150,374 @@ document.addEventListener('DOMContentLoaded', () => {
     c.globalCompositeOperation = 'source-over';
   }
 
+  // City coordinates use the waterline as y=0. Keep both landmarks visible
+  // on phones while allowing the waterfront between them to grow on desktop.
+  function paintWaterfront(kind, { c, w, h, horizon, preview, dark, rand, disc, poly, line, glow,
+    gradient, stars, water, reflection }) {
+    const scale = Math.min(w / 830, h / (preview ? 440 : 760));
+    const width = w / scale;
+    const depth = (h - horizon) / scale;
+    const night = kind !== 'vancouver' || dark;
+    const sea = {
+      london: ['#916482', '#182046'],
+      victoria: ['#c87f80', '#0a3b52'],
+      vancouver: dark ? ['#447694', '#0a273f'] : ['#97d3df', '#247d9d'],
+    }[kind];
+    if (night) stars();
+    water(...sea);
+    for (let i = 0; i < width / 34; i++) {
+      const colour = night ? ['#ffc8707a', '#ff978b52', '#7cdaf85e'][i % 3] : '#d4f6ff70';
+      reflection(rand() * w, scale * (14 + rand() * 28), colour, 32);
+    }
+    const rect = (x, y, dx, dy, colour) => {
+      c.fillStyle = colour;
+      c.fillRect(x, y, dx, dy);
+    };
+    const ring = (x, y, r, colour, thickness) => {
+      c.beginPath();
+      c.arc(x, y, r, 0, tau);
+      c.strokeStyle = colour;
+      c.lineWidth = thickness;
+      c.stroke();
+    };
+    const at = (x, y, size, draw) => {
+      c.save();
+      c.translate(x, y);
+      c.scale(size, size);
+      draw();
+      c.restore();
+    };
+    const bulbs = (x, y, length, step = 5) => {
+      for (let i = 0; i <= length; i += step) disc(x + i, y, 1.35, '#fff2ad');
+    };
+    const skyline = (colour, height, windowColour) => {
+      for (let x = 0; x < width;) {
+        const span = 12 + rand() * 28, top = -height * (0.22 + rand() * 0.78);
+        rect(x, top, span + 1, -top, colour);
+        rect(x + 3, top - 3, span / 2, 4, colour);
+        for (let y = top + 5; y < -4; y += 7) {
+          for (let dx = 3; dx < span - 3; dx += 6) {
+            if (rand() < 0.42) rect(x + dx, y, 3, 2, windowColour);
+          }
+        }
+        x += span;
+      }
+    };
+    const scene = { c, width, depth, dark, rand, disc, poly, line, glow, gradient,
+      rect, ring, at, bulbs, skyline };
+    at(0, horizon, scale, () => {
+      if (kind === 'london') paintLondon(scene);
+      if (kind === 'victoria') paintVictoria(scene);
+      if (kind === 'vancouver') paintVancouver(scene);
+    });
+  }
+
+  function paintLondon({ c, width, disc, poly, line, glow, gradient, rect, ring, at, bulbs, skyline }) {
+    const stone = '#a65e46', gold = '#ffd684', shade = '#302840', slate = '#191e36';
+    skyline('#614664', 80, '#f7b27273');
+    skyline('#3b3455', 48, '#ffcca7a6');
+    // The London Eye, with two rims, 32 capsules and a pair of angled legs.
+    at(width * 0.837, -122, 1, () => {
+      const light = '#ffd0df';
+      glow(0, 0, 168, '#ff91d549', '#ff91d500');
+      for (let i = 0; i < 32; i++) {
+        const a = i * tau / 32, x = Math.cos(a), y = Math.sin(a);
+        line([[0, 0], [100 * x, 100 * y]], '#ffd4ee80', 1.1);
+        disc(109 * x, 109 * y, 4.3, '#bc507c');
+        disc(109 * x, 109 * y, 2.6, light);
+      }
+      ring(0, 0, 104, '#ff93bd', 5);
+      ring(0, 0, 105, light, 1.7);
+      ring(0, 0, 99, light, 1.2);
+      line([[-60, 122], [0, 0], [39, 122]], '#322e4c', 9);
+      line([[-60, 122], [0, 0], [39, 122]], '#f7b9c8', 3);
+      disc(0, 0, 8, '#fff4d9');
+    });
+    // Westminster's long river frontage and pointed turrets.
+    const tower = width * 0.145;
+    const end = tower + 155;
+    rect(0, -73, end, 73, gradient(-73, 0, '#f0a557', '#643b48'));
+    for (let x = 0; x < end; x += 12) {
+      rect(x, -72, 2, 72, gold);
+      for (const y of [-61, -39]) {
+        rect(x + 4, y, 6, 15, shade);
+        rect(x + 5, y + 2, 3, 11, '#ffc45e');
+      }
+      poly([[x, -71], [x + 1, -84], [x + 3, -71]], gold);
+    }
+    for (let x = end; x > 0; x -= 74) {
+      rect(x - 13, -88, 17, 88, stone);
+      rect(x - 11, -88, 5, 88, gold);
+      poly([[x - 15, -88], [x - 5, -127], [x + 6, -88]], shade);
+      disc(x - 5, -127, 2, gold);
+    }
+    at(tower, 0, 1, () => {
+      // Elizabeth Tower, with a lit clock face and a stepped spire.
+      rect(-25, -204, 50, 204, stone);
+      rect(-24, -204, 39, 204, '#efa956');
+      for (let x = -20; x <= 17; x += 8) {
+        rect(x, -140, 4, 131, '#82463a');
+        rect(x - 2, -140, 2, 131, gold);
+      }
+      for (const y of [-204, -152, -145, -109, -69]) rect(-28, y, 56, 4, gold);
+      rect(-25, -198, 50, 44, shade);
+      glow(0, -176, 52, '#ffba3dcb', '#ffba3d00');
+      disc(0, -176, 20, '#fff7c7');
+      ring(0, -176, 21, gold, 2);
+      for (let i = 0; i < 12; i++) {
+        const a = i * tau / 12;
+        disc(Math.cos(a) * 16.5, -176 + Math.sin(a) * 16.5, 1.45, shade);
+      }
+      line([[-8, -182], [0, -176], [10, -184]], slate, 3);
+      poly([[-27, -205], [-12, -230], [12, -230], [27, -205]], slate);
+      rect(-13, -249, 26, 19, stone);
+      for (let x = -11; x < 13; x += 5) rect(x, -247, 3, 15, gold);
+      poly([[-16, -249], [0, -297], [16, -249]], slate);
+      line([[-15, -249], [0, -297], [0, -308]], gold, 2);
+      for (const x of [-25, 25]) poly([[x - 3, -202], [x, -231], [x + 3, -202]], gold);
+    });
+    // Westminster Bridge and a red double-decker.
+    const bridge = '#162c3b';
+    for (let x = 0; x < width; x += 146) {
+      c.beginPath();
+      c.moveTo(x, -16);
+      c.lineTo(x, 30);
+      c.lineTo(x + 9, 30);
+      c.bezierCurveTo(x + 9, -19, x + 137, -19, x + 137, 30);
+      c.lineTo(x + 146, 30);
+      c.lineTo(x + 146, -16);
+      c.fillStyle = bridge;
+      c.fill();
+      rect(x - 14, 26, 28, 7, bridge);
+      rect(x - 1.5, -49, 3, 34, bridge);
+      glow(x, -49, 16, '#ffbb53', '#ffbb5300');
+      disc(x, -49, 3, '#fff3b0');
+    }
+    rect(0, -22, width, 9, bridge);
+    bulbs(0, -19, width, 10);
+    at(width * 0.55, -22, 1, () => {
+      rect(-34, -35, 68, 32, '#e52a3d');
+      for (const y of [-31, -17]) {
+        for (let x = -30; x < 30; x += 10) rect(x, y, 8, 9, '#2e243c');
+      }
+      rect(27, -17, 7, 9, gold);
+      for (const x of [-22, 22]) disc(x, -4, 5, slate);
+    });
+  }
+
+  function paintVictoria({ c, width, depth, rand, disc, poly, line, glow, gradient, rect, at, bulbs, skyline }) {
+    const copper = '#287271', light = '#ffeb9d', wall = '#754a54', ink = '#213449';
+    const centre = Math.max(206, Math.min(width * 0.22, 252));
+    glow(width * 0.585, -84, 220, '#ffbd71b8', '#ffbd7100');
+    disc(width * 0.585, -84, 36, '#fff0bd');
+    for (let j = 0; j < 2; j++) {
+      const ridge = [[0, 0]];
+      for (let i = 0; i <= 160; i++) {
+        const t = i / 160;
+        ridge.push([t * width, -64 + 24 * j + 16 * Math.sin(t * 22 + j) + 6 * Math.sin(t * 39) + rand() * 6]);
+      }
+      poly([...ridge, [width, 0]], j ? '#584661' : '#a86578');
+    }
+    skyline('#42394c', 37, '#ffe19c');
+    function windows(x, y, count, pitch) {
+      for (let i = 0; i < count; i++) {
+        const px = x + i * pitch;
+        disc(px, y, 3.4, ink);
+        rect(px - 3.4, y, 6.8, 12, ink);
+        rect(px - 2, y + 1, 4, 10, rand() > 0.18 ? light : '#bf7859');
+      }
+    }
+    function dome() {
+      rect(-31, -30, 62, 30, wall);
+      windows(-25, -25, 6, 10);
+      c.beginPath();
+      c.arc(0, -31, 32, Math.PI, tau);
+      c.fillStyle = copper;
+      c.fill();
+      for (let i = -2; i <= 2; i++) {
+        c.beginPath();
+        c.moveTo(0, -63);
+        c.quadraticCurveTo(i * 14, -58, i * 14, -31);
+        c.strokeStyle = '#9bd0a4';
+        c.lineWidth = 2;
+        c.stroke();
+      }
+      rect(-5, -74, 10, 12, copper);
+      disc(0, -75, 5, copper);
+      rect(-1.5, -87, 3, 10, light);
+      disc(0, -88, 2.6, light);
+      bulbs(-33, -31, 66, 4);
+      bulbs(-33, -9, 66, 4);
+    }
+    // The illuminated BC Parliament Buildings and verdigris domes.
+    at(centre, 0, 1, () => {
+      rect(-199, -63, 398, 63, wall);
+      rect(-199, -70, 398, 8, copper);
+      windows(-192, -51, 32, 12);
+      windows(-192, -29, 32, 12);
+      bulbs(-198, -62, 396);
+      bulbs(-198, -34, 396);
+      for (const x of [-172, -80, 80, 172]) {
+        rect(x - 19, -82, 38, 82, '#965956');
+        windows(x - 11, -60, 3, 11);
+        windows(x - 11, -34, 3, 11);
+        at(x, -80, 0.62, dome);
+        bulbs(x - 19, -75, 38, 4);
+      }
+      rect(-49, -105, 98, 105, wall);
+      at(0, -108, 1.23, dome);
+      windows(-38, -94, 7, 12.5);
+      poly([[-57, -63], [0, -85], [57, -63]], ink);
+      line([[-57, -63], [0, -85], [57, -63]], light, 2.5);
+      for (const x of [-40, -20, 0, 20, 40]) {
+        disc(x, -44, 7.5, ink);
+        rect(x - 7.5, -44, 15, 26, ink);
+        rect(x - 4, -46, 8, 22, light);
+      }
+      for (let i = 0; i < 5; i++) rect(-48 - i * 3, -21 + i * 3, 96 + i * 6, 2, '#cf9a77');
+      bulbs(-50, -65, 100, 4);
+      bulbs(-50, -105, 100, 4);
+    });
+    // Steep château roofs of the Empress on the opposite side of the harbour.
+    at(width - Math.max(154, Math.min(width * 0.17, 226)), 0, 1, () => {
+      rect(-134, -101, 284, 101, '#ad6656');
+      poly([[-145, -100], [-115, -144], [130, -144], [159, -100]], ink);
+      for (let i = 0; i < 5; i++) windows(-124, -92 + i * 18, 19, 14);
+      for (let x = -112; x < 132; x += 28) {
+        poly([[x - 8, -100], [x, -126], [x + 8, -100]], '#c59272');
+        rect(x - 3, -114, 6, 9, light);
+      }
+      for (const x of [-106, -16, 75, 116]) {
+        const roof = x === -16 ? -200 : -162;
+        rect(x - 17, -117, 34, 117, '#834a4b');
+        poly([[x - 21, -117], [x, roof], [x + 21, -117]], ink);
+        line([[x - 21, -117], [x, roof], [x, roof - 9]], '#537674', 2);
+        for (let i = 0; i < 5; i++) windows(x - 8, -106 + i * 19, 2, 16);
+      }
+      rect(-17, -231, 2, 32, ink);
+      rect(-15, -231, 23, 12, '#d72c43');
+      rect(-9, -231, 11, 12, '#fff6d7');
+      disc(-3.5, -225, 3.2, '#d72c43');
+    });
+    for (let x = 0; x < width; x += 8) {
+      const height = Math.abs(x - centre) < 65 ? 0 : rand() * 22;
+      disc(x, -9 - height / 2, 8 + height / 2, ink);
+    }
+    rect(0, -9, width, 12, ink);
+    bulbs(0, -7, width, 12);
+    for (let i = 0; i < 140; i++) {
+      const y = rand() * depth;
+      rect(centre + (rand() - 0.5) * 330, y, 2 + rand() * 18, 1.5, '#ffdd8577');
+    }
+    // A little green harbour ferry with a rounded cabin and a trailing wake.
+    at(width * 0.56, Math.min(88, depth * 0.54), 1, () => {
+      for (let i = 0; i < 24; i++) rect(-45 - rand() * 110, rand() * 13, rand() * 42, 1.7, '#ffe5c191');
+      poly([[-50, -15], [54, -15], [36, 4], [-38, 4]], '#073a38');
+      rect(-47, -14, 94, 4, light);
+      rect(-34, -40, 66, 25, '#fff2bf');
+      for (let x = -30; x < 29; x += 12) rect(x, -37, 10, 17, '#24475a');
+      poly([[-40, -39], [-28, -49], [25, -49], [39, -39]], '#09614b');
+      rect(-9, -54, 14, 5, '#edb455');
+      line([[32, -18], [46, -31]], ink, 1.5);
+      rect(45, -31, 11, 7, '#e53337');
+    });
+  }
+
+  function paintVancouver({ width, depth, dark, rand, disc, poly, line, glow, gradient, rect, at, skyline }) {
+    const skyLight = dark ? '#e6f9ff' : '#fff9d4';
+    const glass = dark ? '#163956' : '#457c9b';
+    const ink = dark ? '#071f37' : '#1c465e';
+    const snow = dark ? '#b2d6ef' : '#fff';
+    const light = dark ? '#ffdd91' : '#dbf7ff';
+    const sunX = width * 0.84;
+    glow(sunX, -280, 125, '#fff6bd99', '#fff6bd00');
+    disc(sunX, -280, 31, skyLight);
+    // Snow line, shaded facets and foothills of the North Shore mountains.
+    const peaks = [[-0.06, 192], [0.07, 268], [0.19, 151], [0.29, 221], [0.35, 179],
+      [0.46, 245], [0.49, 229], [0.52, 250], [0.62, 146], [0.75, 208],
+      [0.81, 162], [0.9, 214], [0.94, 193], [1.02, 270]];
+    const ridge = peaks.map(([x, y]) => {
+      // The centre of the range drops behind the search buttons.
+      const valley = Math.max(0, 1 - Math.abs(x - 0.5) * 4);
+      return [x * width, -y + valley * 109];
+    });
+    const outline = [[0, 0]];
+    for (let i = 1; i < ridge.length; i++) {
+      const [x, y] = ridge[i - 1], [end, top] = ridge[i];
+      for (let j = 0; j < 14; j++) {
+        outline.push([x + (end - x) * j / 14, y + (top - y) * j / 14 + 8 * rand()]);
+      }
+    }
+    poly([...outline, [width, 0]], gradient(-277, -30, dark ? '#2d5278' : '#5d91b5', dark ? '#668baa' : '#bed4d6'));
+    for (let i = 1; i < ridge.length - 1; i++) {
+      const [x, y] = ridge[i], [lx, ly] = ridge[i - 1], [rx, ry] = ridge[i + 1];
+      if (ly < y || ry < y) continue;
+      poly([[x, y], [x - 14, y + 48], [x + 8, y + 78], [x - 37, -70],
+        [lx, -64], [lx, ly]], dark ? '#284665' : '#457597');
+      const span = Math.min((rx - x) * 0.7, 56, (rx - x) * 43 / (ry - y));
+      poly([[x, y], [x + span, y + (ry - y) * span / (rx - x) + 4], [x + span * 0.52, y + 23],
+        [x + 16, y + 39], [x + 3, y + 20], [x - 15, y + 51], [x - 12, y + 24],
+        [x - 30, y + 40], [x - 21, y + 20], [lx + (x - lx) * 0.6, y + (ly - y) * 0.4]], snow);
+    }
+    skyline(dark ? '#20435e' : '#6393a8', 105, '#bcdbef8f');
+    // Glass towers, staggered to leave a gap around the Lookout.
+    for (let x = 0; x < width;) {
+      const span = 18 + rand() * 33;
+      const height = 35 + rand() * (x > width * 0.39 ? 60 : 115);
+      rect(x, -height, span, height, glass);
+      rect(x + span * 0.69, -height, span * 0.31, height, ink);
+      rect(x + 4, -height - 5, span * 0.7, 5, ink);
+      for (let y = -height + 4; y < -2; y += 7) {
+        rect(x, y, span * 0.68, 2, dark && rand() > 0.73 ? light : '#b3dee690');
+      }
+      x += span + 2;
+    }
+    at(width * 0.164, 0, 1, () => {
+      rect(-14, -193, 28, 193, ink);
+      rect(-4, -193, 13, 193, '#b3c8cb');
+      rect(-2, -271, 4, 69, ink);
+      rect(-6, -239, 12, 34, glass);
+      disc(0, -271, 3, '#ed5a55');
+      poly([[-45, -203], [-19, -221], [19, -221], [45, -203]], ink);
+      poly([[-46, -202], [46, -202], [31, -177], [-31, -177]], ink);
+      rect(-46, -204, 92, 5, snow);
+      rect(-38, -189, 76, 4, snow);
+      for (let x = -39; x < 39; x += 6) rect(x, -198, 4, 7, light);
+    });
+    skyline(ink, 44, light);
+    // Canada Place's five fabric sails and the promenade beneath them.
+    at(width - Math.max(202, Math.min(width * 0.242, 260)), 0, 1, () => {
+      rect(-192, -39, 384, 39, glass);
+      for (let x = -184; x < 188; x += 12) rect(x, -30, 8, 15, light);
+      for (let i = 0; i < 5; i++) {
+        const x = -194 + i * 73, y = -144 + i * 5;
+        line([[x + 60, y - 8], [x + 60, -36]], snow, 2);
+        poly([[x, -37], [x + 36, -80], [x + 60, y], [x + 96, -37]], dark ? '#669bc8' : '#88b4cf');
+        poly([[x, -37], [x + 36, -80], [x + 60, y], [x + 50, -59], [x + 39, -37]], snow);
+        line([[x + 60, y], [x + 96, -37]], snow, 2);
+      }
+      rect(-196, -40, 396, 5, snow);
+      rect(-199, -11, 402, 6, snow);
+    });
+    rect(0, -5, width, 8, ink);
+    // A floatplane taxiing in Coal Harbour.
+    at(width * 0.34, depth * 0.52, 1, () => {
+      for (let i = 0; i < 28; i++) rect(32 + rand() * 116, rand() * 9, 32 * rand(), 2, '#e8fcff99');
+      line([[-19, -21], [-11, -3], [14, -21], [21, -4]], ink, 3);
+      poly([[-40, -7], [41, -7], [35, -1], [-31, -1]], snow);
+      poly([[-49, -28], [-31, -32], [-18, -43], [19, -41], [59, -32],
+        [68, -54], [76, -54], [73, -26], [10, -15], [-45, -17]], snow);
+      poly([[-46, -22], [74, -32], [73, -26], [10, -15], [-45, -17]], '#ba3542');
+      rect(-18, -39, 14, 10, ink);
+      rect(-1, -39, 11, 10, ink);
+      rect(13, -38, 10, 9, ink);
+      rect(-29, -46, 66, 6, ink);
+      rect(67, -53, 9, 18, '#ba3542');
+      line([[-49, -24], [-55, -24]], ink, 4);
+      line([[-56, -45], [-54, -6]], ink, 2);
+    });
+  }
+
   // Render the same scene in the settings cards at a smaller scale.
   function paint(canvas, kind, preview = false) {
     if (!canvas.clientWidth || !canvas.clientHeight) return;
@@ -237,7 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
       c.restore();
     }
     // Keep the horizon below the controls and the skyline low in the centre.
-    const dark = root.classList.contains('dark - mode');
+    const dark = root.classList.contains('dark-mode');
     const horizon = h * (preview ? 0.71 : 0.81);
     const unit = Math.min(w * 0.38, h * (preview ? 0.55 : 0.36));
     function gradient(y, bottom, from, to) {
@@ -276,6 +644,10 @@ document.addEventListener('DOMContentLoaded', () => {
         c.fillRect(x + (rand() - 0.7) * span, horizon + (h - horizon) * t,
           span * (0.1 + rand() * 0.35), 0.6 + rand() * 1.7);
       }
+    }
+    if (['london', 'victoria', 'vancouver'].includes(kind)) {
+      return paintWaterfront(kind, { c, w, h, horizon, preview, dark, rand, disc, poly, line, glow,
+        gradient, stars, water, reflection });
     }
     if (kind === 'pacific') {
       const x = w * 0.75, y = horizon - unit * 0.22;
