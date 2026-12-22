@@ -174,10 +174,10 @@ document.addEventListener('DOMContentLoaded', () => {
       c.closePath();
       c.fill();
     };
-    const glow = (x, y, r, col) => {
+    const glow = (x, y, r, col, edge = 'transparent') => {
       const g = c.createRadialGradient(x, y, 0, x, y, r);
       g.addColorStop(0, col);
-      g.addColorStop(1, 'transparent');
+      g.addColorStop(1, edge);
       disc(x, y, r, g);
     };
     if (kind === 'space') {
@@ -235,6 +235,304 @@ document.addEventListener('DOMContentLoaded', () => {
         star(0, -1, 0.066, '#ffe09a', 5);
       }
       c.restore();
+    }
+    // Keep the horizon below the controls and the skyline low in the centre.
+    const dark = root.classList.contains('dark - mode');
+    const horizon = h * (preview ? 0.71 : 0.81);
+    const unit = Math.min(w * 0.38, h * (preview ? 0.55 : 0.36));
+    function gradient(y, bottom, from, to) {
+      const g = c.createLinearGradient(0, y, 0, bottom);
+      g.addColorStop(0, from);
+      g.addColorStop(1, to);
+      return g;
+    }
+    function line(points, colour, width = 1) {
+      c.beginPath();
+      for (const p of points) c.lineTo(...p);
+      c.strokeStyle = colour;
+      c.lineWidth = width;
+      c.stroke();
+    }
+    function stars() {
+      for (let i = 0; i < Math.min(w * h / 2200, 1200); i++) {
+        const x = rand() * w, y = rand() * horizon * 0.84;
+        if (rand() < 0.025) star(x, y, 3, '#fffada');
+        else disc(x, y, 0.35 + rand() ** 4, '#fffaff91');
+      }
+    }
+    function water(top, bottom) {
+      c.fillStyle = gradient(horizon, h, top, bottom);
+      c.fillRect(0, horizon, w, h - horizon);
+      for (let i = 0; i < w * 0.55; i++) {
+        const t = rand();
+        c.fillStyle = rand() < 0.5 ? '#ffffff21' : '#061f4224';
+        c.fillRect(w * rand(), horizon + t * (h - horizon), unit * rand() * 0.18, 0.5 + t);
+      }
+    }
+    function reflection(x, width, colour, count) {
+      c.fillStyle = colour;
+      for (let i = 0; i < count; i++) {
+        const t = rand(), span = width * (0.5 + t);
+        c.fillRect(x + (rand() - 0.7) * span, horizon + (h - horizon) * t,
+          span * (0.1 + rand() * 0.35), 0.6 + rand() * 1.7);
+      }
+    }
+    if (kind === 'pacific') {
+      const x = w * 0.75, y = horizon - unit * 0.22;
+      glow(x, y, unit * 0.87, '#ffb647e6', '#ffb64700');
+      disc(x, y, unit * 0.155, '#fff5c4');
+      for (let i = 0; i < 22; i++) {
+        const cx = rand() * w, cy = horizon - unit * (0.21 + rand() * 0.57);
+        const length = unit * (0.1 + rand() * 0.64);
+        poly([[cx - length, cy], [cx - length * 0.1, cy - unit * 0.021],
+          [cx, cy - unit * 0.016], [cx + length, cy]], '#ffd3a944');
+      }
+      for (let j = 0; j < 3; j++) {
+        const coast = [[0, horizon]];
+        for (let i = 0; i <= 150; i++) {
+          const t = i / 150;
+          const height = 0.13 - 0.05 * j + 0.055 * Math.cos(14 * t + j * 2)
+            + 0.018 * Math.sin(t * 38) + 0.022 * rand();
+          coast.push([w * t, horizon - unit * height]);
+        }
+        poly([...coast, [w, horizon]], ['#a6536a', '#754263', '#492f51'][j]);
+      }
+      water('#f99377', '#50335b');
+      reflection(x, unit * 0.33, '#ffe199a8', 155);
+      // Rocky headland and a white lighthouse with a red lantern room.
+      c.translate(0.16 * w, horizon + unit * 0.03);
+      c.scale(unit / 200, unit / 200);
+      const edge = -0.16 * w * 200 / unit - 1;
+      const headland = [[edge, -44], [-72, -30], [-22, -13], [15, -15], [29, -7],
+        [46, -5], [60, 6], [77, 9], [92, 18], [edge, 18]];
+      for (let i = 0; i < 28; i++) {
+        const px = -24 - rand() * w * 0.16 * 200 / unit;
+        pine(px, -12, 14 + rand() * 46 - px * 0.18, '#2b233f');
+      }
+      poly(headland, '#2b233f');
+      poly([[edge, 3], [-75, 2], [-29, 14], [-13, 22], [25, 25], [45, 35], [edge, 35]], '#1a1a32');
+      poly([[-11, -13], [-7, -66], [7, -66], [11, -13]], '#ffe6ba');
+      poly([[-11, -13], [-7, -66], [1, -66], [-1, -13]], '#bb8390');
+      c.fillStyle = '#472942';
+      c.fillRect(-10, -69, 20, 4);
+      c.fillRect(-2, -24, 5, 11);
+      c.fillRect(0, -48, 3, 6);
+      c.fillRect(-6, -81, 12, 12);
+      c.fillRect(-0.8, -94, 1.6, 9);
+      poly([[-10, -81], [0, -89], [10, -81]], '#b03242');
+      glow(2, -75, 27, '#ffb835', '#ffb83500');
+      c.fillStyle = '#ffffc8';
+      c.fillRect(-3, -79, 8, 9);
+      for (const [bx, by, size] of [[27, -109, 8], [50, -101, 5], [63, -111, 4]]) {
+        c.beginPath();
+        c.moveTo(bx - size, by - 2);
+        c.quadraticCurveTo(bx - 2, by - 2, bx, by + 2);
+        c.quadraticCurveTo(bx + 2, by - 2, bx + size, by - 3);
+        c.strokeStyle = '#3a233f';
+        c.lineWidth = 1.4;
+        c.stroke();
+      }
+      return;
+    }
+    if (kind === 'alpine') {
+      if (dark) stars();
+      const x = w * (w >= 960 ? 0.865 : 0.76);
+      const y = horizon - unit * (w >= 960 ? 0.87 : 0.69);
+      glow(x, y, unit * 0.54, '#fff9c999', '#fff9c900');
+      disc(x, y, unit * 0.114, '#fffde2');
+      water(dark ? '#4d929e' : '#9ee4db', dark ? '#062837' : '#087783');
+      reflection(x, unit * 0.28, '#fffcd368', 70);
+      const peaks = [[-0.04, 0.59], [0.04, 0.32], [0.125, 0.74], [0.18, 0.58], [0.27, 0.32],
+        [0.32, 0.39], [0.45, 0.16], [0.54, 0.24], [0.64, 0.15], [0.72, 0.36], [0.8, 0.29],
+        [0.89, 0.61], [0.94, 0.5], [1.03, 0.81]];
+      const ridge = peaks.map(([t, height]) => [w * t, horizon - unit * height]);
+      const mountain = [[0, horizon], ...ridge, [w, horizon]];
+      poly(mountain, gradient(horizon - unit * 0.73, horizon,
+        dark ? '#355476' : '#5389a3', dark ? '#7295ac' : '#b3dbd5'));
+      for (let i = 1; i < ridge.length - 1; i++) {
+        const [px, py] = ridge[i];
+        const [lx, ly] = ridge[i - 1], [rx, ry] = ridge[i + 1];
+        if (ly < py || ry < py) continue;
+        poly([[px, py], [rx, ry], [rx + unit * 0.12, horizon], [px - unit * 0.02, horizon],
+          [px + unit * 0.04, py + (horizon - py) * 0.33]], dark ? '#203b5b' : '#427493');
+        const snow = Math.min(ly - py, ry - py, unit * 0.17);
+        poly([[px + (lx - px) * snow / (ly - py), py + snow], [px, py], [px + (rx - px) * snow / (ry - py), py + snow],
+          [px + unit * 0.035, py + snow * 0.6], [px + unit * 0.04, py + snow * 1.4], [px - unit * 0.014, py + snow * 0.7],
+          [px - unit * 0.05, py + snow * 1.23]], dark ? '#b9dfea' : '#f8fffe');
+      }
+      poly(mountain.map(([mx, my]) => [mx, horizon + (horizon - my) * 0.47]), '#194c6c45');
+      for (let j = 0; j < 3; j++) {
+        const slope = [[0, horizon]];
+        const colour = (dark ? ['#194059', '#103046', '#05212f'] : ['#45878a', '#20646c', '#0b4148'])[j];
+        for (let i = 0; i <= 180; i++) {
+          const t = i / 180;
+          const height = unit * (0.47 * Math.abs(t * 2 - 1) ** 1.4 + 0.055 * Math.sin(13 * t + j) - j * 0.08);
+          const py = horizon - Math.max(0, height);
+          slope.push([w * t, py]);
+          if (height > 0) pine(w * t, py + 3, unit * (0.02 + rand() * 0.065), colour);
+        }
+        slope.push([w, horizon]);
+        poly(slope, colour);
+        poly(slope.map(([mx, my]) => [mx, horizon + (horizon - my) * 0.57]), colour+'9c');
+      }
+      for (let i = 0; i < 24; i++) {
+        const t = rand() * 0.16;
+        pine(w * (i % 2 ? t : 1 - t), h + unit * 0.11, unit * ((0.16 - t) * 2 + 0.23 + rand() * 0.27),
+          dark ? '#031829' : '#083b40');
+      }
+      return;
+    }
+    if (kind === 'blossom') {
+      const colours = dark ? ['#c55279', '#f883a3', '#ffc0c8'] : ['#ef7499', '#ffacc1', '#fff4ee'];
+      function petal(x, y, angle, r, colour) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(angle);
+        c.scale(r, r);
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.bezierCurveTo(-0.78, -0.62, -0.34, -1.28, 0, -0.89);
+        c.bezierCurveTo(0.34, -1.28, 0.78, -0.62, 0, 0);
+        c.fillStyle = colour;
+        c.fill();
+        c.restore();
+      }
+      function flower(x, y, r) {
+        const angle = rand() * tau, colour = colours[Math.floor(rand() * 3)];
+        for (let j = 0; j < 5; j++) petal(x, y, angle + j * tau / 5, r, colour);
+        disc(x, y, r * 0.31, '#bd315caa');
+        for (let j = 0; j < 5; j++) {
+          const a = angle + j * tau / 5;
+          disc(x + r * 0.29 * Math.sin(a), y + r * 0.29 * Math.cos(a), r * 0.068, '#ffe4a1');
+        }
+      }
+      function branch(x, y, angle, length, depth) {
+        const a = angle + (rand() - 0.5) * 0.44;
+        const endX = x + length * Math.cos(a), endY = y + length * Math.sin(a);
+        line([[x, y], [endX, endY]], dark ? '#231225' : '#683746', length * (0.042 + depth * 0.019));
+        if (depth) {
+          branch(endX, endY, a - 0.25, length * 0.77, depth - 1);
+          branch(endX, endY, a + 0.61, length * 0.68, depth - 1);
+        }
+        if (depth < 3) {
+          for (let i = 0; i < 4; i++) {
+            const t = rand();
+            flower(x + (endX - x) * t, y + (endY - y) * t + (rand() - 0.5) * length * 0.8, unit * (0.017 + rand() * 0.035));
+          }
+        }
+      }
+      c.lineCap = 'round';
+      branch(-unit * 0.06, h * 0.12, 0.27, unit * 0.31, 5);
+      branch(-unit * 0.04, h * 0.04, -0.18, unit * 0.4, 5);
+      c.save();
+      c.translate(w, h);
+      c.rotate(Math.PI);
+      branch(-unit * 0.08, unit * 0.21, 0.28, unit * 0.36, 5);
+      branch(-unit * 0.04, unit * 0.1, -0.14, unit * 0.46, 5);
+      c.restore();
+      for (let i = 0; i < 84; i++) {
+        const px = rand(), py = rand();
+        if (px > 0.21 && px < 0.79 && py < 0.7) continue;
+        c.globalAlpha = 0.25 + rand() * 0.6;
+        petal(px * w, py * h, rand() * tau, unit * (0.018 + rand() * 0.045), colours[i%3]);
+      }
+      return;
+    }
+    if (kind === 'city') {
+      stars();
+      const x = w * (w >= 960 ? 0.865 : 0.79);
+      const y = horizon - unit * 0.91, r = unit * 0.093;
+      glow(x, y, r * 2.6, '#b7faff73', '#b7faff00');
+      disc(x, y, r, '#e4fbff');
+      water('#294677', '#060f28');
+      for (let j = 0; j < 3; j++) {
+        const wall = ['#324474', '#142951', '#071935'][j];
+        for (let left = 0; left < w;) {
+          const width = unit * (0.053 + rand() * 0.115);
+          const t = Math.abs(2 * left / w - 1);
+          const height = unit * (0.08 + rand() ** 2 * (0.15 + 0.58 * t) - j * 0.036);
+          const top = horizon - height;
+          c.fillStyle = wall;
+          c.fillRect(left, top, width + 1, height + 1);
+          if (rand() < 0.35) c.fillRect(left + width * 0.2, top - 5, width * 0.5, 6);
+          if (height > unit * 0.36) {
+            c.fillRect(left + width / 2, top - unit * 0.09, 1, unit * 0.09);
+            disc(left + width / 2, top - unit * 0.09, 1.45, '#ff8373');
+          }
+          const light = ['#ffdd98', '#62dcff', '#ff92ac'][Math.floor(3 * rand())];
+          const step = Math.max(3, unit / 55);
+          for (let wy = top + step; wy < horizon - step; wy += step) {
+            for (let wx = left + step / 2; wx < left + width - step / 2; wx += step) {
+              if (rand() < 0.55) continue;
+              c.fillStyle = rand() < 0.3 ? light : '#b4dbfb67';
+              c.fillRect(wx, wy, step * 0.51, step * 0.4);
+            }
+          }
+          if (j === 2) reflection(left, width, light+'56', 33);
+          left += width;
+        }
+      }
+      // Suspended deck across the harbour.
+      const deck = horizon + unit * 0.035, span = w * 0.56, rise = unit * 0.34;
+      for (const px of [w * 0.22, w * 0.78]) {
+        c.fillStyle = '#041128';
+        c.fillRect(px - unit * 0.016, deck - rise, unit * 0.032, rise + unit * 0.13);
+        c.fillRect(px - unit * 0.034, deck + unit * 0.09, unit * 0.068, unit * 0.04);
+        glow(px, deck - rise, 9, '#ff5777', '#ff577700');
+        disc(px, deck - rise, 1.8, '#fff5cf');
+      }
+      for (let i = -1; i <= 1; i++) {
+        const points = [];
+        for (let k = 0; k <= 64; k++) {
+          const t = k / 64, px = w * 0.22 + span * (i + t);
+          const py = deck - rise * (0.14 + 0.78 * (t * 2 - 1) ** 2);
+          points.push([px, py]);
+          if (k%2 === 0) line([[px, py], [px, deck]], '#051833', 1.4);
+          disc(px, deck - 2, 1.4, '#ffd58f');
+        }
+        line(points, '#ffdc9f', 1.6);
+      }
+      line([[0, deck], [w, deck]], '#041128', unit * 0.024);
+      return;
+    }
+    if (kind === 'synth') {
+      stars();
+      const controls = preview ? 0 : document.querySelector('.button-row').getBoundingClientRect().bottom + window.scrollY;
+      const space = horizon - controls - 14;
+      const radius = preview ? unit * 0.51 : Math.min(unit * 0.41, Math.max(unit * 0.23, space / 1.41));
+      const x = !preview && space < 0 ? w * 0.78 : w / 2, y = horizon - radius * 0.41;
+      glow(x, y, radius * 1.8, '#ff477fbb', '#ff477f00');
+      c.save();
+      c.beginPath();
+      c.rect(0, 0, w, y - radius * 0.26);
+      for (let i = 0; i < 9; i++) {
+        c.rect(0, y + radius * (0.15 * i - 0.23), w, radius * (0.134 - i * 0.012));
+      }
+      c.clip();
+      disc(x, y, radius, gradient(y - radius, y + radius, '#fff46a', '#ff238c'));
+      c.restore();
+      for (let j = 0; j < 3; j++) {
+        const points = [];
+        for (let i = 0; i <= 64; i++) {
+          const t = i / 64;
+          const height = Math.max(0, Math.abs(2 * t - 1) - j * 0.12);
+          points.push([t * w, horizon - unit * height * (0.46 + 0.21 * Math.sin(t * 31 + j) + rand() * 0.19)]);
+        }
+        poly([[0, horizon], ...points, [w, horizon]], ['#772784', '#43105f', '#1c083d'][j]);
+        line(points, '#fe55cb', 1.5);
+      }
+      c.fillStyle = gradient(horizon, h, '#4c0a76', '#0b0628');
+      c.fillRect(0, horizon, w, h - horizon);
+      c.shadowColor = '#25c7ff';
+      c.shadowBlur = 6;
+      for (let i = -32; i <= 32; i++) {
+        line([[x + i * w / 64, horizon], [x + i * w / 9, h]], '#42ddffae', 1.3);
+      }
+      for (let i = 0; i <= 10; i++) {
+        const py = horizon + (h - horizon) * (i / 10) ** 2.5;
+        line([[0, py], [w, py]], '#53e4ffdd', 1.4);
+      }
+      return;
     }
     function house(x, y, s, col, tower) {
       c.save();
@@ -488,6 +786,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function decorate(logo, kind) {
+    if (!['lights', 'space', 'northern', 'village'].includes(kind)) {
+      if (logo.width) logo.width = 0;
+      return;
+    }
     if (!logo.clientWidth || !logo.clientHeight) return;
     const p = fit(logo),
       unit = logo.clientHeight / 200;
@@ -559,7 +861,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const size = new ResizeObserver(render);
   for (const el of [landscape, logo.parentElement, ticker, document.querySelector('.topbar')]) size.observe(el);
-  new MutationObserver(render).observe(root, { attributes: true, attributeFilter: ['data-scene'] });
+  new MutationObserver(render).observe(root, { attributes: true, attributeFilter: ['data-scene', 'class'] });
   const cards = new ResizeObserver((entries) => {
     for (const { target } of entries) paint(target, target.dataset.scene, true);
   });
