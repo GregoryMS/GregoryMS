@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-22T04:08:07+00:00",
-  "fetchedAt": "2026-12-22T04:08:18.429468+00:00",
+  "feedUpdatedAt": "2026-12-22T11:41:37+00:00",
+  "fetchedAt": "2026-12-22T11:41:41.379787+00:00",
   "items": [
+    {
+      "title": "Sixth man jailed for sexual abuse of Joanne Young",
+      "link": "https://www.bbc.co.uk/news/articles/cjqllvyeql4yo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Cases like Joanne Young 'more common than previously thought', rape charity says",
+      "link": "https://www.bbc.co.uk/news/articles/cqpvv2mp9evvo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Bodycam shows parents pleading with boy, 14, to talk about murdering teenager",
+      "link": "https://www.bbc.co.uk/news/articles/cmeqq5wqy1jxo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "HMRC denies 'covering up' hack stealing 8.5 million people's data",
+      "link": "https://www.bbc.co.uk/news/articles/cjlyy6wxwpkxo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Inside the benefits hotspot where young people are fighting to escape joblessness",
+      "link": "https://www.bbc.co.uk/news/articles/c6n83ddjxj3po?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "PM says smartphones for young children like giving them cigarettes",
+      "link": "https://www.bbc.co.uk/news/articles/crkgg98k2j7eo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Watch: Winter solstice sunrise celebrations at Stonehenge",
+      "link": "https://www.bbc.co.uk/news/videos/cwvgglpy4klko?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Seven of the biggest scientific discoveries this year - and an exclusive reveal",
+      "link": "https://www.bbc.co.uk/news/articles/cwlym70y08n7o?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "US Congress passes AI chip export restrictions in wake of Nvidia scandal",
       "link": "https://www.bbc.co.uk/news/articles/ckq66r34m9z0o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Joanne Young 'hero of our time,' says judge as ex-husband sentenced to life",
-      "link": "https://www.bbc.co.uk/news/articles/ck5yypl4ydgro?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "'There is hope and there is a life after this' : Watch Joanne Young speak after sentencing",
-      "link": "https://www.bbc.co.uk/news/videos/cmwyy3znn471o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Routine baby checks carried out by less qualified staff in parts of England, analysis finds",
+      "title": "Key baby checks carried out by less qualified staff in parts of England, analysis finds",
       "link": "https://www.bbc.co.uk/news/articles/cw1mm0y3rk24o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Andrew Mountbatten-Windsor tells court man who ran towards car seemed like a 'hostile threat'",
-      "link": "https://www.bbc.co.uk/news/articles/cqwyy7vgjxkyo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Large mosaic unearthed at school where Aristotle taught Alexander the Great",
-      "link": "https://www.bbc.co.uk/news/articles/c9j3356xl2rno?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Cambridge chancellor asked to step back after misconduct allegations",
-      "link": "https://www.bbc.co.uk/news/articles/cm866lx6d0n4o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Israeli strikes in Gaza kill seven, health officials say, after Eisenkot meets Board of Peace",
-      "link": "https://www.bbc.co.uk/news/articles/cmlyy90dlxdvo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "SpaceX successfully catches booster after Starship rocket launch",
-      "link": "https://www.bbc.co.uk/news/videos/cqg77970yn5lo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Man City appeal hearing concludes with outcome expected in January",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cwlyyn435g1xo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
