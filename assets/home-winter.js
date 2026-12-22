@@ -472,17 +472,62 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       x += span + 2;
     }
+    // Harbour Centre: the Lookout rises from the office block's exposed lift core.
     at(width * 0.164, 0, 1, () => {
-      rect(-14, -193, 28, 193, ink);
-      rect(-4, -193, 13, 193, '#b3c8cb');
-      rect(-2, -271, 4, 69, ink);
-      rect(-6, -239, 12, 34, glass);
-      disc(0, -271, 3, '#ed5a55');
-      poly([[-45, -203], [-19, -221], [19, -221], [45, -203]], ink);
-      poly([[-46, -202], [46, -202], [31, -177], [-31, -177]], ink);
-      rect(-46, -204, 92, 5, snow);
-      rect(-38, -189, 76, 4, snow);
-      for (let x = -39; x < 39; x += 6) rect(x, -198, 4, 7, light);
+      const concrete = dark ? '#637f98' : '#eee4cf';
+      const shadow = dark ? '#254158' : '#a4adad';
+      const windows = dark ? '#09273d' : '#234f69';
+      const rim = dark ? '#f6d3a1' : '#fff7e6';
+
+      // Closely spaced ribbon windows wrap around the stepped office frontage.
+      rect(-59, -154, 89, 154, shadow);
+      rect(-39, -154, 69, 154, concrete);
+      rect(-52, -161, 66, 7, shadow);
+      rect(-37, -161, 51, 7, concrete);
+      for (let floor = 0; floor < 25; floor++) {
+        const y = -149 + floor * 6;
+        rect(-59, y, 20, 3.6, ink);
+        rect(-39, y, 69, 3.6, windows);
+        if (dark) {
+          for (let i = 0; i < 10; i++) {
+            if ((floor * 7 + i * 13) % 17 < 5) rect(-37 + i * 6.5, y, 5, 3, light);
+          }
+        }
+      }
+      rect(-42, -154, 4, 154, shadow);
+      rect(-38, -154, 3, 154, concrete);
+      rect(27, -154, 3, 154, concrete);
+
+      // Concrete flanks and the twin blue glass elevator tracks.
+      rect(-17, -193, 35, 193, shadow);
+      rect(-11, -193, 29, 193, concrete);
+      rect(-5, -193, 13, 193, windows);
+      rect(-4, -193, 4, 193, glass);
+      rect(3, -193, 3, 193, dark ? '#4b89ab' : '#76b5d2');
+      rect(13, -193, 2, 193, shadow);
+
+      // Two shallow glazed drums, with a flat roof and a recessed lower tier.
+      poly([[-27, -190], [27, -190], [17, -183], [-17, -183]], shadow);
+      for (const [y, radius] of [[-202, 30], [-216, 36]]) {
+        poly([[-radius, y], [radius, y], [radius - 3, y + 12], [3 - radius, y + 12]], windows);
+        for (let x = -radius + 4; x < radius - 3; x += 5) {
+          rect(x, y + 2, dark ? 3.5 : 1.2, 8, dark ? light : '#82a9b7');
+        }
+        rect(-radius, y + 10, radius * 2, 3, rim);
+        rect(-radius - 1, y - 1, radius * 2 + 2, 3, concrete);
+      }
+      rect(-38, -218, 76, 3, rim);
+      rect(-23, -223, 46, 5, shadow);
+      rect(-14, -227, 28, 5, concrete);
+
+      // Rooftop aerials and the lattice communications mast.
+      for (const [x, top] of [[-20, -235], [-11, -241], [12, -238], [20, -232]]) {
+        rect(x, top, 1.6, -222 - top, ink);
+      }
+      line([[-5, -226], [-2, -254], [2, -254], [5, -226]], ink, 2);
+      line([[-4, -227], [3, -235], [-3, -243], [2, -252]], ink, 1.5);
+      rect(-1, -271, 2, 17, ink);
+      disc(0, -271, 2.2, '#f55751');
     });
     skyline(ink, 44, light);
     // Canada Place's five fabric sails and the promenade beneath them.
