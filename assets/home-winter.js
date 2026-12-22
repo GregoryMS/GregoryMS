@@ -496,7 +496,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!dark) rect(0, -21, width, 3, '#8dbc9b');
     bulbs(0, -19, width, 10);
     // Classic Routemaster, viewed from the open rear platform side.
-    at(width * (compact ? 0.095 : 0.489), -22, compact ? 0.94 : 1.1, () => {
+    at(width * (compact ? 0.095 : 0.489), -22, compact ? 0.62 : 0.72, () => {
       const red = dark ? '#ed2635' : '#d51527', cream = '#ffedc2', tyre = '#101a29';
       const glazing = dark ? '#ffe29d' : '#20394b';
       const box = (x, y, w, h, r, fill) => {
