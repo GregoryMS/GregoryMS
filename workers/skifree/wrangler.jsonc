@@ -1,0 +1,12 @@
+{
+  "name": "gregle-skifree",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "skifree.gregle.uk",
+      "custom_domain": true
+    }
+  ]
+}
