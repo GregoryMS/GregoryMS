@@ -15,7 +15,7 @@
     // Restore the saved appearance before the first paint.
     globalThis.GreglePreferences?.applyTheme();
   </script>
-  <script src="assets/home-themes.js?v=20261222-landscapes"></script>
+  <script src="assets/home-themes.js?v=20261222-cities"></script>
   <link rel="icon" type="image/png" href="/favicons/favicon-96x96.png" sizes="96x96" />
   <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg" />
   <link rel="shortcut icon" href="/favicons/favicon.ico" />
@@ -1002,9 +1002,9 @@
     }
   </style>
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
-  <link rel="stylesheet" href="assets/home-themes.css?v=20261222-landscapes">
+  <link rel="stylesheet" href="assets/home-themes.css?v=20261222-cities">
   <script src="assets/site-menu.js?v=20261217-settings" defer></script>
-  <script src="assets/home-winter.js?v=20261222-landscapes" defer></script>
+  <script src="assets/home-winter.js?v=20261222-cities" defer></script>
   <script src="assets/sports-core.js?v=20261028-home-scores" defer></script>
   <script src="assets/home-scores.js?v=20261028-mobile-fit" defer></script>
   <link rel="canonical" href="https://gregle.uk/">
@@ -1132,6 +1132,18 @@
         <label>
           <span class="home-preview original-preview" aria-hidden="true"></span>
           <span><input type="radio" name="homeTheme" value="original">Original</span>
+        </label>
+        <label>
+          <canvas class="home-preview" data-scene="london" aria-hidden="true"></canvas>
+          <span><input type="radio" name="homeTheme" value="london">London</span>
+        </label>
+        <label>
+          <canvas class="home-preview" data-scene="victoria" aria-hidden="true"></canvas>
+          <span><input type="radio" name="homeTheme" value="victoria">Victoria</span>
+        </label>
+        <label>
+          <canvas class="home-preview" data-scene="vancouver" aria-hidden="true"></canvas>
+          <span><input type="radio" name="homeTheme" value="vancouver">Vancouver</span>
         </label>
         <label>
           <canvas class="home-preview" data-scene="village" aria-hidden="true"></canvas>
