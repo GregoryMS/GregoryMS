@@ -15,7 +15,7 @@
     // Restore the saved appearance before the first paint.
     globalThis.GreglePreferences?.applyTheme();
   </script>
-  <script src="assets/home-themes.js?v=20261222-tofino"></script>
+  <script src="assets/home-themes.js?v=20261222-auto-switch"></script>
   <link rel="icon" type="image/png" href="/favicons/favicon-96x96.png" sizes="96x96" />
   <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg" />
   <link rel="shortcut icon" href="/favicons/favicon.ico" />
@@ -1002,7 +1002,7 @@
     }
   </style>
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
-  <link rel="stylesheet" href="assets/home-themes.css?v=20261222-landmarks">
+  <link rel="stylesheet" href="assets/home-themes.css?v=20261222-auto-switch">
   <script src="assets/site-menu.js?v=20261217-settings" defer></script>
   <script src="assets/home-winter.js?v=20261222-bus-scale" defer></script>
   <script src="assets/sports-core.js?v=20261028-home-scores" defer></script>
@@ -1125,13 +1125,13 @@
     <fieldset>
       <legend>Themes</legend>
       <label class="automatic-theme">
-        <input type="radio" name="homeTheme" value="automatic" checked>
-        <span>Automatic<small>Christmas lights on 24–26 December. Original the rest of the year.</small></span>
+        <span>Automatic<small id="homeThemeAutoNote">Show Christmas lights on 24–26 December, then return to your chosen theme.</small></span>
+        <input id="homeThemeAuto" type="checkbox" role="switch" aria-label="Automatic" aria-describedby="homeThemeAutoNote">
       </label>
       <div class="home-theme-grid">
         <label>
           <span class="home-preview original-preview" aria-hidden="true"></span>
-          <span><input type="radio" name="homeTheme" value="original">Original</span>
+          <span><input type="radio" name="homeTheme" value="original" checked>Original</span>
         </label>
         <label>
           <canvas class="home-preview" data-scene="london" aria-hidden="true"></canvas>

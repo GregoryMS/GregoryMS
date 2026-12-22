@@ -2,33 +2,51 @@
 (() => {
   'use strict';
   const key = 'gregle-home-theme';
+  const autoKey = 'gregle-home-theme-auto';
   const root = document.documentElement;
-  function choice(value) {
-    return ['original', 'village', 'lights', 'northern', 'space', 'pacific', 'alpine', 'blossom', 'city', 'synth', 'london', 'victoria', 'vancouver', 'tofino'].includes(value) ? value : 'automatic';
+  const scenes = ['original', 'village', 'lights', 'northern', 'space', 'pacific', 'alpine',
+    'blossom', 'city', 'synth', 'london', 'victoria', 'vancouver', 'tofino'];
+  let selected = 'original', automatic = true;
+  function readPreferences() {
+    try {
+      const saved = localStorage.getItem(key);
+      const flag = localStorage.getItem(autoKey);
+      const hasTheme = scenes.includes(saved);
+      selected = hasTheme ? saved : 'original';
+      // Before the switch existed, an explicit theme opted out of holiday changes.
+      automatic = flag === 'true' || (flag !== 'false' && !hasTheme);
+    } catch { /* Keep the current settings when storage is unavailable. */ }
   }
-  let selected = 'automatic';
-  try { selected = choice(localStorage.getItem(key)); } catch {}
   function render(now) {
-    const christmas = now.getMonth() === 11 && [24, 25, 26].includes(now.getDate());
-    const scene = selected === 'automatic' ? (christmas ? 'lights' : 'original') : selected;
+    const christmas = automatic && now.getMonth() === 11 && [24, 25, 26].includes(now.getDate());
+    const scene = christmas ? 'lights' : selected;
     if (scene === 'original') root.removeAttribute('data-scene');
     else if (root.dataset?.scene !== scene) root.setAttribute('data-scene', scene);
+    return christmas;
   }
 
-  // Restore the scene before the first paint, without saving an automatic choice.
+  // Apply the temporary scene before first paint without overwriting the chosen theme.
+  readPreferences();
   render(new Date());
   document.addEventListener('DOMContentLoaded', () => {
     const menu = document.getElementById('gregleAppMenu');
     const button = document.getElementById('homeSettingsButton');
     const dialog = document.getElementById('homeSettings');
+    const toggle = document.getElementById('homeThemeAuto');
+    const note = document.getElementById('homeThemeAutoNote');
+    const schedule = note.textContent;
     const radios = dialog.querySelectorAll('input[name="homeTheme"]');
     let timer;
     function apply() {
       const now = new Date();
-      render(now);
+      const christmas = render(now);
+      toggle.checked = automatic;
+      note.textContent = christmas && selected !== 'lights'
+        ? 'Christmas lights are on until 27 December. Switch off to show your chosen theme now.'
+        : schedule;
       for (const radio of radios) radio.checked = radio.value === selected;
       clearTimeout(timer);
-      if (selected === 'automatic') {
+      if (automatic) {
         // Advance by a calendar day so local midnight survives clock changes.
         const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
         timer = setTimeout(apply, midnight - now);
@@ -39,8 +57,8 @@
     window.addEventListener('pageshow', apply);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) apply(); });
     window.addEventListener('storage', event => {
-      if (event.key !== key && event.key !== null) return;
-      selected = choice(event.newValue);
+      if (event.key !== key && event.key !== autoKey && event.key !== null) return;
+      readPreferences();
       apply();
     });
     button.addEventListener('click', () => {
@@ -57,11 +75,14 @@
           event.clientY < box.top || event.clientY > box.bottom) dialog.close();
     });
     dialog.addEventListener('change', event => {
-      if (event.target.name !== 'homeTheme') return;
-      selected = choice(event.target.value);
+      const input = event.target;
+      if (input === toggle) automatic = toggle.checked;
+      else if (input.name === 'homeTheme' && scenes.includes(input.value)) selected = input.value;
+      else return;
       try {
-        if (selected === 'automatic') localStorage.removeItem(key);
-        else localStorage.setItem(key, selected);
+        // Persist the switch before the first radio choice so the old default survives reload.
+        localStorage.setItem(autoKey, String(automatic));
+        if (input !== toggle) localStorage.setItem(key, selected);
       } catch { /* Keep the choice for this page when storage is disabled. */ }
       apply();
     });
