@@ -183,6 +183,24 @@
   --on-highlight: #05283c;
 }
 
+[data-scene="tofino"] {
+  --sky: linear-gradient(#8ebec6, #d8e7e0 45%, #ffd5ad 68%, #ffa17a 80%);
+  --surface: #fcfbf4;
+  --ink: #163f43;
+  --dim: #466564;
+  --highlight: #a6412c;
+  --on-highlight: #fffaf2;
+  --shine: none;
+}
+:is(.dark-mode[data-scene="tofino"], .dark-mode [data-scene="tofino"]) {
+  --sky: linear-gradient(#031123, #0b324b 48%, #24647b 72%, #78b8bb 80%);
+  --surface: #092c3e;
+  --ink: #f1fffc;
+  --dim: #b6dadc;
+  --highlight: #70f4dc;
+  --on-highlight: #05343a;
+}
+
 [data-scene="pacific"] {
   --sky: linear-gradient(#24264e, #673e70 43%, #dc6779 62%, #ffb678 73%, #ffdf98 80%);
   --surface: #382340;
@@ -316,7 +334,7 @@ html[data-scene]:not(.bat-signal) .autocomplete-item:is(:hover,.active) { backgr
 }
 
 /* Leave room for the horizon on short and landscape displays. */
-html:is([data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="london"], [data-scene="victoria"], [data-scene="alpine"], [data-scene="blossom"], [data-scene="vancouver"]) {
+html:is([data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="london"], [data-scene="victoria"], [data-scene="alpine"], [data-scene="blossom"], [data-scene="vancouver"], [data-scene="tofino"]) {
   & .hero { padding-top: clamp(14px, 36vh - 200px, 12vh); }
   @media (max-height: 700px) {
     & .brand { margin-bottom: 20px; font-size: 3.6rem; }
@@ -334,7 +352,7 @@ html:is([data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data
 }
 
 /* Keep the landmarks beside the search field on short, wide screens. */
-html:is([data-scene="london"], [data-scene="victoria"], [data-scene="vancouver"]) {
+html:is([data-scene="london"], [data-scene="victoria"], [data-scene="vancouver"], [data-scene="tofino"]) {
   @media (max-height: 920px) and (min-width: 640px) {
     & .search-shell { width: clamp(360px, 49vw, 720px); }
   }

@@ -4,7 +4,7 @@
   const key = 'gregle-home-theme';
   const root = document.documentElement;
   function choice(value) {
-    return ['original', 'village', 'lights', 'northern', 'space', 'pacific', 'alpine', 'blossom', 'city', 'synth', 'london', 'victoria', 'vancouver'].includes(value) ? value : 'automatic';
+    return ['original', 'village', 'lights', 'northern', 'space', 'pacific', 'alpine', 'blossom', 'city', 'synth', 'london', 'victoria', 'vancouver', 'tofino'].includes(value) ? value : 'automatic';
   }
   let selected = 'automatic';
   try { selected = choice(localStorage.getItem(key)); } catch {}
