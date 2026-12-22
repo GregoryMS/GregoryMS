@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-22T11:41:37+00:00",
-  "fetchedAt": "2026-12-22T11:41:41.379787+00:00",
+  "feedUpdatedAt": "2026-12-22T18:18:34+00:00",
+  "fetchedAt": "2026-12-22T18:18:41.442535+00:00",
   "items": [
     {
-      "title": "Sixth man jailed for sexual abuse of Joanne Young",
-      "link": "https://www.bbc.co.uk/news/articles/cjqllvyeql4yo?at_medium=RSS&at_campaign=rss"
+      "title": "Police hunt seventh suspect in Joanne Young case",
+      "link": "https://www.bbc.co.uk/news/articles/c6vgglnmgjymo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Cases like Joanne Young 'more common than previously thought', rape charity says",
-      "link": "https://www.bbc.co.uk/news/articles/cqpvv2mp9evvo?at_medium=RSS&at_campaign=rss"
+      "title": "Russia and Ukraine step up attacks on bridges ahead of first Christmas ceasefire",
+      "link": "https://www.bbc.co.uk/news/articles/cre33wvjq8qno?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Man convicted of threatening Andrew Mountbatten-Windsor",
+      "link": "https://www.bbc.co.uk/news/articles/cw200mzxd5y2o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Festive 1p supermarket veg sale causes farmer fury",
+      "link": "https://www.bbc.co.uk/news/articles/cmdxxrky7xpeo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Six members of Maradona's medical team guilty of contributing to his death",
+      "link": "https://www.bbc.co.uk/news/articles/cq9vvpgzyl84o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Pair jailed for stealing cars worth £2.6m to ship to UAE",
+      "link": "https://www.bbc.co.uk/news/articles/c61wr0jjdzp7o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Avengers: Doomsday post-credits scene added to all screenings after outcry",
+      "link": "https://www.bbc.co.uk/news/articles/cwy7780gjj2do?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Bodycam shows parents pleading with boy, 14, to talk about murdering teenager",
       "link": "https://www.bbc.co.uk/news/articles/cmeqq5wqy1jxo?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "Trump announces deal to sell Red Cross building to his library foundation",
+      "link": "https://www.bbc.co.uk/news/articles/ck5yy3p0py7qo?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "HMRC denies 'covering up' hack stealing 8.5 million people's data",
       "link": "https://www.bbc.co.uk/news/articles/cjlyy6wxwpkxo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Inside the benefits hotspot where young people are fighting to escape joblessness",
-      "link": "https://www.bbc.co.uk/news/articles/c6n83ddjxj3po?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "PM says smartphones for young children like giving them cigarettes",
-      "link": "https://www.bbc.co.uk/news/articles/crkgg98k2j7eo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Watch: Winter solstice sunrise celebrations at Stonehenge",
-      "link": "https://www.bbc.co.uk/news/videos/cwvgglpy4klko?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Seven of the biggest scientific discoveries this year - and an exclusive reveal",
-      "link": "https://www.bbc.co.uk/news/articles/cwlym70y08n7o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "US Congress passes AI chip export restrictions in wake of Nvidia scandal",
-      "link": "https://www.bbc.co.uk/news/articles/ckq66r34m9z0o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Key baby checks carried out by less qualified staff in parts of England, analysis finds",
-      "link": "https://www.bbc.co.uk/news/articles/cw1mm0y3rk24o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
