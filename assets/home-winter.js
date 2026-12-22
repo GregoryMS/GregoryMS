@@ -154,7 +154,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // on phones while allowing the waterfront between them to grow on desktop.
   function paintWaterfront(kind, { c, w, h, horizon, preview, dark, rand, disc, poly, line, glow,
     gradient, citySky, water, reflection }) {
-    const scale = Math.min(w / 830, h / (preview ? 440 : 760));
+    const smallLandscape = !preview && w < 790 && w / h >= 1.45 && h <= 480 && (kind === 'london' || kind === 'vancouver');
+    const scale = Math.min(w / 830, h / (preview ? 440 : smallLandscape ? 1000 : 760));
     const width = w / scale;
     const depth = (h - horizon) / scale;
     const sea = {
@@ -203,7 +204,11 @@ document.addEventListener('DOMContentLoaded', () => {
         x += span;
       }
     };
-    const scene = { c, width, depth, dark, rand, disc, poly, line, glow, gradient,
+    // In short landscape windows, move the central landmarks beside the search buttons.
+    const controls = preview ? 0 : document.querySelector('.button-row').getBoundingClientRect().bottom + window.scrollY;
+    const clearance = (horizon - controls) / scale;
+    const compact = smallLandscape || (width > 1100 && clearance < 128);
+    const scene = { c, smallLandscape, width, depth, compact, clearance, dark, rand, disc, poly, line, glow, gradient,
       rect, ring, at, bulbs, skyline };
     at(0, horizon, scale, () => {
       if (kind === 'london') paintLondon(scene);
@@ -212,13 +217,92 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function paintLondon({ c, width, dark, disc, poly, line, glow, gradient, rect, ring, at, bulbs, skyline }) {
+  function paintLondon({ c, smallLandscape, width, compact, clearance, dark, disc, poly, line, glow, gradient, rect, ring, at, bulbs, skyline }) {
     const stone = dark ? '#a65e46' : '#a37854', gold = dark ? '#ffd684' : '#f3d6a1';
     const shade = dark ? '#302840' : '#494858', slate = dark ? '#191e36' : '#354953';
     skyline(dark ? '#614664' : '#91a6b5', 80, dark ? '#f7b27273' : '#ddecf6a6');
+    const glass = dark ? '#24294e' : '#37607d', trim = dark ? '#95e6ff' : '#e5f6fa';
+    const size = compact ? 1 : Math.max(0.7, Math.min(1, clearance / 195));
+    // The Shard's split tips and overlapping planes of glass.
+    at(width * (compact ? 0.061 : 0.29), 0, 0.45 + 0.46 * size, () => {
+      poly([[-39, 0], [1, -248], [13, 0]], glass);
+      poly([[3, -240], [40, 0], [6, 0]], dark ? '#4c638a' : '#8cb6c8');
+      poly([[-36, 0], [-8, -215], [3, 0]], gradient(-215, 0,
+        dark ? '#91cdf4' : '#c4e8ef', dark ? '#273060' : '#4a87a4'));
+      for (let y = -187; y < 0; y += 6) {
+        const span = (236 + y) * 0.145;
+        rect(-span, y, span - 1, 1.3, dark ? '#ffdfa7b0' : '#c7f3ff91');
+        rect(8, y, span - 6, 1.3, dark ? '#c1e4ff9c' : '#41668880');
+      }
+      line([[-22, 0], [-6, -213], [4, 0]], trim, 1.5);
+      line([[4, -228], [30, 0]], trim, 1.4);
+      if (dark) disc(1, -246, 2, '#ff7564');
+    });
+    // St Paul's Cathedral, with a ribbed dome, colonnade and lantern.
+    at(width * (smallLandscape ? 0.221 : compact ? 0.28 : 0.417), 0, size, () => {
+      const portland = dark ? '#f3cfa0' : '#fff1d9', lead = dark ? '#536589' : '#587988';
+      const shadow = dark ? '#846074' : '#b19e8a';
+      rect(-56, -64, 112, 64, shadow);
+      poly([[-56, -64], [-24, -81], [24, -81], [56, -64]], lead);
+      for (const x of [-48, 48]) {
+        rect(x - 8, -82, 16, 82, portland);
+        rect(x - 3, -79, 6, 12, glass);
+        disc(x, -85, 7, lead);
+        rect(x - 1, -100, 2, 12, lead);
+        rect(x - 10, -85, 20, 3, portland);
+      }
+      rect(-32, -104, 64, 44, shadow);
+      for (let x = -28; x <= 28; x += 7) {
+        rect(x - 2, -96, 4, 23, portland);
+        rect(x - 2, -64, 4, 12, dark ? gold : glass);
+      }
+      for (const y of [-101, -73, -68]) rect(-35, y, 70, 4, portland);
+      c.beginPath();
+      c.arc(0, -105, 30, Math.PI, tau);
+      c.fillStyle = lead;
+      c.fill();
+      for (const x of [-21, -11, 0, 11, 21]) {
+        line([[x, -106], [x * 0.84, -121], [x * 0.23, -135]], trim, 1.1);
+      }
+      rect(-30, -107, 60, 4, portland);
+      rect(-7, -146, 14, 13, portland);
+      rect(-3, -144, 6, 9, dark ? '#fff8bb' : glass);
+      disc(0, -147, 6, lead);
+      line([[0, -164], [0, -151]], dark ? gold : stone, 2.6);
+      rect(-5, -161, 10, 2.5, dark ? gold : stone);
+    });
+    // 20 Fenchurch Street (the Walkie Talkie) widens towards its arched roof.
+    at(width * (smallLandscape ? 0.768 : compact ? 0.721 : 0.544), 0, size, () => {
+      const rim = [[-34, -146], [-26, -152], [-11, -155], [26, -152], [34, -145]];
+      poly([[-21, 0], ...rim, [21, 0]], glass);
+      for (let y = -141; y < 0; y += 6) {
+        const span = 20 - y * 0.08;
+        rect(-span, y, span * 2, 2, dark ? '#fbdcad9c' : '#80b0c6');
+      }
+      for (let i = -4; i <= 4; i++) {
+        line([[i * 8, -149], [i * 5, 0]], trim, Math.abs(i) === 4 ? 4 : 1.2);
+      }
+      line(rim, trim, 4);
+    });
+    // The Gherkin's spiral bands and diamond glazing follow its curved outline.
+    at(width * (compact ? 0.956 : 0.647), 0, size, () => {
+      c.beginPath();
+      c.moveTo(-19, 0);
+      c.bezierCurveTo(-54, -119, -20, -183, 0, -183);
+      c.bezierCurveTo(20, -183, 54, -119, 19, 0);
+      c.closePath();
+      c.fillStyle = gradient(-183, 0, dark ? '#5986aa' : '#91c8d9', glass);
+      c.fill();
+      c.clip();
+      for (let y = -260; y < 80; y += 14) {
+        if ((y + 260) % 42 === 0) line([[-37, y], [37, y + 79]], glass, 10);
+        for (const d of [-1, 1]) line([[-37 * d, y], [37 * d, y + 79]], trim, 1.2);
+      }
+      if (dark) glow(0, -179, 27, '#78ffffb5', '#78ffff00');
+    });
     skyline(dark ? '#3b3455' : '#546d80', 48, dark ? '#ffcca7a6' : '#afd3e2');
     // The London Eye, with two rims, 32 capsules and a pair of angled legs.
-    at(width * 0.837, -122, 1, () => {
+    at(width * (smallLandscape ? 0.865 : 0.837), -122, 1, () => {
       const light = dark ? '#ffd0df' : '#faffff';
       if (dark) glow(0, 0, 168, '#ff91d549', '#ff91d500');
       for (let i = 0; i < 32; i++) {
@@ -428,7 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function paintVancouver({ width, depth, dark, rand, disc, poly, line, glow, gradient, rect, at, skyline }) {
+  function paintVancouver({ c, smallLandscape, width, depth, compact, ring, dark, rand, disc, poly, line, glow, gradient, rect, at, skyline }) {
     const skyLight = dark ? '#e6f9ff' : '#fff9d4';
     const glass = dark ? '#163956' : '#457c9b';
     const ink = dark ? '#071f37' : '#1c465e';
@@ -479,7 +563,7 @@ document.addEventListener('DOMContentLoaded', () => {
       x += span + 2;
     }
     // Harbour Centre: the Lookout rises from the office block's exposed lift core.
-    at(width * 0.164, 0, 1, () => {
+    at(width * (smallLandscape ? 0.132 : 0.164), 0, 1, () => {
       const concrete = dark ? '#637f98' : '#eee4cf';
       const shadow = dark ? '#254158' : '#a4adad';
       const windows = dark ? '#09273d' : '#234f69';
@@ -535,9 +619,89 @@ document.addEventListener('DOMContentLoaded', () => {
       rect(-1, -271, 2, 17, ink);
       disc(0, -271, 2.2, '#f55751');
     });
+    // The Marine Building's stepped Art Deco crown and terracotta piers.
+    at(width * (smallLandscape ? 0.768 : compact ? 0.726 : 0.277), 0, 1, () => {
+      const brick = dark ? '#874c48' : '#b56c50', trim = dark ? '#ffcf82' : '#ffe2ac';
+      for (const [span, height] of [[39, 89], [29, 138], [20, 158], [11, 171]]) {
+        rect(-span, -height, 2 * span, height, brick);
+        rect(-span, -height, span * 2, 5, trim);
+        for (const dir of [-1, 1]) {
+          const x = dir * (span - 5);
+          rect(x - 5, -height - 3, 2, height, trim);
+          rect(x + 3, -height - 3, 2, height, trim);
+          for (let y = -height + 9; y < 0; y += 7) {
+            rect(x - 2, y, 4, 4, dark && (y + dir) % 3 ? light : ink);
+          }
+        }
+      }
+      poly([[-10, -171], [0, -180], [10, -171]], trim);
+      line([[-8, -157], [0, -146], [8, -157]], trim, 2);
+      rect(-1, -145, 2, 145, trim);
+    });
     skyline(ink, 44, light);
+    const sailsSize = Math.min(1, width / (smallLandscape ? 2180 : compact ? 1810 : 1110));
+    const sailsX = width - Math.min(width * (smallLandscape ? 0.103 : compact ? 0.123 : 0.19), 260);
+    const left = width * 0.277 + 44, right = sailsX - 196 * sailsSize;
+    const size = compact ? 0.86 : Math.min(1.1, (right - left) / 350);
+
+    // BC Place: a shallow retractable roof suspended from a ring of leaning masts.
+    at(smallLandscape ? width * 0.21 : compact ? width * 0.26 : left + (right - left) * 0.32, 0, size, () => {
+      const cable = dark ? '#bddfff' : '#ffffff';
+      rect(-93, -48, 186, 48, ink);
+      for (let i = -9; i <= 9; i++) {
+        const x = i * 10;
+        rect(x - 4, -21, 8, 15, glass);
+        rect(x - 4, -18, 8, 3, light);
+        const led = Math.abs(i) < 3 ? '#fff3e2' : Math.abs(i) < 7 ? '#fd537c' : '#8575ff';
+        const top = -60 + i * i * 0.11;
+        poly([[x - 6, top], [x + 6, top], [x + 4, -24], [x - 4, -24]], dark ? led : '#d6ebf0');
+        line([[x - 5, top], [x + 4, -24]], dark ? '#ffffff70' : '#83a9bf', 1.4);
+      }
+      poly([[-97, -51], [-65, -67], [0, -72], [65, -67], [97, -51], [0, -56]], snow);
+      for (let i = -6; i <= 6; i++) {
+        const x = i * 16, y = -113 + i * i * 0.38;
+        line([[x * 0.55, -67], [x, y], [x * 1.05, -49]], cable, 1.2);
+        line([[x, y], [x * 0.92, -43]], snow, 3);
+        disc(x, y, 1.8, dark ? '#ff7786' : snow);
+      }
+      line([[-99, -51], [0, -59], [99, -51]], cable, 4);
+      rect(-94, -26, 188, 4, snow);
+    });
+
+    // Science World's silver geodesic dome, illuminated in colour after dark.
+    at(compact ? width * 0.056 : left + (right - left) * 0.817, 0, size, () => {
+      const frame = dark ? '#cbfaff' : '#53778d';
+      rect(-53, -29, 106, 29, glass);
+      for (let x = -48; x <= 48; x += 8) rect(x - 2, -21, 5, 13, light);
+      rect(-61, -29, 122, 6, snow);
+      at(0, -76, 1, () => {
+        const radius = 53;
+        if (dark) glow(0, 0, 75, '#52ceff94', '#52ceff00');
+        const sphere = c.createRadialGradient(-20, -25, 4, -12, -15, 71);
+        sphere.addColorStop(0, dark ? '#69fffe' : '#ffffff');
+        sphere.addColorStop(0.55, dark ? '#3880ee' : '#cce2eb');
+        sphere.addColorStop(1, dark ? '#e23ecd' : '#7093ae');
+        disc(0, 0, radius, sphere);
+        ring(0, 0, radius, frame, 2);
+        // Stagger the mesh and compress each row towards the silhouette.
+        let previous;
+        for (let i = 0; i <= 10; i++) {
+          const angle = i * Math.PI / 10, span = radius * Math.sin(angle);
+          const row = [];
+          for (let j = 0; j <= 10; j++) {
+            const t = (j + (i % 2) / 2) * Math.PI / 10;
+            row.push([-span * Math.cos(t), -radius * Math.cos(angle)]);
+            if (!i || !j) continue;
+            const apex = previous[j - 1 + i % 2];
+            line([row[j - 1], apex, row[j], row[j - 1]], frame, 1.1);
+            if (dark) disc(...apex, 1.6, '#fff');
+          }
+          previous = row;
+        }
+      });
+    });
     // Canada Place's five fabric sails and the promenade beneath them.
-    at(width - Math.max(202, Math.min(width * 0.242, 260)), 0, 1, () => {
+    at(sailsX, 0, sailsSize, () => {
       rect(-192, -39, 384, 39, glass);
       for (let x = -184; x < 188; x += 12) rect(x, -30, 8, 15, light);
       for (let i = 0; i < 5; i++) {
