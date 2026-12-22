@@ -563,6 +563,144 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Tofino beach at low tide. Use the same coastline and wave shapes in both palettes.
+  function paintTofino({ c, w, h, preview, dark, rand, disc, poly, line, glow, gradient }) {
+    const sea = h * (preview ? 0.68 : 0.785);
+    const depth = h - sea;
+    const size = Math.min(w * 0.48, h * (preview ? 0.65 : 0.39));
+    const ink = dark ? '#041928' : '#143b40';
+    const sunX = w * (h < 490 && !preview ? 0.74 : 0.605);
+    const sunY = sea - size * 0.206;
+    const radius = size * 0.102;
+    glow(sunX, sunY, 5 * radius, dark ? '#abf8ff9e' : '#ffe892f5', dark ? '#abf8ff00' : '#ffe89200');
+    disc(sunX, sunY, radius, dark ? '#e6ffff' : '#fffad5');
+    for (let i = 0; i < 24; i++) {
+      const x = w * rand(), y = sea - size * (0.09 + rand() * 0.58);
+      const length = size * (0.2 + rand() * 0.87);
+      poly([[x - length, y], [x, y - size * 0.021], [x + length, y], [x + length * 0.15, y + 2]],
+        dark ? '#c0faff12' : '#fff6dc52');
+    }
+
+    // Gulls above the distant shore.
+    for (const [t, altitude, span] of [[0.266, 0.39, 0.042], [0.318, 0.45, 0.029], [0.35, 0.37, 0.023]]) {
+      const x = w * t, y = sea - size * altitude, r = size * span;
+      c.beginPath();
+      c.moveTo(x - r, y - r * 0.28);
+      c.quadraticCurveTo(x - r * 0.3, y - r * 0.27, x, y + r * 0.21);
+      c.quadraticCurveTo(x + r * 0.35, y - r * 0.47, x + r, y - r * 0.51);
+      c.strokeStyle = ink;
+      c.lineWidth = Math.max(1, r * 0.15);
+      c.stroke();
+    }
+
+    // Thin bands of mist separate the distant headlands.
+    for (let j = 0; j < 2; j++) {
+      const points = [[0, sea]];
+      for (let i = 0; i <= 160; i++) {
+        const t = i / 160;
+        const slope = Math.max(0, Math.abs(t - 0.58) - 0.11);
+        const height = slope * (0.74 - j * 0.25 + 0.14 * Math.cos(22 * t + j) + 0.06 * rand());
+        points.push([w * t, sea - size * height]);
+      }
+      poly([...points, [w, sea]], dark ? ['#32607a', '#1b4259'][j] : ['#b0938c', '#718387'][j]);
+    }
+    c.fillStyle = gradient(sea - size * 0.09, sea, '#f6d5bd00', dark ? '#acdfef50' : '#ffe6cfbf');
+    c.fillRect(0, sea - size * 0.09, w, size * 0.09);
+
+    // Wet sand, a bright path across the shallows and three curling breakers.
+    c.fillStyle = gradient(sea, h, dark ? '#468099' : '#ffca9d', dark ? '#0b293d' : '#80959b');
+    c.fillRect(0, sea, w, depth);
+    for (let j = 3; j > 0; j--) {
+      const edge = [];
+      for (let i = 0; i <= 260; i++) {
+        const t = i / 260;
+        const curve = 0.047 * Math.sin(t * 8 + j) + 0.016 * Math.sin(t * 21 - j);
+        const swell = Math.min(depth, w * 0.19);
+        const y = sea + depth * j * 0.152 + swell * (j * curve + 0.013 * rand());
+        edge.push([t * w, y]);
+      }
+      const water = gradient(sea + (j - 1) * depth * 0.13, sea + j * depth * 0.175,
+        dark ? '#123957' : '#3e7481', dark ? '#12637b' : '#87c6be');
+      poly([[0, sea], ...edge, [w, sea]], water);
+      line(edge, dark ? '#22bcca' : '#bde4dd', 1 + size * j * 0.006);
+      line(edge, dark ? '#a6ffef' : '#fff9e7', 1 + size * j * 0.002);
+      for (let i = 0; i < 160; i++) {
+        const [x, y] = edge[Math.floor(rand() * edge.length)];
+        disc(x, y + size * (rand() - 0.5) * 0.034, rand() * 1.6, dark ? '#47fff1be' : '#fffcefbb');
+      }
+    }
+    for (let i = 0; i < 460; i++) {
+      const t = rand(), x = i < 220 ? w * rand() : sunX + (rand() - 0.5) * radius * (1.75 + t * 2);
+      c.fillStyle = i < 220 ? '#ffffff30' : (dark ? '#bbffff72' : '#fff1b9a8');
+      c.fillRect(x, sea + t * depth, size * (rand() * 0.07 + 0.01), 0.55 + rand());
+    }
+
+    // Irregular, wind-swept spruce silhouettes on the rock outcrops.
+    function spruce(x, y, height, colour) {
+      const lean = 0.025 + rand() * 0.095;
+      const trunk = t => [x + height * t * lean, y - height * t];
+      line([trunk(0), trunk(0.86)], colour, Math.max(0.8, height * 0.023));
+      const [tx, ty] = trunk(0.83);
+      poly([trunk(1.035), [tx - height * 0.023, ty], [tx + height * 0.035, ty]], colour);
+      for (let i = 0; i < 16; i++) {
+        const t = 0.99 - i * 0.048;
+        const [bx, by] = trunk(t);
+        const spread = (1.08 - t) * height * (0.09 + rand() * 0.2);
+        for (const dx of [-spread * 0.72, spread]) {
+          poly([[bx, by], [bx + dx, by + height * (0.04 + rand() * 0.06)],
+            [bx + dx * 0.56, by + height * 0.085], trunk(t - 0.17)], colour);
+        }
+      }
+    }
+    function islet(x, y, span, height, trees, colour) {
+      const base = [[x - span, y]];
+      for (let i = 1; i < 48; i++) {
+        const t = i / 24 - 1;
+        const px = x + span * t;
+        const py = y - height * (1 - Math.abs(t) ** 1.55) * (0.78 + rand() * 0.22);
+        base.push([px, py]);
+        if (trees && Math.abs(t) < 0.72 && i % 2 === 0) {
+          spruce(px, py + height * 0.19, height * (0.47 + rand() * 1.55) * (1 - Math.abs(t)), colour);
+        }
+      }
+      poly([...base, [x + span, y]], colour);
+    }
+    const far = dark ? '#102e43' : '#375c60';
+    islet(w * 0.88, sea + depth * 0.04, w * 0.146, size * 0.145, true, far);
+    islet(w * 0.708, sea + depth * 0.068, w * 0.037, size * 0.044, false, far);
+    islet(w * 0.365, sea + depth * 0.087, w * 0.066, size * 0.08, true, far);
+    islet(w * 0.46, sea + depth * 0.095, w * 0.028, size * 0.036, false, far);
+    islet(0, sea + depth * 0.236, w * 0.28, size * 0.232, false, ink);
+    for (let i = 0; i < 33; i++) {
+      const t = i / 33;
+      spruce(t * w * 0.216, sea + depth * 0.16, size * (0.25 + rand() * 0.76) * (1 - t * 0.75), ink);
+    }
+    islet(w * 0.22, sea + depth * 0.26, w * 0.081, size * 0.064, false, ink);
+
+    // Surfer carrying a board and a faint reflection on the wet beach.
+    function surfer() {
+      disc(0, -42, 4, ink);
+      line([[-6, 0], [0, -20], [5, -10], [9, 0]], ink, 3.6);
+      poly([[-4, -38], [4, -38], [6, -33], [3, -17], [-4, -17], [-6, -33]], ink);
+      line([[-4, -36], [-9, -28], [-10, -20]], ink, 2.8);
+      c.beginPath();
+      c.ellipse(6, -24, 27, 4.5, -0.18, 0, tau);
+      c.fillStyle = dark ? '#6ac5cd' : '#d35637';
+      c.fill();
+      line([[4, -36], [7, -28], [4, -21]], ink, 3);
+    }
+    c.save();
+    if (dark) glow(w * 0.752, sea + depth * 0.7, size * 0.33, '#8adadf57', '#8adadf00');
+    c.translate(w * 0.752, sea + depth * 0.756);
+    c.scale(size / 295, size / 295);
+    c.lineCap = 'round';
+    surfer();
+    c.scale(1, -0.82);
+    c.globalAlpha = 0.31;
+    surfer();
+    c.restore();
+  }
+
   // Render the same scene in the settings cards at a smaller scale.
   function paint(canvas, kind, preview = false) {
     if (!canvas.clientWidth || !canvas.clientHeight) return;
@@ -689,6 +827,14 @@ document.addEventListener('DOMContentLoaded', () => {
         c.fillRect(x + (rand() - 0.7) * span, horizon + (h - horizon) * t,
           span * (0.1 + rand() * 0.35), 0.6 + rand() * 1.7);
       }
+    }
+    if (kind === 'tofino') {
+      if (dark) {
+        const coastSeed = seed;
+        stars();
+        seed = coastSeed;
+      }
+      return paintTofino({ c, w, h, preview, dark, rand, disc, poly, line, glow, gradient });
     }
     if (['london', 'victoria', 'vancouver'].includes(kind)) {
       return paintWaterfront(kind, { c, w, h, horizon, preview, dark, rand, disc, poly, line, glow,
