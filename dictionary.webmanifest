@@ -6,8 +6,8 @@
   "start_url": "/dictionary.html",
   "scope": "/",
   "display": "standalone",
-  "theme_color": "#103528",
-  "background_color": "#fbf4e6",
+  "theme_color": "#ffffff",
+  "background_color": "#f4f6f8",
   "icons": [
     {
       "src": "/assets/dictionary-app/icon-192.png?v=20261015-dictionary",
