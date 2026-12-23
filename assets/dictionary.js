@@ -26,7 +26,7 @@ const names={en:'English',fr:'French',no:'Norwegian',de:'German'}
 const voices={en:'en-GB',fr:'fr-FR',no:'nb-NO',de:'de-DE'}
 const titles={starter:'English Wiktionary',...Object.fromEntries(Object.entries(names).map(([k,v])=>[k,v+' Wiktionary']))}
 const settings='reader-v1'
-let pref={theme:'auto',size:21,art:true,grain:true,favs:[],history:[],order:[],off:[],lang:'en',source:'',...JSON.parse(localStorage.getItem(settings)||'{}')}
+let pref={theme:'gregle',size:21,art:true,grain:true,favs:[],history:[],order:[],off:[],lang:'en',source:'',...JSON.parse(localStorage.getItem(settings)||'{}')}
 const lang=(params.get('lang')||(!localStorage.getItem(settings)&&localStorage.getItem('gregle-dictionary-language'))||'').split('-')[0]
 if(Object.hasOwn(names,lang)){pref.lang=lang;pref.source=''}
 let current=params.get('q')?.slice(0,180)?.trim()||'',tab='Search',thes=params.get('mode')==='thesaurus'
@@ -307,7 +307,7 @@ function library(){
  offlineStatus()
 }
 async function offlineStatus(){
- const available=await window.caches?.has('gregle-reader-3').catch(()=>false)
+ const available=await window.caches?.has('gregle-reader-4').catch(()=>false)
  if($('offline'))$('offline').textContent=available&&navigator.serviceWorker.controller?'Ready offline on this device.':'Connect to finish setting up offline access.'
 }
 async function install(id){
