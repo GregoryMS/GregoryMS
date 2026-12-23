@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-23T02:40:59+00:00",
-  "fetchedAt": "2026-12-23T02:41:05.823574+00:00",
+  "feedUpdatedAt": "2026-12-23T09:26:12+00:00",
+  "fetchedAt": "2026-12-23T09:26:15.405516+00:00",
   "items": [
     {
-      "title": "It's four years since a winter World Cup in Qatar - what will Saudi Arabia be like?",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cq1md4r181pvo?at_medium=RSS&at_campaign=rss"
+      "title": "England retain Pope for final South Africa Tests",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/ck3rrl0jv0e3o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'What happened to us can happen today' -  Man Utd's relegation warning",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cmvggd7dd0w6o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Anderson celebrates birthday with win over Smith",
       "link": "https://www.bbc.co.uk/sport/darts/articles/cr1553wlkpgdo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Japan 2035 Rugby World Cup 'would spark Top League boom'",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cje33z5642pno?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Brook to come out of retirement to face Eubank in Manchester",
-      "link": "https://www.bbc.co.uk/sport/boxing/articles/cmpdwdlyjxgno?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Man Utd consider move for England striker Toney",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cmx2240r5p43o?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "Ipswich close to appointing England assistant Barry",
       "link": "https://www.bbc.co.uk/sport/football/articles/cm0qqzp8yjvdo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "A broken jaw and a thriving business - why is Paul still fighting?",
+      "link": "https://www.bbc.co.uk/sport/boxing/articles/cm3rgg9y72dwo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Kerr to rejoin Chelsea - just six months after leaving",
       "link": "https://www.bbc.co.uk/sport/football/articles/c63rrl4p4zlyo?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "Who am I? Plus today's other quizzes",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c5n4eez0xprpo?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "Test your knowledge on men's World Cup nations",
       "link": "https://www.bbc.co.uk/sport/football/articles/c3326d1g7p4o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Can you name every club in the Premier League and EFL?",
-      "link": "https://www.bbc.co.uk/sport/football/articles/ckge70rellxo?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "How many Wimbledon champions do you know?",
       "link": "https://www.bbc.co.uk/sport/tennis/articles/cx21gvgrykko?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Can you name every club in the Premier League and EFL?",
+      "link": "https://www.bbc.co.uk/sport/football/articles/ckge70rellxo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
