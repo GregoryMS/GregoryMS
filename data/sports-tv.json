@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-23T15:48:31.012499+00:00",
+      "checkedAt": "2026-12-23T21:20:20.810053+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -94,7 +94,7 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-23T15:48:31.012499+00:00",
+      "checkedAt": "2026-12-23T21:20:20.810053+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -172,7 +172,7 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-23T15:48:31.012499+00:00",
+      "checkedAt": "2026-12-23T21:20:20.810053+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -251,7 +251,7 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-23T15:48:31.012499+00:00",
+      "checkedAt": "2026-12-23T21:20:20.810053+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -332,7 +332,7 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-23T15:48:31.012499+00:00",
+      "checkedAt": "2026-12-23T21:20:20.810053+00:00",
       "listings": [
         {
           "home": "Fulham",
