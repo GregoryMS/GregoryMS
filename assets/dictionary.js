@@ -39,7 +39,8 @@ const editions={
 const norwegianCredit='Universitetet i Bergen og Språkrådet, <a href="https://ordbokene.no/">ordbøkene.no</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'
 const oxford={id:'oxford',title:'Oxford · British English',lang:'en',count:0,online:true}
 const settings='reader-v1'
-let pref={oxford:false,theme:'gregle',size:21,art:true,grain:true,favs:[],history:[],order:[],off:[],lang:'en',source:'',...JSON.parse(localStorage.getItem(settings)||'{}')}
+const themeIcons=window.GregleDictionaryIcons
+let pref={oxford:false,theme:themeIcons.initial,size:21,art:true,grain:true,favs:[],history:[],order:[],off:[],lang:'en',source:'',...JSON.parse(localStorage.getItem(settings)||'{}')}
 const lang=(params.get('lang')||(!localStorage.getItem(settings)&&localStorage.getItem('gregle-dictionary-language'))||'').split('-')[0]
 if(Object.hasOwn(names,lang)){pref.lang=lang;pref.source=''}
 let current=params.get('q')?.slice(0,180)?.trim()||'',tab='Search',thes=params.get('mode')==='thesaurus'
@@ -58,6 +59,9 @@ function paint(){
  const doc=document.documentElement,night=isDark()
  let theme=pref.theme
  if(theme==='auto'||theme==='midnight')theme=night?'midnight':'reading'
+ themeIcons.apply(theme)
+ const automatic=$('automaticIcon')
+ if(automatic)automatic.src=themeIcons.touch('auto')
  doc.dataset.theme=theme;doc.dataset.art=pref.art?'on':'off';doc.dataset.grain=pref.grain?'on':'off'
  doc.classList.toggle('dark-mode',night)
  document.body.classList.toggle('dark-mode',night)
@@ -100,8 +104,19 @@ function sheet(title,body){
 $('done').onclick=()=>dialog.close()
 dialog.onclose=()=>{preview=null;files=null;$('sheet').replaceChildren();tidy()}
 function appearance(){
- const styles=[['auto','Automatic','Follows your device’s light and dark modes','#103528','#f9e4aa'],['clarendon','Clarendon','White paper and burgundy ink','#fff','#811822'],['reading','Reading Room','Cream paper and forest green','#f8eed8','#103528'],['burgundy','Burgundy','Cream paper and deep red','#651529','#fff1d6'],['midnight','Midnight','Deep navy and antique gold','#0b1326','#f8d682'],['gregle','Gregle','Gregle purple and sky blue','#7637cc','#fff']]
- sheet('Appearance',styles.map(([id,name,desc,bg,fg])=>button('<span class="swatch" style="background:'+bg+';color:'+fg+'">Aa</span><span style="flex:1"><strong>'+name+'</strong><span class="sub">'+desc+'</span></span>'+(pref.theme===id?icon('check'):''),()=>{pref.theme=id;delete pref.night;save();paint();appearance()},'row')).join('')+
+ const styles=[
+  ['auto','Automatic','Follows your device’s light and dark modes'],
+  ['clarendon','Clarendon','White paper and burgundy ink'],
+  ['reading','Reading Room','Cream paper and forest green'],
+  ['burgundy','Burgundy','Cream paper and deep red'],
+  ['midnight','Midnight','Deep navy and antique gold'],
+  ['gregle','Gregle','Gregle purple and sky blue']
+ ]
+ sheet('Appearance',styles.map(([id,name,desc])=>button(
+  '<img class="swatch" '+(id==='auto'?'id="automaticIcon" ':'')+'src="'+themeIcons.touch(id)+'" alt="" width="46" height="46">'+
+  '<span style="flex:1"><strong>'+name+'</strong><span class="sub">'+desc+'</span></span>'+(pref.theme===id?icon('check'):''),
+  ()=>{pref.theme=id;delete pref.night;save();paint();appearance()},'row')).join('')+
+ '<p class="tool">For a matching iPhone or iPad icon, choose a theme in Safari before using Add to Home Screen.</p>'+
  '<label class="row">Dark mode<input id="nightMode" type="checkbox" '+(isDark()?'checked':'')+'></label>'+
  '<label class="row">Text size<input type="range" id="size" min="17" max="30" value="'+pref.size+'"></label>'+
  ['grain','art'].map((k,i)=>'<label class="row">'+(i?'Entry illustrations':'Paper texture')+'<input type="checkbox" id="'+k+'" '+(pref[k]?'checked':'')+'></label>').join('')+'<p class="tool">Illustrations appear on selected entries in Reading Room, Burgundy, Midnight and Gregle.</p>')
@@ -387,7 +402,7 @@ function library(){
  offlineStatus()
 }
 async function offlineStatus(){
- const available=await window.caches?.has('gregle-reader-7').catch(()=>false)
+ const available=await window.caches?.has('gregle-reader-8').catch(()=>false)
  if($('offline'))$('offline').textContent=available&&navigator.serviceWorker.controller?'Ready offline on this device.':'Connect to finish setting up offline access.'
 }
 async function install(id){

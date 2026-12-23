@@ -1,5 +1,13 @@
-const VERSION='gregle-reader-7'
-const files=['/','/dictionary.webmanifest?v=reading4','/assets/preferences.js?v=20261113-shared-device1','/assets/site-menu.css?v=20261117-app-theme2','/assets/dictionary.css?v=reading6','/assets/site-menu.js?v=20261117-app-theme2','/assets/dictionary.js?v=reading7','/assets/reader/fflate.js','/assets/reader/papa.js','/assets/reader/storage.js?v=reading7','/assets/reader/art.js','/assets/reader/import.js?v=reading7','/assets/reader/grain.svg','/assets/lexicon/catalog.json?v=reading7','/assets/lexicon/starter0.bin','/assets/lexicon/starter1.bin','/assets/lexicon/starter2.bin','/assets/dictionary-app/icon-192.png?v=20261015-dictionary','/assets/dictionary-app/icon-512.png?v=20261015-dictionary','/assets/dictionary-app/apple-touch-icon.png?v=20261015-dictionary']
+const VERSION='gregle-reader-8'
+const files=['/','/dictionary.webmanifest?v=reading4','/assets/preferences.js?v=20261113-shared-device1','/assets/site-menu.css?v=20261117-app-theme2','/assets/dictionary.css?v=reading8','/assets/site-menu.js?v=20261117-app-theme2','/assets/dictionary.js?v=reading8','/assets/reader/fflate.js','/assets/reader/papa.js','/assets/reader/storage.js?v=reading7','/assets/reader/art.js','/assets/reader/import.js?v=reading7','/assets/reader/grain.svg','/assets/lexicon/catalog.json?v=reading7','/assets/lexicon/starter0.bin','/assets/lexicon/starter1.bin','/assets/lexicon/starter2.bin','/assets/dictionary-app/icon-192.png?v=20261015-dictionary','/assets/dictionary-app/icon-512.png?v=20261015-dictionary','/assets/dictionary-app/apple-touch-icon.png?v=20261015-dictionary']
+const iconRoot='/assets/dictionary-app/'
+files.push('/assets/reader/icons.js?v=reading8')
+for(const name of ['favicon.ico','favicon-32.png','icon.svg'])files.push(iconRoot+name+'?v=20261015-dictionary')
+for(const theme of ['clarendon','reading','burgundy','midnight']){
+ for(const name of ['app.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png','maskable-512.png','favicon.ico','favicon-16.png','favicon-32.png','icon.svg']){
+  files.push(iconRoot+theme+'/'+name)
+ }
+}
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await caches.open(VERSION)
  await c.addAll(files.map(url=>new Request(url,{cache:'reload'})))
