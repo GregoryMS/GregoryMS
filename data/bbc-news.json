@@ -1,8 +1,20 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-22T23:15:40+00:00",
-  "fetchedAt": "2026-12-22T23:15:48.973606+00:00",
+  "feedUpdatedAt": "2026-12-23T03:21:23+00:00",
+  "fetchedAt": "2026-12-23T03:21:25.564103+00:00",
   "items": [
+    {
+      "title": "Clint Eastwood: Giant of American cinema who spent decades at the top",
+      "link": "https://www.bbc.co.uk/news/articles/cle0xl2xxx7o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Trump confirms deal to sell historic property near White House to his library foundation",
+      "link": "https://www.bbc.co.uk/news/articles/ck5yy3p0py7qo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "An uncontacted tribe has emerged from the Amazon in Brazil. What should happen now?",
+      "link": "https://www.bbc.co.uk/news/articles/cq1kk74exxmdo?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Police hunt seventh suspect in Joanne Young case",
       "link": "https://www.bbc.co.uk/news/articles/c6vgglnmgjymo?at_medium=RSS&at_campaign=rss"
@@ -12,36 +24,24 @@
       "link": "https://www.bbc.co.uk/news/videos/c9lyylzgen4xo?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "No immediate plan for further military action in Iran, says Trump after Eisenkot meeting",
+      "link": "https://www.bbc.co.uk/news/articles/cj3vvk1e9wd4o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Exceptionally mild weather could break Christmas temperature records",
+      "link": "https://www.bbc.co.uk/weather/articles/ck300l8rm0reo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Teenager found with fatal stab wounds after crash",
+      "link": "https://www.bbc.co.uk/news/articles/cmn00er4ddzzo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Meteor showers and a double rainbow - your most stunning weather photos of 2026",
+      "link": "https://www.bbc.co.uk/weather/articles/c5x2wvmn2jzeo?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "Man's trial gives rare glimpse into Andrew Mountbatten-Windsor's world",
       "link": "https://www.bbc.co.uk/news/articles/cqrkkd74gl1yo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "SpaceX makes historic double catch of Starship rocket",
-      "link": "https://www.bbc.co.uk/news/videos/cq988yn96773o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Pair jailed for stealing cars worth £2.6m to ship to UAE",
-      "link": "https://www.bbc.co.uk/news/articles/c61wr0jjdzp7o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Festive 1p supermarket veg sale causes farmer fury",
-      "link": "https://www.bbc.co.uk/news/articles/cmdxxrky7xpeo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Six members of Maradona's medical team guilty of contributing to his death",
-      "link": "https://www.bbc.co.uk/news/articles/cq9vvpgzyl84o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Severe weather threatens busy US holiday travel",
-      "link": "https://www.bbc.co.uk/news/articles/crn88j3z3w00o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "PM 'wrong' to focus on Lords but not set out defence funding, says Badenoch",
-      "link": "https://www.bbc.co.uk/news/articles/cjr44xq451gwo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Russia and Ukraine step up attacks on bridges ahead of first Christmas ceasefire",
-      "link": "https://www.bbc.co.uk/news/articles/cre33wvjq8qno?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
