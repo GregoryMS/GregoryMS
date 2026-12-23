@@ -1,199 +1,334 @@
-(() => {
-  'use strict';
-  const $ = id => document.getElementById(id);
-  const languages = {
-    'en-GB': {name:'British English', sections:['English'], codes:['en'], voice:'en-GB', examples:['serendipity','colour','brilliant'], dictionary:['Oxford English','https://www.oxfordlearnersdictionaries.com/search/english/?q='], thesaurus:['Collins Thesaurus','https://www.collinsdictionary.com/dictionary/english-thesaurus/']},
-    fr: {name:'French', sections:['French'], codes:['fr'], voice:'fr-FR', examples:['heureux','maison','lumière'], dictionary:['Larousse','https://www.larousse.fr/dictionnaires/francais/'], thesaurus:['CNRTL Synonyms','https://www.cnrtl.fr/synonymie/']},
-    no: {name:'Norwegian', sections:['Norwegian Bokmål','Norwegian Nynorsk','Norwegian'], codes:['nb','nn','no'], voice:'nb-NO', examples:['glad','hyggelig','hus'], dictionary:['Ordbøkene','https://ordbokene.no/bm,nn/'], thesaurus:['Synonymordboka','https://www.synonymordboka.no/no/?q=']},
-    de: {name:'German', sections:['German'], codes:['de'], voice:'de-DE', examples:['glücklich','Haus','schön'], dictionary:['DWDS','https://www.dwds.de/wb/'], thesaurus:['OpenThesaurus','https://www.openthesaurus.de/synonyme/']}
-  };
-  let language = 'en-GB', mode = 'dictionary', current = '', controller, serial = 0, entry;
-  const cache = new Map();
-  const clean = value => value.replace(/[\u200e\u200f]/g,'').replace(/\s+/g,' ').trim();
-  function el(tag, text, cls) { const n=document.createElement(tag); if(text)n.textContent=text; if(cls)n.className=cls; return n; }
-  function link(label, url, cls) { const a=el('a',label,cls); a.href=url; a.target='_blank'; a.rel='noopener noreferrer'; return a; }
-  function wordButton(word) { const b=el('button',word,'word-chip'); b.type='button'; b.addEventListener('click',()=>{$('word').value=word;search();}); return b; }
-  function sourceLinks(word) {
-    const lang=languages[language]; const box=$('sourceLinks'); box.replaceChildren();
-    box.append(link(lang.dictionary[0]+' ↗',lang.dictionary[1]+encodeURIComponent(word),'reference preferred'));
-    box.append(link(lang.thesaurus[0]+' ↗',lang.thesaurus[1]+encodeURIComponent(word),'reference'));
-    box.append(link('Wiktionary ↗','https://en.wiktionary.org/wiki/'+encodeURIComponent(word)+'#'+lang.sections[0].replaceAll(' ','_'),'reference'));
+import * as store from './reader/storage.js'
+import {normal} from './reader/storage.js'
+import {parse} from './reader/import.js'
+import {icon,plate} from './reader/art.js'
+const $=id=>document.getElementById(id)
+const html=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const actions=new Map()
+let seq=0
+function button(label,fn,cls='',title='',disabled=false){
+ const id=++seq;actions.set(id,fn)
+ return '<button type="button" data-action="'+id+'" class="'+cls+'" '+(disabled?'disabled ':'')+(title?'aria-label="'+html(title)+'" title="'+html(title)+'"':'')+'>'+label+'</button>'
+}
+function tidy(){
+ const active=new Set([...document.querySelectorAll('[data-action]')].map(b=>+b.dataset.action))
+ for(const id of actions.keys())if(!active.has(id))actions.delete(id)
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-action]')
+ if(b)Promise.resolve().then(()=>actions.get(+b.dataset.action)?.()).catch(report)
+})
+let timer
+function toast(s){$('notice').textContent=s;$('notice').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('notice').hidden=true,3800)}
+function report(e){console.error(e);if($('error'))$('error').textContent=e.message;else toast(e.message)}
+const params=new URLSearchParams(location.search)
+const names={en:'English',fr:'French',no:'Norwegian',de:'German'}
+const voices={en:'en-GB',fr:'fr-FR',no:'nb-NO',de:'de-DE'}
+const titles={starter:'English Wiktionary',...Object.fromEntries(Object.entries(names).map(([k,v])=>[k,v+' Wiktionary']))}
+const examples={en:'orbit',fr:'maison',no:'hus',de:'Haus'}
+const settings='reader-v1'
+let pref={theme:'auto',size:21,art:true,grain:true,favs:[],history:[],order:[],off:[],lang:'en',source:'',...JSON.parse(localStorage.getItem(settings)||'{}')}
+const lang=(params.get('lang')||(!localStorage.getItem(settings)&&localStorage.getItem('gregle-dictionary-language'))||'').split('-')[0]
+if(Object.hasOwn(names,lang)){pref.lang=lang;pref.source=''}
+let current=params.get('q')?.slice(0,180)||pref.last||examples[pref.lang],tab='Search',thes=params.get('mode')==='thesaurus'
+let catalog,books=[],stack=[],epoch=0,task,preview,files,typing,ready=false
+const word=$('word'),main=document.querySelector('main'),dialog=document.querySelector('dialog'),content=$('content')
+const dark=matchMedia('(prefers-color-scheme: dark)')
+function save(){localStorage.setItem(settings,JSON.stringify(pref))}
+function paint(){
+ const doc=document.documentElement
+ const theme=pref.theme==='auto'?(dark.matches?'midnight':'reading'):pref.theme
+ doc.dataset.theme=theme;doc.dataset.art=pref.art?'on':'off';doc.dataset.grain=pref.grain?'on':'off'
+ doc.style.setProperty('--size',pref.size+'px')
+ document.querySelector('[name=theme-color]').content=getComputedStyle(doc).getPropertyValue('--top').trim()
+}
+dark.onchange=paint;paint()
+$('themeToggle').addEventListener('click',()=>{
+ const isDark=document.documentElement.dataset.theme==='midnight'
+ pref.theme=isDark?'reading':'midnight';save();paint()
+ window.GreglePreferences?.setTheme(isDark?'light':'dark')
+})
+function sheet(title,body){
+ $('sheetTitle').textContent=title;$('sheet').innerHTML=body
+ if(!dialog.open)dialog.showModal()
+ tidy()
+}
+$('done').onclick=()=>dialog.close()
+dialog.onclose=()=>{preview=null;files=null;$('sheet').replaceChildren();tidy()}
+function appearance(){
+ const styles=[['auto','Automatic','Follows your device’s light and dark modes','#103528','#f9e4aa'],['clarendon','Clarendon','White paper and burgundy ink','#fff','#811822'],['reading','Reading Room','Cream paper and forest green','#f8eed8','#103528'],['midnight','Midnight','Deep navy and antique gold','#0b1326','#f8d682']]
+ sheet('Appearance',styles.map(([id,name,desc,bg,fg])=>button('<span class="swatch" style="background:'+bg+';color:'+fg+'">Aa</span><span style="flex:1"><strong>'+name+'</strong><span class="sub">'+desc+'</span></span>'+(pref.theme===id?icon('check'):''),()=>{pref.theme=id;save();paint();appearance()},'row')).join('')+
+ '<label class="row">Text size<input type="range" id="size" min="17" max="30" value="'+pref.size+'"></label>'+
+ ['grain','art'].map((k,i)=>'<label class="row">'+(i?'Entry illustrations':'Paper texture')+'<input type="checkbox" id="'+k+'" '+(pref[k]?'checked':'')+'></label>').join('')+'<p class="tool">Illustrations appear on selected entries in Reading Room and Midnight.</p>')
+ for(const k of ['size','grain','art'])$(k).oninput=e=>{pref[k]=k==='size'?+e.target.value:e.target.checked;save();paint()}
+}
+$('aa').onclick=appearance
+$('lens').innerHTML=icon('search',20);$('clear').innerHTML=icon('clear',19);$('back').innerHTML=icon('back',26)
+$('clear').onclick=()=>{word.value='';word.focus();suggest()}
+$('back').onclick=()=>{
+ if(tab!=='Search'||word.value!==current)return show('Search')
+ const prev=stack.pop()
+ if(prev){Object.assign(pref,prev);show('Search',prev.last,false)}
+ else show('History')
+}
+$('mode').onclick=()=>{thes=!thes;show('Search',current,false)}
+const sorted=()=>[...books].sort((a,b)=>pref.order.indexOf(a.id)-pref.order.indexOf(b.id))
+const enabled=b=>!pref.off.includes(b.id)
+function available(){return sorted().filter(b=>enabled(b)&&b.lang===pref.lang&&!(b.id==='starter'&&books.some(x=>x.id==='en'&&enabled(x))))}
+function selected(){return available().filter(b=>!pref.source||pref.source===b.id)}
+function choose(lang,id=''){
+ const first=books.find(b=>b.id===id)?.first
+ pref.lang=lang;pref.source=id;save();dialog.close()
+ show('Search',word.value.trim()||first||examples[lang],false)
+}
+$('source').onclick=()=>sheet('Dictionaries',Object.entries(names).map(([k,name])=>{
+ const group=sorted().filter(b=>b.lang===k&&enabled(b)&&!(b.id==='starter'&&books.some(x=>x.id==='en'&&enabled(x))))
+ return '<div class="section">'+name+'</div>'+(group.length?(group.length>1?button('All '+name+' dictionaries'+(k===pref.lang&&!pref.source?icon('check'):''),()=>choose(k),'row'):'')+group.map(b=>button(html(b.title)+(k===pref.lang&&(pref.source===b.id||(!pref.source&&group.length===1))?icon('check'):''),()=>choose(k,b.id),'row')).join(''):button('Manage '+name+' in Library',()=>{dialog.close();show('Library')},'row'))
+}).join('')+button('Manage dictionaries',()=>{dialog.close();show('Library')},'primary'))
+function header(){
+ document.querySelector('h1').textContent=tab==='Search'?(thes?'Thesaurus':'Dictionary'):tab
+ $('searchArea').hidden=tab!=='Search'
+ const list=selected()
+ $('source').innerHTML=icon('book',21)+'<span>'+html(list.length===1?list[0].title:list.length?'All '+names[pref.lang]+' dictionaries':names[pref.lang])+'</span>'+icon('down',16)
+ $('mode').textContent=thes?'Dictionary':'Thesaurus'
+ document.querySelector('#tabs .wrap').innerHTML=['Search','Favourites','History','Library'].map(t=>button(icon(t.toLowerCase(),25)+t,()=>{if(t==='Search'&&tab===t){word.focus();word.select()}else show(t)},'',t).replace('<button',t===tab?'<button aria-current="page"':'<button')).join('')
+}
+function render(body){content.innerHTML=body;main.scrollTop=0;tidy()}
+function remember(list,item,max=Infinity){return [item,...list.filter(i=>i.q!==item.q||i.lang!==item.lang)].slice(0,max)}
+function openItem(i){if(i.lang!==pref.lang){pref.source='';pref.lang=i.lang}if(!i.source||available().some(b=>b.id===i.source))pref.source=i.source||'';show('Search',i.q)}
+function itemList(items,del=false){
+ return items.map((i,n)=>'<div class="row">'+button(html(i.q)+' <small class="sub">'+names[i.lang]+'</small>',()=>openItem(i),'leading')+(del?button(icon('trash',19),()=>{items.splice(n,1);save();show(tab)},'','Remove '+i.q):icon('next',17))+'</div>').join('')
+}
+async function show(t,q=current,record=true){
+ const stamp=++epoch;clearTimeout(typing)
+ if(!ready)return
+ if(t==='Search'&&q!==current&&record)stack.push({last:current,lang:pref.history[0]?.lang||pref.lang,source:pref.history[0]?.source||''})
+ tab=t
+ if(pref.source&&!available().some(b=>b.id===pref.source))pref.source=''
+ header()
+ if(t==='Library')return library()
+ if(t!=='Search'){
+  const items=t==='History'?pref.history:pref.favs
+  return render(items.length?(t==='History'?button('Clear history',()=>{if(confirm('Clear all recent searches?')){pref.history=[];save();show(t)}}):'')+itemList(items,true):'<h2>'+(t==='History'?'No recent searches':'Save words as you read')+'</h2><p class="tool">'+(t==='History'?'Words you look up will appear here.':'Tap the bookmark beside a word to find it here.')+'</p>')
+ }
+ current=q.trim();word.value=current;$('clear').hidden=!current
+ const k=normal(current),list=selected()
+ const found=await Promise.all(list.map(async b=>[b,(await store.lookup(b.id,k))[0]?.[1]]))
+ if(stamp!==epoch)return
+ const entries=found.filter(([,r])=>r)
+ if(entries.length){
+  const item={q:current,lang:pref.lang,source:pref.source}
+  if(record)pref.history=remember(pref.history,item,150)
+  pref.last=current;save()
+  render(entries.map(([b,rows],n)=>article(b,rows,n,list.length>1)).join('')+packOffer())
+ }else{
+  const near=await suggestions(k,true)
+  if(stamp!==epoch)return
+  render('<h2>'+html(current)+'</h2><p class="tool">No entry in the selected dictionaries.</p>'+packOffer()+(near.length?'<div class="section">Did you mean</div>'+near.map(linkRow).join(''):'')+references())
+ }
+}
+function packOffer(){
+ const id=pref.lang
+ if(books.some(b=>b.id===id)||pref.source&&pref.source!=='starter')return ''
+ return '<div class="tool">'+(id==='en'?'The starter edition contains 3,510 words. ':'')+button('Get full '+names[id]+' · '+mb(catalog[id].bytes),()=>{show('Library');install(id)},'primary')+'</div>'
+}
+function linkRow(s){return button(html(s)+icon('next',16),()=>show('Search',s),'row')}
+function distance(a,b){
+ let prev=Array.from({length:b.length+1},(_,i)=>i)
+ for(let i=1;i<=a.length;i++){
+  const row=[i]
+  for(let j=1;j<=b.length;j++)row[j]=Math.min(row[j-1]+1,prev[j]+1,prev[j-1]+Number(a[i-1]!==b[j-1]))
+  prev=row
+ }
+ return prev[b.length]
+}
+async function suggestions(q,fuzzy=false){
+ const unique=new Set()
+ for(const b of selected()){
+  for(const [,rows] of await store.lookup(b.id,q,true))unique.add(rows[0][0])
+  if(fuzzy&&q.length<=32)for(const s of await store.similar(b.id,q,distance))unique.add(s)
+ }
+ return [...unique].sort((a,b)=>Number(normal(b).startsWith(q))-Number(normal(a).startsWith(q))||a.length-b.length).slice(0,12)
+}
+async function suggest(){
+ const stamp=++epoch,k=normal(word.value)
+ $('clear').hidden=!k
+ if(!k)return render('<div class="section">Recent searches</div>'+itemList(pref.history.slice(0,7))+packOffer())
+ const list=await suggestions(k)
+ if(stamp===epoch)render(list.length?list.map(linkRow).join(''):button('Look up “'+html(word.value)+'”',submit,'row'))
+}
+word.onfocus=()=>word.select()
+word.oninput=()=>{epoch++;clearTimeout(typing);typing=setTimeout(suggest,90)}
+function submit(e){e?.preventDefault();word.blur();if(word.value.trim())show('Search',word.value)}
+word.form.onsubmit=submit
+word.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();word.blur();show('Search',current,false)}}
+function speak(){
+ if(!window.speechSynthesis)return toast('Speech is unavailable on this device.')
+ const u=new SpeechSynthesisUtterance(current);u.lang=voices[pref.lang]
+ const voicesLocal=speechSynthesis.getVoices().filter(v=>v.localService)
+ const v=voicesLocal.find(v=>v.lang===u.lang)||voicesLocal.find(v=>v.lang.startsWith(u.lang.slice(0,2)))
+ if(!v)return toast('Install a local '+names[pref.lang]+' voice to hear this word.')
+ u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)
+}
+function links(list){return list.map(s=>button(html(s),()=>show('Search',s),'linked')).join(' · ')}
+function references(){
+ const q=encodeURIComponent(current)
+ const refs={en:[['Oxford Learner’s','https://www.oxfordlearnersdictionaries.com/search/english/?q='],['Collins Thesaurus','https://www.collinsdictionary.com/dictionary/english-thesaurus/']],no:[['Ordbøkene','https://ordbokene.no/bm,nn/'],['Synonymordboka','https://www.synonymordboka.no/']],de:[['DWDS','https://www.dwds.de/wb/'],['OpenThesaurus','https://www.openthesaurus.de/synonyme/']],fr:[['Larousse','https://www.larousse.fr/dictionnaires/francais/'],['CNRTL','https://www.cnrtl.fr/synonymie/']]}
+ return '<footer>Online references<br>'+refs[pref.lang].map(([s,url])=>'<a target="_blank" rel="noreferrer" href="'+url+q+'">'+s+' ↗</a>').join('')+'<a href="https://translate.gregle.uk/">Translate ↗</a></footer>'
+}
+function originText(text){
+ if(!text.startsWith('Etymology tree'))return text
+ const lines=text.split('\n')
+ const start=lines.findIndex(s=>/^(From |Borrowed |Inherited |Derived |Compound |Uncertain |Of |Originally |Probably |Possibly |First |Blend |A |Clipping |Back-formation |Onomatopoe)/.test(s))
+ return start>=0?lines.slice(start).join(' '):lines.at(-1).replace(/^(English|French|German|Norwegian).*$/,'')
+}
+function article(b,rows,n,multi){
+ const head=rows.find(r=>r[0]===current)?.[0]||rows[0][0]
+ const saved=pref.favs.some(i=>i.q===current&&i.lang===pref.lang)
+ const fav=button(icon('mark',28,saved),()=>{
+  const item={q:current,lang:pref.lang,source:pref.source}
+  pref.favs=saved?pref.favs.filter(i=>i.q!==current||i.lang!==pref.lang):remember(pref.favs,item)
+  save();show('Search',current,false);toast(saved?'Removed from Favourites':'Saved to Favourites')
+ },'',saved?'Remove favourite':'Save favourite')
+ const ipa=rows.find(r=>r[3])?.[3]
+ let body=(multi?'<div class="section">'+html(b.title)+'</div>':'')+'<div class="headword"><div><h2>'+html(head)+'</h2><div class="phonetic">'+html(ipa)+button(icon('sound',21),speak,'','Pronounce word')+'</div></div>'+(head.length<9?plate(head,n):'')+fav+'</div>'
+ const groups=new Map(),syn=new Set(),ant=new Set(),origins=new Set()
+ for(const [,pos,meanings,,origin,s,a] of rows){
+  if(!groups.has(pos))groups.set(pos,[])
+  const senses=groups.get(pos)
+  for(const [text,example,label,lemma] of meanings){
+   let gloss=text
+   for(const prior of senses)if(gloss.startsWith(prior.full+' '))gloss=gloss.slice(prior.full.length).trim()
+   if(!senses.some(r=>r.full===text))senses.push({full:text,gloss,example,label,lemma})
   }
-  function updateLanguage() {
-    const lang=languages[language]; $('word').lang=lang.voice; $('languageNote').textContent=language==='en-GB'?'British spelling · UK pronunciation · Oxford reference':'Look up '+lang.name+' words · definitions in English';
-    $('examples').replaceChildren(el('span','Try a word'));
-    lang.examples.forEach(w=>$('examples').append(wordButton(w)));
-    sourceLinks($('word').value.trim());
-    try {localStorage.setItem('gregle-dictionary-language',language);}catch(_){}
+  if(origin&&originText(origin))origins.add(originText(origin))
+  s.forEach(w=>syn.add(w));a.forEach(w=>ant.add(w))
+ }
+ // A short illustrated introduction precedes the unabridged Wiktionary senses.
+ const orbit=b.lang==='en'&&!b.personal&&normal(head)==='orbit'
+ function sense({gloss,example,label,lemma}){
+  return '<li>'+(label?'<span class="label">('+html(label)+') </span>':'')+html(gloss)+(lemma?' '+button(html(lemma)+' ›',()=>show('Search',lemma),'linked'):'')+(example?'<em>“'+html(example)+'”</em>':'')+'</li>'
+ }
+ if(!thes||b.personal){
+  if(orbit)body+='<h3>noun</h3><ol><li>The curved path of one body around another in space.<em>“The Moon is in orbit around Earth.”</em></li><li>The bony socket that holds the eye.</li></ol><h3>verb</h3>To move around a body in a curved path.'
+  let full=''
+  for(const [pos,senses] of groups){
+   const limit=b.personal||orbit?senses.length:4
+   full+=(pos?'<h3>'+html(pos)+'</h3>':'')+'<ol>'+senses.slice(0,limit).map(sense).join('')+'</ol>'
+   if(senses.length>limit)full+='<details><summary>Show '+(senses.length-limit)+' more senses</summary><ol start="5">'+senses.slice(limit).map(sense).join('')+'</ol></details>'
   }
-  async function json(url, signal) {
-    const response=await fetch(url,{signal}); if(!response.ok)throw Error('service'); return response.json();
+  if(!orbit)body+=full
+  if(origins.size||orbit){
+   body+='<div class="divider"><span>⚜</span>'+'</div><h4>Origin</h4><div class="origin">'+(orbit?'From Latin <i>orbita</i>, ‘track, rut’.':[...origins].map(html).join('<br><br>'))+'</div>'
   }
-  async function wiki(word, signal, domain='en') {
-    const params=new URLSearchParams({action:'parse',page:word,prop:'text',format:'json',formatversion:'2',origin:'*',redirects:'1',disableeditsection:'1'});
-    const data=await json('https://'+domain+'.wiktionary.org/w/api.php?'+params,signal);
-    if(data.error) {if(data.error.code==='missingtitle')return null;throw Error('service');}
-    return data.parse;
-  }
-  // MobileFrontend wraps each language in sections on iPhone responses.
-  // Flatten only those structural containers, retaining heading/content order.
-  function pageBlocks(root) {
-    const blocks=[];
-    function visit(parent) {
-      for(const child of Array.from(parent.children)) {
-        if(child.tagName.toUpperCase()==='SECTION')visit(child);
-        else blocks.push(child);
-      }
-    }
-    visit(root);
-    return blocks;
-  }
-  // Read only the selected modern language. Never insert remote markup into the page.
-  function parse(html, lang) {
-    const doc=new DOMParser().parseFromString(html,'text/html');
-    const root=doc.querySelector('.mw-parser-output')||doc.body;
-    const result={groups:[],synonyms:[],antonyms:[],ipa:'',lemma:''};
-    let active=false, section='', pos='', relation='', group;
-    const parts=/^(Noun|Proper noun|Verb|Adjective|Adverb|Pronoun|Preposition|Conjunction|Interjection|Determiner|Article|Numeral|Particle|Phrase|Idiom|Proverb|Letter|Symbol|Prefix|Suffix)$/;
-    function addTerms(node, target) {
-      node.querySelectorAll('[lang] a, a[lang]').forEach(a=>{
-        const code=a.closest('[lang]')?.getAttribute('lang');
-        const text=clean(a.textContent);
-        if(lang.codes.includes(code)&&a.closest('[lang]')!==root&&text&&text.length<80&&!text.includes(':'))target.push(text);
-      });
-    }
-    for(const node of pageBlocks(root)) {
-      const h=node.matches('h2,h3,h4,h5,h6')?node:node.matches('.mw-heading')?node.querySelector('h2,h3,h4,h5,h6'):null;
-      if(h) {
-        const title=clean(h.textContent.replace(/\[edit\]/g,''));
-        if(h.tagName==='H2') {active=lang.sections.includes(title); section=title;pos='';group=null;relation='';continue;}
-        if(!active)continue;
-        relation=/^Synonyms/.test(title)?'synonyms':/^Antonyms/.test(title)?'antonyms':'';
-        if(parts.test(title)){pos=title;group={pos,section,definitions:[]};result.groups.push(group);}else if(!relation){pos='';}
-        continue;
-      }
-      if(!active)continue;
-      if(relation)addTerms(node,result[relation]);
-      node.querySelectorAll('.synonym').forEach(n=>addTerms(n,result.synonyms));
-      node.querySelectorAll('.antonym').forEach(n=>addTerms(n,result.antonyms));
-      if(!result.ipa) {
-        const ipaNodes=[...node.querySelectorAll('.IPA')];
-        const uk=ipaNodes.find(n=>/\b(UK|Britain|British|RP|Received Pronunciation)\b/.test(n.closest('li')?.textContent||''));
-        if(ipaNodes.length)result.ipa=(language==='en-GB'?uk:ipaNodes[0])?.textContent||'';
-      }
-      if(pos&&group&&node.matches('ol')) {
-        for(const li of Array.from(node.children).filter(child=>child.tagName.toUpperCase()==='LI')) {
-          const copy=li.cloneNode(true);
-          copy.querySelectorAll('style,script,link,template,ul,ol,dl,table,.citation,.HQToggle,.synonym,.antonym,.nyms-toggle,.mw-editsection,sup').forEach(n=>n.remove());
-          const text=clean(copy.textContent).replace(/\[\s*quotations\s*▼?\s*\]/gi,'').trim();
-          if(text)group.definitions.push(text);
-          if(!result.lemma&&/standard spelling of|alternative (?:form|spelling) of/.test(text)) {
-            const a=li.querySelector('.form-of-definition-link a')||li.querySelector('.form-of-definition [lang] a');
-            if(a)result.lemma=clean(a.textContent);
-          }
-        }
-      }
-    }
-    result.groups=result.groups.filter(g=>g.definitions.length);
-    if(language==='en-GB')result.groups.forEach(g=>g.definitions.sort((a,b)=>Number(/\b(UK|British)\b/.test(b))-Number(/\b(UK|British)\b/.test(a))));
-    const british={color:'colour',favor:'favour',honor:'honour',center:'centre',theater:'theatre',gray:'grey',colorful:'colourful',neighbor:'neighbour',behavior:'behaviour',marvelous:'marvellous',splendor:'splendour',humor:'humour',odor:'odour'};
-    for(const key of ['synonyms','antonyms'])result[key]=[...new Set(result[key].map(w=>language==='en-GB'?(british[w]||w):w))].slice(0,60);
-    return result;
-  }
-  function norwegianRelations(html) {
-    const doc=new DOMParser().parseFromString(html,'text/html');
-    const root=doc.querySelector('.mw-parser-output')||doc.body;
-    const terms={synonyms:[],antonyms:[]};let active=false,relation='';
-    for(const node of pageBlocks(root)) {
-      const h=node.matches('h2,h3,h4,h5,h6')?node:node.matches('.mw-heading')?node.querySelector('h2,h3,h4,h5,h6'):null;
-      if(h){const title=clean(h.textContent);if(h.tagName==='H2')active=/^Norsk(?: bokmål| nynorsk)?$/.test(title);relation=/^Synonymer$/.test(title)?'synonyms':/^Antonymer$/.test(title)?'antonyms':'';continue;}
-      if(active&&relation)node.querySelectorAll('li a[href]').forEach(a=>{const text=clean(a.textContent),href=a.getAttribute('href');if(text&&text.length<80&&!text.includes(':')&&(href.startsWith('/wiki/')||href.startsWith('/w/index.php?title=')))terms[relation].push(text);});
-    }
-    return terms;
-  }
-  function setMode(next) {
-    mode=next; document.querySelectorAll('[data-mode]').forEach(b=>{const selected=b.dataset.mode===mode;b.setAttribute('aria-pressed',String(selected));});
-    if(entry)render();
-  }
-  function britishText(text) {
-    // Keep spelling-reference targets exact, rather than making colour refer to itself.
-    if(/standard spelling of|alternative (?:form|spelling) of/.test(text))return text;
-    const forms={color:'colour',colors:'colours',colored:'coloured',coloring:'colouring',colorful:'colourful',colorless:'colourless',favor:'favour',favors:'favours',favored:'favoured',favorable:'favourable',gray:'grey',center:'centre',centers:'centres',centered:'centred',theater:'theatre',theaters:'theatres',honor:'honour',honors:'honours',honored:'honoured',neighbor:'neighbour',neighbors:'neighbours',behavior:'behaviour',behaviors:'behaviours',marvelous:'marvellous',humor:'humour',odor:'odour'};
-    return text.replace(/\b[a-z]+\b/gi,w=>{const replacement=forms[w.toLowerCase()];return replacement?(w[0]===w[0].toUpperCase()?replacement[0].toUpperCase()+replacement.slice(1):replacement):w;});
-  }
-  function render() {
-    const box=$('entryContent');box.replaceChildren();
-    $('entryTitle').textContent=current; $('entryLanguage').textContent=languages[language].name;
-    $('pronunciation').textContent=entry.ipa;
-    $('speak').hidden=!('speechSynthesis' in window);
-    if(mode==='dictionary') {
-      if(!entry.groups.length)box.append(el('p','No definition was found for this word in '+languages[language].name+'. Check the spelling, including accents and capital letters, or use a reference above.','empty-message'));
-      entry.groups.forEach(g=>{
-        const section=el('section',null,'meaning-group');section.append(el('h3',g.pos+(language==='no'?' · '+g.section:'')));
-        const list=el('ol');g.definitions.slice(0,20).forEach(d=>list.append(el('li',language==='en-GB'?britishText(d):d)));section.append(list);box.append(section);
-      });
-      if(entry.lemma&&entry.supplement?.groups.length){
-        const section=el('section',null,'meaning-group');section.append(el('h3','Full entry · '+entry.lemma));
-        section.append(el('p','Wiktionary links this spelling to the following entry.','entry-note'));
-        entry.supplement.groups.forEach(g=>{section.append(el('h4',g.pos));const list=el('ol');g.definitions.slice(0,12).forEach(d=>list.append(el('li',language==='en-GB'?britishText(d):d)));section.append(list);});box.append(section);
-      }
-    } else {
-      for(const key of ['synonyms','antonyms']) {
-        const section=el('section',null,'meaning-group');section.append(el('h3',key==='synonyms'?'Synonyms':'Antonyms'));
-        if(entry[key].length){const chips=el('div',null,'word-chips');entry[key].forEach(w=>chips.append(wordButton(w)));section.append(chips);}
-        else section.append(el('p','No '+key+' were listed for this entry. Try the thesaurus reference above.','empty-message'));
-        box.append(section);
-      }
-      box.append(el('p','Words can have several senses. Check a definition before choosing a synonym.','entry-note'));
-    }
-    $('sourceCredit').replaceChildren(document.createTextNode('Definitions and word relations adapted from '),link('Wiktionary','https://en.wiktionary.org/wiki/'+encodeURIComponent(current)),document.createTextNode(' · '),link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'));
-    if(entry.norwegian)$('sourceCredit').append(document.createTextNode(' · Norwegian word relations: '),link('Wiktionary (Norsk)','https://no.wiktionary.org/wiki/'+encodeURIComponent(current)));
-    if(entry.supplement)$('sourceCredit').append(document.createTextNode(' · Full entry: '),link(entry.lemma,'https://en.wiktionary.org/wiki/'+encodeURIComponent(entry.lemma)));
-    if(entry.datamuse)$('sourceCredit').append(document.createTextNode(' · Additional English word relations: '),link('Datamuse','https://www.datamuse.com/api/'));
-  }
-  async function search() {
-    const word=clean($('word').value).slice(0,100);if(!word){$('word').focus();return;}
-    $('word').value=word;current=word;controller?.abort();const request=++serial;
-    controller=new AbortController();const signal=controller.signal;const timeout=setTimeout(()=>controller.abort(),16000);
-    sourceLinks(word);$('entry').hidden=true;$('welcome').hidden=true;$('searchStatus').textContent='Looking up “'+word+'”…';$('results').setAttribute('aria-busy','true');entry=null;
-    const state={q:word,lang:language,mode};const url=new URL(location.href);url.search=new URLSearchParams(state).toString();history.replaceState(null,'',url);
-    try {
-      const key=language+':'+word;let data=cache.get(key);
-      if(!data) {
-        const raw=await wiki(word,signal);data=raw?parse(raw.text,languages[language]):{groups:[],synonyms:[],antonyms:[],ipa:'',lemma:''};
-        if(data.lemma&&data.lemma!==word){try{const lemma=await wiki(data.lemma,signal);if(lemma){data.supplement=parse(lemma.text,languages[language]);data.synonyms.push(...data.supplement.synonyms);data.antonyms.push(...data.supplement.antonyms);}}catch(e){if(signal.aborted)throw e;}}
-        if(language==='no') {
-          try {const native=await wiki(word,signal,'no');if(native){const terms=norwegianRelations(native.text);for(const key of ['synonyms','antonyms'])data[key]=[...new Set([...data[key],...terms[key]])].slice(0,60);data.norwegian=terms.synonyms.length+terms.antonyms.length>0;}}catch(e){if(signal.aborted)throw e;}
-        }
-        if(language==='en-GB'&&!data.synonyms.length&&data.groups.length) {
-          try {
-            const extra=await json('https://api.datamuse.com/words?'+new URLSearchParams({rel_syn:word,max:'30'}),signal);
-            const british={color:'colour',favor:'favour',honor:'honour',center:'centre',theater:'theatre',gray:'grey',colorful:'colourful',neighbor:'neighbour',behavior:'behaviour'};
-            data.synonyms=[...new Set(extra.map(w=>british[w.word]||w.word))];data.datamuse=extra.length>0;
-          } catch(e){if(signal.aborted)throw e;}
-        }
-        if(data.groups.length)cache.set(key,data);
-      }
-      if(request!==serial)return;entry=data;render();$('entry').hidden=false;
-      $('searchStatus').textContent=data.groups.length?'Entry found · '+languages[language].name:'No matching entry · '+languages[language].name;
-    } catch(error) {
-      if(request!==serial)return;
-      $('searchStatus').textContent='The dictionary service is unavailable'+(signal.aborted?' or took too long':'')+'. Try again, or open a reference above.';
-      $('welcome').hidden=false;
-    } finally {clearTimeout(timeout);if(request===serial)$('results').setAttribute('aria-busy','false');}
-  }
-  $('lookupForm').addEventListener('submit',e=>{e.preventDefault();search();});
-  $('language').addEventListener('change',()=>{language=$('language').value;updateLanguage();if($('word').value.trim())search();});
-  document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{setMode(b.dataset.mode);if(current){const url=new URL(location.href);url.searchParams.set('mode',mode);history.replaceState(null,'',url);}}));
-  $('speak').addEventListener('click',()=>{
-    speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(current);utterance.lang=languages[language].voice;
-    const voice=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase()===utterance.lang.toLowerCase());if(voice)utterance.voice=voice;
-    utterance.onerror=()=>{$('searchStatus').textContent='Pronunciation is unavailable on this device. Use the dictionary reference for audio.';};speechSynthesis.speak(utterance);
-  });
-  const params=new URLSearchParams(location.search);
-  try{const saved=localStorage.getItem('gregle-dictionary-language');if(languages[saved])language=saved;}catch(_){}
-  if(languages[params.get('lang')])language=params.get('lang');
-  $('language').value=language;updateLanguage();
-  if(params.get('mode')==='thesaurus')setMode('thesaurus');
-  if(params.get('q')){$('word').value=params.get('q').slice(0,100);search();}
-})();
+  if(orbit)body+='<details><summary>All Wiktionary senses and etymology</summary>'+full+[...origins].map(html).join('<br>')+'</details>'
+ }
+ if(syn.size)body+='<h3>Synonyms</h3>'+links([...syn])
+ if(ant.size)body+='<h3>Antonyms</h3>'+links([...ant])
+ if(thes&&!syn.size&&!ant.size&&!b.personal)body+='<p>No word relations listed for this entry.</p>'+button('Read definitions',()=>{thes=false;show('Search',current,false)},'tool')
+ if(!b.personal)body+='<footer>Adapted from <a href="https://en.wiktionary.org/wiki/'+encodeURIComponent(head)+'" target="_blank" rel="noreferrer">Wiktionary ↗</a><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></footer>'+references()
+ return '<article>'+body+'</article>'
+}
+const mb=n=>(n/1e6).toFixed(1)+' MB'
+const count=n=>n.toLocaleString('en-CA')
+function move(id,step){
+ const ids=sorted().filter(b=>b.id!=='starter'||!books.some(x=>x.id==='en'&&enabled(x))).map(b=>b.id),i=ids.indexOf(id)
+ ids.splice(i,1);ids.splice(i+step,0,id);pref.order=ids.concat(books.map(b=>b.id).filter(k=>!ids.includes(k)));save();library()
+}
+function library(){
+ const list=sorted().filter(b=>b.id!=='starter'||!books.some(x=>x.id==='en'&&enabled(x)))
+ render('<div class="heading"><h2>My dictionaries</h2>'+button(icon('plus',19)+' Import',importSheet,'','Import dictionary',!!task)+'</div><p class="sub">Stored on this device. Search enabled dictionaries in the order below.</p>'+
+ list.map((b,i)=>'<div class="row"><div><strong>'+html(b.title)+'</strong><span class="sub">'+(b.id==='starter'?'Starter · ':b.personal?'Private · '+names[b.lang]+' · ':'')+count(b.count)+' forms · '+mb(b.bytes)+'</span><div class="actions">'+
+ button(enabled(b)?'Enabled':'Disabled',()=>{pref.off=enabled(b)?[...pref.off,b.id]:pref.off.filter(x=>x!==b.id);save();library()},'small')+
+ (enabled(b)?button('Search',()=>{word.value='';choose(b.lang,b.id);word.focus();word.select()},'small'):'')+
+ (b.id!=='starter'?button('Remove',async()=>{
+ if(!confirm('Remove '+b.title+' from this device?'))return
+ await store.remove(b.id);books=books.filter(x=>x.id!==b.id);if(pref.source===b.id)pref.source=''
+ pref.off=pref.off.filter(x=>x!==b.id);save();library()
+ },'small warn','Remove '+b.title,!!task):'')+'</div></div><div style="display:flex">'+button(icon('up',18),()=>move(b.id,-1),'','Move up',!i)+button(icon('down',18),()=>move(b.id,1),'','Move down',i===list.length-1)+'</div></div>').join('')+
+ '<div class="section">Offline editions</div><p class="sub">English definitions for every language. Full English replaces the starter in search.</p>'+
+ Object.keys(names).filter(id=>!books.some(b=>b.id===id)).map(id=>'<div class="row"><div>'+titles[id]+'<span class="sub">'+count(catalog[id].count)+' forms · '+mb(catalog[id].bytes)+'</span></div>'+(task?.id===id?'<span id="progress">'+task.percent+'%</span>'+button('Cancel',()=>task?.controller.abort()):button('Download',()=>install(id),'','Download '+names[id],!!task))+'</div>').join('')+
+ '<div class="section">Backup & restore</div><p class="sub">Keep a copy in Files in case this device clears website data. Includes imported entries, favourites, history and preferences. Public packs can be downloaded again.</p><div class="actions">'+button('Save backup',backup,'','',!!task)+button('Restore backup',()=>$('restore').click(),'', '',!!task)+'</div><input hidden type="file" id="restore">'+
+ '<div class="section">About</div><p class="sub" id="offline">Checking offline access…</p><p class="tool">Public entries adapted from <a href="https://en.wiktionary.org/">Wiktionary</a> via <a href="https://kaikki.org/dictionary/">Kaikki</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Personal imports stay on this device. Online reference links open the selected word on another site.</p><p class="tool"><a href="/assets/dictionary-SOURCES.md">Sources</a> · <a href="/assets/reader/LICENCES.txt">Software licences</a> · <a href="https://links.gregle.uk/">Gregle apps</a></p>')
+ $('restore').onchange=e=>restore(e.target.files[0]).catch(report)
+ offlineStatus()
+}
+async function offlineStatus(){
+ const available=await window.caches?.has('gregle-reader-2').catch(()=>false)
+ if($('offline'))$('offline').textContent=available&&navigator.serviceWorker.controller?'Ready offline on this device.':'Connect to finish setting up offline access.'
+}
+async function install(id){
+ if(task)return
+ task={id,controller:new AbortController(),percent:0}
+ library()
+ try{
+  const book=await store.download(id,titles[id],catalog[id],fraction=>{
+   task.percent=Math.round(fraction*100);if($('progress'))$('progress').textContent=task.percent+'%'
+  },task.controller.signal)
+  books.push(book);pref.order.push(id)
+  if(tab==='Library'){if(pref.lang!==id)current=examples[id];pref.lang=id;pref.source='';pref.last=current}
+  else if(id==='en'&&pref.source==='starter')pref.source=''
+  save();toast(titles[id]+' ready offline')
+ }catch(e){if(e.name!=='AbortError')report(e)}
+ finally{task=null;if(tab==='Library')library();else if(tab==='Search')show('Search',current,false)}
+}
+async function backup(){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(await store.backup(books,pref));a.download='Gregle-Dictionary.gdict'
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+async function restore(file){
+ if(!file||!confirm('Add the dictionaries in this backup and merge history and favourites? Matching books will be kept as separate copies.'))return
+ const {added,prefs,volumes,ids}=await store.restore(file)
+ books.push(...added)
+ const fix=v=>ids.get(v)||v
+ for(const k of ['history','favs'])for(const i of prefs[k].slice().reverse()){
+  if(typeof i?.q==='string'&&Object.hasOwn(names,i.lang))pref[k]=remember(pref[k],{q:i.q,lang:i.lang,source:fix(i.source)})
+ }
+ for(const k of ['theme','size','art','grain','lang'])if(typeof prefs[k]===typeof pref[k])pref[k]=prefs[k]
+ if(!Object.hasOwn(names,pref.lang))pref.lang='en'
+ pref.source=fix(prefs.source)||''
+ pref.order=[...new Set([...(prefs.order||[]).map(fix),...books.map(b=>b.id)])]
+ pref.off=(prefs.off||[]).map(fix);save();paint();library()
+ const missing=volumes.filter(id=>Object.hasOwn(names,id)&&!books.some(b=>b.id===id))
+ toast(missing.length?'Restored. Download '+missing.map(id=>names[id]).join(', ')+' again below.':'Backup restored')
+}
+function importSheet(){
+ sheet('Import dictionary','<p class="small">Choose a DRM-free EPUB, JSON, CSV, StarDict (.ifo, .idx and .dict together), or unencrypted UTF-8 MDX v2 using raw or zlib blocks. Only text is indexed. Nothing is uploaded.</p><input class="field" id="pick" type="file" multiple><details id="manual"><summary>EPUB entry detection</summary><label>Headword CSS selector<input class="field" id="selector" placeholder="Automatic, or e.g. .headword"></label>'+button('Refresh preview',previewFile)+'</details><p class="tool" id="error" role="alert"></p><div id="preview"></div>')
+ $('pick').onchange=e=>{files=[...e.target.files];previewFile().catch(report)}
+}
+async function previewFile(){
+ if(!files?.length)return
+ const box=$('preview'),chosen=files
+ box.textContent='Reading…';$('error').textContent=''
+ try{
+  const result=await parse(files,$('selector').value.trim(),n=>box.textContent='Reading '+Math.round(n*100)+'%')
+  if(chosen!==files||!box.isConnected)return
+  preview=result
+  if(!preview.map.size){$('manual').open=true;throw Error('No entries detected. Try selecting the headword element with a CSS selector.')}
+  box.innerHTML='<h3>Preview · '+count(preview.map.size)+' words</h3>'+[...preview.map.values()].slice(0,3).map(r=>'<p class="tool"><b>'+html(r[0][0])+'</b> '+html(r[0][2][0][0].slice(0,170))+'</p>').join('')+'<label>Dictionary name<input class="field" id="title" maxlength="120" value="'+html(preview.title)+'"></label><label>Headword language<select class="field" id="language">'+Object.entries(names).map(([k,v])=>'<option value="'+k+'" '+(pref.lang===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+button('Add to Library',commitBook,'primary')
+ }catch(e){box.textContent='';report(e)}
+}
+async function commitBook(){
+ if(!preview||task)return
+ const box=$('preview'),name=$('title').value.trim()||preview.title,lang=$('language').value,map=preview.map
+ box.textContent='Indexing…';$('pick').disabled=true;task={id:'import'}
+ try{
+  const book=await store.addBook(name,lang,map,n=>box.textContent='Indexing '+Math.round(n*100)+'%')
+  books.unshift(book);pref.order.unshift(book.id);pref.lang=lang;pref.source='';current=map.values().next().value[0][0];pref.last=current;save()
+  dialog.close();toast(count(book.count)+' words added')
+ }finally{task=null;if(tab==='Library')library()}
+}
+async function init(){
+ if('serviceWorker'in navigator&&['dictionary.gregle.uk','127.0.0.1','localhost'].includes(location.hostname)){
+  navigator.serviceWorker.register('/dictionary-sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(offlineStatus).catch(console.error)
+  navigator.serviceWorker.oncontrollerchange=offlineStatus
+ }
+ window.speechSynthesis?.getVoices()
+ ;[books,catalog]=await Promise.all([store.open(),fetch('/assets/lexicon/catalog.json').then(r=>r.json())])
+ if(!books.some(b=>b.id==='starter'))books.push(await store.download('starter',titles.starter,catalog.starter,()=>{}))
+ for(const b of books)if(!pref.order.includes(b.id))pref.order.push(b.id)
+ ready=true
+ await show('Search',current,params.has('q'))
+}
+init().catch(e=>{console.error(e);render('<h2>Couldn’t open the dictionary</h2><p>'+html(e.message)+'</p>'+button('Try again',()=>location.reload(),'primary'))})

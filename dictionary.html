@@ -4,20 +4,26 @@
   <script src="assets/preferences.js?v=20261113-shared-device1"></script><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dictionary &amp; Thesaurus · Gregle</title>
 <meta name="description" content="Look up words, definitions and synonyms in British English, French, Norwegian and German, with Oxford English references.">
-<meta name="theme-color" content="#7637cc">
-<meta name="application-name" content="Dictionary"><meta name="apple-mobile-web-app-title" content="Dictionary"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#103528">
+<meta name="application-name" content="Dictionary"><meta name="apple-mobile-web-app-title" content="Dictionary"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/dictionary-app/apple-touch-icon.png?v=20261015-dictionary">
 <link rel="manifest" href="/dictionary.webmanifest?v=20261015-dictionary">
 <link rel="icon" href="/assets/dictionary-app/favicon.ico?v=20261015-dictionary" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/dictionary-app/favicon-32.png?v=20261015-dictionary">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/dictionary-app/icon.svg?v=20261015-dictionary">
-<link rel="stylesheet" href="assets/installed-app.css?v=20261002-radio">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/tools.css"><link rel="stylesheet" href="assets/dictionary.css?v=20261019-shared-layout"><link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
-<script src="assets/theme.js?v=20261113-shared-device1" defer></script><script src="assets/site-menu.js?v=20261117-app-theme2" defer></script><script src="assets/dictionary.js?v=20261015-mobile-sections" defer></script>
-  <link rel="canonical" href="https://dictionary.gregle.uk/">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<link rel="stylesheet" href="/assets/site-menu.css?v=20261117-app-theme2">
+<link rel="stylesheet" href="/assets/dictionary.css?v=reading1">
+<script src="/assets/site-menu.js?v=20261117-app-theme2" defer></script>
+<script src="/assets/reader/fflate.js" defer></script>
+<script src="/assets/reader/papa.js" defer></script>
+<script type="module" src="/assets/dictionary.js?v=reading1"></script>
+<link rel="canonical" href="https://dictionary.gregle.uk/">
 </head><body>
-<header class="gregle-menu-header topbar translate-topbar"><div class="brand-wrap"><a class="brand" href="https://gregle.uk/" aria-label="Gregle home">Gregle</a><span class="breadcrumb">Dictionary</span></div><div class="top-actions"><a class="pill dictionary-icon-link" href="https://translate.gregle.uk/" aria-label="Translate" title="Translate"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h12M9 3v2M12 5c-1 5-4 8-8 10M5 8c2 3 4 5 7 6M14 21l4-9 4 9M15.5 18h5"/></svg></a><!-- Gregle app menu -->
+<header class="gregle-menu-header"><div class="wrap">
+<div class="bar"><button id="back" aria-label="Back"></button><h1>Dictionary</h1>
+<div class="controls"><button id="aa" aria-label="Appearance">Aa</button><!-- Gregle app menu -->
 <details class="gregle-app-menu" id="gregleAppMenu" data-gregle-menu>
 <summary class="gregle-menu-toggle" aria-label="Gregle apps" aria-controls="gregleMenuPanel" aria-expanded="false" title="Gregle apps"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/></svg></summary>
 <nav class="gregle-menu-panel" id="gregleMenuPanel" aria-label="Gregle apps"><div class="gregle-menu-heading"><h2>Gregle apps</h2><button class="gregle-theme-switch" id="themeToggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Dark mode"></button></div>
@@ -42,20 +48,12 @@
 <a class="gregle-app" href="https://links.gregle.uk/" data-gregle-app-id="/links.html"><img src="/assets/tools-app.svg" width="44" height="44" alt="" loading="lazy" decoding="async"><span>More</span></a></div>
 <div class="gregle-menu-sr-only" role="status" aria-live="polite" data-gregle-app-status></div>
 </nav></details>
-<!-- /Gregle app menu --></div></header>
-<main class="page dictionary-page">
-<section class="dictionary-heading"><div><p class="eyebrow">A word for everything</p><h1>Dictionary<span class="accent-dot">.</span></h1><p class="subtitle">Meanings, synonyms, and the right word.</p></div></section>
-<section class="lookup-card" aria-label="Word lookup">
-<div class="lookup-controls"><div class="mode-switch" role="group" aria-label="Lookup type"><button type="button" data-mode="dictionary" aria-pressed="true">Dictionary</button><button type="button" data-mode="thesaurus" aria-pressed="false">Thesaurus</button></div>
-<div class="language-picker"><label for="language">Language</label><select id="language"><option value="en-GB">British English</option><option value="fr">French · Français</option><option value="no">Norwegian · Norsk</option><option value="de">German · Deutsch</option></select></div></div>
-<form id="lookupForm" class="dictionary-search"><label for="word" class="sr-only">Word or phrase</label><input id="word" name="q" type="search" maxlength="100" placeholder="Enter a word or phrase…" autocomplete="off" autocapitalize="none" spellcheck="true" required><button class="pill primary" type="submit">Look up</button></form>
-<p class="language-note" id="languageNote">British spelling · UK pronunciation · Oxford reference</p>
-<div class="examples" id="examples"></div>
-</section>
-<nav class="reference-links" aria-label="Dictionary and thesaurus references"><span class="source-label">References</span><div id="sourceLinks"><a class="reference preferred" href="https://www.oxfordlearnersdictionaries.com/" target="_blank" rel="noopener noreferrer">Oxford English ↗</a><a class="reference" href="https://www.collinsdictionary.com/dictionary/english-thesaurus" target="_blank" rel="noopener noreferrer">Collins Thesaurus ↗</a></div></nav>
-<div id="results" aria-busy="false"><p class="dictionary-status" id="searchStatus" role="status" aria-live="polite">Choose a language and look up a word.</p>
-<article class="dictionary-entry" id="entry" hidden><div class="entry-heading"><div><span class="entry-language" id="entryLanguage"></span><h2 id="entryTitle"></h2><span class="pronunciation" id="pronunciation"></span></div><button class="pill" id="speak" type="button" title="Hear this word using your device’s voice">◖ Listen</button></div><div id="entryContent"></div><p class="source-credit" id="sourceCredit"></p></article>
-<section class="welcome" id="welcome" aria-label="About this dictionary"><article><p class="mini-label">01 / Meanings</p><h2>Make every word count.</h2><p>Look up definitions in English for all four languages. For British usage and Oxford pronunciations, open the Oxford English reference.</p></article><article><p class="mini-label">02 / Possibilities</p><h2>Find another way to say it.</h2><p>Switch to Thesaurus for synonyms and antonyms. Select any word to explore its meaning, or go further with a language’s own reference.</p></article></section></div>
-<noscript><p>Enable JavaScript for word lookup. You can also use the Oxford and Collins reference links above.</p></noscript>
-<footer class="dictionary-footer"><p>On-page entries: Wiktionary. Oxford entries open on Oxford’s site.</p><a href="https://translate.gregle.uk/">Translate a phrase →</a></footer>
-</main></body></html>
+<!-- /Gregle app menu --></div></div>
+<div id="searchArea">
+<form role="search"><span id="lens"></span><input id="word" type="search" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" enterkeyhint="search" placeholder="Search for a word" aria-label="Word or phrase" maxlength="180"><button type="button" id="clear" aria-label="Clear search"></button></form>
+<div class="sources"><button id="source"></button><button id="mode">Thesaurus</button></div>
+</div></div></header>
+<main><div id="content" class="wrap" aria-live="polite">Opening your library…</div></main>
+<nav id="tabs" aria-label="Dictionary sections"><div class="wrap"></div></nav>
+<dialog aria-labelledby="sheetTitle"><div class="sheetbar"><h2 id="sheetTitle"></h2><button id="done">Done</button></div><div id="sheet"></div></dialog>
+<div id="notice" role="status" hidden></div></body></html>
