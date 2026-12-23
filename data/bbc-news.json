@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-23T10:27:44+00:00",
-  "fetchedAt": "2026-12-23T10:27:49.234658+00:00",
+  "feedUpdatedAt": "2026-12-23T17:30:44+00:00",
+  "fetchedAt": "2026-12-23T17:30:48.800867+00:00",
   "items": [
     {
-      "title": "Dirty Harry to Million Dollar Baby: Watch the highlights of Clint Eastwood's Hollywood career",
-      "link": "https://www.bbc.co.uk/news/videos/cmzxxdr3p9ego?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Russian strikes kill at least 10 in Ukraine on eve of Christmas ceasefire",
+      "title": "Russian strikes kill at least 14 in Ukraine as Christmas ceasefire approaches",
       "link": "https://www.bbc.co.uk/news/articles/cqgkk722013zo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Joanne Young praised for 'remarkable' volunteering during court case",
-      "link": "https://www.bbc.co.uk/news/articles/cqy00g67lxndo?at_medium=RSS&at_campaign=rss"
+      "title": "Deadly Russian strike on Kyiv damages residential buildings and a school",
+      "link": "https://www.bbc.co.uk/news/videos/cwlyylmzlme2o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Hollywood remembers 'extraordinary' Clint Eastwood after death aged 96",
+      "link": "https://www.bbc.co.uk/news/articles/cmeww1742pv7o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'Camera captures a lot if you allow it': Eastwood on being an introvert",
+      "link": "https://www.bbc.co.uk/news/videos/c8e33z3yg1d4o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Medals stolen from ex armed forces minister",
+      "link": "https://www.bbc.co.uk/news/articles/cv5yy3y80l40o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Man jailed after abuse victim signalled stranger",
+      "link": "https://www.bbc.co.uk/news/articles/c9gkk7lg03e4o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Finland says unmanned object shot down after crossing eastern border with Russia",
+      "link": "https://www.bbc.co.uk/news/articles/cw200m0pekdro?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "An uncontacted tribe has emerged from the Amazon in Brazil. What should happen now?",
       "link": "https://www.bbc.co.uk/news/articles/cq1kk74exxmdo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Man's trial gives rare glimpse into Andrew Mountbatten-Windsor's world",
-      "link": "https://www.bbc.co.uk/news/articles/cqrkkd74gl1yo?at_medium=RSS&at_campaign=rss"
+      "title": "Farage to receive state-funded armed security after increase in threats",
+      "link": "https://www.bbc.co.uk/news/articles/cmlyy60kv0vyo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Mistletoe claims world record for its super-sized genome",
-      "link": "https://www.bbc.co.uk/news/articles/c8r4gyq79eygo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "No immediate plan for further military action in Iran, says Trump after Eisenkot meeting",
-      "link": "https://www.bbc.co.uk/news/articles/cj3vvk1e9wd4o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Girl, 12, finds 700,000-year-old mammoth tooth",
-      "link": "https://www.bbc.co.uk/news/articles/c9m228z88rgdo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "UK renews calls for release of Jimmy Lai following reports of hospitalisation",
-      "link": "https://www.bbc.co.uk/news/articles/cw8rrdmrgkzxo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Serbia's student movement finally agrees choice for PM two months after ousting Vučić",
-      "link": "https://www.bbc.co.uk/news/articles/cm4ggdqgv0e1o?at_medium=RSS&at_campaign=rss"
+      "title": "Joanne Young praised for 'remarkable' volunteering during court case",
+      "link": "https://www.bbc.co.uk/news/articles/cqy00g67lxndo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
