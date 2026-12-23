@@ -1,4 +1,4 @@
-import {normal,decode} from './storage.js'
+import {normal,decode} from './storage.js?v=reading7'
 const clean=s=>String(s??'').replace(/\s+/g,' ').trim()
 const pause=()=>new Promise(ok=>setTimeout(ok,0))
 // Template content in a detached document stays inert. Only text leaves this parser.
