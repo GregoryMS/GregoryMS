@@ -22,7 +22,11 @@ test('every content page has the same valid app destinations and working icons',
       assert.match(source, new RegExp('id="'+prefix+'SettingsThemeRow"><span>Dark mode</span><div class="gregle-installed-theme-control" id="'+prefix+'SettingsThemeHome"><button class="gregle-theme-switch" id="themeToggle"[^>]*role="switch"[^>]*aria-label="Dark mode"[^>]*aria-checked="false"'), file);
       assert.match(source, new RegExp('assets/'+(prefix === 'quake' ? 'earthquake' : 'weather')+'-theme-placement\\.js\\?'), file);
     } else {
-  assert.match(menu, /<div class="gregle-menu-heading"><h2>Gregle apps<\/h2><button class="gregle-theme-switch" id="themeToggle"[^>]*role="switch"[^>]*aria-label="Dark mode"[^>]*aria-checked="false"/, file);
+      const heading = menu.match(/<div class="gregle-menu-heading"><h2>Gregle apps<\/h2>(.*?)<\/div>/)[1];
+      const home = /^<a class="gregle-home-link" href="https:\/\/gregle\.uk\/" aria-label="Gregle home"[^>]*><svg [^>]*>.*?<\/svg><\/a>/;
+      if (file === 'dictionary.html') assert.match(heading, home, file);
+      const controls = file === 'dictionary.html' ? heading.replace(home, '') : heading;
+      assert.match(controls, /^<button class="gregle-theme-switch" id="themeToggle"[^>]*role="switch"[^>]*aria-label="Dark mode"[^>]*aria-checked="false"/, file);
     }
     assert(!source.includes('class="pill theme-toggle"'), file);
     assert(!source.includes('id="brandToggle"'), file);

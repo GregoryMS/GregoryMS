@@ -72,6 +72,13 @@ def menu(page):
     # Weather and Earthquakes move their switch between this slot and mobile Settings.
     prefix = {'weather.html': 'weather', 'earthquakes.html': 'quake'}.get(page)
     theme_switch = f'<div class="{prefix}-menu-theme" id="{prefix}MenuThemeHome" hidden><span>Dark mode</span></div>' if prefix else '<button class="gregle-theme-switch" id="themeToggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Dark mode"></button>' 
+    home_link = ''
+    if page == 'dictionary.html':
+        home_link = (
+            '<a class="gregle-home-link" href="https://gregle.uk/" aria-label="Gregle home" title="Gregle home">'
+            '<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'
+            '<path d="m2 10 10-8 10 8M4.5 8.5V20a1 1 0 0 0 1 1H10v-7h4v7h4.5a1 1 0 0 0 1-1V8.5"/></svg></a>'
+        )
     if page == 'index.html':
         theme_switch += (
             '<button type="button" id="homeSettingsButton" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="homeSettings">'
@@ -82,7 +89,7 @@ def menu(page):
         '<!-- Gregle app menu -->',
         '<details class="gregle-app-menu" id="gregleAppMenu" data-gregle-menu>',
         f'<summary class="gregle-menu-toggle" aria-label="Gregle apps" aria-controls="gregleMenuPanel" aria-expanded="false" title="Gregle apps"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">{circles}</svg></summary>',
-        f'<nav class="gregle-menu-panel" id="gregleMenuPanel" aria-label="Gregle apps"><div class="gregle-menu-heading"><h2>Gregle apps</h2>{theme_switch}</div>',
+        f'<nav class="gregle-menu-panel" id="gregleMenuPanel" aria-label="Gregle apps"><div class="gregle-menu-heading"><h2>Gregle apps</h2>{home_link}{theme_switch}</div>',
         '<p class="gregle-menu-sr-only" id="gregleAppHelp">Drag apps to rearrange them. On a touch screen, hold an app before dragging. With an app focused, use Alt and the arrow keys to move it.</p>',
         '<div class="gregle-app-grid" aria-describedby="gregleAppHelp">' + '\n'.join(links) + '</div>',
         '<div class="gregle-menu-sr-only" role="status" aria-live="polite" data-gregle-app-status></div>',
