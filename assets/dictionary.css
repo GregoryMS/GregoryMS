@@ -69,9 +69,14 @@ footer a{display:inline-block;margin-right:12px;padding-block:5px}
 #tabs .wrap{display:flex;padding:0}
 #tabs button{flex:1;flex-direction:column;gap:3px;font-size:12px;height:67px;color:var(--ink);opacity:.73}
 #tabs button[aria-current]{color:var(--accent);opacity:1;font-weight:600}
-dialog{color:var(--ink);background:var(--paper);border:none;border-radius:20px;padding:0 21px 24px;width:min(450px,95%);max-height:88dvh}
+dialog{color:var(--ink);background:var(--paper);border:none;border-radius:20px;padding:0 21px 24px;width:min(450px,95%);max-height:88dvh;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+#sheet{min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-inline:-15px;padding-inline:15px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 28%,transparent) transparent}
+#sheet::-webkit-scrollbar{width:6px}
+#sheet::-webkit-scrollbar-track{background:transparent}
+#sheet::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 28%,transparent);border-radius:10px}
 dialog::backdrop{background:#03071177;backdrop-filter:blur(4px)}
-.sheetbar{position:sticky;top:0;background:var(--paper);padding-block:10px;z-index:1}
+.sheetbar{flex:none;padding-block:10px}
 .row{gap:10px;padding:10px 0;width:100%;min-height:53px;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent);overflow-wrap:anywhere}
 .row>div{min-width:0}
 .row button{min-width:34px}
