@@ -19,3 +19,11 @@ All four source files were obtained on 23 December 2026. From the repository roo
 Each part contains one line of block offsets (first normalised key and byte length) followed by gzip-compressed JSON blocks. The reader uses fflate and Papa Parse, both under the MIT licence. See assets/reader/LICENCES.txt.
 
 Personal dictionaries are read locally. Only extracted text and book metadata are saved to IndexedDB. History and reader preferences live on the device. Exported backups contain private text and should be kept private. Opening a reference link visits the relevant external site with the selected word.
+
+## PDF imports
+
+The reader opens unlocked PDFs locally with [Mozilla PDF.js 5.6.205](https://github.com/mozilla/pdf.js) (legacy browser build and image decoders, see [licences](reader/pdf-5.6.205/LICENCES.txt)). It groups text by position and font style, then applies the chosen headword rules. Multi-column pages are read from left to right, top to bottom within each column. Page numbers refer to the file's physical pages. The preview covers up to five pages from the requested range. Importing a longer range reads the entire selection before indexing.
+
+Scans use [Tesseract.js and Tesseract.js-core 7.0.0](https://github.com/naptha/tesseract.js) with local WebAssembly and compressed English, French, German and Norwegian [Tesseract language models](https://github.com/tesseract-ocr/tessdata_fast) ([licences](reader/ocr-7/LICENCES.txt)). English uses the installed Tesseract English data. The other three languages use tessdata_fast. These components and the PDF reader are cached with the offline app. No cloud recognition service is involved. Page images and the original file are not added to the library.
+
+Check the preview before importing. For scans with printed page headings or a faulty embedded text layer, choose OCR on all pages. Recognition quality depends on type size and scan quality. Very large books can be imported in smaller page ranges.

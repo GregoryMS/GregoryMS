@@ -154,3 +154,13 @@ input,select{accent-color:var(--accent);max-width:100%}
 .oxford-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0;align-items:center}
 .oxford-links a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
 .oxford-links a:first-child{background:var(--accent);color:var(--paper);padding-inline:14px;border-radius:10px;text-decoration:none}
+#pdfOptions{border:0;border-top:1px solid var(--line);margin:18px 0 0;padding:12px 0 0;min-width:0}
+#pdfOptions legend{padding:0 10px 0 0;font:600 19px var(--serif)}
+.pdf-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#pdfManual summary{padding:10px 0}
+#pdfOptions .field{min-height:44px;font-size:16px}
+#pdfOptions label,#preview label{font-size:14px}
+#pdfOptions button,#preview .small{font-weight:600}
+#preview{overflow-wrap:anywhere}
+#preview p{margin:8px 0 14px}
+#preview h3{margin:14px 0 8px}
