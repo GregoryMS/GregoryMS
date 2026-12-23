@@ -92,7 +92,7 @@ dialog::backdrop{background:#03071177;backdrop-filter:blur(4px)}
 [data-theme=midnight] .warn{color:#ff9b96}
 input,select{accent-color:var(--accent);max-width:100%}
 .field{border:1px solid var(--line);display:block;width:100%;padding:10px;border-radius:9px;background:transparent;margin:5px 0 10px}
-.swatch{width:45px;height:48px;display:grid;place-items:center;border-radius:6px;font:24px Georgia;border:1px solid #8885}
+.swatch{flex:none;border-radius:22%;outline:1px solid #8884;outline-offset:-1px}
 #notice{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:var(--ink);color:var(--paper);border-radius:12px;padding:10px 16px;z-index:1200}
 @media(min-width:720px){:root{--size:23px}.bar{height:71px}#content{padding-top:35px}.headword h2{font-size:3.3em}.plate{margin-right:30px}.sources{height:55px}#tabs button{font-size:13px}}
 @media(max-width:520px){dialog{width:100%;max-width:none;border-radius:22px 22px 0 0;margin:auto 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom))}.bar{height:56px}#content{padding-top:19px}.headword h2{font-size:2.65em}}

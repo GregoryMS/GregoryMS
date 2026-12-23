@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "Dictionary & Thesaurus",
+  "short_name": "Dictionary",
+  "description": "Offline Wiktionary, thesaurus and private dictionary imports.",
+  "start_url": "/?theme=clarendon",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#fffefd",
+  "background_color": "#fffefd",
+  "icons": [
+    {
+      "src": "/assets/dictionary-app/clarendon/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/dictionary-app/clarendon/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/dictionary-app/clarendon/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "en-GB"
+}
