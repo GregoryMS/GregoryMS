@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-23T01:45:53.084287+00:00",
+      "checkedAt": "2026-12-23T07:54:23.804566+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -64,18 +64,6 @@
           "channels": [
             "NOW",
             "Sky Sports UHD 2",
-            "Sky Sports+ HD",
-            "Sky Sports+ app"
-          ]
-        },
-        {
-          "home": "Tottenham Hotspur",
-          "away": "Brighton & Hove Albion",
-          "start": "2026-12-29T19:30:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky Sports Main Event",
-            "Sky Sports Main Event UHD",
             "Sky Sports+ app"
           ]
         },
@@ -94,7 +82,7 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-23T01:45:53.084287+00:00",
+      "checkedAt": "2026-12-23T07:54:23.804566+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -172,7 +160,7 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-23T01:45:53.084287+00:00",
+      "checkedAt": "2026-12-23T07:54:23.804566+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -251,7 +239,7 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-23T01:45:53.084287+00:00",
+      "checkedAt": "2026-12-23T07:54:23.804566+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -332,7 +320,7 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-23T01:45:53.084287+00:00",
+      "checkedAt": "2026-12-23T07:54:23.804566+00:00",
       "listings": [
         {
           "home": "Fulham",
