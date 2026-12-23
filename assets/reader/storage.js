@@ -48,7 +48,7 @@ export async function download(id,title,meta,update,signal){
    await transact('blocks',s=>{for(const [k,b] of rows)s.put(b,[id,k])},true)
    update((i+1)/meta.parts)
   }
-  return await save({id,title,lang:id==='starter'?'en':id,count:meta.count,bytes:meta.bytes})
+  return await save({id,title,lang:meta.lang||(id==='starter'?'en':id),count:meta.count,bytes:meta.bytes})
  }catch(e){await remove(id);throw e}
 }
 export async function addBook(title,lang,map,update){

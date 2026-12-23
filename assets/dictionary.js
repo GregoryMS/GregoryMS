@@ -1,6 +1,6 @@
-import * as store from './reader/storage.js'
-import {normal} from './reader/storage.js'
-import {parse} from './reader/import.js'
+import * as store from './reader/storage.js?v=reading7'
+import {normal} from './reader/storage.js?v=reading7'
+import {parse} from './reader/import.js?v=reading7'
 import {icon,plate} from './reader/art.js'
 const $=id=>document.getElementById(id)
 const html=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -24,7 +24,19 @@ function report(e){console.error(e);if($('error'))$('error').textContent=e.messa
 const params=new URLSearchParams(location.search)
 const names={en:'English',fr:'French',no:'Norwegian',de:'German'}
 const voices={en:'en-GB',fr:'fr-FR',no:'nb-NO',de:'de-DE'}
-const titles={starter:'English Wiktionary',...Object.fromEntries(Object.entries(names).map(([k,v])=>[k,v+' Wiktionary']))}
+const titles={
+ starter:'English Wiktionary',en:'English Wiktionary',
+ frFR:'Français · Wiktionnaire',deDE:'Deutsch · Wiktionary',nbNO:'Bokmålsordboka',nnNO:'Nynorskordboka',
+ fr:'French → English',de:'German → English',no:'Norwegian → English'
+}
+const editions={
+ en:{label:'English',origin:'Origin',syn:'Synonyms',ant:'Antonyms',more:n=>'Show '+n+' more '+(n===1?'sense':'senses'),empty:'No word relations listed for this entry.',read:'Read definitions'},
+ frFR:{label:'French',lang:'fr',origin:'Étymologie',syn:'Synonymes',ant:'Antonymes',more:n=>'Autres sens ('+n+')',empty:'Aucun synonyme ni antonyme indiqué.',read:'Voir les définitions'},
+ deDE:{label:'German',lang:'de',origin:'Herkunft',syn:'Synonyme',ant:'Gegenwörter',more:n=>'Weitere Bedeutungen ('+n+')',empty:'Keine Synonyme oder Gegenwörter angegeben.',read:'Definitionen lesen'},
+ nbNO:{label:'Norwegian Bokmål',lang:'nb',origin:'Opphav',syn:'Synonymer',ant:'Antonymer',more:n=>'Flere betydninger ('+n+')',empty:'Ingen synonymer eller antonymer oppført.',read:'Les definisjonene'},
+ nnNO:{label:'Norwegian Nynorsk',lang:'nn',origin:'Opphav',syn:'Synonym',ant:'Antonym',more:n=>'Fleire tydingar ('+n+')',empty:'Ingen synonym eller antonym oppførte.',read:'Les definisjonane'}
+}
+const norwegianCredit='Universitetet i Bergen og Språkrådet, <a href="https://ordbokene.no/">ordbøkene.no</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>'
 const oxford={id:'oxford',title:'Oxford · British English',lang:'en',count:0,online:true}
 const settings='reader-v1'
 let pref={oxford:false,theme:'gregle',size:21,art:true,grain:true,favs:[],history:[],order:[],off:[],lang:'en',source:'',...JSON.parse(localStorage.getItem(settings)||'{}')}
@@ -219,9 +231,9 @@ function landing(){
  render('<div class="landing">'+intro+sections+history+manage+'</div>')
 }
 function packOffer(){
- const id=pref.lang
- if(selected().every(b=>b.online)||books.some(b=>b.id===id)||pref.source&&pref.source!=='starter')return ''
- return '<div class="tool">'+(id==='en'?'The starter edition contains 3,510 words. ':'')+button('Get full '+names[id]+' · '+mb(catalog[id].bytes),()=>{show('Library');install(id)},'primary')+'</div>'
+ const id='en'
+ if(!selected().some(b=>b.id==='starter')||books.some(b=>b.id===id))return ''
+ return '<div class="tool">The starter edition contains 3,510 words. '+button('Get full '+names[id]+' · '+mb(catalog[id].bytes),()=>{show('Library');install(id)},'primary')+'</div>'
 }
 function linkRow(s){return button(html(s)+icon('next',16),()=>show('Search',s),'row')}
 function distance(a,b){
@@ -255,9 +267,9 @@ word.oninput=()=>{epoch++;clearTimeout(typing);typing=setTimeout(suggest,90)}
 function submit(e){e?.preventDefault();word.blur();if(word.value.trim())show('Search',word.value)}
 word.form.onsubmit=submit
 word.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();word.blur();show('Search',current,false)}}
-function speak(){
+function speak(id){
  if(!window.speechSynthesis)return toast('Speech is unavailable on this device.')
- const u=new SpeechSynthesisUtterance(current);u.lang=voices[pref.lang]
+ const u=new SpeechSynthesisUtterance(current);u.lang=id==='nnNO'?'nn-NO':voices[pref.lang]
  const voicesLocal=speechSynthesis.getVoices().filter(v=>v.localService)
  const v=voicesLocal.find(v=>v.lang===u.lang)||voicesLocal.find(v=>v.lang.startsWith(u.lang.slice(0,2)))
  if(!v)return toast('Install a local '+names[pref.lang]+' voice to hear this word.')
@@ -284,11 +296,23 @@ function bookmark(){
   save();show('Search',current,false);toast(saved?'Removed from Favourites':'Saved to Favourites')
  },'',saved?'Remove favourite':'Save favourite')
 }
+function credit(id,head){
+ const q=encodeURIComponent(head)
+ const link=(url,label)=>'<a href="'+url+q+'" target="_blank" rel="noreferrer">'+label+' ↗</a>'
+ if(id==='nbNO'||id==='nnNO'){
+  const source=link('https://ordbokene.no/'+(id==='nbNO'?'bm':'nn')+'/',titles[id])
+  return '<footer>'+(id==='nbNO'?'Forkortet og tilpasset fra ':'Forkorta og tilpassa frå ')+source+' · '+norwegianCredit+'</footer>'
+ }
+ const lang=editions[id]?.lang||'en'
+ const from={fr:'Adapté du ',de:'Bearbeitet nach ',en:'Adapted from '}
+ return '<footer>'+from[lang]+link('https://'+lang+'.wiktionary.org/wiki/',lang==='fr'?'Wiktionnaire':'Wiktionary')+'<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></footer>'
+}
 function article(b,rows,n,multi){
+ const labels=editions[b.id]||editions.en
  const head=rows.find(r=>r[0]===current)?.[0]||rows[0][0]
  const fav=bookmark()
  const ipa=rows.find(r=>r[3])?.[3]
- let body=(multi?'<div class="section">'+html(b.title)+'</div>':'')+'<div class="headword"><div><h2>'+html(head)+'</h2><div class="phonetic">'+html(ipa)+button(icon('sound',21),speak,'','Pronounce word')+'</div></div>'+(head.length<9?plate(head,n):'')+fav+'</div>'
+ let body=(multi?'<div class="section">'+html(b.title)+'</div>':'')+'<div class="headword"><div><h2>'+html(head)+'</h2><div class="phonetic">'+html(ipa)+button(icon('sound',21),()=>speak(b.id),'','Pronounce word')+'</div></div>'+(head.length<9?plate(head,n):'')+fav+'</div>'
  const groups=new Map(),syn=new Set(),ant=new Set(),origins=new Set()
  for(const [,pos,meanings,,origin,s,a] of rows){
   if(!groups.has(pos))groups.set(pos,[])
@@ -312,25 +336,35 @@ function article(b,rows,n,multi){
   for(const [pos,senses] of groups){
    const limit=b.personal||orbit?senses.length:4
    full+=(pos?'<h3>'+html(pos)+'</h3>':'')+'<ol>'+senses.slice(0,limit).map(sense).join('')+'</ol>'
-   if(senses.length>limit)full+='<details><summary>Show '+(senses.length-limit)+' more senses</summary><ol start="5">'+senses.slice(limit).map(sense).join('')+'</ol></details>'
+   if(senses.length>limit)full+='<details><summary>'+labels.more(senses.length-limit)+'</summary><ol start="5">'+senses.slice(limit).map(sense).join('')+'</ol></details>'
   }
   if(!orbit)body+=full
   if(origins.size||orbit){
-   body+='<div class="divider"><span>⚜</span>'+'</div><h4>Origin</h4><div class="origin">'+(orbit?'From Latin <i>orbita</i>, ‘track, rut’.':[...origins].map(html).join('<br><br>'))+'</div>'
+   body+='<div class="divider"><span>⚜</span>'+'</div><h4>' +labels.origin+'</h4><div class="origin">'+(orbit?'From Latin <i>orbita</i>, ‘track, rut’.':[...origins].map(html).join('<br><br>'))+'</div>'
   }
   if(orbit)body+='<details><summary>All Wiktionary senses and etymology</summary>'+full+[...origins].map(html).join('<br>')+'</details>'
  }
- if(syn.size)body+='<h3>Synonyms</h3>'+links([...syn])
- if(ant.size)body+='<h3>Antonyms</h3>'+links([...ant])
- if(thes&&!syn.size&&!ant.size&&!b.personal)body+='<p>No word relations listed for this entry.</p>'+button('Read definitions',()=>{thes=false;show('Search',current,false)},'tool')
- if(!b.personal)body+='<footer>Adapted from <a href="https://en.wiktionary.org/wiki/'+encodeURIComponent(head)+'" target="_blank" rel="noreferrer">Wiktionary ↗</a><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></footer>'+references()
- return '<article>'+body+'</article>'
+ if(syn.size)body+='<h3>' +labels.syn+'</h3>'+links([...syn])
+ if(ant.size)body+='<h3>' +labels.ant+'</h3>'+links([...ant])
+ if(thes&&!syn.size&&!ant.size&&!b.personal)body+='<p>'+labels.empty+'</p>'+button(labels.read,()=>{thes=false;show('Search',current,false)},'tool')
+ if(!b.personal)body+=credit(b.id,head)+references()
+ return '<article lang="'+(labels.lang||(b.personal?html(b.lang):'en'))+'">'+body+'</article>'
 }
 const mb=n=>(n/1e6).toFixed(1)+' MB'
 const count=n=>n.toLocaleString('en-CA')
 function move(id,step){
  const ids=sorted().filter(b=>b.id!=='starter'||!books.some(x=>x.id==='en'&&enabled(x))).map(b=>b.id),i=ids.indexOf(id)
  ids.splice(i,1);ids.splice(i+step,0,id);pref.order=ids.concat([...books,oxford].map(b=>b.id).filter(k=>!ids.includes(k)));save();library()
+}
+function downloads(title,description,ids){
+ const remaining=ids.filter(id=>!books.some(b=>b.id===id))
+ if(!remaining.length)return ''
+ return '<div class="section">'+title+'</div><p class="sub">'+description+'</p>'+remaining.map(id=>{
+  const label=editions[id]?.label||titles[id]
+  const subtitle=editions[id]?label+' · ':''
+  const action=task?.id===id?'<span id="progress">'+task.percent+'%</span>'+button('Cancel',()=>task?.controller.abort()):button('Download',()=>install(id),'','Download '+label,!!task)
+  return '<div class="row"><div>'+titles[id]+'<span class="sub">'+subtitle+count(catalog[id].count)+' forms · '+mb(catalog[id].bytes)+'</span></div>'+action+'</div>'
+ }).join('')
 }
 function library(){
  const list=sorted().filter(b=>b.id!=='starter'||!books.some(x=>x.id==='en'&&enabled(x)))
@@ -345,15 +379,15 @@ function library(){
  await store.remove(b.id);books=books.filter(x=>x.id!==b.id);if(pref.source===b.id)pref.source=''
  pref.off=pref.off.filter(x=>x!==b.id);save();library()
  },'small warn','Remove '+b.title,!!task):'')+'</div></div><div style="display:flex">'+button(icon('up',18),()=>move(b.id,-1),'','Move up',!i)+button(icon('down',18),()=>move(b.id,1),'','Move down',i===list.length-1)+'</div></div>').join('')+
- '<div class="section">Offline editions</div><p class="sub">English definitions for every language. Full English replaces the starter in search.</p>'+
- Object.keys(names).filter(id=>!books.some(b=>b.id===id)).map(id=>'<div class="row"><div>'+titles[id]+'<span class="sub">'+count(catalog[id].count)+' forms · '+mb(catalog[id].bytes)+'</span></div>'+(task?.id===id?'<span id="progress">'+task.percent+'%</span>'+button('Cancel',()=>task?.controller.abort()):button('Download',()=>install(id),'','Download '+names[id],!!task))+'</div>').join('')+
+ downloads('Monolingual dictionaries','Offline definitions in the language you’re looking up. Full English replaces the starter in search.',Object.keys(editions))+
+ downloads('Bilingual dictionaries','Offline definitions in English. Choose “All” in the dictionary menu to see both editions together.',['fr','de','no'])+
  '<div class="section">Backup & restore</div><p class="sub">Keep a copy in Files in case this device clears website data. Includes imported entries, favourites, history and preferences. Public packs can be downloaded again.</p><div class="actions">'+button('Save backup',backup,'','',!!task)+button('Restore backup',()=>$('restore').click(),'', '',!!task)+'</div><input hidden type="file" id="restore">'+
- '<div class="section">About</div><p class="sub" id="offline">Checking offline access…</p><p class="tool">Public entries adapted from <a href="https://en.wiktionary.org/">Wiktionary</a> via <a href="https://kaikki.org/dictionary/">Kaikki</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Personal imports stay on this device. Online reference links open the selected word on another site.</p><p class="tool"><a href="/assets/dictionary-SOURCES.md">Sources</a> · <a href="/assets/reader/LICENCES.txt">Software licences</a> · <a href="https://links.gregle.uk/">Gregle apps</a></p>')
+ '<div class="section">About</div><p class="sub" id="offline">Checking offline access…</p><p class="tool">English, French and German Wiktionary entries adapted via <a href="https://kaikki.org/dictionary/">Kaikki</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p><p class="tool">Bokmålsordboka and Nynorskordboka, abridged and reformatted from '+norwegianCredit+'.</p><p class="tool">Personal imports stay on this device. Online reference links open the selected word on another site.</p><p class="tool"><a href="/assets/dictionary-SOURCES.md">Sources</a> · <a href="/assets/reader/LICENCES.txt">Software licences</a> · <a href="https://links.gregle.uk/">Gregle apps</a></p>')
  $('restore').onchange=e=>restore(e.target.files[0]).catch(report)
  offlineStatus()
 }
 async function offlineStatus(){
- const available=await window.caches?.has('gregle-reader-6').catch(()=>false)
+ const available=await window.caches?.has('gregle-reader-7').catch(()=>false)
  if($('offline'))$('offline').textContent=available&&navigator.serviceWorker.controller?'Ready offline on this device.':'Connect to finish setting up offline access.'
 }
 async function install(id){
@@ -364,8 +398,10 @@ async function install(id){
   const book=await store.download(id,titles[id],catalog[id],fraction=>{
    task.percent=Math.round(fraction*100);if($('progress'))$('progress').textContent=task.percent+'%'
   },task.controller.signal)
-  books.push(book);pref.order.push(id)
-  if(tab==='Library'){if(pref.lang!==id)current='';pref.lang=id;pref.source=''}
+  books.push(book)
+  if(!pref.order.includes(id))pref.order.push(id)
+  pref.off=pref.off.filter(x=>x!==id)
+  if(tab==='Library'){if(pref.lang!==book.lang)current='';pref.lang=book.lang;pref.source=id==='en'?'':id}
   else if(id==='en'&&pref.source==='starter')pref.source=''
   save();toast(titles[id]+' ready offline')
  }catch(e){if(e.name!=='AbortError')report(e)}
@@ -390,8 +426,8 @@ async function restore(file){
  pref.source=fix(prefs.source)||''
  pref.order=[...new Set([...(prefs.order||[]).map(fix),...books.map(b=>b.id),oxford.id])]
  pref.off=(prefs.off||[]).map(fix);save();paint();library()
- const missing=volumes.filter(id=>Object.hasOwn(names,id)&&!books.some(b=>b.id===id))
- toast(missing.length?'Restored. Download '+missing.map(id=>names[id]).join(', ')+' again below.':'Backup restored')
+ const missing=volumes.filter(id=>Object.hasOwn(titles,id)&&!books.some(b=>b.id===id))
+ toast(missing.length?'Restored. Download '+missing.map(id=>titles[id]).join(', ')+' again below.':'Backup restored')
 }
 function importSheet(){
  sheet('Import dictionary','<p class="small">Choose a DRM-free EPUB, JSON, CSV, StarDict (.ifo, .idx and .dict together), or unencrypted UTF-8 MDX v2 using raw or zlib blocks. Only text is indexed. Nothing is uploaded.</p><input class="field" id="pick" type="file" multiple><details id="manual"><summary>EPUB entry detection</summary><label>Headword CSS selector<input class="field" id="selector" placeholder="Automatic, or e.g. .headword"></label>'+button('Refresh preview',previewFile)+'</details><p class="tool" id="error" role="alert"></p><div id="preview"></div>')
@@ -425,7 +461,8 @@ async function init(){
   navigator.serviceWorker.oncontrollerchange=offlineStatus
  }
  window.speechSynthesis?.getVoices()
- ;[books,catalog]=await Promise.all([store.open(),fetch('/assets/lexicon/catalog.json').then(r=>r.json())])
+ ;[books,catalog]=await Promise.all([store.open(),fetch('/assets/lexicon/catalog.json?v=reading7').then(r=>r.json())])
+ for(const b of books)if(!b.personal&&Object.hasOwn(titles,b.id))b.title=titles[b.id]
  if(!books.some(b=>b.id==='starter'))books.push(await store.download('starter',titles.starter,catalog.starter,()=>{}))
  for(const b of [...books,oxford])if(!pref.order.includes(b.id))pref.order.push(b.id)
  ready=true
