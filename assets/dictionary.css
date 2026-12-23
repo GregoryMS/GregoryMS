@@ -105,6 +105,9 @@ input,select{accent-color:var(--accent);max-width:100%}
 
 /* The launcher switch has its own track and enlarged touch target. */
 .gregle-theme-switch{min-height:0}
+.gregle-home-link{display:grid;place-items:center;flex:0 0 44px;height:44px;margin:-12px -8px -12px auto;color:var(--gm-muted);border-radius:50%}
+.gregle-home-link:is(:hover,:focus-visible){color:var(--gm-accent);background:var(--gm-hover)}
+.gregle-home-link:focus-visible{outline:2px solid currentColor}
 .controls{margin-left:auto}
 :root[data-theme=burgundy]{--top:#641428;--accent:#7f1931;--line:#b28b4d;--fg:#fff3dc}
 :root.dark-mode[data-theme=burgundy]{--paper:#211115;--ink:#fff0d8;--accent:#f6b9ac;--top:#500f22;--line:#ac8053;color-scheme:dark}
