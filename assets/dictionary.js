@@ -307,7 +307,7 @@ function library(){
  offlineStatus()
 }
 async function offlineStatus(){
- const available=await window.caches?.has('gregle-reader-4').catch(()=>false)
+ const available=await window.caches?.has('gregle-reader-5').catch(()=>false)
  if($('offline'))$('offline').textContent=available&&navigator.serviceWorker.controller?'Ready offline on this device.':'Connect to finish setting up offline access.'
 }
 async function install(id){
