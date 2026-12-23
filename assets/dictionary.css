@@ -2,7 +2,13 @@
 :root[data-theme=clarendon]{--paper:#fffefd;--ink:#171313;--accent:#841922;--top:#fffefd;--fg:#201717;--line:#ccbfc0;--soft:#7676801a;--edge:#0000;--serif:Georgia,'Times New Roman',serif}
 :root[data-theme=midnight]{--paper:#0b1326;--ink:#fff5df;--accent:#f5cf79;--top:#091125;--fg:#fff5de;--line:#b49652;--soft:#ffffff1f;--edge:#ffffff30;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+html,body{height:100vh;height:100dvh}
+/* WebKit can start a Home Screen app one status bar short with 100dvh.
+   Keep the full screen height while the initial viewport settles. */
+@media (display-mode:standalone),(display-mode:fullscreen){
+  html,body{height:100vh}
+}
+body{margin:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 body:before{content:'';position:fixed;inset:0;pointer-events:none;background:url(reader/grain.svg);opacity:.064}
 :root:is([data-theme=clarendon],[data-grain=off]) body:before{display:none}
 [hidden],.gregle-installed-theme-control{display:none!important}
@@ -36,7 +42,7 @@ form:focus-within{outline:2px solid var(--line)}
 #source{min-width:0}
 #source span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mode{font-size:14px;text-decoration:underline;text-underline-offset:4px}
-main{flex:1;overflow:auto;overscroll-behavior:contain;position:relative}
+main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;position:relative}
 #content{padding-block:21px 38px;overflow-wrap:anywhere}
 article{font:var(--size)/1.33 var(--serif)}
 article+article{margin-top:32px}
@@ -65,7 +71,7 @@ h4,.section{font:bold 14px var(--serif);text-transform:uppercase;letter-spacing:
 footer,.sub{color:color-mix(in srgb,var(--ink) 74%,transparent)}
 footer{margin-top:22px;border-top:1px solid var(--line);padding:16px 0}
 footer a{display:inline-block;margin-right:12px;padding-block:5px}
-#tabs{position:relative;border-top:1px solid color-mix(in srgb,var(--ink) 22%,transparent);background:color-mix(in srgb,var(--paper) 96%,var(--ink));padding-bottom:env(safe-area-inset-bottom)}
+#tabs{flex:none;position:relative;border-top:1px solid color-mix(in srgb,var(--ink) 22%,transparent);background:color-mix(in srgb,var(--paper) 96%,var(--ink));padding-bottom:env(safe-area-inset-bottom)}
 #tabs .wrap{display:flex;padding:0}
 #tabs button{flex:1;flex-direction:column;gap:3px;font-size:12px;height:67px;color:var(--ink);opacity:.73}
 #tabs button[aria-current]{color:var(--accent);opacity:1;font-weight:600}
