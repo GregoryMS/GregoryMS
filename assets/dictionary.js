@@ -25,29 +25,60 @@ const params=new URLSearchParams(location.search)
 const names={en:'English',fr:'French',no:'Norwegian',de:'German'}
 const voices={en:'en-GB',fr:'fr-FR',no:'nb-NO',de:'de-DE'}
 const titles={starter:'English Wiktionary',...Object.fromEntries(Object.entries(names).map(([k,v])=>[k,v+' Wiktionary']))}
-const examples={en:'orbit',fr:'maison',no:'hus',de:'Haus'}
 const settings='reader-v1'
 let pref={theme:'auto',size:21,art:true,grain:true,favs:[],history:[],order:[],off:[],lang:'en',source:'',...JSON.parse(localStorage.getItem(settings)||'{}')}
 const lang=(params.get('lang')||(!localStorage.getItem(settings)&&localStorage.getItem('gregle-dictionary-language'))||'').split('-')[0]
 if(Object.hasOwn(names,lang)){pref.lang=lang;pref.source=''}
-let current=params.get('q')?.slice(0,180)||pref.last||examples[pref.lang],tab='Search',thes=params.get('mode')==='thesaurus'
+let current=params.get('q')?.slice(0,180)?.trim()||'',tab='Search',thes=params.get('mode')==='thesaurus'
 let catalog,books=[],stack=[],epoch=0,task,preview,files,typing,ready=false
 const word=$('word'),main=document.querySelector('main'),dialog=document.querySelector('dialog'),content=$('content')
 const dark=matchMedia('(prefers-color-scheme: dark)')
 function save(){localStorage.setItem(settings,JSON.stringify(pref))}
+const shared=window.GreglePreferences
+let siteMode=shared?.getTheme()
+function isDark(){
+ if(pref.theme==='auto')return dark.matches
+ if(pref.theme==='gregle')return siteMode?siteMode==='dark':dark.matches
+ return pref.night??(pref.theme==='midnight')
+}
 function paint(){
- const doc=document.documentElement
- const theme=pref.theme==='auto'?(dark.matches?'midnight':'reading'):pref.theme
+ const doc=document.documentElement,night=isDark()
+ let theme=pref.theme
+ if(theme==='auto'||theme==='midnight')theme=night?'midnight':'reading'
  doc.dataset.theme=theme;doc.dataset.art=pref.art?'on':'off';doc.dataset.grain=pref.grain?'on':'off'
+ doc.classList.toggle('dark-mode',night)
+ document.body.classList.toggle('dark-mode',night)
+ $('themeToggle').setAttribute('aria-checked',String(night))
+ if($('nightMode'))$('nightMode').checked=night
  doc.style.setProperty('--size',pref.size+'px')
  document.querySelector('[name=theme-color]').content=getComputedStyle(doc).getPropertyValue('--top').trim()
 }
-dark.onchange=paint;paint()
-$('themeToggle').addEventListener('click',()=>{
- const isDark=document.documentElement.dataset.theme==='midnight'
- pref.theme=isDark?'reading':'midnight';save();paint()
- window.GreglePreferences?.setTheme(isDark?'light':'dark')
+function toggleMode(){
+ const night=!isDark()
+ if(pref.theme==='auto')pref.theme=night?'midnight':'reading'
+ if(pref.theme==='midnight'&&!night)pref.theme='reading'
+ else if(pref.theme==='reading'&&night)pref.theme='midnight'
+ pref.night=night
+ shared?.setTheme(night?'dark':'light')
+ save();paint()
+ if(dialog.open&&$('nightMode'))appearance()
+}
+shared?.subscribe(()=>{
+ const changed=siteMode!==shared.getTheme()
+ siteMode=shared.getTheme()
+ if(changed&&pref.theme!=='auto'&&pref.theme!=='gregle'){
+  pref.night=siteMode==='dark'
+  if(['midnight','reading'].includes(pref.theme))pref.theme=pref.night?'midnight':'reading'
+  save()
+ }
+ paint()
 })
+dark.addEventListener('change',paint)
+document.addEventListener('visibilitychange',paint)
+document.addEventListener('DOMContentLoaded',paint)
+window.addEventListener('pageshow',paint)
+$('themeToggle').addEventListener('click',toggleMode)
+paint()
 function sheet(title,body){
  $('sheetTitle').textContent=title;$('sheet').innerHTML=body
  if(!dialog.open)dialog.showModal()
@@ -56,20 +87,22 @@ function sheet(title,body){
 $('done').onclick=()=>dialog.close()
 dialog.onclose=()=>{preview=null;files=null;$('sheet').replaceChildren();tidy()}
 function appearance(){
- const styles=[['auto','Automatic','Follows your device’s light and dark modes','#103528','#f9e4aa'],['clarendon','Clarendon','White paper and burgundy ink','#fff','#811822'],['reading','Reading Room','Cream paper and forest green','#f8eed8','#103528'],['midnight','Midnight','Deep navy and antique gold','#0b1326','#f8d682']]
- sheet('Appearance',styles.map(([id,name,desc,bg,fg])=>button('<span class="swatch" style="background:'+bg+';color:'+fg+'">Aa</span><span style="flex:1"><strong>'+name+'</strong><span class="sub">'+desc+'</span></span>'+(pref.theme===id?icon('check'):''),()=>{pref.theme=id;save();paint();appearance()},'row')).join('')+
+ const styles=[['auto','Automatic','Follows your device’s light and dark modes','#103528','#f9e4aa'],['clarendon','Clarendon','White paper and burgundy ink','#fff','#811822'],['reading','Reading Room','Cream paper and forest green','#f8eed8','#103528'],['burgundy','Burgundy','Cream paper and deep red','#651529','#fff1d6'],['midnight','Midnight','Deep navy and antique gold','#0b1326','#f8d682'],['gregle','Gregle','Gregle purple and sky blue','#7637cc','#fff']]
+ sheet('Appearance',styles.map(([id,name,desc,bg,fg])=>button('<span class="swatch" style="background:'+bg+';color:'+fg+'">Aa</span><span style="flex:1"><strong>'+name+'</strong><span class="sub">'+desc+'</span></span>'+(pref.theme===id?icon('check'):''),()=>{pref.theme=id;delete pref.night;save();paint();appearance()},'row')).join('')+
+ '<label class="row">Dark mode<input id="nightMode" type="checkbox" '+(isDark()?'checked':'')+'></label>'+
  '<label class="row">Text size<input type="range" id="size" min="17" max="30" value="'+pref.size+'"></label>'+
- ['grain','art'].map((k,i)=>'<label class="row">'+(i?'Entry illustrations':'Paper texture')+'<input type="checkbox" id="'+k+'" '+(pref[k]?'checked':'')+'></label>').join('')+'<p class="tool">Illustrations appear on selected entries in Reading Room and Midnight.</p>')
+ ['grain','art'].map((k,i)=>'<label class="row">'+(i?'Entry illustrations':'Paper texture')+'<input type="checkbox" id="'+k+'" '+(pref[k]?'checked':'')+'></label>').join('')+'<p class="tool">Illustrations appear on selected entries in Reading Room, Burgundy, Midnight and Gregle.</p>')
+ $('nightMode').onchange=toggleMode
  for(const k of ['size','grain','art'])$(k).oninput=e=>{pref[k]=k==='size'?+e.target.value:e.target.checked;save();paint()}
 }
 $('aa').onclick=appearance
 $('lens').innerHTML=icon('search',20);$('clear').innerHTML=icon('clear',19);$('back').innerHTML=icon('back',26)
 $('clear').onclick=()=>{word.value='';word.focus();suggest()}
 $('back').onclick=()=>{
- if(tab!=='Search'||word.value!==current)return show('Search')
+ if(tab!=='Search'||word.value!==current)return show('Search',current,false)
  const prev=stack.pop()
- if(prev){Object.assign(pref,prev);show('Search',prev.last,false)}
- else show('History')
+ if(prev){pref.lang=prev.lang;pref.source=prev.source;show('Search',prev.q,false)}
+ else show('Search','',false)
 }
 $('mode').onclick=()=>{thes=!thes;show('Search',current,false)}
 const sorted=()=>[...books].sort((a,b)=>pref.order.indexOf(a.id)-pref.order.indexOf(b.id))
@@ -77,9 +110,8 @@ const enabled=b=>!pref.off.includes(b.id)
 function available(){return sorted().filter(b=>enabled(b)&&b.lang===pref.lang&&!(b.id==='starter'&&books.some(x=>x.id==='en'&&enabled(x))))}
 function selected(){return available().filter(b=>!pref.source||pref.source===b.id)}
 function choose(lang,id=''){
- const first=books.find(b=>b.id===id)?.first
  pref.lang=lang;pref.source=id;save();dialog.close()
- show('Search',word.value.trim()||first||examples[lang],false)
+ show('Search',word.value.trim(),false)
 }
 $('source').onclick=()=>sheet('Dictionaries',Object.entries(names).map(([k,name])=>{
  const group=sorted().filter(b=>b.lang===k&&enabled(b)&&!(b.id==='starter'&&books.some(x=>x.id==='en'&&enabled(x))))
@@ -102,8 +134,9 @@ function itemList(items,del=false){
 async function show(t,q=current,record=true){
  const stamp=++epoch;clearTimeout(typing)
  if(!ready)return
- if(t==='Search'&&q!==current&&record)stack.push({last:current,lang:pref.history[0]?.lang||pref.lang,source:pref.history[0]?.source||''})
+ if(t==='Search'&&current&&q!==current&&record)stack.push({q:current,lang:pref.history[0]?.lang||pref.lang,source:pref.history[0]?.source||''})
  tab=t
+ $('back').hidden=false
  if(pref.source&&!available().some(b=>b.id===pref.source))pref.source=''
  header()
  if(t==='Library')return library()
@@ -112,6 +145,7 @@ async function show(t,q=current,record=true){
   return render(items.length?(t==='History'?button('Clear history',()=>{if(confirm('Clear all recent searches?')){pref.history=[];save();show(t)}}):'')+itemList(items,true):'<h2>'+(t==='History'?'No recent searches':'Save words as you read')+'</h2><p class="tool">'+(t==='History'?'Words you look up will appear here.':'Tap the bookmark beside a word to find it here.')+'</p>')
  }
  current=q.trim();word.value=current;$('clear').hidden=!current
+ if(!current)return landing()
  const k=normal(current),list=selected()
  const found=await Promise.all(list.map(async b=>[b,(await store.lookup(b.id,k))[0]?.[1]]))
  if(stamp!==epoch)return
@@ -119,13 +153,31 @@ async function show(t,q=current,record=true){
  if(entries.length){
   const item={q:current,lang:pref.lang,source:pref.source}
   if(record)pref.history=remember(pref.history,item,150)
-  pref.last=current;save()
+  save()
   render(entries.map(([b,rows],n)=>article(b,rows,n,list.length>1)).join('')+packOffer())
  }else{
   const near=await suggestions(k,true)
   if(stamp!==epoch)return
   render('<h2>'+html(current)+'</h2><p class="tool">No entry in the selected dictionaries.</p>'+packOffer()+(near.length?'<div class="section">Did you mean</div>'+near.map(linkRow).join(''):'')+references())
  }
+}
+function landing(){
+ current='';stack=[];word.value='';$('clear').hidden=true;$('back').hidden=true
+ const sources=selected(),recent=pref.history.slice(0,3)
+ const total=sources.reduce((n,b)=>n+b.count,0)
+ const stats=total?count(total)+' word forms available offline':'Choose a dictionary in Library'
+ const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'+({no:'ÆØÅ',de:'ÄÖÜ'}[pref.lang]||'')
+ const browse=[...letters].map(letter=>button(letter,()=>{
+  word.value=letter.toLowerCase();word.focus();word.setSelectionRange(1,1);suggest()
+ },'initial','Browse '+letter)).join('')
+ const title=thes?'Thesaurus':'Dictionary'
+ const intro='<div class="frontispiece"><div class="emblem" aria-hidden="true">'+plate('book','home').replace('class="plate"','class="bookplate"')+'</div>'+
+  '<h2><span>Gregle</span> '+title+'</h2><p class="sub">'+stats+'</p></div>'
+ const sections=total?'<section><h3 class="section">Browse by letter</h3><div class="alphabet">'+browse+'</div></section>':''
+ const history=recent.length?'<section><div class="heading"><h3 class="section">Recent searches</h3>'+button('See all',()=>show('History'),'small')+'</div>'+itemList(recent)+'</section>':''
+ const starter=sources.some(b=>b.id==='starter')&&!books.some(b=>b.id==='en')
+ const manage=button(icon('library',19)+(starter?'Get full English · '+mb(catalog.en.bytes):'Manage dictionaries')+icon('next',15),()=>show('Library'),'manage')
+ render('<div class="landing">'+intro+sections+history+manage+'</div>')
 }
 function packOffer(){
  const id=pref.lang
@@ -153,7 +205,8 @@ async function suggestions(q,fuzzy=false){
 async function suggest(){
  const stamp=++epoch,k=normal(word.value)
  $('clear').hidden=!k
- if(!k)return render('<div class="section">Recent searches</div>'+itemList(pref.history.slice(0,7))+packOffer())
+ $('back').hidden=false
+ if(!k)return landing()
  const list=await suggestions(k)
  if(stamp===epoch)render(list.length?list.map(linkRow).join(''):button('Look up “'+html(word.value)+'”',submit,'row'))
 }
@@ -254,7 +307,7 @@ function library(){
  offlineStatus()
 }
 async function offlineStatus(){
- const available=await window.caches?.has('gregle-reader-2').catch(()=>false)
+ const available=await window.caches?.has('gregle-reader-3').catch(()=>false)
  if($('offline'))$('offline').textContent=available&&navigator.serviceWorker.controller?'Ready offline on this device.':'Connect to finish setting up offline access.'
 }
 async function install(id){
@@ -266,7 +319,7 @@ async function install(id){
    task.percent=Math.round(fraction*100);if($('progress'))$('progress').textContent=task.percent+'%'
   },task.controller.signal)
   books.push(book);pref.order.push(id)
-  if(tab==='Library'){if(pref.lang!==id)current=examples[id];pref.lang=id;pref.source='';pref.last=current}
+  if(tab==='Library'){if(pref.lang!==id)current='';pref.lang=id;pref.source=''}
   else if(id==='en'&&pref.source==='starter')pref.source=''
   save();toast(titles[id]+' ready offline')
  }catch(e){if(e.name!=='AbortError')report(e)}
@@ -286,6 +339,7 @@ async function restore(file){
   if(typeof i?.q==='string'&&Object.hasOwn(names,i.lang))pref[k]=remember(pref[k],{q:i.q,lang:i.lang,source:fix(i.source)})
  }
  for(const k of ['theme','size','art','grain','lang'])if(typeof prefs[k]===typeof pref[k])pref[k]=prefs[k]
+ if(typeof prefs.night==='boolean')pref.night=prefs.night;else delete pref.night
  if(!Object.hasOwn(names,pref.lang))pref.lang='en'
  pref.source=fix(prefs.source)||''
  pref.order=[...new Set([...(prefs.order||[]).map(fix),...books.map(b=>b.id)])]
@@ -315,7 +369,7 @@ async function commitBook(){
  box.textContent='Indexing…';$('pick').disabled=true;task={id:'import'}
  try{
   const book=await store.addBook(name,lang,map,n=>box.textContent='Indexing '+Math.round(n*100)+'%')
-  books.unshift(book);pref.order.unshift(book.id);pref.lang=lang;pref.source='';current=map.values().next().value[0][0];pref.last=current;save()
+  books.unshift(book);pref.order.unshift(book.id);pref.lang=lang;pref.source='';current='';save()
   dialog.close();toast(count(book.count)+' words added')
  }finally{task=null;if(tab==='Library')library()}
 }

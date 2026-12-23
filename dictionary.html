@@ -14,15 +14,15 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <link rel="stylesheet" href="/assets/site-menu.css?v=20261117-app-theme2">
-<link rel="stylesheet" href="/assets/dictionary.css?v=reading1">
+<link rel="stylesheet" href="/assets/dictionary.css?v=reading3">
 <script src="/assets/site-menu.js?v=20261117-app-theme2" defer></script>
 <script src="/assets/reader/fflate.js" defer></script>
 <script src="/assets/reader/papa.js" defer></script>
-<script type="module" src="/assets/dictionary.js?v=reading1"></script>
+<script type="module" src="/assets/dictionary.js?v=reading3"></script>
 <link rel="canonical" href="https://dictionary.gregle.uk/">
 </head><body>
 <header class="gregle-menu-header"><div class="wrap">
-<div class="bar"><button id="back" aria-label="Back"></button><h1>Dictionary</h1>
+<div class="bar"><button hidden id="back" aria-label="Back"></button><h1>Dictionary</h1>
 <div class="controls"><button id="aa" aria-label="Appearance">Aa</button><!-- Gregle app menu -->
 <details class="gregle-app-menu" id="gregleAppMenu" data-gregle-menu>
 <summary class="gregle-menu-toggle" aria-label="Gregle apps" aria-controls="gregleMenuPanel" aria-expanded="false" title="Gregle apps"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/></svg></summary>
@@ -50,7 +50,7 @@
 </nav></details>
 <!-- /Gregle app menu --></div></div>
 <div id="searchArea">
-<form role="search"><span id="lens"></span><input id="word" type="search" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" enterkeyhint="search" placeholder="Search for a word" aria-label="Word or phrase" maxlength="180"><button type="button" id="clear" aria-label="Clear search"></button></form>
+<form role="search"><span id="lens"></span><input id="word" type="search" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" enterkeyhint="search" placeholder="Search for a word" aria-label="Word or phrase" maxlength="180"><button type="button" id="clear" hidden aria-label="Clear search"></button></form>
 <div class="sources"><button id="source"></button><button id="mode">Thesaurus</button></div>
 </div></div></header>
 <main><div id="content" class="wrap" aria-live="polite">Opening your library…</div></main>
