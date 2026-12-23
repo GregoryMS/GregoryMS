@@ -137,3 +137,11 @@ input,select{accent-color:var(--accent);max-width:100%}
 .landing .manage{margin-top:18px;gap:9px;font-size:15px}
 @media(min-width:600px){.alphabet{grid-template-columns:repeat(13,1fr)}}
 @media(max-height:670px){.frontispiece{padding:0 0 15px}.bookplate{width:70px}.landing .manage{margin-top:6px}}
+.oxford{border-block:1px solid var(--line);margin-block:20px;padding-block:17px}
+.oxford:first-child{margin-top:0;border-top:none;padding-top:0}
+.oxford .section{margin:0 0 6px}
+.oxford-word{font:italic var(--size) var(--serif);overflow-wrap:anywhere}
+.headword+.oxford .oxford-word{display:none}
+.oxford-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0;align-items:center}
+.oxford-links a{display:inline-flex;align-items:center;min-height:44px;font-weight:500}
+.oxford-links a:first-child{background:var(--accent);color:var(--paper);padding-inline:14px;border-radius:10px;text-decoration:none}

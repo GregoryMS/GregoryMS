@@ -25,8 +25,9 @@ const params=new URLSearchParams(location.search)
 const names={en:'English',fr:'French',no:'Norwegian',de:'German'}
 const voices={en:'en-GB',fr:'fr-FR',no:'nb-NO',de:'de-DE'}
 const titles={starter:'English Wiktionary',...Object.fromEntries(Object.entries(names).map(([k,v])=>[k,v+' Wiktionary']))}
+const oxford={id:'oxford',title:'Oxford · British English',lang:'en',count:0,online:true}
 const settings='reader-v1'
-let pref={theme:'gregle',size:21,art:true,grain:true,favs:[],history:[],order:[],off:[],lang:'en',source:'',...JSON.parse(localStorage.getItem(settings)||'{}')}
+let pref={oxford:false,theme:'gregle',size:21,art:true,grain:true,favs:[],history:[],order:[],off:[],lang:'en',source:'',...JSON.parse(localStorage.getItem(settings)||'{}')}
 const lang=(params.get('lang')||(!localStorage.getItem(settings)&&localStorage.getItem('gregle-dictionary-language'))||'').split('-')[0]
 if(Object.hasOwn(names,lang)){pref.lang=lang;pref.source=''}
 let current=params.get('q')?.slice(0,180)?.trim()||'',tab='Search',thes=params.get('mode')==='thesaurus'
@@ -105,8 +106,8 @@ $('back').onclick=()=>{
  else show('Search','',false)
 }
 $('mode').onclick=()=>{thes=!thes;show('Search',current,false)}
-const sorted=()=>[...books].sort((a,b)=>pref.order.indexOf(a.id)-pref.order.indexOf(b.id))
-const enabled=b=>!pref.off.includes(b.id)
+const sorted=()=>[...books,oxford].sort((a,b)=>pref.order.indexOf(a.id)-pref.order.indexOf(b.id))
+const enabled=b=>b.online?pref.oxford===true:!pref.off.includes(b.id)
 function available(){return sorted().filter(b=>enabled(b)&&b.lang===pref.lang&&!(b.id==='starter'&&books.some(x=>x.id==='en'&&enabled(x))))}
 function selected(){return available().filter(b=>!pref.source||pref.source===b.id)}
 function choose(lang,id=''){
@@ -131,6 +132,20 @@ function openItem(i){if(i.lang!==pref.lang){pref.source='';pref.lang=i.lang}if(!
 function itemList(items,del=false){
  return items.map((i,n)=>'<div class="row">'+button(html(i.q)+' <small class="sub">'+names[i.lang]+'</small>',()=>openItem(i),'leading')+(del?button(icon('trash',19),()=>{items.splice(n,1);save();show(tab)},'','Remove '+i.q):icon('next',17))+'</div>').join('')
 }
+function toggleSource(b){
+ if(b.online)pref.oxford=!enabled(b)
+ else pref.off=enabled(b)?[...pref.off,b.id]:pref.off.filter(id=>id!==b.id)
+ if(!enabled(b)&&pref.source===b.id)pref.source=''
+ if(b.online&&enabled(b)&&pref.lang==='en'&&pref.source&&!books.some(x=>x.id===pref.source&&x.personal))pref.source=''
+ save();library()
+}
+function connectivityChanged(){
+ if(!ready||!enabled(oxford))return
+ if(tab==='Library')library()
+ else if(tab==='Search'&&pref.lang==='en'&&word.value===current)show('Search',current,false)
+}
+window.addEventListener('online',connectivityChanged)
+window.addEventListener('offline',connectivityChanged)
 async function show(t,q=current,record=true){
  const stamp=++epoch;clearTimeout(typing)
  if(!ready)return
@@ -147,25 +162,49 @@ async function show(t,q=current,record=true){
  current=q.trim();word.value=current;$('clear').hidden=!current
  if(!current)return landing()
  const k=normal(current),list=selected()
- const found=await Promise.all(list.map(async b=>[b,(await store.lookup(b.id,k))[0]?.[1]]))
+ const local=list.filter(b=>!b.online)
+ const online=list.includes(oxford)
+ const found=await Promise.all(local.map(async b=>[b,(await store.lookup(b.id,k))[0]?.[1]]))
  if(stamp!==epoch)return
- const entries=found.filter(([,r])=>r)
- if(entries.length){
+ const entries=new Map(found.filter(([,rows])=>rows))
+ if(entries.size||(online&&navigator.onLine)){
   const item={q:current,lang:pref.lang,source:pref.source}
   if(record)pref.history=remember(pref.history,item,150)
   save()
-  render(entries.map(([b,rows],n)=>article(b,rows,n,list.length>1)).join('')+packOffer())
- }else{
-  const near=await suggestions(k,true)
-  if(stamp!==epoch)return
-  render('<h2>'+html(current)+'</h2><p class="tool">No entry in the selected dictionaries.</p>'+packOffer()+(near.length?'<div class="section">Did you mean</div>'+near.map(linkRow).join(''):'')+references())
  }
+ if(!entries.size){
+  const near=local.length?await suggestions(k,true):[]
+  if(stamp!==epoch)return
+  const title='<div class="headword"><div><h2>'+html(current)+'</h2></div>'+(online?bookmark():'')+'</div>'
+  const missing=local.length?'<p class="tool">No entry in the selected offline dictionaries.</p>':''
+  const related=near.length?'<div class="section">Did you mean</div>'+near.map(linkRow).join(''):''
+  return render(title+(online?oxfordLookup():'')+missing+related+(local.length?packOffer()+references():''))
+ }
+ const body=list.map((b,n)=>{
+  if(b.online)return navigator.onLine?oxfordLookup():''
+  return entries.has(b)?article(b,entries.get(b),n,list.length>1):''
+ }).join('')
+ render(body+packOffer())
+}
+function oxfordLookup(){
+ const label='<h3 class="section">Oxford · British English</h3>'
+ if(!navigator.onLine)return '<section class="oxford">'+label+'<p class="sub">Oxford needs an internet connection.</p>'+
+  (available().some(b=>!b.online)?button('Search offline dictionaries',()=>choose('en'),'small'):'')+'</section>'
+ const url='https://www.oxfordlearnersdictionaries.com/search/english/?q='+encodeURIComponent(current)
+ const link=(href,text)=>'<a href="'+html(href)+'" target="_blank" rel="noopener noreferrer">'+text+' ↗</a>'
+ const definition=link(url,'Definition')
+ const synonyms=link(url+'#:~:text=Synonyms','Synonyms')
+ const note=thes?'Expand Synonyms on Oxford’s site where available.':'Opens Oxford Advanced Learner’s Dictionary.'
+ return '<section class="oxford">'+label+'<p class="oxford-word">'+html(current)+'</p><div class="oxford-links">'+
+  (thes?synonyms+definition:definition+synonyms)+'</div><p class="sub">'+note+'</p>'+
+  (thes?'<p class="tool">'+link('https://premium.oxforddictionaries.com/english','Oxford Thesaurus of English')+' · Sign-in required</p>':'')+'</section>'
 }
 function landing(){
  current='';stack=[];word.value='';$('clear').hidden=true;$('back').hidden=true
  const sources=selected(),recent=pref.history.slice(0,3)
  const total=sources.reduce((n,b)=>n+b.count,0)
- const stats=total?count(total)+' word forms available offline':'Choose a dictionary in Library'
+ const stats=total?count(total)+' word forms available offline':sources.includes(oxford)?
+  (navigator.onLine?'Search British English definitions and synonym notes on Oxford’s site.':'Oxford needs an internet connection.'):'Choose a dictionary in Library'
  const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'+({no:'ÆØÅ',de:'ÄÖÜ'}[pref.lang]||'')
  const browse=[...letters].map(letter=>button(letter,()=>{
   word.value=letter.toLowerCase();word.focus();word.setSelectionRange(1,1);suggest()
@@ -181,7 +220,7 @@ function landing(){
 }
 function packOffer(){
  const id=pref.lang
- if(books.some(b=>b.id===id)||pref.source&&pref.source!=='starter')return ''
+ if(selected().every(b=>b.online)||books.some(b=>b.id===id)||pref.source&&pref.source!=='starter')return ''
  return '<div class="tool">'+(id==='en'?'The starter edition contains 3,510 words. ':'')+button('Get full '+names[id]+' · '+mb(catalog[id].bytes),()=>{show('Library');install(id)},'primary')+'</div>'
 }
 function linkRow(s){return button(html(s)+icon('next',16),()=>show('Search',s),'row')}
@@ -197,6 +236,7 @@ function distance(a,b){
 async function suggestions(q,fuzzy=false){
  const unique=new Set()
  for(const b of selected()){
+  if(b.online)continue
   for(const [,rows] of await store.lookup(b.id,q,true))unique.add(rows[0][0])
   if(fuzzy&&q.length<=32)for(const s of await store.similar(b.id,q,distance))unique.add(s)
  }
@@ -226,7 +266,8 @@ function speak(){
 function links(list){return list.map(s=>button(html(s),()=>show('Search',s),'linked')).join(' · ')}
 function references(){
  const q=encodeURIComponent(current)
- const refs={en:[['Oxford Learner’s','https://www.oxfordlearnersdictionaries.com/search/english/?q='],['Collins Thesaurus','https://www.collinsdictionary.com/dictionary/english-thesaurus/']],no:[['Ordbøkene','https://ordbokene.no/bm,nn/'],['Synonymordboka','https://www.synonymordboka.no/']],de:[['DWDS','https://www.dwds.de/wb/'],['OpenThesaurus','https://www.openthesaurus.de/synonyme/']],fr:[['Larousse','https://www.larousse.fr/dictionnaires/francais/'],['CNRTL','https://www.cnrtl.fr/synonymie/']]}
+ if(!navigator.onLine)return ''
+ const refs={en:[['Collins Thesaurus','https://www.collinsdictionary.com/dictionary/english-thesaurus/']],no:[['Ordbøkene','https://ordbokene.no/bm,nn/'],['Synonymordboka','https://www.synonymordboka.no/']],de:[['DWDS','https://www.dwds.de/wb/'],['OpenThesaurus','https://www.openthesaurus.de/synonyme/']],fr:[['Larousse','https://www.larousse.fr/dictionnaires/francais/'],['CNRTL','https://www.cnrtl.fr/synonymie/']]}
  return '<footer>Online references<br>'+refs[pref.lang].map(([s,url])=>'<a target="_blank" rel="noreferrer" href="'+url+q+'">'+s+' ↗</a>').join('')+'<a href="https://translate.gregle.uk/">Translate ↗</a></footer>'
 }
 function originText(text){
@@ -235,14 +276,17 @@ function originText(text){
  const start=lines.findIndex(s=>/^(From |Borrowed |Inherited |Derived |Compound |Uncertain |Of |Originally |Probably |Possibly |First |Blend |A |Clipping |Back-formation |Onomatopoe)/.test(s))
  return start>=0?lines.slice(start).join(' '):lines.at(-1).replace(/^(English|French|German|Norwegian).*$/,'')
 }
-function article(b,rows,n,multi){
- const head=rows.find(r=>r[0]===current)?.[0]||rows[0][0]
+function bookmark(){
  const saved=pref.favs.some(i=>i.q===current&&i.lang===pref.lang)
- const fav=button(icon('mark',28,saved),()=>{
+ return button(icon('mark',28,saved),()=>{
   const item={q:current,lang:pref.lang,source:pref.source}
   pref.favs=saved?pref.favs.filter(i=>i.q!==current||i.lang!==pref.lang):remember(pref.favs,item)
   save();show('Search',current,false);toast(saved?'Removed from Favourites':'Saved to Favourites')
  },'',saved?'Remove favourite':'Save favourite')
+}
+function article(b,rows,n,multi){
+ const head=rows.find(r=>r[0]===current)?.[0]||rows[0][0]
+ const fav=bookmark()
  const ipa=rows.find(r=>r[3])?.[3]
  let body=(multi?'<div class="section">'+html(b.title)+'</div>':'')+'<div class="headword"><div><h2>'+html(head)+'</h2><div class="phonetic">'+html(ipa)+button(icon('sound',21),speak,'','Pronounce word')+'</div></div>'+(head.length<9?plate(head,n):'')+fav+'</div>'
  const groups=new Map(),syn=new Set(),ant=new Set(),origins=new Set()
@@ -286,15 +330,17 @@ const mb=n=>(n/1e6).toFixed(1)+' MB'
 const count=n=>n.toLocaleString('en-CA')
 function move(id,step){
  const ids=sorted().filter(b=>b.id!=='starter'||!books.some(x=>x.id==='en'&&enabled(x))).map(b=>b.id),i=ids.indexOf(id)
- ids.splice(i,1);ids.splice(i+step,0,id);pref.order=ids.concat(books.map(b=>b.id).filter(k=>!ids.includes(k)));save();library()
+ ids.splice(i,1);ids.splice(i+step,0,id);pref.order=ids.concat([...books,oxford].map(b=>b.id).filter(k=>!ids.includes(k)));save();library()
 }
 function library(){
  const list=sorted().filter(b=>b.id!=='starter'||!books.some(x=>x.id==='en'&&enabled(x)))
- render('<div class="heading"><h2>My dictionaries</h2>'+button(icon('plus',19)+' Import',importSheet,'','Import dictionary',!!task)+'</div><p class="sub">Stored on this device. Search enabled dictionaries in the order below.</p>'+
- list.map((b,i)=>'<div class="row"><div><strong>'+html(b.title)+'</strong><span class="sub">'+(b.id==='starter'?'Starter · ':b.personal?'Private · '+names[b.lang]+' · ':'')+count(b.count)+' forms · '+mb(b.bytes)+'</span><div class="actions">'+
- button(enabled(b)?'Enabled':'Disabled',()=>{pref.off=enabled(b)?[...pref.off,b.id]:pref.off.filter(x=>x!==b.id);save();library()},'small')+
+ render('<div class="heading"><h2>My dictionaries</h2>'+button(icon('plus',19)+' Import',importSheet,'','Import dictionary',!!task)+'</div><p class="sub">Search enabled dictionaries in the order below. Online links open only when you tap them.</p>'+
+ list.map((b,i)=>'<div class="row"><div><strong>'+html(b.title)+'</strong><span class="sub">'+
+ (b.online?(navigator.onLine?'Online':'Currently offline')+' · Definitions and synonym notes on Oxford’s site':
+ (b.id==='starter'?'Starter · ':b.personal?'Private · '+names[b.lang]+' · ':'')+count(b.count)+' forms · '+mb(b.bytes))+'</span><div class="actions">'+
+ button(enabled(b)?'Enabled':'Disabled',()=>toggleSource(b),'small', (enabled(b)?'Disable ':'Enable ')+b.title)+
  (enabled(b)?button('Search',()=>{word.value='';choose(b.lang,b.id);word.focus();word.select()},'small'):'')+
- (b.id!=='starter'?button('Remove',async()=>{
+ (!b.online&&b.id!=='starter'?button('Remove',async()=>{
  if(!confirm('Remove '+b.title+' from this device?'))return
  await store.remove(b.id);books=books.filter(x=>x.id!==b.id);if(pref.source===b.id)pref.source=''
  pref.off=pref.off.filter(x=>x!==b.id);save();library()
@@ -307,7 +353,7 @@ function library(){
  offlineStatus()
 }
 async function offlineStatus(){
- const available=await window.caches?.has('gregle-reader-5').catch(()=>false)
+ const available=await window.caches?.has('gregle-reader-6').catch(()=>false)
  if($('offline'))$('offline').textContent=available&&navigator.serviceWorker.controller?'Ready offline on this device.':'Connect to finish setting up offline access.'
 }
 async function install(id){
@@ -338,11 +384,11 @@ async function restore(file){
  for(const k of ['history','favs'])for(const i of prefs[k].slice().reverse()){
   if(typeof i?.q==='string'&&Object.hasOwn(names,i.lang))pref[k]=remember(pref[k],{q:i.q,lang:i.lang,source:fix(i.source)})
  }
- for(const k of ['theme','size','art','grain','lang'])if(typeof prefs[k]===typeof pref[k])pref[k]=prefs[k]
+ for(const k of ['theme','size','art','grain','lang','oxford'])if(typeof prefs[k]===typeof pref[k])pref[k]=prefs[k]
  if(typeof prefs.night==='boolean')pref.night=prefs.night;else delete pref.night
  if(!Object.hasOwn(names,pref.lang))pref.lang='en'
  pref.source=fix(prefs.source)||''
- pref.order=[...new Set([...(prefs.order||[]).map(fix),...books.map(b=>b.id)])]
+ pref.order=[...new Set([...(prefs.order||[]).map(fix),...books.map(b=>b.id),oxford.id])]
  pref.off=(prefs.off||[]).map(fix);save();paint();library()
  const missing=volumes.filter(id=>Object.hasOwn(names,id)&&!books.some(b=>b.id===id))
  toast(missing.length?'Restored. Download '+missing.map(id=>names[id]).join(', ')+' again below.':'Backup restored')
@@ -381,7 +427,7 @@ async function init(){
  window.speechSynthesis?.getVoices()
  ;[books,catalog]=await Promise.all([store.open(),fetch('/assets/lexicon/catalog.json').then(r=>r.json())])
  if(!books.some(b=>b.id==='starter'))books.push(await store.download('starter',titles.starter,catalog.starter,()=>{}))
- for(const b of books)if(!pref.order.includes(b.id))pref.order.push(b.id)
+ for(const b of [...books,oxford])if(!pref.order.includes(b.id))pref.order.push(b.id)
  ready=true
  await show('Search',current,params.has('q'))
 }
