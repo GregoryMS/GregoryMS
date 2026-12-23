@@ -122,7 +122,8 @@ async function mdx(file,add){
  for(let i=0;i<total;i++)add(items[i][1],plain(decode(data.subarray(items[i][0],items[i+1]?.[0]??length)).replaceAll('\0','')))
  return header.match(/Title="([^"]+)"/)?.[1]
 }
-export async function parse(files,selector,update){
+export const isPDF=file=>file?.type==='application/pdf'||/\.pdf$/i.test(file?.name)
+export async function parse(files,selector,update,options={}){
  const file=files[0],map=new Map()
  function add(key,value){
   const word=clean(key),text=clean(value)
@@ -131,8 +132,14 @@ export async function parse(files,selector,update){
   if(!map.has(k))map.set(k,[[word,'',[],'','',[],[]]])
   map.get(k)[0][2].push([text,'','',''])
  }
- let title
- if(/\.epub$/i.test(file.name))title=await epub(file,selector,add,update)
+ let title,pdf
+ if(isPDF(file)){
+  if(files.length!==1)throw Error('Choose one PDF at a time.')
+  const {readPDF}=await import('./pdf-reader.js?v=1')
+  pdf=await readPDF(file,options,add,update)
+  title=pdf.title&&pdf.title.toLowerCase()!=='untitled'?pdf.title:''
+ }
+ else if(/\.epub$/i.test(file.name))title=await epub(file,selector,add,update)
  else if(/\.mdx$/i.test(file.name))title=await mdx(file,add)
  else if(/\.(ifo|idx|dict|dz|gz)$/i.test(file.name))title=await star(files,add)
  else if(/\.(csv|tsv)$/i.test(file.name)){
@@ -146,6 +153,6 @@ export async function parse(files,selector,update){
    const value=r.definition??r.meaning??r.definitions??r[1]
    for(const d of Array.isArray(value)?value:[value])add(r.word??r.term??r[0],typeof d==='string'?d:d?.definition)
   }
- }else throw Error('Choose a DRM-free EPUB, StarDict, MDX, JSON or CSV dictionary.')
- return {title:clean(title)||file.name.replace(/\.[^.]+$/,''),map}
+ }else throw Error('Choose a PDF, DRM-free EPUB, StarDict, MDX, JSON or CSV dictionary.')
+ return {title:clean(title)||file.name.replace(/\.[^.]+$/,''),map,pdf}
 }

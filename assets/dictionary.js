@@ -1,6 +1,6 @@
 import * as store from './reader/storage.js?v=reading7'
 import {normal} from './reader/storage.js?v=reading7'
-import {parse} from './reader/import.js?v=reading7'
+import {parse,isPDF} from './reader/import.js?v=reading11'
 import {icon,plate} from './reader/art.js'
 const $=id=>document.getElementById(id)
 const html=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -102,7 +102,7 @@ function sheet(title,body){
  tidy()
 }
 $('done').onclick=()=>dialog.close()
-dialog.onclose=()=>{preview=null;files=null;$('sheet').replaceChildren();tidy()}
+dialog.onclose=()=>{readerJob?.abort();preview=null;files=null;$('sheet').replaceChildren();tidy()}
 function appearance(){
  const styles=[
   ['auto','Automatic','Follows your device’s light and dark modes'],
@@ -402,7 +402,7 @@ function library(){
  offlineStatus()
 }
 async function offlineStatus(){
- const available=await window.caches?.has('gregle-reader-10').catch(()=>false)
+ const available=await window.caches?.has('gregle-reader-11').catch(()=>false)
  if($('offline'))$('offline').textContent=available&&navigator.serviceWorker.controller?'Ready offline on this device.':'Connect to finish setting up offline access.'
 }
 async function install(id){
@@ -444,31 +444,127 @@ async function restore(file){
  const missing=volumes.filter(id=>Object.hasOwn(titles,id)&&!books.some(b=>b.id===id))
  toast(missing.length?'Restored. Download '+missing.map(id=>titles[id]).join(', ')+' again below.':'Backup restored')
 }
+let readerJob
+const languageOptions=()=>Object.entries(names).map(([k,v])=>'<option value="'+k+'" '+(pref.lang===k?'selected':'')+'>'+v+'</option>').join('')
 function importSheet(){
- sheet('Import dictionary','<p class="small">Choose a DRM-free EPUB, JSON, CSV, StarDict (.ifo, .idx and .dict together), or unencrypted UTF-8 MDX v2 using raw or zlib blocks. Only text is indexed. Nothing is uploaded.</p><input class="field" id="pick" type="file" multiple><details id="manual"><summary>EPUB entry detection</summary><label>Headword CSS selector<input class="field" id="selector" placeholder="Automatic, or e.g. .headword"></label>'+button('Refresh preview',previewFile)+'</details><p class="tool" id="error" role="alert"></p><div id="preview"></div>')
- $('pick').onchange=e=>{files=[...e.target.files];previewFile().catch(report)}
+ sheet('Import dictionary',`
+  <p class="small">Choose a PDF, DRM-free EPUB, JSON, CSV, StarDict (.ifo, .idx and .dict together) or unencrypted UTF-8 MDX v2. Your files stay on this device.</p>
+  <input class="field" id="pick" type="file" aria-label="Dictionary files" multiple>
+  <details id="manual" hidden><summary>EPUB entry detection</summary>
+   <label>Headword CSS selector<input class="field" id="selector" placeholder="Automatic, or e.g. .headword"></label>
+   ${button('Refresh preview',previewFile)}</details>
+  <fieldset id="pdfOptions" hidden>
+   <legend>PDF settings</legend>
+   <div class="pdf-pair">
+    <label>First page<input class="field" inputmode="numeric" type="number" min="1" id="pdfFrom" value="1"></label>
+    <label>Last page<input class="field" inputmode="numeric" type="number" min="1" id="pdfTo" placeholder="End"></label>
+   </div>
+   <label>Headword language<select class="field" id="pdfLanguage">${languageOptions()}</select></label>
+   <details id="pdfManual"><summary>Columns, headwords and scans</summary>
+    <label>Columns<select class="field" id="pdfColumns"><option value="auto">Automatic</option><option value="1">One</option><option value="2">Two</option><option value="3">Three</option></select></label>
+    <label>Headword detection<select class="field" id="pdfMode"><option value="auto">Automatic</option><option value="bold">Bold or larger type</option><option value="markers">Before a colon, dash or |</option><option value="separate">On a separate line</option><option value="first">First word of each line</option><option value="custom">Custom separator</option></select></label>
+    <label id="pdfCustom" hidden>Separator<input class="field" id="pdfSeparator" maxlength="20" placeholder="e.g. ="></label>
+    <label>Text recognition (OCR)<select class="field" id="pdfOCR"><option value="auto">Only pages without text</option><option value="always">All pages</option><option value="never">Off · selectable text only</option></select></label>
+    <p class="tool">OCR uses the headword language. Scans take longer and may contain errors. Try a short page range first.</p>
+   </details>
+   ${button('Refresh preview',previewFile,'small')}
+  </fieldset>
+  <p class="tool" id="error" role="alert"></p><div id="preview"></div>`)
+ $('pick').onchange=e=>{
+  files=[...e.target.files]
+  const file=files[0]
+  $('manual').hidden=!/\.epub$/i.test(file?.name)
+  $('pdfOptions').hidden=!isPDF(file)
+  $('pdfFrom').value=1;$('pdfTo').value='';$('pdfTo').placeholder='End'
+  previewFile().catch(report)
+ }
+ function invalidate(){
+  readerJob?.abort()
+  preview=null
+  $('error').textContent=''
+  $('preview').textContent='Refresh the preview to use these settings.'
+  $('pdfCustom').hidden=$('pdfMode').value!=='custom'
+ }
+ $('pdfOptions').oninput=invalidate
+ $('selector').oninput=invalidate
+}
+function pdfSettings(){
+ return {from:Number($('pdfFrom').value),to:$('pdfTo').value?Number($('pdfTo').value):undefined,
+  lang:$('pdfLanguage').value,columns:$('pdfColumns').value,mode:$('pdfMode').value,
+  separator:$('pdfSeparator').value.trim(),ocr:$('pdfOCR').value}
+}
+async function readBook(sample){
+ readerJob?.abort()
+ const job=readerJob=new AbortController(),box=$('preview')
+ box.innerHTML='<span role="status">Reading…</span>'+button('Cancel',()=>{
+  job.abort();box.innerHTML=button('Try again',previewFile,'small')
+ },'small warn')
+ const status=box.querySelector('[role=status]')
+ try{
+  const result=await parse(files,$('selector').value.trim(),(n,label)=>{
+   status.textContent=label||'Reading '+Math.round(n*100)+'%'
+  },{...pdfSettings(),sample,signal:job.signal})
+  if(!job.signal.aborted&&box.isConnected)return result
+ }catch(e){
+  if(!job.signal.aborted&&box.isConnected){box.textContent='';report(e)}
+ }finally{if(readerJob===job)readerJob=null}
 }
 async function previewFile(){
- if(!files?.length)return
- const box=$('preview'),chosen=files
- box.textContent='Reading…';$('error').textContent=''
- try{
-  const result=await parse(files,$('selector').value.trim(),n=>box.textContent='Reading '+Math.round(n*100)+'%')
-  if(chosen!==files||!box.isConnected)return
-  preview=result
-  if(!preview.map.size){$('manual').open=true;throw Error('No entries detected. Try selecting the headword element with a CSS selector.')}
-  box.innerHTML='<h3>Preview · '+count(preview.map.size)+' words</h3>'+[...preview.map.values()].slice(0,3).map(r=>'<p class="tool"><b>'+html(r[0][0])+'</b> '+html(r[0][2][0][0].slice(0,170))+'</p>').join('')+'<label>Dictionary name<input class="field" id="title" maxlength="120" value="'+html(preview.title)+'"></label><label>Headword language<select class="field" id="language">'+Object.entries(names).map(([k,v])=>'<option value="'+k+'" '+(pref.lang===k?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+button('Add to Library',commitBook,'primary')
- }catch(e){box.textContent='';report(e)}
+ if(task)return
+ preview=null
+ $('error').textContent=''
+ if(!files?.length){readerJob?.abort();$('preview').textContent='';return}
+ const box=$('preview'),result=await readBook(true)
+ if(!result)return
+ const {pdf,map}=result
+ if(pdf)$('pdfTo').placeholder=String(pdf.pages)
+ const partial=pdf&&pdf.last<pdf.end
+ const range=pdf?'<p class="tool">Previewing '+(pdf.last===pdf.from?'page '+pdf.from:'pages '+pdf.from+'–'+pdf.last)+' of '+pdf.pages+(pdf.scans?' · OCR on '+pdf.scans+' '+(pdf.scans===1?'page':'pages'):'')+'</p>':''
+ if(!map.size){
+  if(pdf)$('pdfManual').open=true
+  else if(!$('manual').hidden)$('manual').open=true
+  box.innerHTML=range+(pdf?.examples.length?'<p class="tool">Text found</p>'+pdf.examples.map(s=>'<p class="tool">'+html(s)+'</p>').join(''):'')
+  $('error').textContent=pdf?'No entries detected. Start at the first dictionary page, adjust headword detection or try OCR on all pages.':'No entries detected. Check the file format or adjust EPUB entry detection.'
+  return
+ }
+ preview=result
+ const examples=[]
+ for(const [row] of map.values()){
+  examples.push('<p class="tool"><b>'+html(row[0])+'</b> '+html(row[2][0][0].slice(0,170))+'</p>')
+  if(examples.length===3)break
+ }
+ const action=partial?'Import pages '+pdf.from+'–'+pdf.end:'Add to Library'
+ box.innerHTML='<h3>Preview · '+count(map.size)+(map.size===1?' word':' words')+'</h3>'+range+examples.join('')+
+  '<label>Dictionary name<input class="field" id="title" maxlength="120" value="'+html(result.title)+'"></label>'+
+  (pdf?'':'<label>Headword language<select class="field" id="language">'+languageOptions()+'</select></label>')+button(action,commitBook,'primary')
+ tidy()
 }
 async function commitBook(){
  if(!preview||task)return
- const box=$('preview'),name=$('title').value.trim()||preview.title,lang=$('language').value,map=preview.map
- box.textContent='Indexing…';$('pick').disabled=true;task={id:'import'}
+ const box=$('preview'),name=$('title').value.trim()||preview.title
+ const {pdf}=preview,lang=pdf?$('pdfLanguage').value:$('language').value
+ let map=preview.map
+ preview=null
+ const pick=$('pick'),options=$('pdfOptions')
+ pick.disabled=options.disabled=true
+ task={id:'import'}
  try{
+  if(pdf&&pdf.last<pdf.end){
+   const full=await readBook(false)
+   if(!full)return
+   map=full.map
+  }
+  if(!map.size)throw Error('No entries detected in the selected pages.')
+  box.textContent='Indexing…'
   const book=await store.addBook(name,lang,map,n=>box.textContent='Indexing '+Math.round(n*100)+'%')
   books.unshift(book);pref.order.unshift(book.id);pref.lang=lang;pref.source='';current='';save()
-  dialog.close();toast(count(book.count)+' words added')
- }finally{task=null;if(tab==='Library')library()}
+  if(box.isConnected)dialog.close()
+  toast(count(book.count)+' words added')
+ }finally{
+  pick.disabled=options.disabled=false
+  task=null
+  if(tab==='Library')library()
+ }
 }
 async function init(){
  if('serviceWorker'in navigator&&['dictionary.gregle.uk','127.0.0.1','localhost'].includes(location.hostname)){
