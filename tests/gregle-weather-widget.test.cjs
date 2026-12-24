@@ -45,11 +45,11 @@ class Stack {
   presentLarge() { this.preview = 'large'; }
 }
 
-async function run({family, canada = ca, meteo = om, store = {}, noSymbols = false, parameter = ''} = {}) {
+async function run({family, canada = ca, meteo = om, store = {}, noSymbols = false, parameter = '', at = now, gps = true, city = 'Victoria'} = {}) {
   let widget;
   const context = {
     module:{}, args:{widgetParameter:parameter}, config:{widgetFamily:family, runsInWidget:!!family},
-    Date:class extends Date { static now() { return now; } },
+    Date:class extends Date { static now() { return at; } },
     console:{log(){}}, ListWidget:Stack,
     Script:{setWidget(w) { widget = w; }, complete(){}},
     LinearGradient:class {}, Point:class {},
@@ -60,9 +60,9 @@ async function run({family, canada = ca, meteo = om, store = {}, noSymbols = fal
     Size:class { constructor(width,height) { this.height = height; } },
     Font:{systemFont:s=>s, semiboldSystemFont:s=>s},
     SFSymbol:{named:image=>noSymbols ? null : {image}},
-    Location:{setAccuracyToKilometer(){}, current:()=>({latitude:48.4284, longitude:-123.3656}),
-      reverseGeocode:()=>[{locality:'Victoria',isoCountryCode:'CA'}]},
-    FileManager:{local:()=>({cacheDirectory:()=>'/cache', joinPath:(a,b)=>a+'/'+b,
+    Location:{setAccuracyToKilometer(){}, current:()=>gps && ({latitude:48.4284, longitude:-123.3656}),
+      reverseGeocode:()=>[{locality:city,isoCountryCode:'CA'}]},
+    FileManager:{local:()=>({documentsDirectory:()=>'/docs', cacheDirectory:()=>'/cache', joinPath:(a,b)=>a+'/'+b,
       writeString:(p,v)=>{store[p]=v;}, readString:p=>store[p]})},
     Request:class {
       constructor(url) { this.url = url; }
@@ -126,7 +126,7 @@ test('offline results are labelled, location-specific and never repeat cached wa
   await run({store});
   const offline = {canada:null,meteo:null,store};
   const widget = await run(offline);
-  assert.ok(widget.items.some(t => t.startsWith('Saved ')));
+  assert.ok(widget.items.some(t => t.startsWith('Offline · ')));
   assert.ok(widget.items.includes('Warnings unavailable'));
   assert.ok(!widget.items.includes('Coastal flooding statement'));
   const elsewhere = await run({...offline,parameter:'49.28,-123.12,Vancouver'});
@@ -145,4 +145,37 @@ test('a missing forecast and unavailable symbols do not break current observatio
   assert.ok(widget.items.includes('❄️'));
   assert.ok(widget.items.includes('-16°'));
   assert.ok(widget.items.includes('Coastal flooding statement'));
+});
+
+test('retains the named observation for months without GPS and retries after five minutes', async () => {
+  const store = {};
+  await run({store, city:'Saanich', canada:null});
+  const at = now + 100 * 86400000;
+  const w = await run({store,at,gps:false,canada:null,meteo:null});
+  assert.ok(w.items.includes('Saanich'));
+  assert.ok(w.items.includes('9°'));
+  assert.ok(w.items.some(x=>x.includes('2026')));
+  assert.ok(w.items.includes('Warnings unavailable'));
+  assert.ok(!w.items.includes('Rain expected now'));
+  assert.equal(+w.refreshAfterDate, at + 300000);
+});
+
+test('an interrupted update falls back to the prior local observation', async () => {
+  const store = {};
+  await run({store});
+  await run({store,at:now+60000,canada:null});
+  const newest = Object.keys(store).find(p=>JSON.parse(store[p]).time === now + 60000);
+  store[newest] = '{';
+  const w = await run({store,canada:null,meteo:null,at:now+86400000});
+  assert.ok(w.items.includes('7°'));
+  assert.ok(!w.items.includes('Coastal flooding statement'));
+});
+
+test('migrates the previous matching cache and replaces it on reconnect', async () => {
+  const store = {'/cache/gregle-v3-48.43--123.37.json':JSON.stringify({time:now-86400000,temp:3,condition:'Rain'})};
+  const w = await run({store,canada:null,meteo:null});
+  assert.ok(w.items.includes('3°'));
+  await run({store});
+  const updated = await run({store,canada:null,meteo:null});
+  assert.ok(updated.items.includes('7°'));
 });
