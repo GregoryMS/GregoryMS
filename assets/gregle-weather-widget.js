@@ -1,125 +1,341 @@
-// Gregle Weather Scriptable module. Shared browser weather parsers run in WebView.
-module.exports = async function () {
- const base='https://weather.gregle.uk';
- let place={name:'Victoria',latitude:48.421,longitude:-123.393,country:'CA'};
- try {Location.setAccuracyToKilometer();const p=await Location.current();const g=(await Location.reverseGeocode(p.latitude,p.longitude))[0];place={latitude:p.latitude,longitude:p.longitude,name:g?.locality||'My location',country:g?.isoCountryCode||''};}catch(e){}
- const w=new ListWidget();w.backgroundColor=Color.dynamic(new Color('#edf2fa'),new Color('#182438'));w.setPadding(12,12,12,12);w.url=base;w.refreshAfterDate=new Date(Date.now()+15*60000);
- const ink=Color.dynamic(new Color('#182438'),Color.white());
- function line(t,size=12,bold=false,color=ink){const x=w.addText(String(t));x.font=bold?Font.semiboldSystemFont(size):Font.systemFont(size);x.textColor=color;x.lineLimit=1;return x;}
- try {
+// Gregle Weather for Scriptable. Optional parameter: latitude,longitude,city
+const site = 'https://weather.gregle.uk';
+const minute = 60000;
+const number = Number.isFinite;
+const en = v => v && typeof v === 'object' ? v.en : v;
+const metric = v => en(v?.value);
+const degrees = n => number(n) ? Math.round(n) + '°' : '—';
+const clock = date => date.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+const victoria = {latitude:48.4284, longitude:-123.3656, name:'Victoria', country:'CA'};
 
- function precipitationBins(series, now) {
-      const minutes=series?.minutes || 15;
-      if (!Array.isArray(series?.time)) return null;
-      const bins = series.time.map((end,i) => ({
-        from:(end-now)/60-minutes, to:(end-now)/60,
-        mm:series.precipitation?.[i], rate:series.precipitation?.[i]*60/minutes, snow:series.snowfall?.[i]
-      })).filter(b=>b.to>0 && b.from<60);
-      if (!bins.length || bins[0].from>0 || bins.at(-1).to<60 ||
-          bins.some((b,i)=>!Number.isFinite(b.to) || !Number.isFinite(b.mm) || b.mm<0 ||
-            (i && Math.abs(b.from-bins[i-1].to)>.001))) return null;
-      return bins;
+async function locate() {
+  const [lat, lon, ...label] = (args.widgetParameter || '').split(',');
+  const fixed = lat?.trim() && lon?.trim() && Math.abs(+lat) <= 90 && Math.abs(+lon) <= 180;
+  let coords;
+  try {
+    Location.setAccuracyToKilometer();
+    coords = fixed ? {latitude:+lat, longitude:+lon} : await Location.current();
+  } catch (_) { return victoria; }
+  const {latitude, longitude} = coords;
+  const local = Math.abs(latitude - victoria.latitude) < .08 && Math.abs(longitude - victoria.longitude) < .12;
+  let address;
+  try { address = (await Location.reverseGeocode(latitude, longitude))[0]; } catch (_) {}
+  return {latitude, longitude, name:label.join(',').trim() || address?.locality ||
+    (local ? 'Victoria' : fixed ? 'Local weather' : 'My location'),
+    country:address?.isoCountryCode || (local ? 'CA' : '')};
+}
+
+async function get(url) {
+  const req = new Request(url);
+  req.timeoutInterval = 5;
+  return await req.loadJSON();
+}
+
+async function station(place) {
+  const {latitude, longitude, name} = place;
+  if (/^victoria$/i.test(name) && Math.abs(latitude - 48.4284) <= .08 &&
+      Math.abs(longitude + 123.3656) <= .12) return 'bc-75';
+  const stations = await get(site + '/assets/weather-stations-ca.json');
+  const scale = Math.cos(latitude * Math.PI / 180);
+  let nearest, best = Infinity;
+  for (const id of Object.keys(stations)) {
+    const [, lon, lat] = stations[id];
+    const d = (lat - latitude) ** 2 + ((lon - longitude) * scale) ** 2;
+    if (d < best) { nearest = id; best = d; }
+  }
+  if (!nearest) throw Error('No weather station');
+  return nearest === 'bc-85' ? 'bc-75' : nearest;
+}
+
+function warnings(items, now) {
+  if (!Array.isArray(items)) return null;
+  const severity = {red:3, orange:2, yellow:1, neutral:0};
+  const active = [];
+  let invalid = false;
+  for (const item of items) {
+    const type = String(en(item?.type)).toLowerCase();
+    const title = String(en(item?.description) || '').trim();
+    if (/\b(ended|cancelled|canceled)\b/i.test(type + ' ' + title)) continue;
+    const expires = Date.parse(en(item?.expiryTime));
+    if (expires <= now) continue;
+    if (!number(expires) || !title || !/^(warning|watch|advisory|statement)$/.test(type)) {
+      invalid = true;
+      continue;
     }
-    function precipitationHour(series, now) {
-      const bins=precipitationBins(series,now);
-      // Each total belongs to the preceding interval. Only plot wet intervals overlapping the next hour.
-      const first=bins?.find(b=>b.rate>0);
-      if (!first) return null;
-      const type=first.snow>0 ? 'Snow' : first.snow===0 ? 'Rain' : 'Precipitation';
-      const from=Math.floor(first.from), to=Math.min(60,Math.ceil(first.to));
-      const message=first.from<=0 ? type+' expected now.' :
-        from<1 ? type+' may start within '+to+' min.' :
-        type+' may start in '+from+'–'+to+' min.';
-      return {bins,type,message};
+    const colour = String(en(item.alertColourLevel) || title.match(/^(red|orange|yellow)\b/i)?.[1] || '').toLowerCase();
+    const level = type === 'statement' ? 0 : severity[colour] || 0;
+    if (!active.some(a => a.title === title)) active.push({title, level});
+  }
+  return invalid && !active.length ? null : active.sort((a,b) => b.level - a.level);
+}
+
+async function canada(place, now) {
+  const id = await station(place);
+  const url = 'https://api.weather.gc.ca/collections/citypageweather-realtime/items/';
+  const p = (await get(url + id + '?f=json')).properties;
+  const age = now - Date.parse(en(p.lastUpdated));
+  if (!number(age) || age > 120 * minute || age < -5 * minute) throw Error('Stale ECCC data');
+  const c = p.currentConditions;
+  const icon = metric(c?.iconCode);
+  const rise = Date.parse(en(p.riseSet?.sunrise)), set = Date.parse(en(p.riseSet?.sunset));
+  const night = icon >= 30 && icon <= 38 ? true :
+    number(rise) && number(set) ? now < rise || now >= set : undefined;
+  const days = [];
+  for (const f of p.forecastGroup?.forecasts || []) {
+    const raw = en(f.period?.value) || en(f.period?.textForecastName) || '';
+    const key = /^(today|tonight|this morning|this afternoon|this evening)$/i.test(raw)
+      ? 'Today' : raw.replace(/ night$/i, '');
+    if (!key) continue;
+    let day = days.find(d => d.key === key);
+    if (!day) { day = {key}; days.push(day); }
+    for (const t of f.temperatures?.temperature || []) {
+      const kind = en(t.class);
+      if (['high','low'].includes(kind) && number(metric(t))) day[kind] = metric(t);
     }
+    if (!day.condition || !/night/i.test(raw)) day.condition = en(f.abbreviatedForecast?.textSummary);
+  }
+  const observed = Date.parse(en(c?.timestamp));
+  const fresh = !number(observed) || (now - observed < 120 * minute && observed <= now + 5 * minute);
+  // Use the station's sky icon when the accompanying text is blank.
+  const sky = {0:'Sunny', 1:'Mainly sunny', 2:'Partly cloudy', 3:'Mostly cloudy', 4:'Cloudy',
+    30:'Clear', 31:'Mainly clear', 32:'Partly cloudy', 33:'Mostly cloudy', 34:'Cloudy'};
+  const condition = String(en(c?.condition) || '').trim();
+  return {temp:fresh ? metric(c?.temperature) : null,
+    condition:fresh ? condition || sky[icon] : null,
+    wind:fresh ? metric(c?.wind?.speed) : null, gust:fresh ? metric(c?.wind?.gust) : null,
+    night, days, alerts:warnings(p.warnings, now)};
+}
 
+function describe(code, night) {
+  if (!number(code)) return '';
+  if (code === 0) return night ? 'Clear' : 'Sunny';
+  if (code === 1) return night ? 'Mainly clear' : 'Mainly sunny';
+  if (code === 2) return 'Partly cloudy';
+  if (code === 3) return 'Cloudy';
+  if (code <= 48) return 'Fog';
+  if (code <= 55) return 'Drizzle';
+  if (code <= 57 || code === 66 || code === 67) return 'Freezing rain';
+  if (code <= 65) return 'Rain';
+  if (code <= 77) return 'Snow';
+  if (code <= 82) return 'Showers';
+  if (code <= 86) return 'Snow showers';
+  return 'Thunderstorms';
+}
 
- 
- function forecastDays(items, issued, timezone) {
-      const groups = [];
-      const issuedDate = new Date(issued);
-      const today = Number.isNaN(issuedDate.getTime()) ? 'Today' : issuedDate.toLocaleDateString('en-CA', { weekday:'long', timeZone:timezone });
-      for (const item of items.slice(0,14)) {
-        const label = item.period?.textForecastName?.en || item.period?.value?.en || 'Forecast';
-        const raw = item.period?.value?.en || label;
-        const key = /^(today|tonight)$/i.test(raw) ? today : raw.replace(/\s+night$/i, '');
-        let day = groups.find(group => group.key === key);
-        if (!day) { day = { key, label, high:null, low:null, periods:[], condition:'', night:false }; groups.push(day); }
-        const night = /night/i.test(raw) || /night/i.test(label);
-        day.periods.push({ label, text:item.textSummary?.en || 'Forecast details unavailable.' });
-        const temps = item.temperatures?.temperature;
-        for (const temp of Array.isArray(temps) ? temps : []) {
-          const type = temp.class?.en, value = temp.value?.en;
-          if ((type === 'high' || type === 'low') && Number.isFinite(value)) day[type] = value;
-        }
-        if (day.periods.length === 1 || !night) {
-          day.condition = item.abbreviatedForecast?.textSummary?.en || item.cloudPrecip?.en || '';
-          day.night = night;
-        }
-      }
-      return groups;
+// Each amount covers the preceding 15 minutes. Keep the notice without drawing a chart.
+function precipitation(series, now) {
+  if (!Array.isArray(series?.time)) return '';
+  for (let i = 0; i < series.time.length; i++) {
+    const end = (series.time[i] * 1000 - now) / minute;
+    if (end <= 0 || end > 60 || !(series.precipitation?.[i] > 0)) continue;
+    const type = series.snowfall?.[i] > 0 ? 'Snow' : 'Rain';
+    return end <= 15 ? type + ' expected now' :
+      type + ' in ' + Math.floor(end - 15) + '–' + Math.ceil(end) + ' min';
+  }
+  return '';
+}
+
+async function openMeteo(place, now, large) {
+  const coords = 'latitude=' + place.latitude + '&longitude=' + place.longitude;
+  const data = await get('https://api.open-meteo.com/v1/forecast?' + coords +
+    '&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m' +
+    '&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=' +
+    (large ? 5 : 1) + '&timeformat=unixtime&minutely_15=precipitation,snowfall&forecast_minutely_15=6');
+  const c = data.current, d = data.daily;
+  const night = c?.is_day === 0;
+  const days = (d?.time || []).map((seconds,i) => ({
+    key:i ? new Date((seconds + (data.utc_offset_seconds || 0)) * 1000)
+      .toLocaleDateString('en-GB', {weekday:'long', timeZone:'UTC'}) : 'Today',
+    high:d.temperature_2m_max?.[i], low:d.temperature_2m_min?.[i], condition:describe(d.weather_code?.[i], false)
+  }));
+  return {temp:c?.temperature_2m, condition:describe(c?.weather_code, night), night, days,
+    wind:c?.wind_speed_10m, gust:c?.wind_gusts_10m, rain:precipitation(data.minutely_15, now)};
+}
+
+async function weather(place, large) {
+  const now = Date.now();
+  const fm = FileManager.local();
+  const path = fm.joinPath(fm.cacheDirectory(), 'gregle-v3-' +
+    place.latitude.toFixed(2) + '-' + place.longitude.toFixed(2) + '.json');
+  const canadian = place.country === 'CA';
+  const log = e => { console.log(String(e)); return null; };
+  const [ca, om] = await Promise.all([
+    canadian ? canada(place, now).catch(log) : null, openMeteo(place, now, large).catch(log)
+  ]);
+  const alerts = canadian ? ca?.alerts ?? null : [];
+  const primary = number(ca?.temp) ? ca : om;
+  if (!number(primary?.temp)) {
+    try {
+      const saved = JSON.parse(fm.readString(path));
+      if (number(saved.temp) && now >= saved.time && now - saved.time < 180 * minute)
+        return {...saved, cached:true, alerts, rain:''};
+    } catch (_) {}
+    return {alerts, time:now};
+  }
+  // Some stations report temperature and wind without a sky observation.
+  const hasSky = primary.condition?.trim() && !/^(n\/a|unknown|not observed)$/i.test(primary.condition);
+  const sky = hasSky ? primary : om;
+  const days = ca?.days?.length ? ca.days : om?.days || [];
+  const today = days[0];
+  if (today?.key === 'Today' && om?.days?.length) {
+    today.high = today.high ?? om.days[0].high;
+    today.low = today.low ?? om.days[0].low;
+  }
+  const source = primary === om ? 'Open-Meteo' : !hasSky && om?.condition ? 'ECCC + Open-Meteo' : 'ECCC';
+  const result = {time:now, source, temp:primary.temp, wind:primary.wind ?? om?.wind,
+    gust:primary.gust, condition:sky?.condition || '', night:sky?.night ?? om?.night, days};
+  try { fm.writeString(path, JSON.stringify(result)); } catch (e) { log(e); }
+  return {...result, alerts, rain:om?.rain};
+}
+
+function symbol(condition, night) {
+  if (!condition) return 'thermometer';
+  if (/thunder|lightning/i.test(condition)) return 'cloud.bolt.rain.fill';
+  if (/freezing|sleet|ice pellet|rain.*snow|snow.*rain/i.test(condition)) return 'cloud.sleet.fill';
+  if (/snow|flurr|blizzard/i.test(condition)) return 'cloud.snow.fill';
+  if (/drizzle/i.test(condition)) return 'cloud.drizzle.fill';
+  if (/rain|shower/i.test(condition)) return 'cloud.rain.fill';
+  if (/fog|mist|haze|smoke/i.test(condition)) return 'cloud.fog.fill';
+  if (/partly|few clouds|mix of sun|sunny break/i.test(condition)) return night ? 'cloud.moon.fill' : 'cloud.sun.fill';
+  if (/cloud|overcast/i.test(condition)) return 'cloud.fill';
+  if (/sun|clear|fair/i.test(condition)) return night ? 'moon.stars.fill' : 'sun.max.fill';
+  return /wind/i.test(condition) ? 'wind' : 'thermometer';
+}
+
+function render(place, data, family) {
+  const widget = new ListWidget();
+  const small = family === 'small', large = family === 'large';
+  const colour = (a,b) => Color.dynamic(new Color(a), new Color(b));
+  const ink = colour('#102B48','#F4F8FF'), secondary = colour('#425D77','#B4CAE1');
+  const accent = colour('#0066AC','#78CBFF');
+  widget.backgroundColor = colour('#EAF4FF','#10243B');
+  widget.url = site;
+  widget.spacing = 0;
+  widget.setPadding(11, small ? 12 : 15, 11, small ? 12 : 15);
+  widget.refreshAfterDate = new Date(Date.now() + (data.cached || !number(data.temp) ? 5 : 15) * minute);
+
+  function text(parent, value, size, bold = false, color = ink, lines = 1) {
+    const label = parent.addText(String(value));
+    label.font = bold ? Font.semiboldSystemFont(size) : Font.systemFont(size);
+    label.textColor = color;
+    label.lineLimit = lines;
+    label.minimumScaleFactor = .73;
+  }
+  function row(parent) {
+    const stack = parent.addStack();
+    stack.layoutHorizontally();
+    stack.centerAlignContent();
+    return stack;
+  }
+  function icon(parent, name, size, color) {
+    try {
+      const sf = SFSymbol.named(name);
+      if (!sf?.image) throw Error(name);
+      const image = parent.addImage(sf.image);
+      image.imageSize = new Size(size, size);
+      image.applyFittingContentMode();
+      image.tintColor = color;
+    } catch (_) {
+      const fallback = /exclamation/.test(name) ? '⚠' : /snow/.test(name) ? '❄️' :
+        /bolt/.test(name) ? '⛈️' : /rain|drizzle|sleet/.test(name) ? '🌧️' :
+        /cloud/.test(name) ? '☁️' : /moon/.test(name) ? '🌙' : /sun/.test(name) ? '☀️' : '🌡️';
+      text(parent, fallback, size * .75, false, color);
     }
+  }
+  function conditions(parent, description, night, size) {
+    const name = symbol(description, night);
+    icon(parent, name, size, name.startsWith('sun.') ? colour('#BC6800','#FFD470') : accent);
+  }
+  function status() {
+    const alert = data.alerts?.[0];
+    if (alert) {
+      const tone = alert.level === 3 ? colour('#A11C32','#FF99A4') :
+        alert.level === 2 ? colour('#9D4200','#FFAB6B') : colour('#795000','#FFDA80');
+      const bar = row(widget);
+      icon(bar, 'exclamationmark.triangle.fill', small ? 12 : 15, tone);
+      bar.addSpacer(4);
+      const title = alert.title === alert.title.toUpperCase() ?
+        alert.title[0] + alert.title.slice(1).toLowerCase() : alert.title;
+      text(bar, title + (data.alerts.length > 1 ? ' +' + (data.alerts.length - 1) : ''),
+        small ? 10 : 12, true, tone, 2);
+    } else if (data.alerts === null) {
+      text(widget, 'Warnings unavailable', small ? 10 : 11, false, secondary);
+    } else if (data.rain) {
+      text(widget, data.rain, small ? 11 : 12, true, accent);
+    } else if (small && number(data.wind)) {
+      text(widget, 'Wind ' + Math.round(data.wind) + ' km/h', 11, false, secondary);
+    } else if (!small) {
+      text(widget, 'Gregle Weather', 11, true, secondary);
+    }
+  }
+  const header = row(widget);
+  text(header, place.name, small ? 14 : 16, true);
+  header.addSpacer();
+  const time = clock(new Date(data.time));
+  if (data.cached) text(header, 'Saved ' + time, 10, true, secondary);
+  else if (small && data.source) text(header, time, 10, false, secondary);
+  else if (data.source) text(header, data.source + ' · ' + time, 10, false, secondary);
+  if (!number(data.temp)) {
+    widget.addSpacer();
+    text(widget, 'Weather unavailable', 13, true);
+    text(widget, 'Tap to open Gregle', 11, false, secondary);
+    widget.addSpacer();
+    status();
+    return widget;
+  }
 
+  const today = data.days[0]?.key === 'Today' ? data.days[0] : null;
+  const range = [number(today?.high) ? 'H ' + degrees(today.high) : '',
+    number(today?.low) ? 'L ' + degrees(today.low) : ''].filter(Boolean).join('   ');
+  const condition = data.condition || 'Sky data unavailable';
+  widget.addSpacer();
+  const current = row(widget);
+  text(current, degrees(data.temp), small ? 35 : 40, true);
+  current.addSpacer(small ? 6 : 9);
+  conditions(current, data.condition, data.night, small ? 32 : 38);
+  current.addSpacer();
+  if (small) {
+    text(widget, condition, 12, true);
+    if (range) text(widget, range, 11, false, secondary);
+  } else {
+    const details = current.addStack();
+    details.layoutVertically();
+    details.spacing = 2;
+    text(details, condition, 14, true);
+    if (range) text(details, range, 12, false, secondary);
+    if (number(data.wind)) {
+      const gust = number(data.gust) && data.gust > data.wind ? ' · G ' + Math.round(data.gust) : '';
+      text(details, 'Wind ' + Math.round(data.wind) + gust + ' km/h', 11, false, secondary);
+    }
+  }
+  widget.addSpacer();
+  status();
+  if (large) {
+    for (const day of data.days.filter(day => day.key !== 'Today').slice(0,4)) {
+      widget.addSpacer();
+      const line = row(widget);
+      text(line, day.key.slice(0,3), 13, true);
+      line.addSpacer(10);
+      conditions(line, day.condition, false, 19);
+      line.addSpacer(7);
+      text(line, day.condition || 'Forecast', 12, false, secondary);
+      line.addSpacer();
+      text(line, degrees(day.high) + ' / ' + degrees(day.low), 13, true);
+    }
+  }
+  return widget;
+}
 
- const json=async url=>{const req=new Request(url);req.timeoutInterval=10;return await req.loadJSON()};
- const coords='latitude='+place.latitude+'&longitude='+place.longitude;
- const api='https://api.weather.gc.ca/collections/citypageweather-realtime/items/';
- const rainTask=(async()=>{try{const data=await json('https://api.open-meteo.com/v1/forecast?'+coords+'&timeformat=unixtime&minutely_15=precipitation,snowfall&past_minutely_15=1&forecast_minutely_15=8');return {hour:precipitationHour(data.minutely_15,Date.now()/1000),source:'Open-Meteo',minutes:15}}catch(e){return null}})();
- let current,day,source,alerts=null;
- if(place.country==='CA')try{
- const stations=await json(base+'/assets/weather-stations-ca.json');
- let id=Object.keys(stations).sort((a,b)=>{const dist=k=>{const row=stations[k];return (row[2]-place.latitude)**2+((row[1]-place.longitude)*Math.cos(place.latitude*Math.PI/180))**2};return dist(a)-dist(b)})[0];
- if(id==='bc-85'||(place.name.toLowerCase()==='victoria'&&['bc-32','bc-59','bc-66'].includes(id)))id='bc-75';
- const data=await json(api+id+'?f=json');const p=data.properties;const age=Date.now()-Date.parse(p.lastUpdated);
- if(!Number.isFinite(age)||age>7200000||age< -300000)throw Error('Stale ECCC forecast');
- const c=p.currentConditions;current={temp:c?.temperature?.value?.en,condition:c?.condition?.en,wind:c?.wind?.speed?.value?.en,gust:c?.wind?.gust?.value?.en};
- day=forecastDays(p.forecastGroup.forecasts,p.forecastGroup.timestamp?.en,Intl.DateTimeFormat().resolvedOptions().timeZone)[0];source='Environment Canada';
- if(Array.isArray(p.warnings)){alerts=p.warnings.filter(a=>['warning','watch','advisory','statement'].includes(String(a.type?.en||a.type).toLowerCase())&&Date.parse(a.expiryTime?.en||a.expiryTime)>Date.now()).map(a=>({title:a.description?.en||a.description,colour:String(a.alertColourLevel?.en||a.alertColourLevel||'neutral').toLowerCase()})).sort((a,b)=>['neutral','yellow','orange','red'].indexOf(b.colour)-['neutral','yellow','orange','red'].indexOf(a.colour));}
- }catch(e){console.log('ECCC: '+e)}
- if(!Number.isFinite(current?.temp)){const d=await json('https://api.open-meteo.com/v1/forecast?'+coords+'&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1');const c=d.current,k=c.weather_code;current={temp:c.temperature_2m,condition:k===0?'Clear':k<=2?'Partly cloudy':k===3?'Cloudy':k<=48?'Fog':k<=67?'Rain':k<=77?'Snow':k<=82?'Showers':k<=86?'Snow showers':'Thunderstorms',wind:c.wind_speed_10m,gust:c.wind_gusts_10m};day={high:d.daily.temperature_2m_max[0],low:d.daily.temperature_2m_min[0]};source='Open-Meteo';}
- const result={current,day,source,alerts,rain:await rainTask,updated:Date.now()};
-
- const rain=result.rain, small=config.widgetFamily==='small', large=config.widgetFamily==='large';
- w.setPadding(10,12,10,12);w.spacing=0;
- const deg=n=>Number.isFinite(n)?Math.round(n)+'°':'—';
- function txt(parent,t,size,bold=false,color=ink){const x=parent.addText(String(t));x.font=bold?Font.semiboldSystemFont(size):Font.systemFont(size);x.textColor=color;x.lineLimit=1;x.minimumScaleFactor=0.65;return x;}
-
- function graph(parent,width,height){const ctx=new DrawContext();ctx.size=new Size(width,height);ctx.opaque=false;ctx.respectScreenScale=true;const step=width/60;const peak=Math.max(0.5,...rain.hour.bins.map(b=>b.rate));ctx.setFillColor(new Color('#3999e5'));for(let i=0;i<60;i++){const rate=Math.max(0,...rain.hour.bins.filter(b=>b.to>i&&b.from<i+1).map(b=>b.rate));if(rate>0){const h=Math.max(2,rate/peak*(height-2));ctx.fillRect(new Rect(i*step,height-h,Math.max(1,step-0.5),h));}}const im=parent.addImage(ctx.getImage());im.imageSize=new Size(width,height);}
-
- if(small){
- w.setPadding(12,12,12,12);w.spacing=0;
- const top=w.addStack();top.centerAlignContent();txt(top,place.name,14,true);top.addSpacer();
- if(alerts?.length)txt(top,'⚠',13,true,new Color('#e9b94b'));
- w.addSpacer(4);
- const condition=current.condition||day?.condition|| (rain?.hour?.type==='Snow'?'Snow':rain?.hour?'Rain':'');
- const symbol=/thunder/i.test(condition)?'cloud.bolt.rain.fill':/snow|flurr/i.test(condition)?'cloud.snow.fill':/rain|drizzle|shower/i.test(condition)?'cloud.rain.fill':/fog|mist/i.test(condition)?'cloud.fog.fill':/partly|mix of sun/i.test(condition)?'cloud.sun.fill':/clear|sunny/i.test(condition)?'sun.max.fill':'cloud.fill';
- const temp=w.addStack();temp.centerAlignContent();txt(temp,deg(current.temp),38,true);temp.addSpacer(4);const sym=SFSymbol.named(symbol);const im=temp.addImage(sym.image);im.imageSize=new Size(30,30);im.tintColor=ink;temp.addSpacer();
- if(condition)txt(w,condition,11);
- txt(w,'H '+deg(day?.high)+'  L '+deg(day?.low),11);
- w.addSpacer();
- if(alerts?.length){const a=alerts[0];const t=txt(w,a.title.toLowerCase().replace(/^./,c=>c.toUpperCase()),10,true,Color.dynamic(new Color('#805000'),new Color('#e9b94b')));t.lineLimit=2;}
- else if(place.country==='CA'&&alerts===null)txt(w,'Warnings unavailable',9);
- else txt(w,'Wind '+(current.wind??'—')+' km/h',10);
- w.addSpacer(3);txt(w,(source==='Environment Canada'?'ECCC':source)+' · '+new Date(result.updated).toLocaleTimeString('en-CA',{hour:'2-digit',minute:'2-digit'}),8);
- }else{
- const header=w.addStack();txt(header,place.name,13,true);header.addSpacer();txt(header,'GREGLE WEATHER',8,true);
- w.addSpacer(4);
- const body=w.addStack();body.layoutHorizontally();body.centerAlignContent();
- const left=body.addStack();left.layoutVertically();left.spacing=1;
- txt(left,deg(current.temp),small?30:36,true);
- if(current.condition)txt(left,current.condition,11);
- txt(left,'H '+deg(day?.high)+'  L '+deg(day?.low),10);
- txt(left,source==='Environment Canada'?'Environment Canada':source,8);
-
- if(!small){body.addSpacer(10);const right=body.addStack();right.layoutVertically();right.spacing=2;right.size=new Size(142,0);
- if(rain?.hour){txt(right,rain.hour.message,10,true);graph(right,142,30);const axis=right.addStack();txt(axis,'Now',8);axis.addSpacer();txt(axis,'+60 min',8);txt(right,'15-min forecast estimates',8);}
- else {txt(right,'Wind',10,true);txt(right,(current.wind??'—')+' km/h',17,true);if(current.gust)txt(right,'Gusts '+current.gust+' km/h',10);if(!rain)txt(right,'Rain forecast unavailable',8);}
- }
- if(small&&rain?.hour){w.addSpacer(3);txt(w,rain.hour.message,9,true);graph(w,110,13);}
- if(alerts?.length){w.addSpacer(4);const a=alerts[0];const bar=w.addStack();bar.setPadding(3,5,3,5);bar.cornerRadius=5;const c=({red:'#e85a5a',orange:'#e68a35',yellow:'#d6a52c',neutral:'#d6a52c'})[a.colour]||'#d6a52c';bar.backgroundColor=new Color(c,0.15);txt(bar,'⚠ '+a.title+(alerts.length>1?' +'+(alerts.length-1):''),small?8:10,true,Color.dynamic(new Color('#805000'),new Color(c)));}
- else if(place.country==='CA'&&alerts===null){txt(w,'Warnings unavailable',9);}
- w.addSpacer();if(!small)txt(w,'Updated '+new Date(result.updated).toLocaleTimeString('en-CA',{hour:'2-digit',minute:'2-digit'}),8);
- }
- }catch(e){line('Gregle Weather',16,true);line('Weather unavailable',12);line(String(e),10);console.log(String(e));}
- Script.setWidget(w);if(!config.runsInWidget)await w.presentMedium();Script.complete();
+module.exports = async function (preview = 'small') {
+  const family = config.widgetFamily || preview;
+  const place = await locate();
+  const data = await weather(place, family === 'large');
+  const widget = render(place, data, family);
+  Script.setWidget(widget);
+  if (!config.runsInWidget) {
+    if (family === 'large') await widget.presentLarge();
+    else if (family === 'medium') await widget.presentMedium();
+    else await widget.presentSmall();
+  }
+  Script.complete();
 };
