@@ -7,11 +7,7 @@ module.exports = async function () {
  const ink=Color.dynamic(new Color('#182438'),Color.white());
  function line(t,size=12,bold=false,color=ink){const x=w.addText(String(t));x.font=bold?Font.semiboldSystemFont(size):Font.systemFont(size);x.textColor=color;x.lineLimit=1;return x;}
  try {
- const view=new WebView();
- await view.loadHTML('<html><head><base href="'+base+'/"></head><body></body></html>',base+'/');
- const files=['weather-core','weather-regional','weather-canada','weather-alerts'];
- for(const f of files){const req=new Request(base+'/assets/'+f+'.js');req.timeoutInterval=10;await view.evaluateJavaScript(await req.loadString());}
- const code=`
+
  function precipitationBins(series, now) {
       const minutes=series?.minutes || 15;
       if (!Array.isArray(series?.time)) return null;
@@ -38,6 +34,7 @@ module.exports = async function () {
     }
 
 
+ 
  function forecastDays(items, issued, timezone) {
       const groups = [];
       const issuedDate = new Date(issued);
@@ -63,28 +60,24 @@ module.exports = async function () {
       return groups;
     }
 
- async function read(place){
- const core=GregleWeather,signal=AbortSignal.timeout(18000);
- const json=async(url,s=signal)=>{const r=await fetch(url,{signal:s});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
- let alerts=null, current,day,source;
- const official=async()=>{const live=()=>json('https://api.weather.gc.ca/collections/citypageweather-realtime/items?f=json&limit=1000&properties=identifier,name.en,name.fr');
- const directory=await (globalThis.GregleCanada?.preferred(live,GregleCanada.directory,signal,500)??live());
- let station=core.nearestStation(directory,place);if(station.id==='bc-85'||(place.name.toLowerCase()==='victoria'&&['bc-32','bc-59','bc-66'].includes(station.id)))station={id:'bc-75'};
- const get=s=>json('https://api.weather.gc.ca/collections/citypageweather-realtime/items/'+station.id+'?f=json',s);
- const validate=d=>{const age=Date.now()-Date.parse(d.properties?.lastUpdated);if(!Number.isFinite(age)||age>7200000||age< -300000||!d.properties?.forecastGroup?.forecasts?.length)throw Error('Stale forecast');return d};
- const data=await (globalThis.GregleCanada?.station(station.id,signal,get,validate)??get(signal));
- try{alerts=GregleWeatherAlertsCore.activeAlerts(data)}catch(e){}
- const p=data.properties,c=p.currentConditions;current={temp:c?.temperature?.value?.en,condition:c?.condition?.en,wind:c?.wind?.speed?.value?.en,gust:c?.wind?.gust?.value?.en};day=forecastDays(p.forecastGroup.forecasts,p.forecastGroup.timestamp?.en,Intl.DateTimeFormat().resolvedOptions().timeZone)[0];source='Environment Canada';};
- const rainTask=(async()=>{try{let series,src='Open-Meteo';if(place.country==='NO'){try{series=GregleRegional.nowcast(await GregleRegional.met(place,'nowcast'));if(!precipitationBins(series,Date.now()/1000))series=null;else src='MET Norway'}catch(e){}}
- if(!series){const url='https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:place.latitude,longitude:place.longitude,timeformat:'unixtime',minutely_15:'precipitation,snowfall',past_minutely_15:1,forecast_minutely_15:8});if(place.country==='GB'){const r=await GregleRegional.preferred(place,url,signal,d=>{if(!precipitationBins(d.minutely_15,Date.now()/1000))throw Error('Incomplete');return d.minutely_15});series=r.value;src=r.source}else series=(await json(url)).minutely_15}
- return {hour:precipitationHour(series,Date.now()/1000),source:src,minutes:series.minutes||15};}catch(e){return null}})();
- if(place.country==='CA')try{await official()}catch(e){}
- if(!source||!Number.isFinite(current?.temp)){const url=core.forecastURL(place);const r=await GregleRegional.preferred(place,url,AbortSignal.timeout(12000),core.globalWeather,GregleRegional.daily);const c=r.value.current;current={temp:c.temperature_2m,condition:c.description||core.condition(c.weather_code),wind:c.wind_speed_10m,gust:c.wind_gusts_10m};day=r.value.days[0];source=r.source}
- return {current,day,source,alerts,rain:await rainTask,updated:Date.now()};
- }
- read(PLACE).then(x=>completion(JSON.stringify(x)),e=>completion(JSON.stringify({error:String(e)})));
- `;
- const result=JSON.parse(await view.evaluateJavaScript(code.replace('PLACE',JSON.stringify(place)),true));if(result.error)throw Error(result.error);
+
+ const json=async url=>{const req=new Request(url);req.timeoutInterval=10;return await req.loadJSON()};
+ const coords='latitude='+place.latitude+'&longitude='+place.longitude;
+ const api='https://api.weather.gc.ca/collections/citypageweather-realtime/items/';
+ const rainTask=(async()=>{try{const data=await json('https://api.open-meteo.com/v1/forecast?'+coords+'&timeformat=unixtime&minutely_15=precipitation,snowfall&past_minutely_15=1&forecast_minutely_15=8');return {hour:precipitationHour(data.minutely_15,Date.now()/1000),source:'Open-Meteo',minutes:15}}catch(e){return null}})();
+ let current,day,source,alerts=null;
+ if(place.country==='CA')try{
+ const stations=await json(base+'/assets/weather-stations-ca.json');
+ let id=Object.keys(stations).sort((a,b)=>{const dist=k=>{const row=stations[k];return (row[2]-place.latitude)**2+((row[1]-place.longitude)*Math.cos(place.latitude*Math.PI/180))**2};return dist(a)-dist(b)})[0];
+ if(id==='bc-85'||(place.name.toLowerCase()==='victoria'&&['bc-32','bc-59','bc-66'].includes(id)))id='bc-75';
+ const data=await json(api+id+'?f=json');const p=data.properties;const age=Date.now()-Date.parse(p.lastUpdated);
+ if(!Number.isFinite(age)||age>7200000||age< -300000)throw Error('Stale ECCC forecast');
+ const c=p.currentConditions;current={temp:c?.temperature?.value?.en,condition:c?.condition?.en,wind:c?.wind?.speed?.value?.en,gust:c?.wind?.gust?.value?.en};
+ day=forecastDays(p.forecastGroup.forecasts,p.forecastGroup.timestamp?.en,Intl.DateTimeFormat().resolvedOptions().timeZone)[0];source='Environment Canada';
+ if(Array.isArray(p.warnings)){alerts=p.warnings.filter(a=>['warning','watch','advisory','statement'].includes(String(a.type?.en||a.type).toLowerCase())&&Date.parse(a.expiryTime?.en||a.expiryTime)>Date.now()).map(a=>({title:a.description?.en||a.description,colour:String(a.alertColourLevel?.en||a.alertColourLevel||'neutral').toLowerCase()})).sort((a,b)=>['neutral','yellow','orange','red'].indexOf(b.colour)-['neutral','yellow','orange','red'].indexOf(a.colour));}
+ }catch(e){console.log('ECCC: '+e)}
+ if(!Number.isFinite(current?.temp)){const d=await json('https://api.open-meteo.com/v1/forecast?'+coords+'&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1');const c=d.current,k=c.weather_code;current={temp:c.temperature_2m,condition:k===0?'Clear':k<=2?'Partly cloudy':k===3?'Cloudy':k<=48?'Fog':k<=67?'Rain':k<=77?'Snow':k<=82?'Showers':k<=86?'Snow showers':'Thunderstorms',wind:c.wind_speed_10m,gust:c.wind_gusts_10m};day={high:d.daily.temperature_2m_max[0],low:d.daily.temperature_2m_min[0]};source='Open-Meteo';}
+ const result={current,day,source,alerts,rain:await rainTask,updated:Date.now()};
  const {current,day,source,alerts,rain}=result;const small=config.widgetFamily==='small';const large=config.widgetFamily==='large';
  const deg=n=>Number.isFinite(n)?Math.round(n)+'°':'—';
  line('GREGLE WEATHER',9,true);line(place.name,14,true);line(deg(current.temp)+'  '+(current.condition||''),small?20:24,true);line('H '+deg(day?.high)+'  L '+deg(day?.low)+'  ·  '+(source==='Environment Canada'?'ECCC':source),10);
@@ -94,6 +87,6 @@ module.exports = async function () {
  else if(!rain&&!small)line('Rain forecast unavailable',10);
  if(large||(!small&&!rain?.hour)){line('Wind '+(current.wind??'—')+' km/h'+(current.gust?' · gust '+current.gust:''),11);}
  w.addSpacer();line('Updated '+new Date(result.updated).toLocaleTimeString('en-CA',{hour:'2-digit',minute:'2-digit'}),9);
- }catch(e){line('Gregle Weather',16,true);line('Weather unavailable',12);console.log(String(e));}
+ }catch(e){line('Gregle Weather',16,true);line('Weather unavailable',12);line(String(e),10);console.log(String(e));}
  Script.setWidget(w);if(!config.runsInWidget)await w.presentMedium();Script.complete();
 };
