@@ -206,9 +206,19 @@ function render(place, data, family) {
   const widget = new ListWidget();
   const small = family === 'small', large = family === 'large';
   const colour = (a,b) => Color.dynamic(new Color(a), new Color(b));
-  const ink = colour('#102B48','#F4F8FF'), secondary = colour('#425D77','#B4CAE1');
-  const accent = colour('#0066AC','#78CBFF');
-  widget.backgroundColor = colour('#EAF4FF','#10243B');
+  const ink = colour('#10294A', '#F5F9FF');
+  const secondary = colour('#365474', '#BFD2EE');
+  const accent = colour('#005A96', '#78D8FF');
+  const sky = new LinearGradient();
+  sky.startPoint = new Point(1, 0);
+  sky.endPoint = new Point(0.12, 1);
+  sky.colors = [
+    colour('#BFE5FF', '#233E66'),
+    colour('#E3F2FF', '#141F39'),
+    colour('#F9FBFF', '#080E1C')
+  ];
+  sky.locations = [0, 0.55, 1];
+  widget.backgroundGradient = sky;
   widget.url = site;
   widget.spacing = 0;
   widget.setPadding(11, small ? 12 : 15, 11, small ? 12 : 15);
@@ -244,14 +254,26 @@ function render(place, data, family) {
   }
   function conditions(parent, description, night, size) {
     const name = symbol(description, night);
-    icon(parent, name, size, name.startsWith('sun.') ? colour('#BC6800','#FFD470') : accent);
+    let tint = accent;
+    if (name.startsWith('sun.')) tint = colour('#9A5000', '#FFCE67');
+    else if (name.includes('moon')) tint = colour('#494DA2', '#C4C1FF');
+    else if (name.includes('bolt')) tint = colour('#7141A0', '#DFB7FF');
+    else if (name === 'cloud.fill' || name.includes('fog')) tint = colour('#486586', '#D3E4FB');
+    icon(parent, name, size, tint);
   }
   function status() {
     const alert = data.alerts?.[0];
     if (alert) {
-      const tone = alert.level === 3 ? colour('#A11C32','#FF99A4') :
-        alert.level === 2 ? colour('#9D4200','#FFAB6B') : colour('#795000','#FFDA80');
+      const [tone, background] = [
+        [colour('#70500A', '#FFE096'), colour('#FFF1CC', '#403219')],
+        [colour('#893D05', '#FFC088'), colour('#FFE7CF', '#482817')],
+        [colour('#951631', '#FFB4C0'), colour('#FFE3E9', '#4B1B2B')]
+      ][Math.max(0, alert.level - 1)];
       const bar = row(widget);
+      bar.backgroundColor = background;
+      bar.cornerRadius = small ? 7 : 9;
+      const padding = small ? 3 : 5;
+      bar.setPadding(padding, 6, padding, 6);
       icon(bar, 'exclamationmark.triangle.fill', small ? 12 : 15, tone);
       bar.addSpacer(4);
       const title = alert.title === alert.title.toUpperCase() ?

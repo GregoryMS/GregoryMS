@@ -52,7 +52,11 @@ async function run({family, canada = ca, meteo = om, store = {}, noSymbols = fal
     Date:class extends Date { static now() { return now; } },
     console:{log(){}}, ListWidget:Stack,
     Script:{setWidget(w) { widget = w; }, complete(){}},
-    Color:class { static dynamic(x) { return x; } },
+    LinearGradient:class {}, Point:class {},
+    Color:class {
+      constructor(hex) { this.hex = hex; }
+      static dynamic(light,dark) { return [light.hex,dark.hex]; }
+    },
     Size:class { constructor(width,height) { this.height = height; } },
     Font:{systemFont:s=>s, semiboldSystemFont:s=>s},
     SFSymbol:{named:image=>noSymbols ? null : {image}},
@@ -79,6 +83,8 @@ for (const family of ['small','medium','large']) {
     const widget = await run({family});
     for (const value of ['Victoria','7°','cloud.rain.fill','Rain','H 8°   L 6°','Coastal flooding statement'])
       assert.ok(widget.items.includes(value), value);
+    assert.equal(widget.backgroundGradient.colors.length, 3);
+    for (const [light, dark] of widget.backgroundGradient.colors) assert.notEqual(light, dark);
     assert.ok(widget.height <= (family === 'large' ? 300 : 148), widget.height);
     assert.equal(widget.items.includes('Mon'), family === 'large');
     assert.ok(!widget.items.includes('Rain expected now'));
