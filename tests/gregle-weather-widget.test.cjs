@@ -1,0 +1,142 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync(require.resolve('../assets/gregle-weather-widget.js'), 'utf8');
+const now = Date.parse('2026-12-24T13:16Z');
+const metric = en => ({value:{en}});
+const warning = (description, colour, minutes = 45) => ({
+  description:{en:description}, alertColourLevel:{en:colour}, type:{en:colour ? 'warning' : 'statement'},
+  expiryTime:{en:new Date(now + 60000 * minutes).toISOString()}
+});
+const coastal = warning('COASTAL FLOODING STATEMENT', '');
+const ca = {
+  lastUpdated:new Date(now).toISOString(), warnings:[coastal],
+  currentConditions:{temperature:metric(7), wind:{speed:metric(16)}, condition:{en:''}},
+  forecastGroup:{forecasts:['Today','Tonight','Friday','Saturday','Sunday','Monday'].map((en,i) => ({
+    period:{value:{en}}, abbreviatedForecast:{textSummary:{en:'Snow'}},
+    temperatures:{temperature:[{class:{en:i === 1 ? 'low' : 'high'}, ...metric(i === 1 ? 6 : 8)}]}
+  }))}
+};
+const om = {current:{weather_code:61, temperature_2m:9, is_day:0},
+  minutely_15:{time:[now/1000+600], precipitation:[0.1], snowfall:[0]}};
+
+// Minimal native stack model. Budget the maximum line count and fixed spacers.
+// Flexible spacers can shrink to zero. This is not a screenshot test.
+class Stack {
+  constructor() { this.children = []; }
+  layoutHorizontally() { this.horizontal = true; }
+  layoutVertically() { this.horizontal = false; }
+  centerAlignContent() {}
+  setPadding(top,left,bottom) { this.padding = top + bottom; }
+  append(child) { this.children.push(child); return child; }
+  addStack() { return this.append(new Stack()); }
+  addSpacer(height = 0) { this.append({height}); }
+  addImage(image) { return this.append({image, applyFittingContentMode() {}}); }
+  addText(text) { return this.append({text}); }
+  get height() {
+    const sizes = this.children.map(c => c.font ? c.font * 1.25 * c.lineLimit : c.imageSize?.height ?? c.height);
+    return (this.padding || 0) + (this.horizontal ? Math.max(0,...sizes) :
+      sizes.reduce((a,b)=>a+b,0) + (this.spacing || 0) * (sizes.length - 1));
+  }
+  get items() { return this.children.flatMap(c => c.items || c.text || c.image || []); }
+  presentSmall() { this.preview = 'small'; }
+  presentMedium() { this.preview = 'medium'; }
+  presentLarge() { this.preview = 'large'; }
+}
+
+async function run({family, canada = ca, meteo = om, store = {}, noSymbols = false, parameter = ''} = {}) {
+  let widget;
+  const context = {
+    module:{}, args:{widgetParameter:parameter}, config:{widgetFamily:family, runsInWidget:!!family},
+    Date:class extends Date { static now() { return now; } },
+    console:{log(){}}, ListWidget:Stack,
+    Script:{setWidget(w) { widget = w; }, complete(){}},
+    Color:class { static dynamic(x) { return x; } },
+    Size:class { constructor(width,height) { this.height = height; } },
+    Font:{systemFont:s=>s, semiboldSystemFont:s=>s},
+    SFSymbol:{named:image=>noSymbols ? null : {image}},
+    Location:{setAccuracyToKilometer(){}, current:()=>({latitude:48.4284, longitude:-123.3656}),
+      reverseGeocode:()=>[{locality:'Victoria',isoCountryCode:'CA'}]},
+    FileManager:{local:()=>({cacheDirectory:()=>'/cache', joinPath:(a,b)=>a+'/'+b,
+      writeString:(p,v)=>{store[p]=v;}, readString:p=>store[p]})},
+    Request:class {
+      constructor(url) { this.url = url; }
+      async loadJSON() {
+        if (this.url.includes('/items/bc-75?') && canada) return {properties:canada};
+        if (this.url.includes('api.open-meteo.com') && meteo) return meteo;
+        throw Error('offline');
+      }
+    }
+  };
+  vm.runInNewContext(source, context);
+  await context.module.exports();
+  return widget;
+}
+
+for (const family of ['small','medium','large']) {
+  test(family + ' shows the current icon, range and warning within the height budget', async () => {
+    const widget = await run({family});
+    for (const value of ['Victoria','7°','cloud.rain.fill','Rain','H 8°   L 6°','Coastal flooding statement'])
+      assert.ok(widget.items.includes(value), value);
+    assert.ok(widget.height <= (family === 'large' ? 300 : 148), widget.height);
+    assert.equal(widget.items.includes('Mon'), family === 'large');
+    assert.ok(!widget.items.includes('Rain expected now'));
+  });
+}
+
+test('small preview, station night icon and no stale or cancelled warnings', async () => {
+  const widget = await run({canada:{...ca,currentConditions:{temperature:metric(0),iconCode:{value:30}},
+    warnings:[warning('Expired','red',-1),warning('Cancelled warning','orange')]}});
+  assert.equal(widget.preview,'small');
+  assert.ok(widget.items.includes('moon.stars.fill'));
+  assert.ok(widget.items.includes('0°'));
+  assert.ok(widget.items.includes('Rain expected now'));
+});
+
+test('alert severity, deduplication and symbol fallback', async () => {
+  const red = warning('Wind warning','red');
+  const widget = await run({canada:{...ca,warnings:[coastal,red,red]},noSymbols:true});
+  assert.ok(widget.items.includes('Wind warning +1'));
+  assert.ok(widget.items.includes('🌧️'));
+});
+
+test('warnings survive a missing ECCC temperature and a complete forecast failure', async () => {
+  for (const meteo of [om,null]) {
+    const widget = await run({canada:{...ca,currentConditions:null},meteo});
+    assert.ok(widget.items.includes('Coastal flooding statement'));
+    assert.ok(widget.items.includes(meteo ? '9°' : 'Weather unavailable'));
+  }
+});
+
+test('stale station data uses Open-Meteo and shows warning unavailability', async () => {
+  const w = await run({canada:{...ca,lastUpdated:'2026-12-23T10:00Z'}});
+  assert.ok(w.items.includes('Warnings unavailable'));
+  assert.ok(w.items.includes('9°'));
+});
+
+test('offline results are labelled, location-specific and never repeat cached warnings', async () => {
+  const store = {};
+  await run({store});
+  const offline = {canada:null,meteo:null,store};
+  const widget = await run(offline);
+  assert.ok(widget.items.some(t => t.startsWith('Saved ')));
+  assert.ok(widget.items.includes('Warnings unavailable'));
+  assert.ok(!widget.items.includes('Coastal flooding statement'));
+  const elsewhere = await run({...offline,parameter:'49.28,-123.12,Vancouver'});
+  assert.ok(elsewhere.items.includes('Weather unavailable'));
+});
+
+test('after sunset the remaining low is paired with today’s high, never tomorrow’s', async () => {
+  const meteo = {...om, daily:{time:[now/1000],temperature_2m_max:[13],temperature_2m_min:[4]}};
+  const widget = await run({canada:{...ca, forecastGroup:{forecasts:ca.forecastGroup.forecasts.slice(1)}},meteo});
+  assert.ok(widget.items.includes('H 13°   L 6°'));
+});
+
+test('a missing forecast and unavailable symbols do not break current observations', async () => {
+  const widget = await run({canada:{...ca,forecastGroup:null,currentConditions:{
+    temperature:metric(-16),condition:{en:'Light snow'}}},meteo:null,noSymbols:true,family:'medium'});
+  assert.ok(widget.items.includes('❄️'));
+  assert.ok(widget.items.includes('-16°'));
+  assert.ok(widget.items.includes('Coastal flooding statement'));
+});
