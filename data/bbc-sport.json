@@ -1,8 +1,20 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-23T21:49:40+00:00",
-  "fetchedAt": "2026-12-23T21:49:50.647645+00:00",
+  "feedUpdatedAt": "2026-12-24T02:08:27+00:00",
+  "fetchedAt": "2026-12-24T02:08:31.030203+00:00",
   "items": [
+    {
+      "title": "Van Gerwen through but seeds tumble at Ally Pally",
+      "link": "https://www.bbc.co.uk/sport/darts/articles/c6wyyevvn0weo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "West Brom 'great escape' hero Hoult dies aged 54",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cwm22zzy3yj8o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Woods to use career money exemption to play on 2027 Tour",
+      "link": "https://www.bbc.co.uk/sport/golf/articles/c5n442ze87xdo?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Who is in Ballon d'Or contention at halfway point?",
       "link": "https://www.bbc.co.uk/sport/football/articles/c6x2w93xw0lro?at_medium=RSS&at_campaign=rss"
@@ -12,20 +24,8 @@
       "link": "https://www.bbc.co.uk/sport/boxing/articles/c8933y353ygxo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "West Brom 'great escape' hero Hoult dies aged 54",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cwm22zzy3yj8o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Firefighter & guide-dog raiser Soutar battles through",
-      "link": "https://www.bbc.co.uk/sport/darts/articles/c6wyyevvn0weo?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "Only eight to go... Ronaldo nears historic landmark with cup final goal",
       "link": "https://www.bbc.co.uk/sport/football/articles/cwdrrdlv1z56o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Woods to use career money exemption to play on 2027 Tour",
-      "link": "https://www.bbc.co.uk/sport/golf/articles/c5n442ze87xdo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Arsenal must 'minimise risk' to Saka - Arteta",
