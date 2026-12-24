@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-24T16:30:39.153804+00:00",
+      "checkedAt": "2026-12-24T21:34:48.865920+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -97,6 +97,7 @@
           "channels": [
             "NOW",
             "Sky Sports Football",
+            "Sky Sports UHD 2",
             "Sky Sports+ app"
           ]
         },
@@ -125,7 +126,7 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-24T16:30:39.153804+00:00",
+      "checkedAt": "2026-12-24T21:34:48.865920+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -230,7 +231,7 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-24T16:30:39.153804+00:00",
+      "checkedAt": "2026-12-24T21:34:48.865920+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -336,7 +337,7 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-24T16:30:39.153804+00:00",
+      "checkedAt": "2026-12-24T21:34:48.865920+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -444,7 +445,7 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-24T16:30:39.153804+00:00",
+      "checkedAt": "2026-12-24T21:34:48.865920+00:00",
       "listings": [
         {
           "home": "Fulham",
