@@ -1,8 +1,16 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-24T16:09:01+00:00",
-  "fetchedAt": "2026-12-24T16:09:05.004000+00:00",
+  "feedUpdatedAt": "2026-12-24T21:18:21+00:00",
+  "fetchedAt": "2026-12-24T21:18:31.521086+00:00",
   "items": [
+    {
+      "title": "Take on BBC Sport's Christmas crossword",
+      "link": "https://www.bbc.co.uk/sport/articles/c5y44l9vk09yo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'Four years of highs and lows' - Richarlison leaves Spurs in £10m deal",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cwd00g71kdk4o?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Barry to remain with England as Ipswich move off",
       "link": "https://www.bbc.co.uk/sport/football/articles/c674480gm220o?at_medium=RSS&at_campaign=rss"
@@ -12,36 +20,28 @@
       "link": "https://www.bbc.co.uk/sport/cricket/articles/ck0eenxq137jo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Is Barrett the biggest signing in Prem history?",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cvx2x3x2pkyro?at_medium=RSS&at_campaign=rss"
+      "title": "Arsenal back in for Vinicius Jr - Friday's gossip",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cr5yy34dxx78o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Norwich name Tomasson head coach in Clement's absence",
-      "link": "https://www.bbc.co.uk/sport/football/articles/crlyygdxql3do?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Sutton's predictions v Everything Everything drummer Michael Spearman",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cme33101z2pzo?at_medium=RSS&at_campaign=rss"
+      "title": "Draper won't make injury comeback in Australia",
+      "link": "https://www.bbc.co.uk/sport/tennis/articles/cqj66kwld70do?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "'Fighting on Christmas Day' - Cameron on Mayer rematch",
       "link": "https://www.bbc.co.uk/sport/boxing/articles/cwkgr4v3kz3go?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Yeboah, Asprilla, Wanchope - who is your club's cult hero?",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c5vg21m8emlro?at_medium=RSS&at_campaign=rss"
+      "title": "Darts legend auctions toe 27 years after amputation",
+      "link": "https://www.bbc.co.uk/sport/darts/articles/c5n4eddv7n4eo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Take on BBC Sport's Christmas crossword",
-      "link": "https://www.bbc.co.uk/sport/articles/c5y44l9vk09yo?at_medium=RSS&at_campaign=rss"
+      "title": "Why penis injections became a Winter Olympics talking point",
+      "link": "https://www.bbc.co.uk/sport/articles/czeje06yk4eo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "'In the dark ages' - or is rugby finally letting stars shine?",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/crkgv7qleyg1o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Liverpool favour Fajardo as new technical director",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cmwyyxrj9g3wo?at_medium=RSS&at_campaign=rss"
+      "title": "Cricketer causes a scandal by clicking his fingers",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/c62keenz7dzjo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
