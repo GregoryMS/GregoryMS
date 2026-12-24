@@ -78,7 +78,7 @@ module.exports = async function () {
  }catch(e){console.log('ECCC: '+e)}
  if(!Number.isFinite(current?.temp)){const d=await json('https://api.open-meteo.com/v1/forecast?'+coords+'&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1');const c=d.current,k=c.weather_code;current={temp:c.temperature_2m,condition:k===0?'Clear':k<=2?'Partly cloudy':k===3?'Cloudy':k<=48?'Fog':k<=67?'Rain':k<=77?'Snow':k<=82?'Showers':k<=86?'Snow showers':'Thunderstorms',wind:c.wind_speed_10m,gust:c.wind_gusts_10m};day={high:d.daily.temperature_2m_max[0],low:d.daily.temperature_2m_min[0]};source='Open-Meteo';}
  const result={current,day,source,alerts,rain:await rainTask,updated:Date.now()};
- const {current,day,source,alerts,rain}=result;const small=config.widgetFamily==='small';const large=config.widgetFamily==='large';
+ const rain=result.rain;const small=config.widgetFamily==='small';const large=config.widgetFamily==='large';
  const deg=n=>Number.isFinite(n)?Math.round(n)+'°':'—';
  line('GREGLE WEATHER',9,true);line(place.name,14,true);line(deg(current.temp)+'  '+(current.condition||''),small?20:24,true);line('H '+deg(day?.high)+'  L '+deg(day?.low)+'  ·  '+(source==='Environment Canada'?'ECCC':source),10);
  if(place.country==='CA'&&alerts===null)line('Warnings unavailable',10,false,new Color('#e6a23c'));
