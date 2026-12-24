@@ -8,21 +8,49 @@ const degrees = n => number(n) ? Math.round(n) + '°' : '—';
 const clock = date => date.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
 const victoria = {latitude:48.4284, longitude:-123.3656, name:'Victoria', country:'CA'};
 
-async function locate() {
-  const [lat, lon, ...label] = (args.widgetParameter || '').split(',');
-  const fixed = lat?.trim() && lon?.trim() && Math.abs(+lat) <= 90 && Math.abs(+lon) <= 180;
+// Keep the last two writes in local documents so an interrupted write leaves a usable copy.
+function observationStore(key) {
+  const fm = FileManager.local();
+  const paths = [0, 1].map(i => fm.joinPath(fm.documentsDirectory(), 'gregle-weather-' + key + '-' + i + '.json'));
+  function read(path) {
+    try {
+      const record = JSON.parse(fm.readString(path));
+      const p = record.place;
+      if (number(record.temp) && number(record.time) && record.time <= Date.now() &&
+          number(p.latitude) && number(p.longitude) && typeof p.name === 'string') return record;
+    } catch (_) {}
+    return null;
+  }
+  const records = paths.map(read);
+  const newest = (records[1]?.time ?? -1) > (records[0]?.time ?? -1) ? 1 : 0;
+  return {
+    saved:records[newest],
+    save(record) {
+      try { fm.writeString(paths[1 - newest], JSON.stringify(record)); }
+      catch (e) { console.log(String(e)); }
+    }
+  };
+}
+
+async function locate(fixed, label, previous) {
   let coords;
   try {
-    Location.setAccuracyToKilometer();
-    coords = fixed ? {latitude:+lat, longitude:+lon} : await Location.current();
-  } catch (_) { return victoria; }
+    if (fixed) coords = fixed;
+    else {
+      Location.setAccuracyToKilometer();
+      coords = await Location.current();
+    }
+    if (!number(coords?.latitude) || !number(coords?.longitude)) throw Error('No coordinates');
+  } catch (_) { return previous || victoria; }
   const {latitude, longitude} = coords;
   const local = Math.abs(latitude - victoria.latitude) < .08 && Math.abs(longitude - victoria.longitude) < .12;
   let address;
   try { address = (await Location.reverseGeocode(latitude, longitude))[0]; } catch (_) {}
-  return {latitude, longitude, name:label.join(',').trim() || address?.locality ||
+  const nearby = previous && Math.abs(previous.latitude - latitude) < .02 &&
+    Math.abs(previous.longitude - longitude) < .02 ? previous : null;
+  return {latitude, longitude, name:label || address?.locality || nearby?.name ||
     (local ? 'Victoria' : fixed ? 'Local weather' : 'My location'),
-    country:address?.isoCountryCode || (local ? 'CA' : '')};
+    country:address?.isoCountryCode || nearby?.country || (local ? 'CA' : '')};
 }
 
 async function get(url) {
@@ -152,11 +180,8 @@ async function openMeteo(place, now, large) {
     wind:c?.wind_speed_10m, gust:c?.wind_gusts_10m, rain:precipitation(data.minutely_15, now)};
 }
 
-async function weather(place, large) {
+async function weather(place, large, store) {
   const now = Date.now();
-  const fm = FileManager.local();
-  const path = fm.joinPath(fm.cacheDirectory(), 'gregle-v3-' +
-    place.latitude.toFixed(2) + '-' + place.longitude.toFixed(2) + '.json');
   const canadian = place.country === 'CA';
   const log = e => { console.log(String(e)); return null; };
   const [ca, om] = await Promise.all([
@@ -165,12 +190,24 @@ async function weather(place, large) {
   const alerts = canadian ? ca?.alerts ?? null : [];
   const primary = number(ca?.temp) ? ca : om;
   if (!number(primary?.temp)) {
-    try {
-      const saved = JSON.parse(fm.readString(path));
-      if (number(saved.temp) && now >= saved.time && now - saved.time < 180 * minute)
-        return {...saved, cached:true, alerts, rain:''};
-    } catch (_) {}
-    return {alerts, time:now};
+    let saved = store.saved;
+    if (!saved) {
+      // Recover the previous widget's cache only for the matching coordinates.
+      try {
+        const fm = FileManager.local();
+        const key = place.latitude.toFixed(2) + '-' + place.longitude.toFixed(2);
+        const old = JSON.parse(fm.readString(fm.joinPath(fm.cacheDirectory(), 'gregle-v3-' + key + '.json')));
+        if (number(old.temp) && number(old.time) && old.time <= now) {
+          saved = {...old, place};
+          store.save(saved);
+        }
+      } catch (_) {}
+    }
+    if (!saved) return {alerts, time:now};
+    // Never attach another location's alerts or a previous day's forecast to the observation.
+    const samePlace = saved.place.latitude === place.latitude && saved.place.longitude === place.longitude;
+    return {...saved, cached:true, days:[], rain:'',
+      alerts:samePlace ? alerts : saved.place.country === 'CA' ? null : []};
   }
   // Some stations report temperature and wind without a sky observation.
   const hasSky = primary.condition?.trim() && !/^(n\/a|unknown|not observed)$/i.test(primary.condition);
@@ -184,7 +221,7 @@ async function weather(place, large) {
   const source = primary === om ? 'Open-Meteo' : !hasSky && om?.condition ? 'ECCC + Open-Meteo' : 'ECCC';
   const result = {time:now, source, temp:primary.temp, wind:primary.wind ?? om?.wind,
     gust:primary.gust, condition:sky?.condition || '', night:sky?.night ?? om?.night, days};
-  try { fm.writeString(path, JSON.stringify(result)); } catch (e) { log(e); }
+  store.save({...result, place});
   return {...result, alerts, rain:om?.rain};
 }
 
@@ -294,7 +331,10 @@ function render(place, data, family) {
   text(header, place.name, small ? 14 : 16, true);
   header.addSpacer();
   const time = clock(new Date(data.time));
-  if (data.cached) text(header, 'Saved ' + time, 10, true, secondary);
+  const savedDate = new Date(data.time);
+  const older = data.cached && savedDate.toDateString() !== new Date(Date.now()).toDateString();
+  const dateLabel = older ? savedDate.toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'}) : '';
+  if (data.cached) text(header, 'Offline · ' + time, 10, true, accent);
   else if (small && data.source) text(header, time, 10, false, secondary);
   else if (data.source) text(header, data.source + ' · ' + time, 10, false, secondary);
   if (!number(data.temp)) {
@@ -307,7 +347,7 @@ function render(place, data, family) {
   }
 
   const today = data.days[0]?.key === 'Today' ? data.days[0] : null;
-  const range = [number(today?.high) ? 'H ' + degrees(today.high) : '',
+  const range = dateLabel || [number(today?.high) ? 'H ' + degrees(today.high) : '',
     number(today?.low) ? 'L ' + degrees(today.low) : ''].filter(Boolean).join('   ');
   const condition = data.condition || 'Sky data unavailable';
   widget.addSpacer();
@@ -350,9 +390,13 @@ function render(place, data, family) {
 
 module.exports = async function (preview = 'small') {
   const family = config.widgetFamily || preview;
-  const place = await locate();
-  const data = await weather(place, family === 'large');
-  const widget = render(place, data, family);
+  const [lat, lon, ...label] = (args.widgetParameter || '').split(',');
+  const fixed = lat?.trim() && lon?.trim() && Math.abs(+lat) <= 90 && Math.abs(+lon) <= 180
+    ? {latitude:+lat, longitude:+lon} : null;
+  const store = observationStore(fixed ? fixed.latitude + '_' + fixed.longitude : 'auto');
+  const place = await locate(fixed, label.join(',').trim(), store.saved?.place);
+  const data = await weather(place, family === 'large', store);
+  const widget = render(data.place || place, data, family);
   Script.setWidget(widget);
   if (!config.runsInWidget) {
     if (family === 'large') await widget.presentLarge();
