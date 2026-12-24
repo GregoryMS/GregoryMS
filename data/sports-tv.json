@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-23T21:20:20.810053+00:00",
+      "checkedAt": "2026-12-24T01:56:33.202389+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -89,12 +89,43 @@
             "Sky Sports UHD 1",
             "Sky Sports+ app"
           ]
+        },
+        {
+          "home": "Fulham",
+          "away": "Arsenal",
+          "start": "2026-12-30T19:30:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Football",
+            "Sky Sports+ app"
+          ]
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Nottingham Forest",
+          "start": "2026-12-30T19:30:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports+ HD",
+            "Sky Sports+ app"
+          ]
+        },
+        {
+          "home": "Ipswich Town",
+          "away": "Chelsea",
+          "start": "2026-12-30T20:15:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Cricket",
+            "Sky Sports UHD 2",
+            "Sky Sports+ app"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-23T21:20:20.810053+00:00",
+      "checkedAt": "2026-12-24T01:56:33.202389+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -167,12 +198,39 @@
             "DAZN Canada",
             "Fubo Sports CA"
           ]
+        },
+        {
+          "home": "Fulham",
+          "away": "Arsenal",
+          "start": "2026-12-30T19:30:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Nottingham Forest",
+          "start": "2026-12-30T19:30:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
+        },
+        {
+          "home": "Ipswich Town",
+          "away": "Chelsea",
+          "start": "2026-12-30T20:15:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-23T21:20:20.810053+00:00",
+      "checkedAt": "2026-12-24T01:56:33.202389+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -246,12 +304,39 @@
             "V sport Premier League NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Fulham",
+          "away": "Arsenal",
+          "start": "2026-12-30T19:30:00+00:00",
+          "channels": [
+            "V sport Premier League 2 NO",
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Nottingham Forest",
+          "start": "2026-12-30T19:30:00+00:00",
+          "channels": [
+            "V sport Premier League 3 NO",
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "Ipswich Town",
+          "away": "Chelsea",
+          "start": "2026-12-30T20:15:00+00:00",
+          "channels": [
+            "TV3+ NO",
+            "Viaplay NO"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-23T21:20:20.810053+00:00",
+      "checkedAt": "2026-12-24T01:56:33.202389+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -327,12 +412,39 @@
             "V Ultra HD",
             "Viaplay SE"
           ]
+        },
+        {
+          "home": "Fulham",
+          "away": "Arsenal",
+          "start": "2026-12-30T19:30:00+00:00",
+          "channels": [
+            "V Sport Premium",
+            "Viaplay SE"
+          ]
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Nottingham Forest",
+          "start": "2026-12-30T19:30:00+00:00",
+          "channels": [
+            "V Sport Extra",
+            "Viaplay SE"
+          ]
+        },
+        {
+          "home": "Ipswich Town",
+          "away": "Chelsea",
+          "start": "2026-12-30T20:15:00+00:00",
+          "channels": [
+            "V Sport 1",
+            "Viaplay SE"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-23T21:20:20.810053+00:00",
+      "checkedAt": "2026-12-24T01:56:33.202389+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -414,6 +526,33 @@
             "Sky Sport Premier League",
             "Sky Top Event",
             "Sky Ultra HD",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Fulham",
+          "away": "Arsenal",
+          "start": "2026-12-30T19:30:00+00:00",
+          "channels": [
+            "Sky Sport 1",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Nottingham Forest",
+          "start": "2026-12-30T19:30:00+00:00",
+          "channels": [
+            "Sky Sport 3",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Ipswich Town",
+          "away": "Chelsea",
+          "start": "2026-12-30T20:15:00+00:00",
+          "channels": [
+            "Sky Sport 7",
             "WOW"
           ]
         }
