@@ -83,6 +83,22 @@ module.exports = async function () {
  w.setPadding(10,12,10,12);w.spacing=0;
  const deg=n=>Number.isFinite(n)?Math.round(n)+'°':'—';
  function txt(parent,t,size,bold=false,color=ink){const x=parent.addText(String(t));x.font=bold?Font.semiboldSystemFont(size):Font.systemFont(size);x.textColor=color;x.lineLimit=1;x.minimumScaleFactor=0.65;return x;}
+
+ function graph(parent,width,height){const ctx=new DrawContext();ctx.size=new Size(width,height);ctx.opaque=false;ctx.respectScreenScale=true;const step=width/60;const peak=Math.max(0.5,...rain.hour.bins.map(b=>b.rate));ctx.setFillColor(new Color('#3999e5'));for(let i=0;i<60;i++){const rate=Math.max(0,...rain.hour.bins.filter(b=>b.to>i&&b.from<i+1).map(b=>b.rate));if(rate>0){const h=Math.max(2,rate/peak*(height-2));ctx.fillRect(new Rect(i*step,height-h,Math.max(1,step-0.5),h));}}const im=parent.addImage(ctx.getImage());im.imageSize=new Size(width,height);}
+ if(small){
+ w.setPadding(10,10,10,10);w.spacing=0;
+ const top=w.addStack();top.centerAlignContent();txt(top,place.name,12,true);top.addSpacer();
+ if(alerts?.length){const a=alerts[0];const c=({red:'#e85a5a',orange:'#e68a35',yellow:'#d6a52c',neutral:'#d6a52c'})[a.colour]||'#d6a52c';txt(top,'⚠',13,true,new Color(c));}
+ const temp=w.addStack();temp.centerAlignContent();txt(temp,deg(current.temp),32,true);temp.addSpacer();
+ const sym=SFSymbol.named(rain?.hour?(rain.hour.type==='Snow'?'cloud.snow.fill':'cloud.rain.fill'):/clear|sunny/i.test(current.condition||'')?'sun.max.fill':'cloud.fill');const im=temp.addImage(sym.image);im.imageSize=new Size(22,22);im.tintColor=ink;
+ txt(w,'H '+deg(day?.high)+'  L '+deg(day?.low),10);
+ w.addSpacer(3);
+ if(alerts?.length){const a=alerts[0];txt(w,a.title.replace(/ statement$/i,' stmt.').toLowerCase().replace(/^./,c=>c.toUpperCase()),9,true,Color.dynamic(new Color('#805000'),new Color('#e9b94b')));}
+ else if(place.country==='CA'&&alerts===null)txt(w,'Warnings unavailable',8);
+ if(rain?.hour){txt(w,rain.hour.message,9,true);graph(w,110,15);const axis=w.addStack();txt(axis,'Now',7);axis.addSpacer();txt(axis,'+60m',7);}
+ else {if(current.condition)txt(w,current.condition,10);txt(w,'Wind '+(current.wind??'—')+' km/h',9);}
+ w.addSpacer();txt(w,(source==='Environment Canada'?'ECCC':source)+' · '+new Date(result.updated).toLocaleTimeString('en-CA',{hour:'2-digit',minute:'2-digit'}),8);
+ }else{
  const header=w.addStack();txt(header,place.name,13,true);header.addSpacer();txt(header,'GREGLE WEATHER',8,true);
  w.addSpacer(4);
  const body=w.addStack();body.layoutHorizontally();body.centerAlignContent();
@@ -91,7 +107,7 @@ module.exports = async function () {
  if(current.condition)txt(left,current.condition,11);
  txt(left,'H '+deg(day?.high)+'  L '+deg(day?.low),10);
  txt(left,source==='Environment Canada'?'Environment Canada':source,8);
- function graph(parent,width,height){const ctx=new DrawContext();ctx.size=new Size(width,height);ctx.opaque=false;ctx.respectScreenScale=true;const step=width/60;const peak=Math.max(0.5,...rain.hour.bins.map(b=>b.rate));ctx.setFillColor(new Color('#3999e5'));for(let i=0;i<60;i++){const rate=Math.max(0,...rain.hour.bins.filter(b=>b.to>i&&b.from<i+1).map(b=>b.rate));if(rate>0){const h=Math.max(2,rate/peak*(height-2));ctx.fillRect(new Rect(i*step,height-h,Math.max(1,step-0.5),h));}}const im=parent.addImage(ctx.getImage());im.imageSize=new Size(width,height);}
+
  if(!small){body.addSpacer(10);const right=body.addStack();right.layoutVertically();right.spacing=2;right.size=new Size(142,0);
  if(rain?.hour){txt(right,rain.hour.message,10,true);graph(right,142,30);const axis=right.addStack();txt(axis,'Now',8);axis.addSpacer();txt(axis,'+60 min',8);txt(right,'15-min forecast estimates',8);}
  else {txt(right,'Wind',10,true);txt(right,(current.wind??'—')+' km/h',17,true);if(current.gust)txt(right,'Gusts '+current.gust+' km/h',10);if(!rain)txt(right,'Rain forecast unavailable',8);}
@@ -100,6 +116,7 @@ module.exports = async function () {
  if(alerts?.length){w.addSpacer(4);const a=alerts[0];const bar=w.addStack();bar.setPadding(3,5,3,5);bar.cornerRadius=5;const c=({red:'#e85a5a',orange:'#e68a35',yellow:'#d6a52c',neutral:'#d6a52c'})[a.colour]||'#d6a52c';bar.backgroundColor=new Color(c,0.15);txt(bar,'⚠ '+a.title+(alerts.length>1?' +'+(alerts.length-1):''),small?8:10,true,Color.dynamic(new Color('#805000'),new Color(c)));}
  else if(place.country==='CA'&&alerts===null){txt(w,'Warnings unavailable',9);}
  w.addSpacer();if(!small)txt(w,'Updated '+new Date(result.updated).toLocaleTimeString('en-CA',{hour:'2-digit',minute:'2-digit'}),8);
+ }
  }catch(e){line('Gregle Weather',16,true);line('Weather unavailable',12);line(String(e),10);console.log(String(e));}
  Script.setWidget(w);if(!config.runsInWidget)await w.presentMedium();Script.complete();
 };
