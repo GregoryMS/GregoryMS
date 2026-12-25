@@ -46,7 +46,7 @@ class Stack {
 }
 
 async function run({family, canada = ca, meteo = om, store = {}, noSymbols = false, parameter = '', at = now, gps = true, city = 'Victoria'} = {}) {
-  let widget;
+  let widget, currentArt;
   const context = {
     module:{}, args:{widgetParameter:parameter}, config:{widgetFamily:family, runsInWidget:!!family},
     Date:class extends Date { static now() { return at; } },
@@ -59,7 +59,11 @@ async function run({family, canada = ca, meteo = om, store = {}, noSymbols = fal
     },
     Size:class { constructor(width,height) { this.height = height; } },
     Font:{systemFont:s=>s, semiboldSystemFont:s=>s},
-    SFSymbol:{named:image=>noSymbols ? null : {image}},
+    Data:{fromBase64String(value) {
+      currentArt ??= value;
+      return Buffer.from(value,'base64');
+    }},
+    Image:{fromData:bytes=>noSymbols ? null : bytes.subarray(1,4).toString()},
     Location:{setAccuracyToKilometer(){}, current:()=>gps && ({latitude:48.4284, longitude:-123.3656}),
       reverseGeocode:()=>[{locality:city,isoCountryCode:'CA'}]},
     FileManager:{local:()=>({documentsDirectory:()=>'/docs', cacheDirectory:()=>'/cache', joinPath:(a,b)=>a+'/'+b,
@@ -75,13 +79,14 @@ async function run({family, canada = ca, meteo = om, store = {}, noSymbols = fal
   };
   vm.runInNewContext(source, context);
   await context.module.exports();
+  widget.currentArt = currentArt;
   return widget;
 }
 
 for (const family of ['small','medium','large']) {
   test(family + ' shows the current icon, range and warning within the height budget', async () => {
     const widget = await run({family});
-    for (const value of ['Victoria','7°','cloud.rain.fill','Rain','H 8°   L 6°','Coastal flooding statement'])
+    for (const value of ['Victoria','7°','PNG','Rain','H 8°   L 6°','Coastal flooding statement'])
       assert.ok(widget.items.includes(value), value);
     assert.equal(widget.backgroundGradient.colors.length, 3);
     for (const [light, dark] of widget.backgroundGradient.colors) assert.notEqual(light, dark);
@@ -95,7 +100,7 @@ test('small preview, station night icon and no stale or cancelled warnings', asy
   const widget = await run({canada:{...ca,currentConditions:{temperature:metric(0),iconCode:{value:30}},
     warnings:[warning('Expired','red',-1),warning('Cancelled warning','orange')]}});
   assert.equal(widget.preview,'small');
-  assert.ok(widget.items.includes('moon.stars.fill'));
+  assert.ok(widget.items.includes('PNG'));
   assert.ok(widget.items.includes('0°'));
   assert.ok(widget.items.includes('Rain expected now'));
 });
@@ -178,4 +183,19 @@ test('migrates the previous matching cache and replaces it on reconnect', async 
   await run({store});
   const updated = await run({store,canada:null,meteo:null});
   assert.ok(updated.items.includes('7°'));
+});
+
+test('current artwork and panel tint follow the observation, independently of the forecast', async () => {
+  const art = new Set(), tints = new Set();
+  for (const [en, value] of [['Clear',0],['Clear',30],['Partly cloudy',2],['Partly cloudy',32],
+    ['Cloudy',4],['Fog',10],['Rain',12],['Snow',16],['Freezing rain',14],['Thunderstorm',19]]) {
+    const canada = {...ca,currentConditions:{temperature:metric(8),condition:{en},iconCode:{value}}};
+    const widget = await run({family:'small',canada});
+    assert.ok(widget.items.includes(en));
+    assert.ok(widget.items.includes('PNG'));
+    tints.add(JSON.stringify(widget.backgroundGradient.colors[0]));
+    art.add(widget.currentArt);
+  }
+  assert.equal(art.size,10);
+  assert.equal(tints.size,10);
 });
