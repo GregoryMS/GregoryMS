@@ -51,6 +51,7 @@ async function run({family, canada = ca, meteo = om, store = {}, noSymbols = fal
     module:{}, args:{widgetParameter:parameter}, config:{widgetFamily:family, runsInWidget:!!family},
     Date:class extends Date { static now() { return at; } },
     console:{log(){}}, ListWidget:Stack,
+    URLScheme:{forRunningScript:()=> 'scriptable:///run?scriptName=Gregle%20Weather'},
     Script:{setWidget(w) { widget = w; }, complete(){}},
     LinearGradient:class {}, Point:class {},
     Color:class {
@@ -90,6 +91,7 @@ for (const family of ['small','medium','large']) {
       assert.ok(widget.items.includes(value), value);
     assert.equal(widget.backgroundGradient.colors.length, 2);
     for (const [light, dark] of widget.backgroundGradient.colors) assert.notEqual(light, dark);
+    assert.equal(widget.url, 'scriptable:///run?scriptName=Gregle%20Weather&gregleView=weather');
     assert.ok(widget.height <= (family === 'large' ? 300 : 148), widget.height);
     assert.equal(widget.items.includes('Mon'), family === 'large');
     assert.ok(!widget.items.includes('Rain expected now'));
@@ -207,3 +209,21 @@ test('rain keeps its artwork while the sky darkens at night', async () => {
   assert.equal(day.currentArt, night.currentArt);
   assert.notDeepEqual(day.backgroundGradient.colors, night.backgroundGradient.colors);
 });
+
+for (const offline of [false,true]) {
+  test('widget tap opens a full-screen WebView ' + (offline ? 'with retry' : 'online'), async () => {
+    const events = [];
+    const context = {
+      module:{}, config:{runsInWidget:false}, args:{queryParameters:{gregleView:'weather'}},
+      Script:{complete() { events.push('done'); }},
+      WebView:class {
+        async loadURL(url) { events.push(url); if (offline) throw Error('offline'); }
+        async loadHTML(html) { assert.match(html, /Try again/); events.push('retry'); }
+        async present(fullscreen) { events.push(fullscreen); }
+      }
+    };
+    vm.runInNewContext(source,context);
+    await context.module.exports();
+    assert.deepEqual(events,['https://weather.gregle.uk/', ...(offline ? ['retry'] : []), true, 'done']);
+  });
+}
