@@ -295,7 +295,8 @@ function render(place, data, family) {
   sky.colors = light.map((tone, i) => colour(tone, dark[i]));
   sky.locations = [0, 1];
   widget.backgroundGradient = sky;
-  widget.url = site;
+  const runURL = URLScheme.forRunningScript();
+  widget.url = runURL + (runURL.includes('?') ? '&' : '?') + 'gregleView=weather';
   widget.spacing = 0;
   widget.setPadding(11, small ? 12 : 15, 11, small ? 12 : 15);
   widget.refreshAfterDate = new Date(Date.now() + (data.cached || !number(data.temp) ? 5 : 15) * minute);
@@ -424,6 +425,28 @@ function render(place, data, family) {
 }
 
 module.exports = async function (preview = 'small') {
+  // A widget tap reopens the host script in Scriptable. Skip observation requests on this path.
+  if (!config.runsInWidget && args.queryParameters?.gregleView === 'weather') {
+    const browser = new WebView();
+    try {
+      await browser.loadURL(site + '/');
+    } catch (_) {
+      await browser.loadHTML(`<!doctype html>
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <style>
+          :root { color-scheme: light dark }
+          body { font: 17px -apple-system, sans-serif; padding: 15vh 8%; text-align: center }
+          a { display:inline-block; background:#7637cc; color:white; padding:12px 24px;
+              border-radius:22px; text-decoration:none }
+        </style>
+        <h2>Gregle Weather</h2>
+        <p>Couldn’t load the weather page. Check your connection and try again.</p>
+        <a href="${site}/">Try again</a>`);
+    }
+    await browser.present(true);
+    Script.complete();
+    return;
+  }
   const family = config.widgetFamily || preview;
   const [lat, lon, ...label] = (args.widgetParameter || '').split(',');
   const fixed = lat?.trim() && lon?.trim() && Math.abs(+lat) <= 90 && Math.abs(+lon) <= 180
