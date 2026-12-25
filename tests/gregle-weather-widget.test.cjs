@@ -88,7 +88,7 @@ for (const family of ['small','medium','large']) {
     const widget = await run({family});
     for (const value of ['Victoria','7°','PNG','Rain','H 8°   L 6°','Coastal flooding statement'])
       assert.ok(widget.items.includes(value), value);
-    assert.equal(widget.backgroundGradient.colors.length, 3);
+    assert.equal(widget.backgroundGradient.colors.length, 2);
     for (const [light, dark] of widget.backgroundGradient.colors) assert.notEqual(light, dark);
     assert.ok(widget.height <= (family === 'large' ? 300 : 148), widget.height);
     assert.equal(widget.items.includes('Mon'), family === 'large');
@@ -198,4 +198,12 @@ test('current artwork and panel tint follow the observation, independently of th
   }
   assert.equal(art.size,10);
   assert.equal(tints.size,10);
+});
+
+test('rain keeps its artwork while the sky darkens at night', async () => {
+  const rain = is_day => run({meteo:{...om,current:{...om.current,is_day}},canada:{...ca,currentConditions:{
+    temperature:metric(6),condition:{en:'Light rain'},iconCode:{value:12}}}});
+  const day = await rain(1), night = await rain(0);
+  assert.equal(day.currentArt, night.currentArt);
+  assert.notDeepEqual(day.backgroundGradient.colors, night.backgroundGradient.colors);
 });
