@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-26T19:37:24+00:00",
-  "fetchedAt": "2026-12-26T19:37:32.700087+00:00",
+  "feedUpdatedAt": "2026-12-26T22:46:06+00:00",
+  "fetchedAt": "2026-12-26T22:46:17.825843+00:00",
   "items": [
+    {
+      "title": "Doku spares Donnarumma's blushes as Man City beat Newcastle",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cke89lll3pqzo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Contentious Hull equaliser earns draw with Liverpool",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cxr5g111v2dlo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Hinshelwood stars as Brighton dominate struggling Fulham",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cq0l3ee763rdo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Gruev howler condemns Leeds to defeat at Villa",
+      "link": "https://www.bbc.co.uk/sport/football/videos/c65y1wwpkdyno?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Early Maddison strike gives Spurs narrow win over Bournemouth",
+      "link": "https://www.bbc.co.uk/sport/football/videos/c8p3vlllnx72o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Sunderland win at Everton as pressure mounts on Moyes",
+      "link": "https://www.bbc.co.uk/sport/football/videos/c5j9m447w2vpo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Ipswich end four-match losing streak with goalless draw against Brentford",
+      "link": "https://www.bbc.co.uk/sport/football/videos/c68x077789pro?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Referee made 'lot of mistakes in a row' - Liverpool angry at Hull goal",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cxj00r620qvjo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Ngumoha shines but Isak poor - player ratings for Hull v Liverpool",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cm7886yxy2qpo?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Bavuma battles before England dismiss South Africa for 247",
       "link": "https://www.bbc.co.uk/sport/cricket/articles/cqkgg1wm9ry3o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Rooney says Moyes criticism is unfair, but can he survive latest slump?",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cw8rrj268mdpo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "'Absolute calamity' - where does Gruev rank in list of shocking own goals?",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cmvggpk43q1vo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Six-try Bristol beat Newcastle to go top of Prem",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cwzr5d5gy838o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Lulamba becomes joint-youngest King George winner",
-      "link": "https://www.bbc.co.uk/sport/horse-racing/articles/c94ggjdzrngvo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Boundary pegs removed after injury to Root",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/cx244n8z0m82o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Pochettino wants Man Utd players to ignore transfer rumours",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c6800v9kz447o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "'It felt like the backyard' - LeBron and Bronny make father-son history",
-      "link": "https://www.bbc.co.uk/sport/basketball/articles/c98rrj3zy816o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Dragons end 22-game losing streak against Cardiff",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/c5744x712kw4o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Garnacho wants to leave Villa in January - Emery",
-      "link": "https://www.bbc.co.uk/sport/football/articles/ckx22vxv7l0xo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
