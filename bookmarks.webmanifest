@@ -1,8 +1,8 @@
 {
   "name": "Gregle Bookmarks",
   "short_name": "Bookmarks",
-  "id": "/",
-  "start_url": "/",
+  "id": "/bookmarks.html",
+  "start_url": "/bookmarks.html",
   "scope": "/",
   "display": "standalone",
   "theme_color": "#7637cc",
