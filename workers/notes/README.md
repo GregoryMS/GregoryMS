@@ -49,7 +49,7 @@ There is no server-side note store, cron, KV, D1, R2, headless browser or AI ext
 
 ## TextBundle import and export
 
-Under **Settings → Files → TextBundle**, import Markdown TextPacks, ZIP archives containing TextBundles, or an unpacked TextBundle folder. The note menu and note context menu offer **Export TextPack** for a single note. **Export library as TextBundles** in Files downloads a ZIP with one bundle per active note. A selection or export can contain up to 256 MiB and 10,000 files.
+Under **Settings → Files → TextBundle**, import Markdown TextPacks, ZIP archives containing TextBundles, or an unpacked TextBundle folder. The note menu and note context menu offer **Export TextPack** for a single note. **Export library as TextBundles** in Files downloads a ZIP with one bundle per active note. A selection or export can contain up to 256 MiB and 10,000 files. Imported attachments must each fit the 21 MiB Nextcloud proxy limit. Single TextPacks store info.json and text.markdown at the archive root. The regular Markdown picker also detects TextBundle ZIPs. Import loose Markdown separately from bundles.
 
 Assets are written to the same local attachment store used by Nextcloud sync. Archive operations preserve the file bytes and rewrite relative Markdown attachment links. Export tries the local copy first and requests any missing attachments from Nextcloud. An unavailable attachment prevents an incomplete download. A failed import leaves the existing library intact.
 

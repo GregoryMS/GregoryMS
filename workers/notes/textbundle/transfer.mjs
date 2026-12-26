@@ -4,7 +4,7 @@ import {mapMarkdownDestinations} from './markdown.mjs';
 
 const identifier = 'uk.gregle.notes';
 const markdownType = 'net.daringfireball.markdown';
-const markdownFile = /^text\.(?:md|markdown|mdown|mkd|txt)$/i;
+const markdownFile = /^text\.[^/]+$/i;
 const origin = 'https://notes.invalid';
 const uuidPrefix = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}-/i;
 const filename = path => path.split('/').at(-1);
@@ -28,7 +28,7 @@ function mapAssetLinks(body, parser, base, directory, resolve) {
     if (!path) return raw;
     const replacement = resolve(path);
     return replacement ? replacement + (raw.match(/[?#].*$/)?.[0] ?? '') : raw;
-  });
+  }, directory === 'assets/');
 }
 
 function validNotePath(path) {
@@ -59,15 +59,20 @@ async function readBundle(files, fallback, parser, reserve) {
   const path = validNotePath(gregle.path) ? gregle.path :
     (safePath(fallback) ? filename(fallback) : 'Imported note').replace(/\.(?:textbundle|textpack|zip)$/i, '') + '.md';
   const assets = new Map();
+  const aliases = new Map();
   for (const [bundlePath, entry] of files) {
     if (!bundlePath.startsWith('assets/')) continue;
+    if (entry.size > 21 * 1024 * 1024)
+      throw new Error('“' + filename(bundlePath) + '” exceeds the 21 MiB Nextcloud upload limit.');
     reserve(entry.size);
+    const key = bundlePath.normalize('NFC').toLowerCase();
+    aliases.set(key, aliases.has(key) ? null : bundlePath);
     const details = Object.hasOwn(gregle.assets ?? {}, bundlePath) ? gregle.assets[bundlePath] : {};
     const name = filename(bundlePath);
     const original = await entry.blob();
     const type = mime(details?.type) || mime(original.type) || getMimeType(name);
     const blob = original.slice(0, original.size, type);
-    const storageName = new TextEncoder().encode(name).length <= 210 ? name : name.slice(-50);
+    const storageName = new TextEncoder().encode(name).length <= 210 ? name : Array.from(name).slice(-50).join('');
     assets.set(bundlePath, {
       path: 'attachments/' + crypto.randomUUID() + '-' + storageName,
       name, blob, bundlePath, dirty: true
@@ -76,7 +81,7 @@ async function readBundle(files, fallback, parser, reserve) {
   const linked = new Set();
   const root = '../'.repeat(path.split('/').length - 1);
   const rewritten = mapAssetLinks(body, parser, markdown[0], 'assets/', asset => {
-    const file = assets.get(asset);
+    const file = assets.get(asset) ?? assets.get(aliases.get(asset.normalize('NFC').toLowerCase()));
     if (!file) throw new Error('Missing TextBundle attachment “' + asset + '”.');
     linked.add(file.path);
     return root + encodePath(file.path);
@@ -88,6 +93,28 @@ async function readBundle(files, fallback, parser, reserve) {
   };
 }
 
+// Treat folders containing info.json and text.* as packages even after
+// extraction tools remove the extension. Never open a package inside assets.
+function bundleRoots(entries) {
+  const candidates = new Set();
+  for (const path of entries.keys()) {
+    const named = /^(.*?\.textbundle)\//i.exec(path);
+    if (named) candidates.add(named[1] + '/');
+    if (markdownFile.test(filename(path))) {
+      const prefix = path.slice(0, -filename(path).length);
+      if (entries.has(prefix + 'info.json')) candidates.add(prefix);
+    }
+  }
+  return candidates;
+}
+
+export async function isBundleArchive(file) {
+  if (/\.(textpack|textbundle)$/i.test(file.name)) return true;
+  if (!/\.zip$/i.test(file.name)) return false;
+  return readArchive(file, entries => bundleRoots(entries).size > 0 ||
+    [...entries.keys()].some(path => /\.textpack$/i.test(path)));
+}
+
 export async function importTextBundles(db, input, {parser, account, readAccount}) {
   const bundles = [];
   let count = 0, total = 0;
@@ -95,18 +122,22 @@ export async function importTextBundles(db, input, {parser, account, readAccount
   async function parse(entries, fallback, allowPacks) {
     const roots = new Map();
     const packs = [];
+    const candidates = bundleRoots(entries);
     for (const [path, entry] of entries) {
-      const parts = path.split('/');
-      const rootIndex = parts.findIndex(part => /\.textbundle$/i.test(part));
-      if (rootIndex < 0 && !entries.has('info.json')) {
+      let prefix = '';
+      for (const part of path.split('/').slice(0, -1)) {
+        if (candidates.has(prefix)) break;
+        prefix += part + '/';
+      }
+      if (!candidates.has(prefix)) {
         if (allowPacks && /\.textpack$/i.test(path)) packs.push([path, entry]);
+        else if (/\.(md|markdown)$/i.test(path))
+          throw new Error('Import loose Markdown files separately from TextBundles.');
         continue;
       }
-      const root = parts.slice(0, rootIndex + 1).join('/');
-      const relative = parts.slice(rootIndex + 1).join('/');
-      if (!relative) continue;
+      const root = prefix.slice(0, -1);
       if (!roots.has(root)) roots.set(root, new Map());
-      roots.get(root).set(relative, entry);
+      roots.get(root).set(path.slice(prefix.length), entry);
     }
     if (!roots.size && !packs.length) throw new Error('No TextBundles were found in “' + fallback + '”.');
     for (const [root, entries] of roots)
@@ -118,7 +149,7 @@ export async function importTextBundles(db, input, {parser, account, readAccount
   }
 
   if (input[0]?.webkitRelativePath) {
-    await parse(readFolder(input), 'selected folder', false);
+    await parse(readFolder(input), 'selected folder', true);
   } else {
     for (const file of input) {
       if (!/\.(?:textpack|textbundle|zip)$/i.test(file.name))
@@ -182,11 +213,13 @@ export async function exportTextBundles(notes, {parser, loadAttachment, library 
   const roots = new Set();
   const blob = await writeArchive(async add => {
     for (const note of notes) {
+      const flat = !library && notes.length === 1;
       const title = filename(note.path).replace(/\.md$/i, '') || 'Untitled note';
       let root = title + '.textbundle';
       for (let number = 2; roots.has(root.normalize('NFC').toLowerCase()); number++)
         root = title + ' (' + number + ').textbundle';
       roots.add(root.normalize('NFC').toLowerCase());
+      const prefix = flat ? '' : root + '/';
       const paths = new Map();
       mapAssetLinks(note.body, parser, note.path, 'attachments/', path => { paths.set(path, ''); });
       for (const path of note.textBundleAssets ?? []) {
@@ -209,7 +242,7 @@ export async function exportTextBundles(notes, {parser, loadAttachment, library 
         for (let number = 2; used.has(asset.normalize('NFC').toLowerCase()); number++)
           asset = 'assets/' + number + '/' + name;
         used.add(asset.normalize('NFC').toLowerCase());
-        await add(root + '/' + asset, file.blob);
+        await add(prefix + asset, file.blob);
         paths.set(path, encodePath(asset));
         assets[asset] = {type: mime(file.blob.type) || getMimeType(name)};
       }
@@ -218,8 +251,8 @@ export async function exportTextBundles(notes, {parser, loadAttachment, library 
         version: 2, type: markdownType, creatorIdentifier: identifier, creatorURL: 'https://notes.gregle.uk',
         [identifier]: {version: 1, path: note.path, updated: note.updated, assets}
       };
-      await add(root + '/info.json', new Blob([JSON.stringify(info, null, 2)]));
-      await add(root + '/text.markdown', new Blob([body]));
+      await add(prefix + 'info.json', new Blob([JSON.stringify(info, null, 2)]));
+      await add(prefix + 'text.markdown', new Blob([body]));
     }
   });
   return {

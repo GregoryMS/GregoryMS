@@ -5,7 +5,7 @@ import Dexie from 'dexie';
 import MarkdownIt from 'markdown-it';
 import {BlobWriter, ZipWriter, TextReader} from '@zip.js/zip.js/lib/zip-core-custom.js';
 import {readArchive, writeArchive} from './archive.mjs';
-import {exportTextBundles, importTextBundles, readAttachment} from './transfer.mjs';
+import {exportTextBundles, importTextBundles, isBundleArchive, readAttachment} from './transfer.mjs';
 
 const parser = new MarkdownIt({linkify: true});
 const account = 'test:Notes';
@@ -66,10 +66,10 @@ test('preserves bytes, names, nested paths, MIME and Markdown across import and 
     for (const [path, expected] of [
       ['scans/Café (1).png', png], ['report.pdf', pdf], ['video.mov', video]
     ]) {
-      const file = await entries.get(root + 'assets/' + path).blob();
+      const file = await entries.get('assets/' + path).blob();
       assert.deepEqual(new Uint8Array(await file.arrayBuffer()), expected);
     }
-    const markdown = await (await entries.get(root + 'text.markdown').blob()).text();
+    const markdown = await (await entries.get('text.markdown').blob()).text();
     assert.equal(markdown, body.replace('Café (1).png', 'Caf%C3%A9%20%281%29.png'));
   });
 
@@ -77,6 +77,13 @@ test('preserves bytes, names, nested paths, MIME and Markdown across import and 
   assert.equal(imported[0].path, 'Example (2).md');
   assert.equal(await db.attachments.count(), 6);
   assert.notEqual(files[0].path, (await db.attachments.toArray())[5].path);
+});
+
+test('handles unescaped spaces in asset links without swallowing titles', async t => {
+  const db = await dbFor(t);
+  const text = '![Picture](assets/scans/Café (1).png "Caption")';
+  const [note] = await importTextBundles(db, [await makeBundle({text})], options);
+  assert.match(note.body, /attachments\/.*Caf%C3%A9%20%281%29.png "Caption"\)$/);
 });
 
 test('handles native deflate and directory selections', async t => {
@@ -145,4 +152,48 @@ test('uses an on-device copy first and fetches an uncached attachment byte for b
   const local = await readAttachment(db, path, {...options, dav});
   assert.deepEqual(new Uint8Array(await local.blob.arrayBuffer()), video);
   assert.equal(requests, 1);
+});
+
+test('recognises extracted packs, normalises Mac names and retains nested assets', async t => {
+  const db = await dbFor(t);
+  const archive = await writeArchive(async write => {
+    await write('Export/Trip/info.json', new Blob([info]));
+    await write('Export/Trip/text.mdown', new Blob(['[Photo](assets/Caf%C3%A9.PNG)']));
+    await write('Export/Trip/assets/Cafe\u0301.png', new Blob([png]));
+    await write('Export/Trip/assets/Extra.textbundle/info.json', new Blob([info]));
+    await write('Export/Trip/assets/Extra.textbundle/text.md', new Blob(['asset']));
+  });
+  const file = add('Notes.ZIP', archive);
+  assert.equal(await isBundleArchive(file), true);
+  const notes = await importTextBundles(db, [file], options);
+  assert.equal(notes.length, 1);
+  assert.equal(notes[0].path, 'Trip.md');
+  assert.match(notes[0].body, /attachments\/.*-Cafe%CC%81.png/);
+  assert.equal(await db.attachments.count(), 3);
+  const plain = await writeArchive(write => write('Notes/one.md', new Blob(['hello'])));
+  assert.equal(await isBundleArchive(add('plain.zip', plain)), false);
+});
+
+test('the general file picker routes bundles and keeps regular Markdown import working', async t => {
+  const db = await dbFor(t);
+  const {createTextBundleControls} = await import('./client.mjs');
+  const {importFiles} = createTextBundleControls(null, null, {db, parser});
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {configurable: true, value: {getItem: () => account}});
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
+  });
+  const pick = files => ({files, value: 'chosen'});
+  const ordinary = pick([add('Hello.Markdown', 'Hello')]);
+  let legacy;
+  await importFiles(ordinary, files => { legacy = files; }, assert.fail, assert.fail, assert.fail, assert.fail);
+  assert.equal(legacy[0].name, 'Hello.md');
+  assert.equal(await legacy[0].text(), 'Hello');
+  const input = pick([await makeBundle({name: 'Notes.zip'})]);
+  let selected;
+  await importFiles(input, assert.fail, async () => {}, notes => { selected = notes; }, () => {}, assert.fail);
+  assert.equal(input.value, '');
+  assert.equal(selected[0].path, 'Example.md');
+  assert.equal(await db.attachments.count(), 2);
 });

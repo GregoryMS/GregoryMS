@@ -9,7 +9,9 @@ export function patchTextBundle(source) {
   const contextMenu = 'children:[M.jsx(mp,{size:16}),"Export Markdown"]}),M.jsx("div",{role:"separator",className:"note-context-separator"})';
   const contextAction = 'Z==="export"?fh(new Blob([Mt.body],{type:"text/markdown"}),Mt.path.split("/").pop()):';
   const edits = [
-    [runtime, '\nconst {TextBundleFiles,exportNote}=createTextBundleControls(Ce,M,{db:We,parser:Ln,dav:xu,download:fh});' + runtime],
+    [runtime, '\nconst {TextBundleFiles,exportNote,importFiles:importGregleFiles}=createTextBundleControls(Ce,M,{db:We,parser:Ln,dav:xu,download:fh});' + runtime],
+    ['accept:".md,.markdown,.zip",onChange:Z=>void zo(Z.target.files)',
+      'accept:".md,.markdown,.zip,.textpack,.textbundle",onChange:Z=>void importGregleFiles(Z.currentTarget,zo,()=>jn.current,notes=>{F("");R("all");if(notes.length===1)jr(notes[0]);},Ot,fe)'],
     [filesPanel,
       'children:[M.jsx(Ey,{size:16}),"Import .md or .zip"]})]})]}),M.jsx(TextBundleFiles,{' +
       'flush:()=>jn.current,selectNotes:notes=>{F("");R("all");if(notes.length===1)jr(notes[0]);}})]}),install:'],

@@ -1,4 +1,4 @@
-export function mapMarkdownDestinations(body, parser, relocate) {
+export function mapMarkdownDestinations(body, parser, relocate, allowAssetSpaces = false) {
   function rewriteText(text) {
     // Consume code spans, escapes and image tags as units so their contents
     // cannot be mistaken for independent Markdown destinations.
@@ -31,7 +31,24 @@ export function mapMarkdownDestinations(body, parser, relocate) {
       const dest = parser.helpers.parseLinkDestination(text, start, text.length);
       if (!dest.ok) continue;
       const bracket = text[start] === '<' ? 1 : 0;
-      const raw = text.slice(start + bracket, dest.pos - bracket);
+      let raw = text.slice(start + bracket, dest.pos - bracket);
+      // Some exporters leave spaces unescaped in inline asset filenames.
+      // Keep quoted titles separate and stop at the matching parenthesis.
+      if (allowAssetSpaces && !bracket && token.startsWith('](') &&
+          /^(?:\.\/)?assets\//.test(raw) && text[dest.pos] === ' ') {
+        let depth = 0;
+        for (let i = start; i < text.length && !/[\r\n]/.test(text[i]); i++) {
+          if (text[i] === '\\') { i++; continue; }
+          if (text[i] === '(') depth++;
+          if (text[i] !== ')' || depth-- > 0) continue;
+          const full = text.slice(start, i).replace(/\s+(?:"[^"]*"|'[^']*')$/, '').trimEnd();
+          if (full.length > raw.length && !/\s+\([^()]*\)$/.test(full)) {
+            raw = full;
+            dest.pos = start + full.length;
+          }
+          break;
+        }
+      }
       const replacement = relocate(raw);
       if (raw !== replacement) edits.push([start + bracket, dest.pos - bracket, replacement]);
       marker.lastIndex = dest.pos;

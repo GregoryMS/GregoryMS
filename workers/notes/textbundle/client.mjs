@@ -1,4 +1,4 @@
-import {exportTextBundles, importTextBundles, readAttachment} from './transfer.mjs';
+import {exportTextBundles, importTextBundles, isBundleArchive, readAttachment} from './transfer.mjs';
 
 export function createTextBundleControls(React, M, {db, parser, dav, download}) {
   const readAccount = () => localStorage.getItem('notes-account');
@@ -23,6 +23,27 @@ export function createTextBundleControls(React, M, {db, parser, dav, download}) 
       reportError(error instanceof Error ? error.message : String(error));
     } finally {
       exporting = false;
+    }
+  }
+
+  async function importFiles(input, legacy, flush, selectNotes, status, reportError) {
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    const account = readAccount();
+    try {
+      let bundles = 0;
+      for (const file of files) if (await isBundleArchive(file)) bundles++;
+      if (!bundles) {
+        return await legacy(files.map(file => /\.(markdown|zip)$/i.test(file.name) ?
+          new File([file], file.name.replace(/\.markdown$/i, '.md').replace(/\.zip$/i, '.zip')) : file));
+      }
+      if (bundles !== files.length) throw new Error('Import TextBundles separately from ordinary Markdown files.');
+      await flush();
+      const notes = await importTextBundles(db, files, {parser, account, readAccount});
+      selectNotes(notes);
+      status('Imported ' + notes.length + (notes.length === 1 ? ' note.' : ' notes.'));
+    } catch (error) {
+      reportError(error instanceof Error ? error.message : String(error));
     }
   }
 
@@ -68,7 +89,7 @@ export function createTextBundleControls(React, M, {db, parser, dav, download}) 
     return M.jsxs('section', {
       className: 'settings-section', children: [
         M.jsx('h3', {children: 'TextBundle'}),
-        M.jsx('p', {children: 'Bring in Markdown notes with their original attachments.'}),
+        M.jsx('p', {children: 'Import a .textpack or a folder containing notes and assets. If your device cannot select a .textbundle folder, compress it and choose the ZIP.'}),
         M.jsx('input', {ref: archive, hidden: true, type: 'file', multiple: true,
           accept: '.textpack,.textbundle,.zip', onChange: importSelection}),
         M.jsx('input', {ref: folder, hidden: true, type: 'file', webkitdirectory: '',
@@ -90,5 +111,5 @@ export function createTextBundleControls(React, M, {db, parser, dav, download}) 
     }, false, status, reportError);
   }
 
-  return {TextBundleFiles, exportNote};
+  return {TextBundleFiles, exportNote, importFiles};
 }
