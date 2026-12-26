@@ -40,7 +40,7 @@
           const nested = item.querySelector(':scope > dl');
           if (!nested) continue;
           // Flatten the browser toolbar and its menu wrapper in navigation only.
-          if (first.hasAttribute('personal_toolbar_folder') || name === '☰') {
+          if ((parent === all && name === 'Bookmarks') || first.hasAttribute('personal_toolbar_folder') || name === '☰') {
             visit(nested, parent);
             continue;
           }
@@ -62,7 +62,6 @@
           for (let f = folder; f !== all; f = f.parent) path.unshift(f.name);
           const bookmark = {
             title, url, host, web, folder, path: path.join(' / '),
-            date: Number(first.getAttribute('add_date')) || 0,
             text: normalise([title, host, web ? url : '', ...path].join(' '))
           };
           for (let f = folder; f; f = f.parent) f.items.push(bookmark);
@@ -194,8 +193,6 @@
   }
   const collator = new Intl.Collator('en-GB', {numeric:true, sensitivity:'base'});
   const orders = {
-    newest: (a,b) => b.date - a.date,
-    oldest: (a,b) => a.date - b.date,
     az: (a,b) => collator.compare(a.title, b.title),
     za: (a,b) => collator.compare(b.title, a.title),
     site: (a,b) => collator.compare(a.host, b.host)
