@@ -1,11 +1,15 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-26T18:59:13+00:00",
-  "fetchedAt": "2026-12-26T18:59:16.376320+00:00",
+  "feedUpdatedAt": "2026-12-26T19:37:24+00:00",
+  "fetchedAt": "2026-12-26T19:37:32.700087+00:00",
   "items": [
     {
       "title": "Bavuma battles before England dismiss South Africa for 247",
       "link": "https://www.bbc.co.uk/sport/cricket/articles/cqkgg1wm9ry3o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Rooney says Moyes criticism is unfair, but can he survive latest slump?",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cw8rrj268mdpo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "'Absolute calamity' - where does Gruev rank in list of shocking own goals?",
@@ -38,10 +42,6 @@
     {
       "title": "Garnacho wants to leave Villa in January - Emery",
       "link": "https://www.bbc.co.uk/sport/football/articles/ckx22vxv7l0xo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "From caravans to Las Vegas - Palmowski's road to F1 Academy glory",
-      "link": "https://www.bbc.co.uk/sport/formula1/articles/cm5y11jj84zyo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
