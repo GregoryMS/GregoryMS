@@ -7,21 +7,50 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Greg’s bookmarks: useful websites, reading, science, technology and more, organised by folder.">
   <title>Bookmarks · Gregle</title>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg">
-  <link rel="stylesheet" href="assets/tools.css">
-  <link rel="stylesheet" href="assets/bookmarks.css">
+  <link rel="stylesheet" href="assets/bookmarks.css?v=20261225-1">
   <script src="assets/theme.js?v=20261113-shared-device1" defer></script>
-  <script src="assets/bookmarks.js" defer></script>
+  <script src="assets/bookmarks.js?v=20261225-1" defer></script>
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
   <script src="assets/site-menu.js?v=20261117-app-theme2" defer></script>
   <link rel="canonical" href="https://bookmarks.gregle.uk/">
 </head>
 <body>
-  <a class="skip-link" href="#bookmarks">Skip to bookmarks</a>
+  <a class="skip" href="#bookmarks">Skip to bookmarks</a>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2.5 3H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.8 3 6 6.7 1-4.9 4.7 1.2 6.7L12 18l-6 3.2 1.2-6.7-4.9-4.7 6.7-1z"/></symbol>
+    <symbol id="i-mark" viewBox="0 0 24 24"><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-6-4z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  </svg>
   <header class="gregle-menu-header topbar">
-    <div class="brand-wrap"><a class="brand" href="https://gregle.uk/" aria-label="Gregle home">Gregle</a><span class="breadcrumb">Bookmarks</span></div>
-    <div class="top-actions"><!-- Gregle app menu -->
+    <div class="identity">
+      <button id="openNav" class="iconButton" aria-label="Browse folders" aria-controls="sidebar" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+      </button>
+      <a class="brand" href="https://gregle.uk/" aria-label="Gregle home">
+        <svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true">
+          <path fill="#ab8cf9" d="M5 2h14a4 4 0 0 1 4 4v22l-11-6-11 6V6a4 4 0 0 1 4-4Z"/>
+          <path fill="#7341dc" stroke="var(--panel)" stroke-width="2" d="M14 7h14a4 4 0 0 1 4 4v21q0 3-3 1.5L21 29l-8 4.5Q10 35 10 32V11a4 4 0 0 1 4-4Z"/>
+        </svg>Gregle
+      </a>
+      <span class="product">Bookmarks</span>
+    </div>
+    <div class="search" role="search">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="search" type="search" aria-label="Search bookmarks" placeholder="Search titles, websites or folders…" autocomplete="off" spellcheck="false" aria-controls="bookmarks">
+      <kbd>/</kbd>
+      <button hidden id="clear" class="iconButton" aria-label="Clear search"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="actions">
+      <a id="download" href="assets/gregle-bookmarks.html?v=20261225-1" download="Gregle-Bookmarks.html" title="Download the full HTML file for browser import" aria-label="Download bookmarks as HTML">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        <span>Download HTML</span>
+      </a>
+      <!-- Gregle app menu -->
 <details class="gregle-app-menu" id="gregleAppMenu" data-gregle-menu>
 <summary class="gregle-menu-toggle" aria-label="Gregle apps" aria-controls="gregleMenuPanel" aria-expanded="false" title="Gregle apps"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/></svg></summary>
 <nav class="gregle-menu-panel" id="gregleMenuPanel" aria-label="Gregle apps"><div class="gregle-menu-heading"><h2>Gregle apps</h2><button class="gregle-theme-switch" id="themeToggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Dark mode"></button></div>
@@ -46,29 +75,58 @@
 <a class="gregle-app" href="https://links.gregle.uk/" data-gregle-app-id="/links.html"><img src="/assets/tools-app.svg" width="44" height="44" alt="" loading="lazy" decoding="async"><span>More</span></a></div>
 <div class="gregle-menu-sr-only" role="status" aria-live="polite" data-gregle-app-status></div>
 </nav></details>
-<!-- /Gregle app menu --></div>
-  </header>
-  <main class="page bookmarks-page">
-    <div class="hero">
-      <h1>Bookmarks</h1>
-      <p class="subtitle">Useful finds, things to read and places to come back to.</p>
+<!-- /Gregle app menu -->
     </div>
-    <div class="bookmark-controls" hidden>
-      <label class="sr-only" for="bookmarkSearch">Search bookmarks</label>
-      <div class="search-row">
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
-        <input id="bookmarkSearch" type="search" placeholder="Search titles, websites or folders…" autocomplete="off" aria-controls="bookmarks">
-        <button class="pill" id="clearSearch" type="button">Clear</button>
+  </header>
+  <div id="shade" hidden></div>
+  <aside id="sidebar" aria-label="Bookmark library">
+    <div class="navTitle">Library<button id="closeNav" class="iconButton" aria-label="Close folders"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <nav id="library" aria-label="Library"></nav>
+    <div class="navTitle">Folders</div>
+    <nav id="folders" aria-label="Bookmark folders"></nav>
+  </aside>
+  <main>
+    <div class="toolbar">
+      <div class="heading"><h1>All bookmarks</h1><span id="count" role="status"></span></div>
+      <div class="controls">
+        <div class="sort">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V4L3 8m14-4v16l4-4"/></svg>
+          <select id="sort" aria-label="Sort bookmarks">
+            <option value="original">Folder order</option>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="az">Title A–Z</option>
+            <option value="za">Title Z–A</option>
+            <option value="site">Website</option>
+          </select>
+          <svg class="icon" aria-hidden="true"><use href="#i-next"/></svg>
+        </div>
+        <div class="views" role="group" aria-label="Bookmark layout">
+          <button id="grid" aria-label="Grid view" title="Grid view" aria-pressed="true">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </button>
+          <button id="list" aria-label="List view" title="List view" aria-pressed="false">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></svg>
+          </button>
+        </div>
       </div>
     </div>
-    <div class="bookmark-status">
-      <p id="bookmarkCount" role="status" aria-live="polite">0 bookmarks</p>
-      <div class="folder-actions" hidden><button class="text-button" id="expandFolders" type="button">Expand all</button><button class="text-button" id="collapseFolders" type="button">Collapse all</button></div>
-    </div>
-    <p class="empty" id="noBookmarks" hidden>No bookmarks found. Try another title, website or folder.</p>
-    <ul class="bookmark-tree" id="bookmarks" tabindex="-1">
-    </ul>
-    <footer><p>Saved links · 23 September 2026</p></footer>
+    <p id="context" hidden></p>
+    <div id="bookmarks" tabindex="-1"></div>
+    <div id="empty">Loading bookmarks…</div>
+    <button id="more" hidden>Show more</button>
+    <noscript>Please enable JavaScript to browse or download the HTML file above to view all bookmarks.</noscript>
   </main>
+  <template id="card">
+    <article>
+      <a class="link" target="_blank" rel="noopener noreferrer">
+        <span class="logo" aria-hidden="true"></span>
+        <span class="copy"><strong></strong><span class="domain"></span></span>
+        <svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </a>
+      <button class="star iconButton"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg></button>
+      <button class="tag"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg><span></span></button>
+    </article>
+  </template>
 </body>
 </html>
