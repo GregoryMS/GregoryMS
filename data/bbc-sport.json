@@ -1,19 +1,27 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-26T01:07:13+00:00",
-  "fetchedAt": "2026-12-26T01:07:19.366655+00:00",
+  "feedUpdatedAt": "2026-12-26T07:15:50+00:00",
+  "fetchedAt": "2026-12-26T07:15:55.483124+00:00",
   "items": [
     {
       "title": "66 goals in 10 games - the most remarkable day in English football history?",
       "link": "https://www.bbc.co.uk/sport/football/articles/cm4gny51z92yo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Take on BBC Sport's Christmas crossword",
-      "link": "https://www.bbc.co.uk/sport/articles/c5y44l9vk09yo?at_medium=RSS&at_campaign=rss"
+      "title": "The reasons behind Liverpool's curious running stats",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cx8ddj6vj82no?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Unlicensed betting sponsors to be banned from Premier League",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cr5yyxjyqgppo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "The 26 best sports photos of 2026 - and the stories behind them",
       "link": "https://www.bbc.co.uk/sport/articles/cq0k667pn4lmo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Who am I? Plus today's other quizzes",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cm7448219y40o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Tribe out of tour after Christmas Eve eye surgery",
@@ -24,24 +32,16 @@
       "link": "https://www.bbc.co.uk/sport/cricket/articles/cq622m64gd85o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Paul knocked out before farcical KSI confrontation",
-      "link": "https://www.bbc.co.uk/sport/boxing/articles/cq4gg74kz9eyo?at_medium=RSS&at_campaign=rss"
+      "title": "Sutton's predictions v Everything Everything drummer Michael Spearman",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cme33101z2pzo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Darts legend auctions toe 27 years after amputation",
-      "link": "https://www.bbc.co.uk/sport/darts/articles/c5n4eddv7n4eo?at_medium=RSS&at_campaign=rss"
+      "title": "Who will be football's winners and losers in 2027? BBC Sport predictions",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c6pqr0xz1zzeo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Why penis injections became a Winter Olympics talking point",
-      "link": "https://www.bbc.co.uk/sport/articles/czeje06yk4eo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Cricketer causes a scandal by clicking his fingers",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/c62keenz7dzjo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "'Just pack it in' - manager hounded by imposter",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c0re0gevpnxo?at_medium=RSS&at_campaign=rss"
+      "title": "Arsenal back in for Vinicius Jr - Friday's gossip",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cr5yy34dxx78o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
