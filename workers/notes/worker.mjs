@@ -1,3 +1,4 @@
+import {patchNotePerformance} from './performance.mjs';
 import textBundleClient from './generated/textbundle-source.mjs';
 import {patchTextBundle, patchTextBundlePrecache, textBundleClientPath} from './textbundle/patch.mjs';
 import {mapMarkdownDestinations} from './textbundle/markdown.mjs';
@@ -291,7 +292,7 @@ function updateFormattingEditor(source) {
 function updateOfflineFormatting(source) {
   return source.replace(/(\{url:"index\.html",revision:")([^"]+)("\})/, '$1$2-nextcloud-frame-v1$3')
     .replace(/(\{url:"typography\.js",revision:")([^"]+)("\})/, '$1$2-tight-lines-v1$3')
-    .replace(precacheEntry, '{url:"assets/index-DhCJPDTI.js",revision:"notes-sync-recovery-v3-tight-lines-v1"}')
+    .replace(precacheEntry, '{url:"assets/index-DhCJPDTI.js",revision:"notes-light-editor-v1"}')
     .replace('{url:"assets/RichEditor-B0XbVvDo.js",revision:null}', '{url:"assets/RichEditor-B0XbVvDo.js",revision:"notes-edit-menu-v1"}')
     .replace('{url:"assets/index-C6Hoo68F.css",revision:null}', '{url:"assets/index-C6Hoo68F.css",revision:"notes-edit-menu-v1-tight-lines-v1"}');
 }
@@ -1098,6 +1099,7 @@ function noteAttachmentPath(notePath, link) {
 
 function attachmentReferences(note, parser) {
   const paths = new Set();
+  if (!note.body.includes('[') && !note.body.includes('<')) return paths;
   for (const token of parser.parse(note.body, {})) {
     for (const child of token.children ?? []) {
       const attr = child.type === 'image' ? 'src' : child.type === 'link_open' ? 'href' : null;
@@ -1600,7 +1602,13 @@ async function refreshSyncAttachments(context, listing) {
   const { db, dav, check, cleared, account, parser } = context;
   const cached = new Map((await db.attachments.toArray()).map(file => [file.path, file]));
   const wanted = new Set(cached.keys());
+  let lastYield = performance.now();
   for (const note of await db.notes.toArray()) {
+    if (performance.now() - lastYield >= 12) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      if (cleared()) return;
+      lastYield = performance.now();
+    }
     if (!note.deleted && (!note.account || note.account === account))
       for (const path of attachmentReferences(note, parser)) wanted.add(path);
   }
@@ -1709,7 +1717,7 @@ async function syncNotesOnce() {
       if (original.account && original.account !== account)
         throw new Error('Account mismatch. Local notes have been preserved.');
       const note = await prepareQueuedConflict(original, We, ps);
-      if (!note || (!note.deleted && [...attachmentReferences(note, Ln)].some(path => queuedAttachments.has(path)))) continue;
+      if (!note || (!note.deleted && queuedAttachments.size && [...attachmentReferences(note, Ln)].some(path => queuedAttachments.has(path)))) continue;
       const result = await locks.defer(() => pushSyncNote(context, note, listing));
       if (result === 'note') noteCopies++;
     }
@@ -1718,7 +1726,7 @@ async function syncNotesOnce() {
       for (const note of await We.notes.toArray()) {
         if (ps()) break;
         if (!note.dirty || initialNoteIds.has(note.id) || !conflictSuffixes(note.path.split('/').pop().slice(0, -3))) continue;
-        if (![...attachmentReferences(note, Ln)].some(path => queuedAttachments.has(path)))
+        if (!queuedAttachments.size || ![...attachmentReferences(note, Ln)].some(path => queuedAttachments.has(path)))
           await locks.defer(() => pushSyncNote(context, note, listing));
       }
     }
@@ -2297,6 +2305,7 @@ async function notesAsset(req, env, path) {
         .replace(previewSource, previewSource + normalisePreview)
         .replace(sidebarSettingsAvatar, '')))))));
       updated = patchTextBundle(patchAppIconBundle(patchWebClipper(patchNotesTagIcons(updated))));
+      updated = patchNotePerformance(updated);
       break;
     case richEditorPath:
       updated = patchNotesEditMenuRich(patchTaskCompletionRich(patchDateTool(patchRichStarterHeading(updateFormattingEditor(source)))));

@@ -53,10 +53,14 @@ Under **Settings → Files → TextBundle**, import Markdown TextPacks, ZIP arch
 
 Assets are written to the same local attachment store used by Nextcloud sync. Archive operations preserve the file bytes and rewrite relative Markdown attachment links. Export tries the local copy first and requests any missing attachments from Nextcloud. An unavailable attachment prevents an incomplete download. A failed import leaves the existing library intact.
 
+## Large notes
+
+On opening a large note (60,000 characters, 800 line breaks, a 12,000-character line, 800 pipe characters or 32 image markers), Notes uses Write mode without live syntax highlighting or spellcheck. Read mode and deleted notes show plain Markdown until a formatted mode is manually selected. The automatic choice leaves the saved default unchanged. Use the mode menu to opt into formatting for that note.
+
 ## Build, check and deploy
 
 From `workers/notes`, run `npm ci --ignore-scripts`, `npm run build`, and `npm test`. The lockfile pins dependency versions. Generated browser code and third-party notices are committed so the Worker can be deployed without npm at runtime. Run the repository's existing Site checks too.
 
 Deploy `importer/fetcher.mjs` as `gregle-notes-import` with the configuration in `importer/wrangler.jsonc` (no public endpoint). Then upload `worker.mjs`, `tag-icons.mjs`, `clipper-patch.mjs`, `importer/fetcher.mjs` and the generated source modules to `gregle-notes`, **retaining existing assets and SESSION_KEY**, and add `{type:"service",name:"IMPORTER",service:"gregle-notes-import"}`. Keep the Notes Worker's existing compatibility date/flags, route, ASSETS binding and session key. Never put a session key or app password in source control.
 
-The Notes Worker has no full reproducible ASSETS build in this repository. Upload `worker.mjs` and its imported modules with their relative paths, including the app icon modules, `generated/app-icons.mjs`, `textbundle/patch.mjs`, `textbundle/markdown.mjs` and `generated/textbundle-source.mjs`. The Worker patches the editor using function source text, so deploy the original modules to preserve that text. Use Cloudflare's content-only module upload to keep the existing configuration and bindings. Do not run a bare Wrangler deploy of the Notes Worker with a new empty assets directory. The repository workflow runs checks; it does not deploy Notes automatically.
+The Notes Worker has no full reproducible ASSETS build in this repository. Upload `worker.mjs` and its imported modules with their relative paths, including `performance.mjs`, the app icon modules, `generated/app-icons.mjs`, `textbundle/patch.mjs`, `textbundle/markdown.mjs` and `generated/textbundle-source.mjs`. The Worker patches the editor using function source text, so deploy the original modules to preserve that text. Use Cloudflare's content-only module upload to keep the existing configuration and bindings. Do not run a bare Wrangler deploy of the Notes Worker with a new empty assets directory. The repository workflow runs checks; it does not deploy Notes automatically.
