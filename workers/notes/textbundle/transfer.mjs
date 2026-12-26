@@ -44,7 +44,14 @@ async function readText(entry, limit) {
   return utf8.decode(await (await entry.blob()).arrayBuffer());
 }
 
-async function readBundle(files, fallback, parser, reserve) {
+// Some export tools replace colons in a recording timestamp. Only fold
+// separators inside a clock value, never arbitrary punctuation in a title.
+function recordingKey(key) {
+  return key.replace(/(^|[^0-9])(\d{2})(?:%3a|[:：꞉∶_./-])(\d{2})(?:%3a|[:：꞉∶_./-])(\d{2})(?=\.[a-z0-9]+$)/,
+    '$1$2:$3:$4');
+}
+
+async function readBundle(files, fallback, parser, reserve, missing) {
   const info = files.get('info.json');
   const markdown = [...files.keys()].filter(name => markdownFile.test(name));
   if (!info || markdown.length !== 1) throw new Error('Each TextBundle needs info.json and a Markdown text file.');
@@ -60,6 +67,7 @@ async function readBundle(files, fallback, parser, reserve) {
     (safePath(fallback) ? filename(fallback) : 'Imported note').replace(/\.(?:textbundle|textpack|zip)$/i, '') + '.md';
   const assets = new Map();
   const aliases = new Map();
+  const recordings = new Map();
   for (const [bundlePath, entry] of files) {
     if (!bundlePath.startsWith('assets/')) continue;
     if (entry.size > 21 * 1024 * 1024)
@@ -67,6 +75,8 @@ async function readBundle(files, fallback, parser, reserve) {
     reserve(entry.size);
     const key = bundlePath.normalize('NFC').toLowerCase();
     aliases.set(key, aliases.has(key) ? null : bundlePath);
+    const clock = recordingKey(key);
+    recordings.set(clock, recordings.has(clock) ? null : bundlePath);
     const details = Object.hasOwn(gregle.assets ?? {}, bundlePath) ? gregle.assets[bundlePath] : {};
     const name = filename(bundlePath);
     const original = await entry.blob();
@@ -81,8 +91,12 @@ async function readBundle(files, fallback, parser, reserve) {
   const linked = new Set();
   const root = '../'.repeat(path.split('/').length - 1);
   const rewritten = mapAssetLinks(body, parser, markdown[0], 'assets/', asset => {
-    const file = assets.get(asset) ?? assets.get(aliases.get(asset.normalize('NFC').toLowerCase()));
-    if (!file) throw new Error('Missing TextBundle attachment “' + asset + '”.');
+    const key = asset.normalize('NFC').toLowerCase();
+    const file = assets.get(asset) ?? assets.get(aliases.get(key)) ?? assets.get(recordings.get(recordingKey(key)));
+    if (!file) {
+      missing.add(path + ' → ' + asset);
+      return;
+    }
     linked.add(file.path);
     return root + encodePath(file.path);
   });
@@ -115,7 +129,8 @@ export async function isBundleArchive(file) {
     [...entries.keys()].some(path => /\.textpack$/i.test(path)));
 }
 
-export async function importTextBundles(db, input, {parser, account, readAccount}) {
+export async function importTextBundles(db, input, {parser, account, readAccount, confirmMissing}) {
+  const missing = new Set();
   const bundles = [];
   let count = 0, total = 0;
   const reserve = size => checkEntries(++count, total += size);
@@ -141,7 +156,7 @@ export async function importTextBundles(db, input, {parser, account, readAccount
     }
     if (!roots.size && !packs.length) throw new Error('No TextBundles were found in “' + fallback + '”.');
     for (const [root, entries] of roots)
-      bundles.push(await readBundle(entries, root || fallback, parser, reserve));
+      bundles.push(await readBundle(entries, root || fallback, parser, reserve, missing));
     for (const [path, entry] of packs) {
       reserve(entry.size);
       await readArchive(await entry.blob(), nested => parse(nested, filename(path), false));
@@ -158,6 +173,10 @@ export async function importTextBundles(db, input, {parser, account, readAccount
     }
   }
   if (!bundles.length) return [];
+  if (missing.size) {
+    if (!confirmMissing) throw new Error('Missing TextBundle attachment “' + [...missing][0] + '”.');
+    if (!await confirmMissing([...missing])) throw new Error('Import cancelled. No notes were added.');
+  }
   return db.transaction('rw', db.notes, db.attachments, async () => {
     if (account !== readAccount()) throw new Error('The connected library changed. Try importing again.');
     const occupied = new Set((await db.notes.toArray()).map(note => note.path.normalize('NFC').toLowerCase()));

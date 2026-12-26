@@ -4,6 +4,13 @@ export function createTextBundleControls(React, M, {db, parser, dav, download}) 
   const readAccount = () => localStorage.getItem('notes-account');
   let exporting = false;
 
+  function confirmMissing(paths) {
+    const preview = paths.slice(0, 4).join('\n') + (paths.length > 4 ? '\n…' : '');
+    return window.confirm('Could not match ' + paths.length +
+      (paths.length === 1 ? ' attachment' : ' attachments') + ':\n\n' + preview +
+      '\n\nImport anyway? Notes will keep the original unresolved links and all available files. Cancel to leave the library unchanged.');
+  }
+
   async function exportNotes(loadNotes, library, status, reportError) {
     if (exporting) return;
     exporting = true;
@@ -39,7 +46,7 @@ export function createTextBundleControls(React, M, {db, parser, dav, download}) 
       }
       if (bundles !== files.length) throw new Error('Import TextBundles separately from ordinary Markdown files.');
       await flush();
-      const notes = await importTextBundles(db, files, {parser, account, readAccount});
+      const notes = await importTextBundles(db, files, {parser, account, readAccount, confirmMissing});
       selectNotes(notes);
       status('Imported ' + notes.length + (notes.length === 1 ? ' note.' : ' notes.'));
     } catch (error) {
@@ -72,7 +79,7 @@ export function createTextBundleControls(React, M, {db, parser, dav, download}) 
       const account = readAccount();
       status('Importing TextBundles…');
       void run(async () => {
-        const notes = await importTextBundles(db, files, {parser, account, readAccount});
+        const notes = await importTextBundles(db, files, {parser, account, readAccount, confirmMissing});
         selectNotes(notes);
         status(notes.length === 1 ? 'Imported 1 note.' : 'Imported ' + notes.length + ' notes.');
       });

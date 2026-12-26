@@ -197,3 +197,36 @@ test('the general file picker routes bundles and keeps regular Markdown import w
   assert.equal(selected[0].path, 'Example.md');
   assert.equal(await db.attachments.count(), 2);
 });
+
+test('matches recording timestamps only when unambiguous and keeps audio bytes', async t => {
+  const db = await dbFor(t);
+  const file = (name, value) => Object.assign(add(name.split('/').at(-1), value),
+    {webkitRelativePath: 'Audio.textbundle/' + name});
+  const link = '[Memo](assets/Memo_2024-05-30_14:22:09.mp3)';
+  const base = [file('info.json', info), file('text.md', link)];
+  for (const sep of ['_', '-', '.', '：', '%3A', '/', ':']) {
+    const name = 'Memo_2024-05-30_14:22:09.mp3'.replaceAll(':', sep);
+    const [note] = await importTextBundles(db, [...base, file('assets/' + name, video)], options);
+    assert.match(note.body, /\(attachments\//);
+    const stored = await db.attachments.get(decodeURIComponent(note.body.slice(7, -1)));
+    assert.deepEqual(new Uint8Array(await stored.blob.arrayBuffer()), video);
+  }
+  const ambiguous = [...base, file('assets/Memo_2024-05-30_14-22-09.mp3', video),
+    file('assets/Memo_2024-05-30_14_22_09.mp3', pdf)];
+  await assert.rejects(importTextBundles(db, ambiguous, options), /Missing TextBundle/);
+});
+
+test('allows explicit recovery with unresolved links and cancels without partial writes', async t => {
+  const db = await dbFor(t);
+  const text = '[Memo](assets/missing.mp3)';
+  const files = [await makeBundle(), await makeBundle({text})];
+  await assert.rejects(importTextBundles(db, files, {...options, confirmMissing: () => false}), /cancelled/);
+  assert.equal(await db.notes.count(), 0);
+  assert.equal(await db.attachments.count(), 0);
+  const notes = await importTextBundles(db, files, {...options, confirmMissing: paths => {
+    assert.deepEqual(paths, ['Example.md → assets/missing.mp3']);
+    return true;
+  }});
+  assert.equal(notes[1].body, text);
+  assert.equal(await db.attachments.count(), 4);
+});
