@@ -1,3 +1,4 @@
+import {extendThemes, themePicker, themeStyles} from './themes.mjs';
 import {patchNotePerformance} from './performance.mjs';
 import textBundleClient from './generated/textbundle-source.mjs';
 import {patchTextBundle, patchTextBundlePrecache, textBundleClientPath} from './textbundle/patch.mjs';
@@ -282,7 +283,7 @@ const formattingPatches = [
 const formattingStyles = "/* Keep every formatting action on the same tile system, including headings. */\n.rich-toolbar .rich-heading-select{display:contents}\n.rich-toolbar .rich-heading-trigger{\n  min-width:0;width:33px;height:34px;padding:0;gap:4px;\n  flex-direction:row;color:var(--muted);font-size:13px\n}\n.rich-toolbar .rich-heading-trigger>.rich-heading-glyph{\n  display:inline-flex;align-items:center;justify-content:center;gap:2px;\n  min-width:0;font:600 13px/1 var(--notes-ui-font,system-ui);white-space:nowrap\n}\n.rich-heading-trigger[aria-expanded=true]{background:var(--accent-soft);color:var(--accent)}\n.rich-toolbar-wrap.expanded{width:min(480px,calc(100% - 24px))}\n.rich-toolbar-wrap.expanded .rich-tray-header{\n  display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;\n  padding:7px 8px 3px\n}\n.rich-format-tabs,.rich-format-history{display:flex;align-items:center;gap:2px}\n.rich-format-tabs button{\n  min-height:38px;padding:0 9px;border-radius:9px;color:var(--muted);\n  font-size:12px;font-weight:600;white-space:nowrap\n}\n.rich-format-tabs button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}\n.rich-format-history .rich-tool,.rich-format-history .rich-tray-collapse{\n  width:37px;height:38px;border-radius:9px;background:transparent\n}\n.rich-format-history .rich-tool span{display:none}\n.rich-format-history :is(.rich-tool,.rich-tray-collapse):hover{background:var(--subtle)}\n.rich-toolbar-wrap.expanded .rich-toolbar{\n  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;\n  gap:5px;padding:5px 8px 8px;\n  max-height:min(320px,max(48px,calc(var(--notes-viewport-height,100dvh) - var(--canvas-top) - 70px)))\n}\n.rich-toolbar-wrap.expanded .rich-toolbar :is(.rich-tool,.rich-heading-trigger){\n  width:100%;min-width:0;min-height:50px;height:auto;padding:5px 2px;\n  flex-direction:column;gap:4px;border-radius:8px;background:var(--subtle)\n}\n.rich-toolbar-wrap.expanded .rich-toolbar .rich-tool:is(.is-active,[aria-expanded=true]){\n  background:var(--accent-soft);color:var(--accent)\n}\n.rich-toolbar-wrap.expanded .rich-toolbar .rich-tool>span:not(.rich-heading-glyph){\n  display:block;min-width:0;max-width:100%;overflow:visible;text-overflow:clip;\n  white-space:normal;text-align:center;line-height:1.12;font-size:11px\n}\n.rich-toolbar-wrap.expanded .rich-heading-trigger>.rich-heading-glyph{height:18px}\n.rich-toolbar-wrap.expanded .colour-indicator{top:24px;bottom:auto}\n.rich-toolbar-wrap :is(.rich-tool,.rich-tray-collapse,.rich-format-tabs button):focus-visible{\n  box-shadow:inset 0 0 0 2px var(--accent)\n}\n@media(max-width:700px){\n  .rich-toolbar-wrap:not(.expanded) .rich-toolbar{grid-template-columns:repeat(6,minmax(0,1fr))}\n  .rich-toolbar .rich-heading-trigger{width:100%;height:36px}\n}\n";
 const typographyPath = '/typography.js';
 const minimumLineHeight = 0.8;
-const updatedAssets = new Set([notesBundlePath, richEditorPath, notesStylesPath, typographyPath, '/sw.js']);
+const updatedAssets = new Set([notesBundlePath, richEditorPath, notesStylesPath, typographyPath, '/themes.js', '/sw.js']);
 
 function updateFormattingEditor(source) {
   if (!formattingPatches.every(([before]) => source.includes(before))) return source;
@@ -2305,10 +2306,13 @@ async function notesAsset(req, env, path) {
         .replace(previewSource, previewSource + normalisePreview)
         .replace(sidebarSettingsAvatar, '')))))));
       updated = patchTextBundle(patchAppIconBundle(patchWebClipper(patchNotesTagIcons(updated))));
-      updated = patchNotePerformance(updated);
+      updated = themePicker(patchNotePerformance(updated));
       break;
     case richEditorPath:
       updated = patchNotesEditMenuRich(patchTaskCompletionRich(patchDateTool(patchRichStarterHeading(updateFormattingEditor(source)))));
+      break;
+    case '/themes.js':
+      updated = extendThemes(source);
       break;
     case typographyPath:
       updated = source.replace('lineHeight: [1.2, 2.4]', 'lineHeight: [' + minimumLineHeight + ', 2.4]');
@@ -2316,13 +2320,17 @@ async function notesAsset(req, env, path) {
     case notesStylesPath:
       updated = source + '\n' + formattingStyles + '\n' + untitledPlaceholderStyles + '\n' +
         pullSyncStyles + '\n' + dateFormatStyles + '\n' + taskCompletionStyles + '\n' + notesEditMenuStyles +
-        '\n.typography-preview .prose p { font-size: inherit; line-height: inherit; margin-block: var(--notes-spacing); }' + appIconStyles + tagIconStyles;
+        '\n.typography-preview .prose p { font-size: inherit; line-height: inherit; margin-block: var(--notes-spacing); }' + appIconStyles + tagIconStyles + themeStyles;
       break;
     default:
       updated = patchAppIconPrecache(
         patchClipperPrecache(patchTagIconPrecache(updateOfflineFormatting(source), notesBundlePath, notesStylesPath)), notesBundlePath, notesStylesPath
       );
       updated = patchTextBundlePrecache(updated, notesBundlePath);
+      for (const asset of ['themes.js',notesBundlePath.slice(1),notesStylesPath.slice(1)]) {
+        const marker = '{url:' + JSON.stringify(asset) + ',revision:"';
+        updated = updated.replace(marker, marker + 'palettes-v1-');
+      }
   }
   const headers = new Headers(asset.headers);
   headers.delete('Content-Length');
