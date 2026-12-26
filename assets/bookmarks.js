@@ -234,9 +234,14 @@
     for (const id of ['list', 'grid']) $('#' + id).setAttribute('aria-pressed', String(id === view));
   }
   async function start() {
-    const response = await fetch($('#download').href);
+    const download = $('#download');
+    const response = await fetch(download.href);
     if (!response.ok) throw Error('Download unavailable');
-    parse(await response.text());
+    // Serving the export as text keeps the CDN from rewriting links and titles.
+    // Reuse these exact bytes for the browser's HTML import file.
+    const file = new Blob([await response.arrayBuffer()], {type: 'text/html;charset=utf-8'});
+    download.href = URL.createObjectURL(file);
+    parse(await file.text());
     addRow(all, $('#library'), 'mark');
     addRow(starred, $('#library'), 'star');
     all.button.setAttribute('aria-current', 'true');
