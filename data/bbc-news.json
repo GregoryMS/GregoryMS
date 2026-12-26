@@ -1,35 +1,39 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-26T14:05:19+00:00",
-  "fetchedAt": "2026-12-26T14:05:30.717955+00:00",
+  "feedUpdatedAt": "2026-12-26T18:45:49+00:00",
+  "fetchedAt": "2026-12-26T18:46:00.463006+00:00",
   "items": [
     {
       "title": "Police investigating double murderer Simon Levy over new sexual assault reports",
       "link": "https://www.bbc.co.uk/news/articles/cj4ggx43ek5po?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Russia resumes strikes across Ukraine after ceasefire ends",
-      "link": "https://www.bbc.co.uk/news/articles/cqlyyvv34eydo?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "Finland accuses Russia of new airspace violation, days after shooting down suspected missile",
       "link": "https://www.bbc.co.uk/news/articles/cmq55l7xl5qpo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Heavy rain and strong winds to disrupt Boxing Day plans",
-      "link": "https://www.bbc.co.uk/weather/articles/cq1kkelz982mo?at_medium=RSS&at_campaign=rss"
+      "title": "Harry Potter streamed by 2.7m on day one as UK Christmas viewing falls on TV channels",
+      "link": "https://www.bbc.co.uk/news/articles/cm3ee3xqj5l3o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Boxing Day sales off to steady start, early data suggests",
-      "link": "https://www.bbc.co.uk/news/articles/cvy00939y8ydo?at_medium=RSS&at_campaign=rss"
+      "title": "Zelensky warns of potential 'massive' Russian strikes ahead of next ceasefire",
+      "link": "https://www.bbc.co.uk/news/articles/cqlyyvv34eydo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Watch: Are Boxing Day sales as popular as they used to be?",
+      "link": "https://www.bbc.co.uk/news/videos/c39wwl2kqvyqo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Rare 'wave clouds' captured along  Antrim coast on Christmas Day",
+      "link": "https://www.bbc.co.uk/news/articles/c5wyyxdxrv12o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Quiz of the Year 2026, Part 2: Who was this mystery masked singer at the Met Gala?",
       "link": "https://www.bbc.co.uk/news/articles/cmgll2pn877eo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Harry Potter fans and critics give their verdicts on new TV show",
-      "link": "https://www.bbc.co.uk/news/articles/c6dj1vp210eeo?at_medium=RSS&at_campaign=rss"
+      "title": "Canada's bet to make Niagara Falls the Las Vegas of the north faces long odds",
+      "link": "https://www.bbc.co.uk/news/articles/cw0k66dg5dn3o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Squeezable and stretchable - the year of the squishy",
@@ -38,10 +42,6 @@
     {
       "title": "How to make money from unwanted Christmas presents",
       "link": "https://www.bbc.co.uk/news/articles/c35y19vlx8vpo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "The ice swimmer who lost her tolerance to cold and then found it again",
-      "link": "https://www.bbc.co.uk/news/articles/cm5ynw5gn9wgo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
