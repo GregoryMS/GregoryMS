@@ -1,7 +1,7 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-25T21:01:28+00:00",
-  "fetchedAt": "2026-12-25T21:01:37.155745+00:00",
+  "feedUpdatedAt": "2026-12-26T01:07:13+00:00",
+  "fetchedAt": "2026-12-26T01:07:19.366655+00:00",
   "items": [
     {
       "title": "66 goals in 10 games - the most remarkable day in English football history?",
@@ -28,10 +28,6 @@
       "link": "https://www.bbc.co.uk/sport/boxing/articles/cq4gg74kz9eyo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "What is it like to play sport on Christmas Day?",
-      "link": "https://www.bbc.co.uk/sport/articles/cqrmm2m1422jo?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "Darts legend auctions toe 27 years after amputation",
       "link": "https://www.bbc.co.uk/sport/darts/articles/c5n4eddv7n4eo?at_medium=RSS&at_campaign=rss"
     },
@@ -42,6 +38,10 @@
     {
       "title": "Cricketer causes a scandal by clicking his fingers",
       "link": "https://www.bbc.co.uk/sport/cricket/articles/c62keenz7dzjo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'Just pack it in' - manager hounded by imposter",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c0re0gevpnxo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
