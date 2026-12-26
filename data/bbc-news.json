@@ -1,7 +1,7 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-26T18:45:49+00:00",
-  "fetchedAt": "2026-12-26T18:46:00.463006+00:00",
+  "feedUpdatedAt": "2026-12-26T22:28:02+00:00",
+  "fetchedAt": "2026-12-26T22:28:09.004519+00:00",
   "items": [
     {
       "title": "Police investigating double murderer Simon Levy over new sexual assault reports",
@@ -12,7 +12,11 @@
       "link": "https://www.bbc.co.uk/news/articles/cmq55l7xl5qpo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Harry Potter streamed by 2.7m on day one as UK Christmas viewing falls on TV channels",
+      "title": "Hezbollah's top military commander targeted in air strike, Israel says",
+      "link": "https://www.bbc.co.uk/news/articles/cw5yy4l24873o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Harry Potter streamed by 2.7m as UK Christmas viewing falls on TV channels",
       "link": "https://www.bbc.co.uk/news/articles/cm3ee3xqj5l3o?at_medium=RSS&at_campaign=rss"
     },
     {
@@ -20,28 +24,24 @@
       "link": "https://www.bbc.co.uk/news/articles/cqlyyvv34eydo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Watch: Are Boxing Day sales as popular as they used to be?",
-      "link": "https://www.bbc.co.uk/news/videos/c39wwl2kqvyqo?at_medium=RSS&at_campaign=rss"
+      "title": "US ambassador says Cuba's regime is 'shaky' as military activity draws attention",
+      "link": "https://www.bbc.co.uk/news/articles/cmn44xd9ndxzo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Rare 'wave clouds' captured along  Antrim coast on Christmas Day",
       "link": "https://www.bbc.co.uk/news/articles/c5wyyxdxrv12o?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "Watch: Are Boxing Day sales as popular as they used to be?",
+      "link": "https://www.bbc.co.uk/news/videos/c39wwl2kqvyqo?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "Quiz of the Year 2026, Part 2: Who was this mystery masked singer at the Met Gala?",
       "link": "https://www.bbc.co.uk/news/articles/cmgll2pn877eo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Canada's bet to make Niagara Falls the Las Vegas of the north faces long odds",
-      "link": "https://www.bbc.co.uk/news/articles/cw0k66dg5dn3o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Squeezable and stretchable - the year of the squishy",
-      "link": "https://www.bbc.co.uk/news/articles/cq4ggljrrd01o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "How to make money from unwanted Christmas presents",
-      "link": "https://www.bbc.co.uk/news/articles/c35y19vlx8vpo?at_medium=RSS&at_campaign=rss"
+      "title": "Watch: Landslide captured on CCTV in Indonesia",
+      "link": "https://www.bbc.co.uk/news/videos/c32lldq57wppo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
