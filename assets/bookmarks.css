@@ -1,3 +1,9 @@
+@font-face {
+  font-family:Montserrat;
+  src:url("fonts/gregle-wordmark-300.woff") format("woff");
+  font-weight:300;
+  font-display:swap;
+}
 :root {
   color-scheme:light;
   --bg:#f7f8fc; --panel:#fff; --text:#202338; --muted:#666b80; --line:#e5e6ef;
@@ -26,9 +32,9 @@ a,button,select { -webkit-tap-highlight-color:transparent; touch-action:manipula
   align-items:center; height:var(--bar); background:var(--panel); border-bottom:1px solid var(--line);
 }
 .identity,.brand,.search,.actions,#download,.toolbar,.heading,.controls,.views,.sort,.row,.row button,.tag,.navTitle { display:flex; align-items:center; }
-.identity { padding-left:24px; gap:13px; }
-.brand { font-weight:720; letter-spacing:-1px; gap:8px; font-size:23px; }
-.product { border-left:1px solid var(--line); color:var(--muted); padding:2px 0 2px 13px; font-size:14px; font-weight:500; }
+.identity { padding-left:20px; gap:10px; }
+.brand { font-family:Montserrat,sans-serif; font-size:32px; font-weight:300; letter-spacing:-1.5px; line-height:1.15; gap:7px; }
+.product { border-left:1px solid var(--line); color:var(--muted); padding:2px 0 2px 10px; font-size:14px; font-weight:500; }
 #openNav,#closeNav { display:none; }
 .search {
   max-width:700px; height:46px; margin:0 var(--pad); gap:12px; padding:0 12px 0 16px;
@@ -43,8 +49,6 @@ kbd { background:var(--panel); border:1px solid var(--line); padding:1px 8px; bo
 .actions { justify-content:end; padding-right:var(--pad); gap:18px; }
 #download { gap:9px; padding:0 17px; height:42px; background:#7040d4; color:white; border-radius:11px; font-weight:600; box-shadow:0 2px 4px #5126ae1f; }
 #download .icon { width:18px; }
-.actions .gregle-app-menu .gregle-menu-toggle { border:0; border-radius:10px; color:var(--muted); }
-.actions .gregle-menu-toggle>svg { width:23px; height:23px; }
 
 #sidebar {
   position:fixed; top:var(--bar); bottom:0; left:0; width:var(--sidebar); background:var(--panel);
@@ -163,11 +167,11 @@ article {
 @media (max-width:660px) {
   :root { --bar:120px; --pad:16px; }
   .topbar.gregle-menu-header { grid-template-columns:1fr auto; grid-template-rows:64px 44px; }
-  .brand { font-size:20px; gap:5px; }
+  .brand { font-size:28px; gap:5px; }
   .brand svg { width:27px; }
   .identity { gap:5px; padding-left:5px; }
   .product { display:block; font-size:13px; }
-  .actions { padding-right:9px; gap:4px; }
+  .actions { padding-right:12px; gap:9px; }
   #download { width:38px; height:38px; }
   .search { grid-row:2; grid-column:1/-1; height:44px; padding-left:12px; gap:9px; }
   main { padding-top:20px; }
