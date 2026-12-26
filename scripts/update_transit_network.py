@@ -72,14 +72,26 @@ def simplify(points, tolerance=.000025):
     return [points[i] for i in sorted(keep)]
 
 
+def feed_end(archive, info, today):
+    end = info.get('feed_end_date')
+    if not end:
+        # TransLink omits feed_info.txt. Removals do not extend service.
+        dates = [row['end_date'] for row in rows(archive, 'calendar.txt')]
+        dates.extend(row['date'] for row in rows(archive, 'calendar_dates.txt')
+                     if row['exception_type'] == '1')
+        end = max(dates, default='')
+    if not end or dt.datetime.strptime(end, '%Y%m%d').date() < today:
+        raise ValueError('GTFS feed expired or missing service dates')
+    return end
+
+
 def build(city, source, today):
     url, prefix, operator = SOURCES[city]
     archive = zipfile.ZipFile(source)
     if sum(info.file_size for info in archive.infolist()) > 500_000_000:
         raise ValueError('GTFS archive exceeds size limit')
     info = next(rows(archive, 'feed_info.txt'), {})
-    if info.get('feed_end_date', '') < today.strftime('%Y%m%d'):
-        raise ValueError('GTFS feed expired')
+    info['feed_end_date'] = feed_end(archive, info, today)
     dates = service_dates(archive, today)
     active = set(dates)
     system = next(s for s in SYSTEMS if s['id'] == city)
