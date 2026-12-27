@@ -1,4 +1,4 @@
-import {patchLibraryViews} from './library-views.mjs';
+import {patchLibraryViews,libraryViewStyles} from './library-views.mjs';
 import {extendThemes, themePicker, themeStyles} from './themes.mjs';
 import {patchNotePerformance} from './performance.mjs';
 import textBundleClient from './generated/textbundle-source.mjs';
@@ -294,9 +294,9 @@ function updateFormattingEditor(source) {
 function updateOfflineFormatting(source) {
   return source.replace(/(\{url:"index\.html",revision:")([^"]+)("\})/, '$1$2-nextcloud-frame-v1$3')
     .replace(/(\{url:"typography\.js",revision:")([^"]+)("\})/, '$1$2-tight-lines-v1$3')
-    .replace(precacheEntry, '{url:"assets/index-DhCJPDTI.js",revision:"notes-library-views-v1"}')
+    .replace(precacheEntry, '{url:"assets/index-DhCJPDTI.js",revision:"notes-library-views-v2"}')
     .replace('{url:"assets/RichEditor-B0XbVvDo.js",revision:null}', '{url:"assets/RichEditor-B0XbVvDo.js",revision:"notes-edit-menu-v1"}')
-    .replace('{url:"assets/index-C6Hoo68F.css",revision:null}', '{url:"assets/index-C6Hoo68F.css",revision:"notes-edit-menu-v1-tight-lines-v1"}');
+    .replace('{url:"assets/index-C6Hoo68F.css",revision:null}', '{url:"assets/index-C6Hoo68F.css",revision:"notes-edit-menu-v1-tight-lines-v1-filters-v1"}');
 }
 
 function appendFormattedInlineContent(state, source) {
@@ -2322,7 +2322,7 @@ async function notesAsset(req, env, path) {
     case notesStylesPath:
       updated = source + '\n' + formattingStyles + '\n' + untitledPlaceholderStyles + '\n' +
         pullSyncStyles + '\n' + dateFormatStyles + '\n' + taskCompletionStyles + '\n' + notesEditMenuStyles +
-        '\n.typography-preview .prose p { font-size: inherit; line-height: inherit; margin-block: var(--notes-spacing); }' + appIconStyles + tagIconStyles + themeStyles;
+        '\n.typography-preview .prose p { font-size: inherit; line-height: inherit; margin-block: var(--notes-spacing); }' + appIconStyles + tagIconStyles + themeStyles + libraryViewStyles;
       break;
     default:
       updated = patchAppIconPrecache(

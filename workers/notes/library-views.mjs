@@ -97,6 +97,49 @@ function TodaySymbol({size=18}) {
     children:M.jsx('path',{d:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18m-13 5h2v2H8Z'})});
 }
 
+function NotesFilterGroup({current,select,groups}) {
+  const [expanded,setExpanded]=Ce.useState(()=>{
+    try { return localStorage.getItem('notes-filters-expanded') !== '0'; }
+    catch { return true; }
+  });
+  function toggle() {
+    setExpanded(!expanded);
+    try { localStorage.setItem('notes-filters-expanded',expanded?'0':'1'); }
+    catch { /* Keep the control usable without persistent storage. */ }
+  }
+  function row(id,label,Icon) {
+    return M.jsxs('button',{type:'button',className:'nav-item '+(current===id?'active':''),
+      'aria-current':current===id?'page':undefined,onClick:()=>select(id),
+      children:[M.jsx(Icon,{size:18}),M.jsx('span',{children:label}),
+        M.jsx('span',{className:'count',children:groups[id].length})]},id);
+  }
+  return M.jsxs(M.Fragment,{children:[
+    M.jsxs('div',{className:'notes-filter-header',children:[
+      M.jsx('button',{type:'button',className:'notes-filter-toggle',onClick:toggle,
+        'aria-expanded':expanded,'aria-controls':'notes-filter-list',
+        'aria-label':expanded?'Collapse note filters':'Expand note filters',
+        children:M.jsx('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',
+          strokeWidth:2.5,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,
+          children:M.jsx('path',{d:'m9 6 6 6-6 6'})})}),
+      row('all','All notes',J1)
+    ]}),
+    M.jsxs('div',{id:'notes-filter-list',role:'group','aria-label':'Note filters',hidden:!expanded,
+      children:[row('todo','Todo',gT),row('today','Today',TodaySymbol),row('pinned','Pinned',tp)]})
+  ]});
+}
+
+export const libraryViewStyles = `
+.notes-filter-header { display:flex; align-items:center; margin-bottom:3px; }
+.notes-filter-header .nav-item { flex:1; margin:0; padding-left:4px; }
+.notes-filter-toggle { display:grid; place-items:center; flex:0 0 34px; min-height:42px; border-radius:8px; color:var(--sidebar-icon); }
+.notes-filter-toggle:hover { background:var(--sidebar-line); }
+.notes-filter-toggle:focus-visible { outline:2px solid var(--sidebar-ink); outline-offset:-3px; }
+.notes-filter-toggle[aria-expanded="true"] svg { transform:rotate(90deg); }
+#notes-filter-list[hidden] { display:none; }
+#notes-filter-list .nav-item { padding-inline-start:62px; }
+@media (prefers-reduced-motion:no-preference) { .notes-filter-toggle svg { transition:transform .15s ease; } }
+`;
+
 export function patchLibraryViews(source) {
   const changes = [
     ['const tagCache=Ce.useRef(new Map())',
@@ -106,8 +149,8 @@ export function patchLibraryViews(source) {
     ['Ia=[...new Set(d.filter(Z=>!Z.deleted&&Z.path.includes("/"))','Ia=[...new Set(groups.all.filter(Z=>Z.path.includes("/"))'],
     ['ea=[...new Set(d.filter(Z=>!Z.deleted).flatMap','ea=[...new Set(groups.all.flatMap'],
     ['Fa=d.filter(Z=>!Z.deleted).length,Ga=E==="all"', 'Fa=groups.all.length,Ga=E==="archive"?"Archive":E==="today"?"Today":E==="todo"?"Todo":E==="all"'],
-    ['["pinned",tp,"Pinned",d.filter(Z=>Z.pinned&&!Z.deleted).length],["trash",hh,"Bin",d.filter(Z=>Z.deleted).length]',
-      '["todo",gT,"Todo",groups.todo.length],["today",TodaySymbol,"Today",groups.today.length],["pinned",tp,"Pinned",groups.pinned.length],["archive",ArchiveSymbol,"Archive",groups.archive.length],["trash",hh,"Bin",groups.trash.length]'],
+    ['[["all",J1,"All notes",Fa],["pinned",tp,"Pinned",d.filter(Z=>Z.pinned&&!Z.deleted).length],["trash",hh,"Bin",d.filter(Z=>Z.deleted).length]',
+      'M.jsx(NotesFilterGroup,{current:E,groups,select:id=>{R(id);Ue(!1);ut(!1)}}),[["archive",ArchiveSymbol,"Archive",groups.archive.length],["trash",hh,"Bin",groups.trash.length]'],
     ['(E==="trash"||E==="pinned"||E.startsWith("tag:"))', '(["archive","todo","trash","pinned"].includes(E)||E.startsWith("tag:"))'],
     ['async function kc(Z){',`async function toggleArchive(note){
       ft(false);
@@ -134,6 +177,6 @@ export function patchLibraryViews(source) {
     if (!source.includes(marker)) throw new Error('Library view integration changed: '+marker);
     source=source.replace(marker,()=>replacement);
   }
-  return [isArchived,containsChecklist,libraryGroups,useLibraryDay,moveArchiveNote,ArchiveSymbol,TodaySymbol]
+  return [isArchived,containsChecklist,libraryGroups,useLibraryDay,moveArchiveNote,ArchiveSymbol,TodaySymbol,NotesFilterGroup]
     .map(fn=>fn.toString()).join('\n')+'\n'+source;
 }
