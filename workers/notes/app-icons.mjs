@@ -1,10 +1,11 @@
+import {glossyIconAssets, glossyIconAssetRevision} from './generated/glossy-icons.mjs';
 import {appIconOptions, appIconFiles, appIconSizes, appIconPrefix} from './app-icon-options.mjs';
 import {createNotesIconClient} from './app-icon-client.mjs';
 import {appIconAssets, appIconAssetRevision} from './generated/app-icons.mjs';
 
 const keys = Object.keys(appIconOptions);
 const clientPath = appIconPrefix + 'client.js';
-const revision = 'notes-app-icons-v2-' + appIconAssetRevision;
+const revision = 'notes-app-icons-v3-' + appIconAssetRevision + '-' + glossyIconAssetRevision;
 
 function reply(request, body, type) {
   return new Response(request.method === 'HEAD' ? null : body, {
@@ -56,7 +57,7 @@ export const createNotesIconComponents = (${createNotesIconClient.toString()})(
     return reply(request, JSON.stringify(manifest), 'application/manifest+json; charset=utf-8');
   }
 
-  const artwork = Object.hasOwn(appIconAssets, icon) ? appIconAssets[icon] : null;
+  const artwork = appIconAssets[icon] ?? glossyIconAssets[icon];
   if (artwork && path === files.svg) return reply(request, artwork.svg, 'image/svg+xml');
   if (artwork && appIconSizes.some(size => path === files['png' + size])) {
     return reply(request, Uint8Array.from(atob(artwork[file]), char => char.charCodeAt(0)), 'image/png');
