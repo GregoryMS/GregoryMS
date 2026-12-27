@@ -1,8 +1,32 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-27T02:09:52+00:00",
-  "fetchedAt": "2026-12-27T02:09:58.317847+00:00",
+  "feedUpdatedAt": "2026-12-27T08:53:22+00:00",
+  "fetchedAt": "2026-12-27T08:53:31.619736+00:00",
   "items": [
+    {
+      "title": "Another 'huge mistake' - even Maresca says Donnarumma may need rest",
+      "link": "https://www.bbc.co.uk/sport/articles/cv366e94dpn1o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "The basketball player who has a whole tribe watching him",
+      "link": "https://www.bbc.co.uk/sport/basketball/articles/cq8e0erdlez2o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'She's world class' - Greaves' stock continues to rise",
+      "link": "https://www.bbc.co.uk/sport/darts/articles/c8lyywrkxzz3o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Cool Haaland, hapless Donnarumma - Newcastle v Man City player ratings",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cmzxxd5jvzkxo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Referee made 'lot of mistakes in a row' - Liverpool angry at Hull goal",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cxj00r620qvjo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Man Utd and Barcelona eye Mateta - Sunday's gossip",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c5m22errnkdxo?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Doku spares Donnarumma's blushes as Man City beat Newcastle",
       "link": "https://www.bbc.co.uk/sport/football/videos/cke89lll3pqzo?at_medium=RSS&at_campaign=rss"
@@ -18,30 +42,6 @@
     {
       "title": "Gruev howler condemns Leeds to defeat at Villa",
       "link": "https://www.bbc.co.uk/sport/football/videos/c65y1wwpkdyno?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Early Maddison strike gives Spurs narrow win over Bournemouth",
-      "link": "https://www.bbc.co.uk/sport/football/videos/c8p3vlllnx72o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Sunderland win at Everton as pressure mounts on Moyes",
-      "link": "https://www.bbc.co.uk/sport/football/videos/c5j9m447w2vpo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Ipswich end four-match losing streak with goalless draw against Brentford",
-      "link": "https://www.bbc.co.uk/sport/football/videos/c68x077789pro?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Another 'huge mistake' - even Maresca says Donnarumma may need rest",
-      "link": "https://www.bbc.co.uk/sport/articles/cv366e94dpn1o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Cool Haaland, hapless Donnarumma - Newcastle v Man City player ratings",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cmzxxd5jvzkxo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Referee made 'lot of mistakes in a row' - Liverpool angry at Hull goal",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cxj00r620qvjo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
