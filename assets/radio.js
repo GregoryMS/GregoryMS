@@ -8,122 +8,318 @@
     const option = document.createElement('option'); option.value = code; option.textContent = name;
     get('countryFilter').appendChild(option);
   }
+  const { StationLibrary } = GregleRadio;
   const directory = new Directory();
-  let currentStation = null, currentState = 'stopped';
-  function reflectSelection() {
-    document.querySelectorAll('.station-card').forEach(card => {
-      const selected = card.dataset.station === currentStation?.id;
-      card.classList.toggle('is-selected', selected);
-      if (selected && currentState === 'playing') card.setAttribute('aria-label', currentStation.name + ', now playing');
-      else card.removeAttribute('aria-label');
-    });
-  }
+  let storage;
+  try { storage = window.localStorage; } catch { /* Use the in-memory lists. */ }
+  const library = new StationLibrary(storage, () => { get('storageStatus').hidden = false; });
+  const query = get('stationQuery'), country = get('countryFilter'), grid = get('stationResults');
+  const catalogue = new Map(featured.map(s => [s.id, s]));
+  const picks = ['bbc-radio-1', 'nrk-p3', 'cbc-victoria', 'fip'].map(id => catalogue.get(id));
+  const initial = [...picks, ...featured.filter(s => !picks.includes(s))];
+  const logos = {
+    'bbc-radio-2': 'bbc_radio_two.png', 'bbc-6-music': 'bbc_6music.png',
+    'nrk-p2': 'nrk-p2.svg', 'nrk-mp3': 'nrk-mp3.svg', 'nrk-p3-musikk': 'nrk-p3musikk.svg', 'nrk-jazz': 'nrk-jazz.svg'
+  };
+  const labels = { 'cbc-victoria': 'CBC', 'cbc-music': 'CBC', fip: 'fip', 'radio-paradise': 'RP' };
+  const views = document.querySelectorAll('[data-view]');
+  const shortcuts = document.querySelectorAll('[data-country]');
+  const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  let view = 'discover', slide = 0, results = initial;
+  let current = null, state = 'stopped', recorded = false;
   const pageTitle = document.title;
+  function cover(node, station) {
+    node.replaceChildren();
+    node.className = 'cover';
+    const image = station.artwork?.src || (logos[station.id] && 'assets/radio-logos/' + logos[station.id]);
+    if (image) {
+      const img = new Image();
+      img.alt = ''; img.src = image;
+      if (image.endsWith('.svg')) img.className = 'wordmark';
+      node.append(img);
+    } else {
+      if (labels[station.id]) node.classList.add(station.id);
+      node.textContent = labels[station.id] || Array.from(station.name).slice(0, 2).join('').toUpperCase();
+    }
+  }
+  function describe(button, text) {
+    button.title = text;
+    button.setAttribute('aria-label', text);
+  }
+  function symbol(button, name) { button.querySelector('use').setAttribute('href', '#' + name); }
+  function updateStar(button, station) {
+    const saved = library.has(station);
+    button.setAttribute('aria-pressed', String(saved));
+    describe(button, saved ? 'Remove ' + station.name + ' from favourites' : 'Add ' + station.name + ' to favourites');
+  }
+  function action(station) {
+    if (station.id !== current?.id) return 'play';
+    return state === 'playing' ? 'pause' : state === 'loading' ? 'stop' : 'play';
+  }
+  function updatePlay(button, station) {
+    const mode = action(station);
+    const label = mode === 'pause' ? 'Pause' : mode === 'stop' ? 'Cancel' :
+      station.id === current?.id && state === 'error' ? 'Retry' : 'Play';
+    symbol(button, mode);
+    describe(button, label + ' ' + station.name);
+    return label;
+  }
+  function link(node, station) {
+    node.hidden = !station.homepage;
+    if (station.homepage) node.href = station.homepage;
+    else node.removeAttribute('href');
+    describe(node, station.name + ' website');
+  }
+  function updateButtons() {
+    const pick = picks[slide];
+    updateStar(get('featureStar'), pick);
+    const label = updatePlay(get('featurePlay'), pick);
+    get('featurePlay').querySelector('span').textContent = label === 'Play' ? 'Play live' : label;
+    if (current) {
+      updateStar(get('playerStar'), current);
+      updatePlay(get('togglePlayback'), current);
+    }
+    for (const node of grid.querySelectorAll('.station')) {
+      const station = results[Number(node.dataset.index)];
+      node.classList.toggle('active', current?.id === station.id && state !== 'error');
+      updateStar(node.querySelector('.star'), station);
+      const verb = updatePlay(node.querySelector('.tune'), station);
+      describe(node.querySelector('.listen'), verb + ' ' + station.name + ', ' + countryName(station.country));
+    }
+  }
+  function showSlide(change) {
+    slide = (slide + change + picks.length) % picks.length;
+    const station = picks[slide];
+    get('spotlight').dataset.slide = slide;
+    get('featureName').textContent = station.name;
+    get('featureDetail').textContent = countryName(station.country) + ' · ' + station.tags;
+    link(get('featureWebsite'), station);
+    get('dots').replaceChildren(...picks.map((_, i) => {
+      const dot = document.createElement('i'); dot.classList.toggle('on', i === slide); return dot;
+    }));
+    updateButtons();
+  }
+  get('previous').onclick = () => showSlide(-1);
+  get('following').onclick = () => showSlide(1);
+  get('featurePlay').onclick = () => listen(picks[slide]);
+  get('featureStar').onclick = () => toggleStar(picks[slide]);
+  get('playerStar').onclick = () => toggleStar(current);
+
+  function toggleStar(station) {
+    library.toggle(station);
+    if (view === 'favourites') renderLibrary();
+    else updateButtons();
+  }
   const mediaControls = new MediaControls({
-    onPlay: () => player.resume(),
-    onPause: () => player.pause(),
-    onStop: () => player.stop()
+    onPlay: () => player.resume(), onPause: () => player.pause(), onStop: () => player.stop()
   });
   function refreshNowPlaying() {
-    // Set the document title before publishing metadata or starting audio.
-    // This also supplies the station name to browsers using their page-title fallback.
-    document.title = currentStation && currentState !== 'stopped' && currentState !== 'error' ? currentStation.name : pageTitle;
-    mediaControls.update({ station: currentStation, state: currentState });
+    document.title = current && state !== 'error' ? current.name : pageTitle;
+    mediaControls.update({ station: current, state });
   }
   document.addEventListener('visibilitychange', refreshNowPlaying);
   window.addEventListener('pageshow', refreshNowPlaying);
+  window.addEventListener('pagehide', () => player.stop());
   const player = new Player({
     Hls: window.Hls,
     createAudio() {
-      const audio = document.createElement('audio'); get('audioHost').replaceChildren(audio); return audio;
+      const audio = document.createElement('audio');
+      get('audioHost').replaceChildren(audio);
+      return audio;
     },
-    onChange({ state, station, message }) {
-      currentStation = station; currentState = state;
+    onChange(update) {
+      state = update.state;
+      current = state === 'stopped' ? null : update.station;
       refreshNowPlaying();
-      const nowLogo = get('nowLogo');
-      nowLogo.hidden = !station?.artwork;
-      if (station?.artwork) nowLogo.src = station.artwork.src;
-      else nowLogo.removeAttribute('src');
-      get('playState').textContent = ({ playing: '● Live', loading: 'Connecting…', paused: 'Paused', stopped: 'Stopped', error: 'Unable to play' })[state];
-      get('nowName').textContent = station?.name || 'Choose a station';
-      get('nowDetail').textContent = station ? countryName(station.country) + (station.tags ? ' · ' + station.tags : '') : 'Press Play on a station.';
-      get('playerStatus').textContent = message || '';
-      get('stopPlayback').disabled = state === 'stopped' || state === 'error';
-      get('retryPlayback').hidden = !station || (state !== 'error' && state !== 'stopped');
-      const website = get('stationWebsite'); website.hidden = !station?.homepage;
-      if (station?.homepage) website.href = station.homepage;
-      else website.removeAttribute('href');
-      reflectSelection();
+      get('player').hidden = !current;
+      if (current) {
+        cover(get('nowLogo'), current);
+        link(get('stationWebsite'), current);
+        get('nowName').textContent = current.name;
+        get('playState').textContent = { loading: 'Connecting…', playing: 'Live', paused: 'Paused', error: 'Unavailable' }[state];
+        get('player').dataset.state = state;
+        get('playerStatus').textContent = update.message || '';
+        get('playerStatus').hidden = !update.message;
+        // Waiting, reconnecting and resuming can all trigger another playing event.
+        if (state === 'playing' && !recorded) {
+          recorded = true;
+          library.record(current);
+          directory.recordClick(current);
+          if (view === 'history') renderLibrary();
+        }
+      }
+      updateButtons();
     }
   });
-  function listen(station) { document.title = station.name; player.play(station); directory.recordClick(station); }
-  get('stopPlayback').addEventListener('click', () => player.stop());
-  get('retryPlayback').addEventListener('click', () => { if (currentStation) listen(currentStation); });
-  window.addEventListener('pagehide', () => player.stop());
+  function listen(station) {
+    if (action(station) === 'pause') return player.pause();
+    if (action(station) === 'stop') return player.stop();
+    if (station.id === current?.id && state === 'paused') return player.resume();
+    recorded = false;
+    document.title = station.name;
+    player.play(station);
+  }
+  get('togglePlayback').onclick = () => listen(current);
+  get('stopPlayback').onclick = () => player.stop();
+  const volume = get('volume');
+  let lastLevel = 80;
+  function changeVolume() {
+    const level = Number(volume.value);
+    if (level) lastLevel = level;
+    player.volume = level / 100;
+    if (player.audio) player.audio.volume = player.volume;
+    symbol(get('muteButton'), level ? 'sound' : 'mute');
+    describe(get('muteButton'), level ? 'Mute' : 'Unmute');
+  }
+  // iOS uses device volume and may ignore or reject programmatic changes.
+  try {
+    const probe = document.createElement('audio');
+    probe.volume = .5;
+    if (probe.volume !== .5) get('muteButton').parentElement.hidden = true;
+  } catch { get('muteButton').parentElement.hidden = true; }
+  volume.oninput = changeVolume;
+  get('muteButton').onclick = () => { volume.value = Number(volume.value) ? 0 : lastLevel; changeVolume(); };
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--player-height', get('player').offsetHeight + 'px');
+  }).observe(get('player'));
 
-  function card(station, isFeatured = false) {
-    const article = document.createElement('article'); article.className = 'station-card' + (isFeatured ? ' featured' : ''); article.dataset.station = station.id;
-    const country = document.createElement('p'); country.className = 'station-country'; country.textContent = countryName(station.country);
-    const title = document.createElement('h3'); title.textContent = station.name;
-    const tags = document.createElement('p'); tags.className = 'station-tags'; tags.textContent = station.tags || 'Live radio';
-    const actions = document.createElement('div'); actions.className = 'station-actions';
-    const play = document.createElement('button'); play.className = 'pill' + (isFeatured ? ' primary' : ''); play.type = 'button'; play.textContent = '▶ Play'; play.setAttribute('aria-label', 'Play ' + station.name);
-    play.addEventListener('click', () => listen(station)); actions.appendChild(play);
-    if (station.homepage) {
-      const link = document.createElement('a'); link.href = station.homepage; link.textContent = 'Website ↗'; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.setAttribute('aria-label', station.name + ' website'); actions.appendChild(link);
+  function render() {
+    const focused = document.activeElement;
+    const oldIndex = Number(focused.closest('.station')?.dataset.index);
+    const oldAction = ['listen', 'star', 'tune'].find(name => focused.classList.contains(name));
+    const oldId = focused.closest('.station')?.dataset.id;
+    grid.replaceChildren(...results.map((station, index) => {
+      const card = get('stationCard').content.firstElementChild.cloneNode(true);
+      card.dataset.index = index;
+      card.dataset.id = station.id;
+      cover(card.querySelector('.cover'), station);
+      card.querySelector('strong').textContent = station.name;
+      const genre = station.tags.split(' · ')[0];
+      card.querySelector('.detail').textContent = [countryName(station.country), genre].filter(Boolean).join(' · ');
+      if (view === 'history') {
+        const time = card.querySelector('time');
+        time.hidden = false;
+        time.dateTime = new Date(station.playedAt).toISOString();
+        time.textContent = dateFormat.format(station.playedAt);
+      }
+      return card;
+    }));
+    updateButtons();
+    if (oldAction && oldId) {
+      const next = Array.from(grid.children).find(card => card.dataset.id === oldId) || grid.children[Math.min(oldIndex, results.length - 1)];
+      (next?.querySelector('.' + oldAction) || document.querySelector('[aria-current="page"][data-view]')).focus({preventScroll:true});
     }
-    if (station.artwork) {
-      const logo = document.createElement('img'); logo.className = 'station-logo';
-      logo.src = station.artwork.src; logo.alt = ''; logo.width = 80; logo.height = 80;
-      article.appendChild(logo);
-    }
-    article.append(country, title, tags, actions); return article;
   }
-  get('featuredStations').querySelectorAll('[data-play-station]').forEach(button => {
-    const station = featured.find(item => item.id === button.dataset.playStation);
-    if (station) button.addEventListener('click', () => listen(station));
+  grid.onclick = event => {
+    const node = event.target.closest('.station');
+    if (!node || !event.target.closest('button')) return;
+    const station = results[Number(node.dataset.index)];
+    if (event.target.closest('.star')) toggleStar(station);
+    else listen(station);
+  };
+  const status = get('searchStatus');
+  function renderLibrary() {
+    const history = view === 'history';
+    results = library[view];
+    get('heading').textContent = history ? 'Listening history' : 'Favourite stations';
+    get('clearHistory').hidden = !history || !results.length;
+    status.textContent = '';
+    get('empty').hidden = !!results.length;
+    symbol(get('empty'), history ? 'clock' : 'star');
+    get('emptyMessage').textContent = history ? 'Stations appear here once they start playing.' : 'Tap the star beside a station to save it here.';
+    render();
+  }
+  get('clearHistory').onclick = () => {
+    if (confirm('Clear your listening history on this device? Your favourites will stay saved.')) {
+      library.clear(); renderLibrary();
+    }
+  };
+  window.addEventListener('storage', event => {
+    if (event.key && !event.key.startsWith('gregle-radio-')) return;
+    library.reload(event.key);
+    if (view === 'discover') updateButtons();
+    else renderLibrary();
   });
-  let results = [], offset = 0, requestNumber = 0, searchController = null, debounce = null, retryAppend = false;
-  function render() { get('stationResults').replaceChildren(...results.map(station => card(station))); reflectSelection(); }
+
+  let offset = 0, controller, debounce, retryAppend = false;
   function cancelSearch() {
-    ++requestNumber; searchController?.abort(); clearTimeout(debounce);
-    get('stationResults').setAttribute('aria-busy', 'false'); get('loadMore').disabled = false;
-  }
-  function reset() {
-    cancelSearch(); get('stationQuery').value = ''; get('countryFilter').value = '';
-    results = featured.slice(2); offset = 0; render();
-    get('searchStatus').textContent = 'More to try · Choose a country or search the worldwide directory.';
-    get('loadMore').hidden = true; get('retrySearch').hidden = true;
+    controller?.abort(); clearTimeout(debounce);
+    grid.setAttribute('aria-busy', 'false');
+    get('loadMore').disabled = false;
+    get('retrySearch').hidden = true;
   }
   async function search(append = false) {
-    cancelSearch(); const request = requestNumber;
-    const query = get('stationQuery').value.trim(); const country = get('countryFilter').value;
-    if (!append) { offset = 0; results = localMatches(query, country); render(); }
-    searchController = new AbortController(); const { signal } = searchController;
-    get('stationResults').setAttribute('aria-busy', 'true');
-    get('searchStatus').textContent = 'Searching stations…'; get('retrySearch').hidden = true; get('loadMore').disabled = true;
+    cancelSearch();
+    controller = new AbortController();
+    const { signal } = controller;
+    grid.setAttribute('aria-busy', 'true');
+    status.textContent = 'Searching stations…';
+    get('loadMore').disabled = true;
     try {
-      const rows = await directory.search(query, country, offset, signal);
-      if (request !== requestNumber) return;
+      const rows = await directory.search(query.value.trim(), country.value, offset, signal);
+      if (signal.aborted) return;
       results = mergeStations([...results, ...rows.map(normalizeStation)]);
-      offset += rows.length; render();
+      offset += rows.length;
+      render();
       get('loadMore').hidden = rows.length < 30;
-      get('searchStatus').textContent = results.length ? `${results.length} stations${country ? ' · ' + countryName(country) : ''}${rows.length === 30 ? ' · Load more to keep exploring' : ''}` : 'No playable stations found. Try another name or country.';
-    } catch (_) {
-      if (request !== requestNumber) return;
-      retryAppend = append; get('retrySearch').hidden = false; get('loadMore').hidden = true;
-      get('searchStatus').textContent = results.length ? 'The directory is unavailable. You can still play the stations shown, or retry.' : 'The directory is unavailable. Retry, or use a featured station above.';
+      status.textContent = results.length ? '' : 'No playable stations found. Try another name or country.';
+    } catch {
+      if (signal.aborted) return;
+      retryAppend = append;
+      get('retrySearch').hidden = false;
+      get('loadMore').hidden = true;
+      status.textContent = 'The worldwide directory is unavailable. Saved and featured stations still work.';
     } finally {
-      if (request === requestNumber) { get('stationResults').setAttribute('aria-busy', 'false'); get('loadMore').disabled = false; }
+      if (!signal.aborted) { grid.setAttribute('aria-busy', 'false'); get('loadMore').disabled = false; }
     }
   }
-  get('stationSearch').addEventListener('submit', event => { event.preventDefault(); search(); });
-  get('stationQuery').addEventListener('input', () => { cancelSearch(); get('loadMore').hidden = true; debounce = setTimeout(() => search(), 350); });
-  get('countryFilter').addEventListener('change', () => search());
-  document.querySelectorAll('[data-country]').forEach(button => button.addEventListener('click', () => { get('countryFilter').value = button.dataset.country; search(); }));
-  get('loadMore').addEventListener('click', () => search(true));
-  get('retrySearch').addEventListener('click', () => search(retryAppend));
-  get('resetStations').addEventListener('click', reset);
-  reset(); directory.discover();
+  function showView(next, delay = 0) {
+    cancelSearch();
+    view = next;
+    for (const button of views) {
+      if (button.dataset.view === view) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    const discover = view === 'discover';
+    const filtered = !!(query.value.trim() || country.value);
+    get('clearSearch').hidden = !query.value;
+    get('empty').hidden = true;
+    get('filters').hidden = !discover;
+    get('spotlight').hidden = !discover || filtered;
+    get('loadMore').hidden = get('clearHistory').hidden = true;
+    if (!discover) return renderLibrary();
+    get('region').textContent = country.value ? countryName(country.value) : 'All countries';
+    for (const button of shortcuts) button.setAttribute('aria-pressed', String(button.dataset.country === country.value));
+    get('heading').textContent = filtered ? 'Search results' : 'Explore stations';
+    offset = 0;
+    results = filtered ? localMatches(query.value, country.value) : initial;
+    status.textContent = filtered ? 'Searching stations…' : '';
+    render();
+    if (filtered) debounce = setTimeout(() => search(), delay);
+  }
+  for (const button of views) button.onclick = () => {
+    query.value = country.value = '';
+    showView(button.dataset.view);
+  };
+  get('browseStations').onclick = () => {
+    showView('discover');
+    get('stationQuery').focus();
+  };
+  for (const button of shortcuts) button.onclick = () => {
+    country.value = country.value === button.dataset.country ? '' : button.dataset.country;
+    showView('discover');
+  };
+  country.onchange = () => showView('discover');
+  get('stationSearch').onsubmit = event => { event.preventDefault(); showView('discover'); query.blur(); };
+  query.oninput = () => showView('discover', 350);
+  get('clearSearch').onclick = () => { query.value = ''; showView('discover'); query.focus(); };
+  get('loadMore').onclick = () => search(true);
+  get('retrySearch').onclick = () => search(retryAppend);
+  document.addEventListener('keydown', event => {
+    if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey || event.target.matches('input, select')) return;
+    event.preventDefault(); query.focus();
+  });
+  showSlide(0);
+  showView('discover');
+  directory.discover();
 })();
-

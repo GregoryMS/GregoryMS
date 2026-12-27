@@ -13,24 +13,54 @@
   <meta name="theme-color" content="#7637cc">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/radio-app/apple-touch-icon.png?v=20261111-retro-radio">
   <link rel="manifest" href="/radio.webmanifest?v=20261111-retro-radio">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/gregle-wordmark-300.woff" as="font" type="font/woff" crossorigin>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/radio-app/favicon-32.png?v=20261111-retro-radio">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/radio-app/icon.svg?v=20261111-retro-radio">
-  <link rel="stylesheet" href="assets/tools.css">
-  <link rel="stylesheet" href="assets/radio.css?v=20260924-2">
+  <link rel="stylesheet" href="assets/radio.css?v=20261227-radio1">
   <script src="assets/theme.js?v=20261113-shared-device1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js" integrity="sha384-z+tuLqMWl1/cPv7O+39RO0EURSNvorimpcCaMgeNwU+qFBx+AlUIl7jaAwg0cYil" crossorigin="anonymous" defer></script>
-  <script src="assets/radio-core.js?v=20261016-nrk-live" defer></script>
-  <script src="assets/radio.js?v=20260924-2" defer></script>
+  <script src="assets/radio-core.js?v=20261227-radio1" defer></script>
+  <script src="assets/radio.js?v=20261227-radio1" defer></script>
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
   <script src="assets/site-menu.js?v=20261117-app-theme2" defer></script>
   <link rel="canonical" href="https://radio.gregle.uk/">
 </head>
 <body>
-  <a class="skip-link" href="#browse">Skip to station search</a>
+  <a class="skip" href="#stationQuery">Skip to station search</a>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="m12 2.5 3.05 6.2 6.85 1-4.95 4.82 1.17 6.8L12 18.1l-6.12 3.22 1.17-6.8L2.1 9.7l6.85-1z"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><path d="M3 4v5h5M3.5 9a9 9 0 1 1 .2 6.5M12 7v5l3.5 2"/></symbol>
+    <symbol id="signal" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5.5 4.3Q5.5 1.7 8 3.1l13 7.6q2 1.3 0 2.6L8 20.9q-2.5 1.4-2.5-1.2z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M5.5 4H10v16H5.5zm9 0H19v16h-4.5z"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M13 4h7v7m-9 2 9-9m-11 1H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></symbol>
+    <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5"/></symbol>
+  </svg>
   <header class="gregle-menu-header topbar">
-    <div class="brand-wrap"><a class="brand" href="https://gregle.uk/" aria-label="Gregle home">Gregle</a><span class="breadcrumb">Radio</span></div>
-    <div class="top-actions"><!-- Gregle app menu -->
+    <div class="wrap">
+      <h1><a class="brand" href="https://gregle.uk/" aria-label="Gregle home">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M5 12 28 3" stroke="#9c72ef" stroke-width="2.8" stroke-linecap="round"/>
+          <rect x="1" y="10" width="34" height="24" rx="6" fill="#7741dd"/>
+          <path d="M6 16h24M6 21h11M6 25h11M6 29h11" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="26" cy="25" r="5" fill="#fff"/><circle cx="26" cy="25" r="2.5" fill="#ab8cf9"/>
+        </svg>Gregle</a><span>Radio</span></h1>
+      <form id="stationSearch" role="search">
+        <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
+        <input type="search" id="stationQuery" aria-label="Search stations" placeholder="Search stations worldwide" maxlength="100" autocomplete="off">
+        <button type="button" class="round" id="clearSearch" aria-label="Clear search" hidden><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+        <kbd aria-hidden="true">/</kbd>
+      </form>
+      <!-- Gregle app menu -->
 <details class="gregle-app-menu" id="gregleAppMenu" data-gregle-menu>
 <summary class="gregle-menu-toggle" aria-label="Gregle apps" aria-controls="gregleMenuPanel" aria-expanded="false" title="Gregle apps"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/></svg></summary>
 <nav class="gregle-menu-panel" id="gregleMenuPanel" aria-label="Gregle apps"><div class="gregle-menu-heading"><h2>Gregle apps</h2><button class="gregle-theme-switch" id="themeToggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Dark mode"></button></div>
@@ -55,46 +85,92 @@
 <a class="gregle-app" href="https://links.gregle.uk/" data-gregle-app-id="/links.html"><img src="/assets/tools-app.svg" width="44" height="44" alt="" loading="lazy" decoding="async"><span>More</span></a></div>
 <div class="gregle-menu-sr-only" role="status" aria-live="polite" data-gregle-app-status></div>
 </nav></details>
-<!-- /Gregle app menu --></div>
+<!-- /Gregle app menu -->
+    </div>
   </header>
-  <main class="page radio-page">
-    <div class="hero"><p class="eyebrow">A world of sound</p><h1>Find your frequency.</h1><p class="subtitle">Your familiar favourites. Something from somewhere new.<br>Live radio, all in one place.</p></div>
-    <section aria-labelledby="featuredHeading">
-      <div class="section-heading"><h2 id="featuredHeading">Start here</h2><span>Two favourites, one click away</span></div>
-      <div class="featured-grid" id="featuredStations">
-        <article class="station-card featured" data-station="bbc-radio-1">
-          <img class="station-logo" src="assets/radio-logos/bbc-radio-1.png" alt="BBC Radio 1 logo" width="96" height="96">
-          <p class="station-country">United Kingdom</p><h3>BBC Radio 1</h3><p class="station-tags">New music · Pop · Dance</p>
-          <div class="station-actions"><button class="pill primary" type="button" data-play-station="bbc-radio-1" aria-label="Play BBC Radio 1">▶ Play</button><a href="https://www.bbc.co.uk/sounds/play/live:bbc_radio_one" target="_blank" rel="noopener noreferrer" aria-label="BBC Radio 1 website">Website ↗</a></div>
-        </article>
-        <article class="station-card featured" data-station="nrk-p3">
-          <img class="station-logo" src="assets/radio-logos/nrk-p3.png" alt="NRK P3 logo" width="96" height="96">
-          <p class="station-country">Norway</p><h3>NRK P3</h3><p class="station-tags">Norwegian music · Pop · Entertainment</p>
-          <div class="station-actions"><button class="pill primary" type="button" data-play-station="nrk-p3" aria-label="Play NRK P3">▶ Play</button><a href="https://radio.nrk.no/direkte/p3" target="_blank" rel="noopener noreferrer" aria-label="NRK P3 website">Website ↗</a></div>
-        </article>
+  <main class="wrap">
+    <nav class="views" aria-label="Radio">
+      <button data-view="discover" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#compass"/></svg>Discover</button>
+      <button data-view="favourites"><svg class="icon" aria-hidden="true"><use href="#star"/></svg>Favourites</button>
+      <button data-view="history"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg>History</button>
+    </nav>
+    <section id="spotlight" aria-label="Featured stations">
+      <div class="illustration"></div>
+      <div class="feature-copy">
+        <p class="label"><svg class="icon" aria-hidden="true"><use href="#signal"/></svg>Featured station</p>
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="featureName">BBC Radio 1</h2>
+          <p id="featureDetail">United Kingdom · New music · Pop · Dance</p>
+        </div>
+        <div class="actions">
+          <button id="featurePlay"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span>Play live</span></button>
+          <button id="featureStar" class="round star" aria-label="Favourite BBC Radio 1"><svg class="icon" aria-hidden="true"><use href="#star"/></svg></button>
+          <a id="featureWebsite" class="round" target="_blank" rel="noopener noreferrer" aria-label="Station website"><svg class="icon" aria-hidden="true"><use href="#link"/></svg></a>
+        </div>
+      </div>
+      <div class="slide-nav">
+        <button id="previous" class="round" aria-label="Previous featured station"><svg class="icon" aria-hidden="true"><use href="#prev"/></svg></button>
+        <span id="dots" aria-hidden="true"></span>
+        <button id="following" class="round" aria-label="Next featured station"><svg class="icon" aria-hidden="true"><use href="#next"/></svg></button>
       </div>
     </section>
-    <section class="radio-player" aria-labelledby="nowName">
-      <div class="now-info"><img id="nowLogo" class="now-logo" width="64" height="64" alt="" hidden><div class="now-copy"><p class="eyebrow" id="playState">Ready to listen</p><h2 id="nowName">Choose a station</h2><p id="nowDetail">Press Play on any station below.</p></div></div>
-      <div class="player-controls"><div id="audioHost"></div><div class="player-actions"><button class="pill" id="stopPlayback" type="button" disabled>Stop</button><button class="pill" id="retryPlayback" type="button" hidden>Reconnect</button><a id="stationWebsite" target="_blank" rel="noopener noreferrer" hidden>Station website ↗</a></div></div>
-      <p class="player-status" id="playerStatus" role="status" aria-live="polite"></p>
+    <section aria-labelledby="heading">
+      <div class="toolbar">
+        <h2 id="heading">Explore stations</h2>
+        <div id="filters">
+          <button data-country="GB">United Kingdom</button>
+          <button data-country="NO">Norway</button>
+          <button data-country="CA">Canada</button>
+          <label class="country">
+            <svg class="icon" aria-hidden="true"><use href="#globe"/></svg>
+            <span id="region">All countries</span>
+            <svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+            <select id="countryFilter" aria-label="Country"><option value="">All countries</option></select>
+          </label>
+        </div>
+        <button class="text-action" id="clearHistory" hidden>Clear history</button>
+      </div>
+      <div class="notice"><span id="searchStatus" role="status"></span><button class="text-action" id="retrySearch" hidden>Retry search</button></div>
+      <p id="storageStatus" role="status" hidden>Storage is unavailable. Changes will only last while this page is open.</p>
+      <div class="empty" id="empty" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#star"/></svg>
+        <p id="emptyMessage"></p>
+        <button id="browseStations">Discover stations</button>
+      </div>
+      <div class="station-grid" id="stationResults"></div>
+      <button id="loadMore" hidden>Load more stations</button>
     </section>
-    <section id="browse" aria-labelledby="browseHeading">
-      <div class="section-heading"><h2 id="browseHeading">Explore the dial</h2><span>Search by station and country</span></div>
-      <form id="stationSearch" class="radio-search" role="search" aria-label="Find radio stations">
-        <div class="field"><label for="stationQuery">Station name</label><input type="search" id="stationQuery" placeholder="BBC, NRK, jazz…" maxlength="100" autocomplete="off"></div>
-        <div class="field"><label for="countryFilter">Country</label><select id="countryFilter"><option value="">All countries</option></select></div>
-        <button class="pill primary" type="submit">Find stations</button>
-      </form>
-      <div class="country-shortcuts" aria-label="Quick country filters"><button type="button" data-country="GB">United Kingdom</button><button type="button" data-country="NO">Norway</button><button type="button" data-country="CA">Canada</button><button type="button" id="resetStations">Reset</button></div>
-      <div class="result-header"><p id="searchStatus" role="status" aria-live="polite">A few stations to get you started.</p><button class="text-button" id="retrySearch" type="button" hidden>Retry search</button></div>
-      <div class="station-grid" id="stationResults" aria-label="Radio stations"></div>
-      <div class="more-row"><button class="pill" id="loadMore" type="button" hidden>Load more stations</button></div>
-    </section>
-    <noscript><p>Turn on JavaScript to use the player and search, or listen directly at <a href="https://www.bbc.co.uk/sounds/play/live:bbc_radio_one">BBC Radio 1</a> and <a href="https://radio.nrk.no/direkte/p3">NRK P3</a>.</p></noscript>
-    <details><summary>About stations &amp; listening</summary><p>Search uses the community-maintained <a href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer">Radio Browser</a> directory. Featured stations use broadcaster streams. Some broadcasts may be unavailable in your country or browser; the station website is always a useful alternative. This player does not bypass regional restrictions.</p><p>Playback starts only when you choose a station. Keep this page open while listening. Search terms go to Radio Browser, and audio loads directly from the station. No account is needed.</p></details>
-    <footer><p>Live radio. Made to be useful.</p></footer>
+    <noscript>Turn on JavaScript to use the player or listen at <a href="https://www.bbc.co.uk/sounds/play/live:bbc_radio_one">BBC Radio 1</a> and <a href="https://radio.nrk.no/direkte/p3">NRK P3</a>.</noscript>
+    <details class="about"><summary>About Gregle Radio</summary>
+      <p>Favourites and your last 50 different stations are saved in this browser. Clearing history leaves your favourites in place.</p>
+      <p>Search and station selections use the <a href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer">Radio Browser</a> directory. Audio streams directly from broadcasters. Availability varies by country and browser.</p>
+    </details>
   </main>
+  <section id="player" aria-label="Radio player" hidden>
+    <div class="wrap">
+      <div id="nowLogo"></div>
+      <div class="current"><p id="playState" role="status"></p><h2 id="nowName"></h2></div>
+      <button id="playerStar" class="round star" aria-label="Favourite station"><svg class="icon" aria-hidden="true"><use href="#star"/></svg></button>
+      <a id="stationWebsite" class="round" target="_blank" rel="noopener noreferrer" aria-label="Station website"><svg class="icon" aria-hidden="true"><use href="#link"/></svg></a>
+      <div class="volume">
+        <button class="round" id="muteButton" aria-label="Mute"><svg class="icon" aria-hidden="true"><use href="#sound"/></svg></button>
+        <input type="range" min="0" max="100" value="80" id="volume" aria-label="Volume">
+      </div>
+      <button id="togglePlayback" class="round" aria-label="Pause"><svg class="icon" aria-hidden="true"><use href="#pause"/></svg></button>
+      <button id="stopPlayback" class="round" aria-label="Stop and close player"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+      <p id="playerStatus" role="status" hidden></p>
+      <div id="audioHost" hidden></div>
+    </div>
+  </section>
+  <template id="stationCard">
+    <article class="station">
+      <button class="listen">
+        <span class="cover"></span>
+        <span class="info"><strong></strong><span class="detail"></span><time hidden></time></span>
+      </button>
+      <button class="round star"><svg class="icon" aria-hidden="true"><use href="#star"/></svg></button>
+      <button class="round tune"><svg class="icon" aria-hidden="true"><use href="#play"/></svg></button>
+    </article>
+  </template>
 </body>
 </html>
-

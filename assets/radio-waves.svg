@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 270" preserveAspectRatio="none" stroke="#ffddff" fill="none" stroke-width="1">
+  <defs>
+    <path id="wave" d="M0 230C190 320 260 340 414 186S611 96 738 160 985 95 1100 60"/>
+    <g id="lines">
+      <use href="#wave"/><use href="#wave" transform="translate(0 6) skewY(-.55)"/>
+      <use href="#wave" transform="translate(0 12) skewY(-1.1)"/><use href="#wave" transform="translate(0 18) skewY(-1.65)"/>
+    </g>
+  </defs>
+  <use href="#lines"/><use href="#lines" transform="translate(0 24) skewY(-2.2)"/>
+  <use href="#lines" transform="translate(0 48) skewY(-4.4)"/><use href="#lines" transform="translate(0 72) skewY(-6.6)"/>
+  <use href="#lines" transform="translate(0 96) skewY(-8.8)"/><use href="#lines" transform="translate(0 120) skewY(-11)"/>
+  <use href="#lines" transform="translate(0 144) skewY(-13.2)"/>
+</svg>

@@ -305,3 +305,59 @@ test('NRK P3 uses Hls.js without native HLS and recovers a fatal network interru
   h.player.stop(); engine.events.error(null, {fatal:true, type:'networkError'});
   assert.equal(h.timers.size, 0); assert.equal(h.states.at(-1).state, 'stopped');
 });
+
+function makeLibrary() {
+  const store = new Map();
+  const { StationLibrary } = require('../assets/radio-core.js');
+  const storage = { getItem: key => store.get(key), setItem: (key, value) => store.set(key, value) };
+  return { store, open: () => new StationLibrary(storage) };
+}
+
+test('favourites and recent directory stations survive a reload with safe playback details', () => {
+  const { open } = makeLibrary(), first = open();
+  const stream = normalizeStation({ stationuuid: '025730c2-bf39-412a-b5d0-84d910109122', countrycode:'NO',
+    name:'Test FM', tags:'rock,jazz', hls:1, url:'https://example.org/live', homepage:'https://example.org/' });
+  first.toggle(featured[0]); first.toggle(stream);
+  assert.deepEqual(first.history, []);
+  first.record(stream, 1234);
+  const restored = open();
+  assert.deepEqual(restored.favourites, [stream, featured[0]]);
+  assert.deepEqual(restored.history, [{ ...stream, playedAt:1234 }]);
+  restored.toggle(restored.history[0]);
+  assert.deepEqual(open().favourites, [featured[0]]);
+  assert.equal(open().history.length, 1);
+});
+
+test('history reorders by last listen, caps at 50 and clears separately from stars', () => {
+  const { open } = makeLibrary(), library = open();
+  library.toggle(featured[0]);
+  const stations = Array.from({length:51}, (_,i) => normalizeStation({name:'Station '+i,url:'https://example.org/'+i}));
+  stations.forEach((s,i) => library.record(s,i));
+  library.record(stations[1],60);
+  const { history } = open();
+  assert.equal(history.length,50);
+  assert.equal(history[0].playedAt,60);
+  assert.equal(history[1].id,stations[50].id);
+  assert.equal(history.at(-1).id,stations[2].id);
+  library.clear();
+  assert.deepEqual(open().history,[]);
+  assert(open().has(featured[0]));
+});
+
+test('invalid entries cannot inject unsafe links and broken storage leaves controls usable', () => {
+  const { store, open } = makeLibrary(), first = open();
+  first.toggle(featured[0]);
+  store.set([...store.keys()][0], JSON.stringify([
+    { id:featured[0].id, url:'http://bad.example' }, { name:'Bad', url:'javascript:alert(1)' },
+    { name:'Safe', url:'https://example.org/live', homepage:'javascript:alert(1)' }
+  ]));
+  first.reload();
+  assert.equal(first.favourites.length,2);
+  assert.equal(first.favourites[0].url,featured[0].url);
+  assert.equal(first.favourites[1].homepage,'');
+  const { StationLibrary } = require('../assets/radio-core.js');
+  let blocked = false;
+  const temporary = new StationLibrary(null, () => { blocked = true; });
+  temporary.record(featured[1]); temporary.toggle(featured[1]);
+  assert(blocked); assert(temporary.has(featured[1])); assert.equal(temporary.history.length,1);
+});

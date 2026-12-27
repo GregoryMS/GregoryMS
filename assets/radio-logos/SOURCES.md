@@ -7,3 +7,8 @@ These are broadcaster logos used to identify the stations, not Gregle branding. 
 - `nrk-p3.png`: the same NRK SVG rasterized to a 512 × 512 square for Media Session artwork. The wordmark keeps its original proportions and colours, centred at 384px wide on a #121212 background so its white lettering remains visible.
 
 Retrieved 23 September 2026. PNG versions are used both on the page and in system media controls.
+
+Additional station artwork, retrieved 27 December 2026:
+
+- `bbc_radio_two.png` and `bbc_6music.png` are unchanged BBC Sounds network logos from https://sounds.files.bbci.co.uk/3.12.0/networks/bbc_radio_two/blocks-colour_600x600.png and https://sounds.files.bbci.co.uk/3.12.0/networks/bbc_6music/blocks-colour_600x600.png.
+- The NRK wordmarks are unchanged from the [NRK stream directory](https://lyd.nrk.no/), under `/img/logos/` as `p2.svg`, `mp3.svg`, `p3musikk.svg` and `jazz.svg`.

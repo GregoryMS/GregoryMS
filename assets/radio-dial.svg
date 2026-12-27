@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" fill="none">
+  <defs>
+    <linearGradient id="case" x2=".25" y2="1">
+      <stop stop-color="#fffdf8"/><stop offset=".5" stop-color="#f4edff"/><stop offset="1" stop-color="#c2a8ec"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".1" y2="1">
+      <stop stop-color="#fffcfe"/><stop offset=".5" stop-color="#ae8bd8"/><stop offset="1" stop-color="#7651af"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#977bdc"/><stop offset=".45" stop-color="white"/><stop offset="1" stop-color="#c8a4fd"/>
+    </linearGradient>
+    <linearGradient id="button" x2=".4" y2="1">
+      <stop stop-color="#aa80ff"/><stop offset=".5" stop-color="#824eda"/><stop offset="1" stop-color="#5427a2"/>
+    </linearGradient>
+    <linearGradient id="grille" x2=".2" y2="1">
+      <stop stop-color="#201144"/><stop offset="1" stop-color="#603c90"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#241243"/><stop offset="1" stop-color="#513575"/>
+    </linearGradient>
+    <pattern id="holes" width="6" height="5.2" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="2.7" r="1.88" fill="#a98ad1"/><circle cx="3" cy="2.2" r="1.9" fill="#190e34"/>
+    </pattern>
+    <pattern id="marks" width="10" height="16" patternUnits="userSpaceOnUse">
+      <path stroke="#efe3ff" stroke-width="1.4" d="M2 15V3m5 12V9"/>
+    </pattern>
+    <radialGradient id="shade"><stop stop-color="#220049" stop-opacity=".65"/><stop offset="1" stop-color="#260052" stop-opacity="0"/></radialGradient>
+    <g id="knob">
+      <circle cy="4" r="19" fill="#a57bcd"/>
+      <circle r="18.5" fill="url(#button)" stroke="#faf6ff" stroke-width="2"/>
+      <circle cy="-1" r="14.5" fill="url(#button)" stroke="#bc99ff"/>
+      <path d="M0-12v6" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <path id="spark" fill="currentColor" d="M0-12Q1-1 10 0 1 1 0 12-1 1-10 0-1-1 0-12"/>
+  </defs>
+  <ellipse cx="260" cy="272" rx="185" ry="20" fill="url(#shade)"/>
+  <g transform="rotate(-7 255 166)">
+    <g transform="translate(186 98) rotate(-46)">
+      <rect x="-3" y="-131" width="6" height="130" rx="3" fill="url(#metal)"/>
+      <rect x="-4.5" y="-66" width="9" height="69" rx="3" fill="url(#metal)"/>
+      <circle cy="-131" r="6" fill="url(#case)"/>
+    </g>
+    <path d="M193 100V83Q193 69 206 69H310Q324 69 324 82V100" stroke="#522999" stroke-width="14"/>
+    <path d="M190 97V79Q190 66 203 66H307Q321 66 321 79V98" stroke="url(#case)" stroke-width="11"/>
+    <rect x="146" y="89" width="28" height="20" rx="6" fill="url(#metal)"/>
+    <rect x="340" y="89" width="24" height="16" rx="5" fill="#fa8964"/>
+    <path d="M345 91h14" stroke="#ffd4ad" stroke-width="3" stroke-linecap="round"/>
+    <path d="M163 247v9h28v-9m128 0v9h28v-9" stroke="#351769" stroke-width="7" stroke-linejoin="round" fill="#351769"/>
+    <rect x="126" y="101" width="271" height="149" rx="28" fill="url(#rim)"/>
+    <rect x="118" y="96" width="271" height="147" rx="27" fill="url(#case)" stroke="#faf5ff" stroke-width="2.6"/>
+    <rect x="124" y="102" width="259" height="135" rx="22" stroke="#fff" stroke-opacity=".68" stroke-width="1.6"/>
+    <circle cx="194" cy="169" r="58" fill="#8b62c4" stroke="#fff" stroke-width="2"/>
+    <circle cx="194" cy="169" r="55" fill="url(#grille)" stroke="#42236d" stroke-width="3"/>
+    <circle cx="194" cy="169" r="53" fill="url(#holes)"/>
+    <rect x="264" y="119" width="103" height="45" rx="9" fill="url(#glass)" stroke="#fff" stroke-width="3"/>
+    <rect x="272" y="128" width="87" height="15" fill="url(#marks)"/>
+    <path d="M274 150h82" stroke="#cbb1e8" stroke-width="2"/>
+    <path d="M315 122h44q5 0 5 6v31h-20z" fill="#fff" fill-opacity=".09"/>
+    <path d="M327 127v28" stroke="#ff8769" stroke-width="3" stroke-linecap="round"/>
+    <use href="#knob" transform="translate(287 199) rotate(-35)"/><use href="#knob" transform="translate(343 199) rotate(36)"/>
+  </g>
+  <g stroke="#f8ecff" stroke-width="5.5" stroke-linecap="round">
+    <path d="M381 51q15 4 18 18M388 34q24 6 29 28M395 17q32 8 39 39"/>
+  </g>
+  <g color="#f9dfac"><use href="#spark" x="74" y="150"/><use href="#spark" transform="translate(323 30) scale(.75)"/><use href="#spark" x="436" y="192"/></g>
+  <g color="#fff"><use href="#spark" transform="translate(203 40) scale(.56)"/><use href="#spark" transform="translate(99 227) scale(.52)"/><use href="#spark" transform="translate(460 123) scale(.6)"/></g>
+  <g fill="#ead6ff"><circle cx="109" cy="105" r="3"/><circle cx="425" cy="221" r="3"/><circle cx="276" cy="26" r="2"/></g>
+</svg>

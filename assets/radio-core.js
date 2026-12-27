@@ -19,7 +19,9 @@
     { id: 'nrk-p3-musikk', name: 'NRK P3 Musikk', country: 'NO', tags: 'Music · Pop · Discovery', url: nrk('p3musikk'), homepage: 'https://radio.nrk.no/direkte/p3musikk' },
     { id: 'fip', name: 'FIP', country: 'FR', tags: 'Eclectic · Jazz · World', url: 'https://icecast.radiofrance.fr/fip-midfi.mp3', homepage: 'https://www.radiofrance.fr/fip' },
     { id: 'nrk-jazz', name: 'NRK Jazz', country: 'NO', tags: 'Jazz · Instrumental', url: nrk('jazz'), homepage: 'https://radio.nrk.no/direkte/jazz' },
-    { id: 'radio-paradise', name: 'Radio Paradise', country: 'US', tags: 'Eclectic · Rock · World', url: 'https://stream.radioparadise.com/mp3-128', homepage: 'https://radioparadise.com/' }
+    { id: 'radio-paradise', name: 'Radio Paradise', country: 'US', tags: 'Eclectic · Rock · World', url: 'https://stream.radioparadise.com/mp3-128', homepage: 'https://radioparadise.com/' },
+    { id: 'cbc-victoria', name: 'CBC Radio One Victoria', country: 'CA', tags: 'News · Talk · Local', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/CBCVFM_CBC.mp3', homepage: 'https://www.cbc.ca/listen/live-radio/1-48-on-the-island' },
+    { id: 'cbc-music', name: 'CBC Music Pacific', country: 'CA', tags: 'Music · Arts · Culture', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/CBUFM_CBC.mp3', homepage: 'https://www.cbc.ca/music' }
   ];
   function webURL(value, httpsOnly = false) {
     try {
@@ -56,6 +58,64 @@
     const params = new URLSearchParams({ name: query.trim(), hidebroken: 'true', is_https: 'true', order: 'clickcount', reverse: 'true', limit: '30', offset: String(offset) });
     if (/^[A-Z]{2}$/.test(country)) params.set('countrycode', country);
     return params;
+  }
+  // Keep the stream details for directory results, but resolve built-in stations
+  // from the current catalogue so saved entries follow broadcaster URL changes.
+  function restoreStation(item) {
+    const local = featured.find(s => s.id === item?.id);
+    if (local) return local;
+    if (!item || typeof item !== 'object') return null;
+    return normalizeStation({ name: item.name, url: item.url, countrycode: item.country,
+      tags: item.tags, homepage: item.homepage, stationuuid: item.uuid, hls: item.hls === true ? 1 : 0 });
+  }
+
+  const keys = { favourites: 'gregle-radio-favourites-v1', history: 'gregle-radio-history-v1' };
+  class StationLibrary {
+    constructor(storage, unavailable = () => {}) {
+      this.storage = storage;
+      this.unavailable = unavailable;
+      this.favourites = [];
+      this.history = [];
+      this.reload();
+    }
+    reload(key = null) {
+      for (const [field, name] of Object.entries(keys)) {
+        if (key && key !== name) continue;
+        let data;
+        try { data = this.storage.getItem(name); }
+        catch { this.unavailable(); continue; }
+        try {
+          const rows = JSON.parse(data || '[]');
+          if (!Array.isArray(rows)) continue;
+          const seen = new Set();
+          this[field] = [];
+          for (const row of rows) {
+            const station = restoreStation(row);
+            if (!station || seen.has(station.id)) continue;
+            if (field === 'history') {
+              if (!Number.isFinite(row.playedAt) || !Number.isFinite(new Date(row.playedAt).getTime())) continue;
+              this[field].push({ ...station, playedAt: row.playedAt });
+              if (this[field].length === 50) break;
+            } else this[field].push(station);
+            seen.add(station.id);
+          }
+        } catch { /* Ignore malformed data without affecting the other list. */ }
+      }
+    }
+    save(field, rows) {
+      this[field] = rows;
+      try { this.storage.setItem(keys[field], JSON.stringify(rows)); }
+      catch { this.unavailable(); }
+    }
+    has(station) { return this.favourites.some(s => s.id === station.id); }
+    toggle(station) {
+      this.save('favourites', this.has(station) ? this.favourites.filter(s => s.id !== station.id)
+        : [restoreStation(station), ...this.favourites]);
+    }
+    record(station, playedAt = Date.now()) {
+      this.save('history', [{ ...station, playedAt }, ...this.history.filter(s => s.id !== station.id)].slice(0, 50));
+    }
+    clear() { this.save('history', []); }
   }
   // Publish the selected live station to iOS Lock Screen / Control Centre and media keys.
   // Every API call is optional: older browsers must still be able to play radio.
@@ -249,6 +309,6 @@
       } else { audio.src = station.url; start(); }
     }
   }
-  return { featured, webURL, normalizeStation, mergeStations, localMatches, searchParams, Directory, Player, MediaControls };
+  return { StationLibrary, featured, webURL, normalizeStation, mergeStations, localMatches, searchParams, Directory, Player, MediaControls };
 });
 
