@@ -297,7 +297,7 @@ function updateOfflineFormatting(source) {
     .replace(/(\{url:"typography\.js",revision:")([^"]+)("\})/, '$1$2-tight-lines-v1$3')
     .replace(precacheEntry, '{url:"assets/index-DhCJPDTI.js",revision:"notes-library-views-v3"}')
     .replace('{url:"assets/RichEditor-B0XbVvDo.js",revision:null}', '{url:"assets/RichEditor-B0XbVvDo.js",revision:"notes-edit-menu-v1"}')
-    .replace('{url:"assets/index-C6Hoo68F.css",revision:null}', '{url:"assets/index-C6Hoo68F.css",revision:"notes-edit-menu-v1-tight-lines-v1-filters-v3"}');
+    .replace('{url:"assets/index-C6Hoo68F.css",revision:null}', '{url:"assets/index-C6Hoo68F.css",revision:"notes-edit-menu-v1-tight-lines-v1-filters-v4"}');
 }
 
 function appendFormattedInlineContent(state, source) {

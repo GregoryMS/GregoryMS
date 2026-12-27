@@ -84,6 +84,11 @@ export function patchFolderIcons(source) {
 }
 
 export const folderIconStyles=`
+.sidebar .section-head .icon-button[aria-label="Create folder"]:is(:hover,:focus-visible,:active) {
+  background:var(--sidebar-selected);
+  color:var(--sidebar-selected-ink);
+}
+.sidebar .section-head .icon-button[aria-label="Create folder"] svg { color:inherit; }
 .sidebar .folder-row { gap:4px; padding:2px 12px 2px 0; }
 .folder-customise { display:grid; place-items:center; width:38px; min-height:38px; flex:none; border-radius:8px; }
 .folder-customise:hover { background:var(--sidebar-line); }
