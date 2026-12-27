@@ -121,7 +121,7 @@ function NotesFilterGroup({current,select,groups}) {
         children:M.jsx('svg',{width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',
           strokeWidth:2.5,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,
           children:M.jsx('path',{d:'m9 6 6 6-6 6'})})}),
-      row('all','All notes',J1)
+      row('all','All Notes',J1)
     ]}),
     M.jsxs('div',{id:'notes-filter-list',role:'group','aria-label':'Note filters',hidden:!expanded,
       children:[row('todo','Todo',gT),row('today','Today',TodaySymbol),row('pinned','Pinned',tp)]})
@@ -195,7 +195,7 @@ export function patchLibraryViews(source) {
     ['const Ti=d.filter(Z=>E==="trash"?Z.deleted:!Z.deleted)', 'const Ti=(Object.hasOwn(groups,E)?groups[E]:groups.all)'],
     ['Ia=[...new Set(d.filter(Z=>!Z.deleted&&Z.path.includes("/"))','Ia=[...new Set(groups.all.filter(Z=>Z.path.includes("/"))'],
     ['ea=[...new Set(d.filter(Z=>!Z.deleted).flatMap','ea=[...new Set(groups.all.flatMap'],
-    ['Fa=d.filter(Z=>!Z.deleted).length,Ga=E==="all"', 'Fa=groups.all.length,Ga=E==="archive"?"Archive":E==="today"?"Today":E==="todo"?"Todo":E==="all"'],
+    ['Fa=d.filter(Z=>!Z.deleted).length,Ga=E==="all"?"All notes"', 'Fa=groups.all.length,Ga=E==="archive"?"Archive":E==="today"?"Today":E==="todo"?"Todo":E==="all"?"All Notes"'],
     ['[["all",J1,"All notes",Fa],["pinned",tp,"Pinned",d.filter(Z=>Z.pinned&&!Z.deleted).length],["trash",hh,"Bin",d.filter(Z=>Z.deleted).length]',
       'M.jsx(NotesFilterGroup,{current:E,groups,select:id=>{R(id);Ue(!1);ut(!1)}}),[["archive",ArchiveSymbol,"Archive",groups.archive.length],["trash",hh,"Bin",groups.trash.length]'],
     ['(E==="trash"||E==="pinned"||E.startsWith("tag:"))', '(["archive","todo","trash","pinned"].includes(E)||E.startsWith("tag:"))'],
