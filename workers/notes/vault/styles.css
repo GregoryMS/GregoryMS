@@ -1,0 +1,30 @@
+.gn-vault {
+  position:fixed; inset:0; margin:auto; box-sizing:border-box; padding:20px;
+  width:min(540px,94vw); max-height:90dvh; overflow-y:auto; overscroll-behavior:contain;
+  border:1px solid var(--line); border-radius:18px; background:var(--bg); color:var(--ink);
+  box-shadow:0 24px 90px #0004; font:inherit; line-height:1.5; text-align:left;
+}
+.gn-vault::backdrop { background:#080c1480; backdrop-filter:blur(5px) }
+.gn-vault :is(header,.gn-actions) { display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:space-between }
+.gn-vault header { margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--line) }
+.gn-vault header h2 { flex:1; font:inherit; font-size:1.15em; font-weight:650; margin:0 }
+.gn-vault :is(section,form,label),.gn-privacy { display:grid; gap:12px; min-width:0 }
+.gn-vault label { gap:5px }
+.gn-vault :is(h3,p),.gn-privacy :is(h3,p) { margin:0; overflow-wrap:anywhere }
+.gn-vault :is(button,input,textarea,.gn-file),.gn-privacy :is(button,select) {
+  font:inherit; font-size:16px; border:1px solid var(--line); color:inherit; border-radius:10px;
+  background:color-mix(in srgb,var(--ink) 4%,var(--bg)); padding:9px 12px;
+  min-width:0; box-sizing:border-box; white-space:normal; overflow-wrap:anywhere;
+}
+.gn-vault :is(button,.gn-file),.gn-privacy button { cursor:pointer; text-align:left; font-size:0.95em }
+.gn-vault button:disabled { opacity:.6; cursor:wait }
+.gn-vault :is(button:hover,.primary,.gn-file:hover),.gn-privacy button:hover { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 14%,var(--bg)) }
+.gn-vault :is(button,input,textarea):focus-visible,.gn-vault .gn-file:focus-within { outline:2px solid var(--accent) }
+.gn-vault textarea { width:100%; min-height:35dvh; resize:vertical; line-height:1.6 }
+.gn-vault .gn-file { position:relative; overflow:hidden }
+.gn-vault .gn-file input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100% }
+.gn-vault code { overflow-wrap:anywhere; user-select:all; -webkit-user-select:all; font-size:16px }
+.gn-vault [role=alert] { border-left:3px solid var(--accent); padding:8px; margin-bottom:10px }
+.gn-vault footer { margin-top:18px; font-size:.82em; opacity:.8 }
+.gn-privacy { max-width:540px; line-height:1.5 }
+.gn-privacy h3 { margin-top:10px }

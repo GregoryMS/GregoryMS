@@ -1,3 +1,5 @@
+import {patchVault} from './vault/patch.mjs';
+import vaultClient from './generated/vault-source.mjs';
 import {patchFolderIcons,folderIconStyles} from './folder-icons.mjs';
 import {patchLibraryViews,libraryViewStyles} from './library-views.mjs';
 import {extendThemes, themePicker, themeStyles} from './themes.mjs';
@@ -2285,6 +2287,9 @@ async function notesAsset(req, env, path) {
   if(path==='/clipper/install')return new Response(req.method==='HEAD'?null:installHTML,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
   if(path==='/clipper/licenses.txt')return new Response(req.method==='HEAD'?null:licenses,{headers:{'Content-Type':'text/plain; charset=utf-8'}});
 
+  if (path === '/vault.js') return new Response(req.method === 'HEAD' ? null : vaultClient, {headers: {
+    'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache'
+  }});
   if (path === textBundleClientPath) return new Response(req.method === 'HEAD' ? null : textBundleClient, {headers: {
     'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache'
   }});
@@ -2310,6 +2315,7 @@ async function notesAsset(req, env, path) {
         .replace(sidebarSettingsAvatar, '')))))));
       updated = patchTextBundle(patchAppIconBundle(patchWebClipper(patchNotesTagIcons(updated))));
       updated = patchFolderIcons(patchLibraryViews(themePicker(patchNotePerformance(updated))));
+      updated = patchVault(updated);
       break;
     case richEditorPath:
       updated = patchNotesEditMenuRich(patchTaskCompletionRich(patchDateTool(patchRichStarterHeading(updateFormattingEditor(source)))));
@@ -2330,6 +2336,8 @@ async function notesAsset(req, env, path) {
         patchClipperPrecache(patchTagIconPrecache(updateOfflineFormatting(source), notesBundlePath, notesStylesPath)), notesBundlePath, notesStylesPath
       );
       updated = patchTextBundlePrecache(updated, notesBundlePath);
+      const vaultMarker = '{url:"' + notesBundlePath.slice(1) + '",revision:"';
+      updated = updated.replace(vaultMarker, '{url:"vault.js",revision:"vault-v1"},' + vaultMarker + 'vault-v1-');
       for (const asset of ['themes.js',notesBundlePath.slice(1),notesStylesPath.slice(1)]) {
         const marker = '{url:' + JSON.stringify(asset) + ',revision:"';
         updated = updated.replace(marker, marker + 'palettes-v1-');
