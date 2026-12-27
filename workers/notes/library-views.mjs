@@ -129,6 +129,36 @@ function NotesFilterGroup({current,select,groups}) {
 }
 
 export const libraryViewStyles = `
+/* Keep native touch scrolling and system high-contrast controls. */
+@media (any-hover:hover) and (forced-colors:none) {
+  :is(.sidebar nav,.notes-panel .notes-list-scroll) {
+    --scroll-thumb:color-mix(in srgb,var(--ink) 19%,transparent);
+  }
+  :is(.sidebar nav,.notes-panel .notes-list-scroll):is(:hover,:focus-within) {
+    --scroll-thumb:color-mix(in srgb,var(--ink) 36%,transparent);
+  }
+  @supports selector(::-webkit-scrollbar) {
+    :is(.sidebar nav,.notes-panel .notes-list-scroll)::-webkit-scrollbar {
+      width:10px; height:10px; background:transparent;
+    }
+    :is(.sidebar nav,.notes-panel .notes-list-scroll)::-webkit-scrollbar-track,
+    :is(.sidebar nav,.notes-panel .notes-list-scroll)::-webkit-scrollbar-corner {
+      background:transparent;
+    }
+    :is(.sidebar nav,.notes-panel .notes-list-scroll)::-webkit-scrollbar-thumb {
+      background:var(--scroll-thumb); background-clip:padding-box;
+      border:3px solid transparent; border-radius:999px; min-height:32px;
+    }
+    :is(.sidebar nav,.notes-panel .notes-list-scroll)::-webkit-scrollbar-thumb:hover {
+      background-color:color-mix(in srgb,var(--ink) 55%,transparent); border-width:2px;
+    }
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    :is(.sidebar nav,.notes-panel .notes-list-scroll) {
+      scrollbar-width:thin; scrollbar-color:var(--scroll-thumb) transparent;
+    }
+  }
+}
 .notes-filter-header { display:flex; align-items:center; margin-bottom:3px; border-radius:7px; }
 .notes-filter-header:has(.nav-item.active) { background:var(--sidebar-selected); }
 .notes-filter-header:has(.nav-item.active) .notes-filter-toggle { color:var(--sidebar-selected-ink); background:transparent; }
