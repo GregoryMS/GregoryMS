@@ -1,8 +1,12 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-27T08:53:22+00:00",
-  "fetchedAt": "2026-12-27T08:53:31.619736+00:00",
+  "feedUpdatedAt": "2026-12-27T15:55:29+00:00",
+  "fetchedAt": "2026-12-27T15:55:32.905062+00:00",
   "items": [
+    {
+      "title": "Atkinson keeps England alive in gripping Test",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/cm4ggxdxr5rpo?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Another 'huge mistake' - even Maresca says Donnarumma may need rest",
       "link": "https://www.bbc.co.uk/sport/articles/cv366e94dpn1o?at_medium=RSS&at_campaign=rss"
@@ -16,16 +20,16 @@
       "link": "https://www.bbc.co.uk/sport/darts/articles/c8lyywrkxzz3o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Cool Haaland, hapless Donnarumma - Newcastle v Man City player ratings",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cmzxxd5jvzkxo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Referee made 'lot of mistakes in a row' - Liverpool angry at Hull goal",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cxj00r620qvjo?at_medium=RSS&at_campaign=rss"
+      "title": "Will 2027 finally see Ireland end hoodoo on biggest stage?",
+      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/ck053335mdy9o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Man Utd and Barcelona eye Mateta - Sunday's gossip",
       "link": "https://www.bbc.co.uk/sport/football/articles/c5m22errnkdxo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'Tough as teak' - injured Carey helps keep Australia in third Test v NZ",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/cqlyy553xed5o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Doku spares Donnarumma's blushes as Man City beat Newcastle",
@@ -38,10 +42,6 @@
     {
       "title": "Hinshelwood stars as Brighton dominate struggling Fulham",
       "link": "https://www.bbc.co.uk/sport/football/videos/cq0l3ee763rdo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Gruev howler condemns Leeds to defeat at Villa",
-      "link": "https://www.bbc.co.uk/sport/football/videos/c65y1wwpkdyno?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
