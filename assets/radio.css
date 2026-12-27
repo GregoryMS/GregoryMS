@@ -34,7 +34,6 @@ main { padding-bottom:calc(42px + var(--player-height)) }
 .round:hover { background:var(--soft); color:var(--accent) }
 .star[aria-pressed=true] { color:var(--star) }
 .star[aria-pressed=true] .icon { fill:currentColor }
-.topbar { background:var(--panel); border-bottom:1px solid var(--line) }
 .topbar .wrap { display:grid; align-items:center; grid-template-columns:1fr minmax(290px,46%) 1fr; gap:24px; height:80px }
 .topbar .gregle-app-menu { justify-self:end }
 h1,.brand,#stationSearch,.views,.views button,.label,.actions,#featurePlay,.slide-nav,#dots,.toolbar,#filters,.country,.station,.listen,.volume { display:flex; align-items:center }
@@ -130,7 +129,7 @@ time { font-size:12px }
 .about summary { width:fit-content }
 .about p { margin-top:10px; max-width:70ch }
 .about a { color:var(--accent) }
-#player { position:fixed; z-index:100; inset:auto 0 0; background:var(--panel); border-top:1px solid var(--line); box-shadow:0 -6px 24px #2013360d; padding:14px 0 calc(14px + env(safe-area-inset-bottom)) }
+#player { position:fixed; z-index:100; inset:auto 0 0; background:var(--bg); border-top:1px solid var(--line); padding:14px 0 calc(14px + env(safe-area-inset-bottom)) }
 #player .wrap { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
 .current { flex:1; min-width:0; margin-inline:6px }
 #nowName { font-size:18px; letter-spacing:-.4px }
