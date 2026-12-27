@@ -129,7 +129,12 @@ function NotesFilterGroup({current,select,groups}) {
 }
 
 export const libraryViewStyles = `
-.notes-filter-header { display:flex; align-items:center; margin-bottom:3px; }
+.notes-filter-header { display:flex; align-items:center; margin-bottom:3px; border-radius:7px; }
+.notes-filter-header:has(.nav-item.active) { background:var(--sidebar-selected); }
+.notes-filter-header:has(.nav-item.active) .notes-filter-toggle { color:var(--sidebar-selected-ink); background:transparent; }
+/* Align Archive and Bin with the 34px disclosure button plus the note icon inset. */
+#notes-filter-list + .nav-item,
+#notes-filter-list + .nav-item + .nav-item { padding-inline-start:38px; }
 .notes-filter-header .nav-item { flex:1; margin:0; padding-left:4px; }
 .notes-filter-toggle { display:grid; place-items:center; flex:0 0 34px; min-height:42px; border-radius:8px; color:var(--sidebar-icon); }
 .notes-filter-toggle:hover { background:var(--sidebar-line); }
