@@ -1,7 +1,7 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-26T22:46:06+00:00",
-  "fetchedAt": "2026-12-26T22:46:17.825843+00:00",
+  "feedUpdatedAt": "2026-12-27T02:09:52+00:00",
+  "fetchedAt": "2026-12-27T02:09:58.317847+00:00",
   "items": [
     {
       "title": "Doku spares Donnarumma's blushes as Man City beat Newcastle",
@@ -32,16 +32,16 @@
       "link": "https://www.bbc.co.uk/sport/football/videos/c68x077789pro?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "Another 'huge mistake' - even Maresca says Donnarumma may need rest",
+      "link": "https://www.bbc.co.uk/sport/articles/cv366e94dpn1o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Cool Haaland, hapless Donnarumma - Newcastle v Man City player ratings",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cmzxxd5jvzkxo?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "Referee made 'lot of mistakes in a row' - Liverpool angry at Hull goal",
       "link": "https://www.bbc.co.uk/sport/football/articles/cxj00r620qvjo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Ngumoha shines but Isak poor - player ratings for Hull v Liverpool",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cm7886yxy2qpo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Bavuma battles before England dismiss South Africa for 247",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/cqkgg1wm9ry3o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
