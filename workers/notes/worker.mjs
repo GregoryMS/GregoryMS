@@ -1,3 +1,4 @@
+import {patchFolderIcons,folderIconStyles} from './folder-icons.mjs';
 import {patchLibraryViews,libraryViewStyles} from './library-views.mjs';
 import {extendThemes, themePicker, themeStyles} from './themes.mjs';
 import {patchNotePerformance} from './performance.mjs';
@@ -294,9 +295,9 @@ function updateFormattingEditor(source) {
 function updateOfflineFormatting(source) {
   return source.replace(/(\{url:"index\.html",revision:")([^"]+)("\})/, '$1$2-nextcloud-frame-v1$3')
     .replace(/(\{url:"typography\.js",revision:")([^"]+)("\})/, '$1$2-tight-lines-v1$3')
-    .replace(precacheEntry, '{url:"assets/index-DhCJPDTI.js",revision:"notes-library-views-v2"}')
+    .replace(precacheEntry, '{url:"assets/index-DhCJPDTI.js",revision:"notes-library-views-v3"}')
     .replace('{url:"assets/RichEditor-B0XbVvDo.js",revision:null}', '{url:"assets/RichEditor-B0XbVvDo.js",revision:"notes-edit-menu-v1"}')
-    .replace('{url:"assets/index-C6Hoo68F.css",revision:null}', '{url:"assets/index-C6Hoo68F.css",revision:"notes-edit-menu-v1-tight-lines-v1-filters-v2"}');
+    .replace('{url:"assets/index-C6Hoo68F.css",revision:null}', '{url:"assets/index-C6Hoo68F.css",revision:"notes-edit-menu-v1-tight-lines-v1-filters-v3"}');
 }
 
 function appendFormattedInlineContent(state, source) {
@@ -2308,7 +2309,7 @@ async function notesAsset(req, env, path) {
         .replace(previewSource, previewSource + normalisePreview)
         .replace(sidebarSettingsAvatar, '')))))));
       updated = patchTextBundle(patchAppIconBundle(patchWebClipper(patchNotesTagIcons(updated))));
-      updated = patchLibraryViews(themePicker(patchNotePerformance(updated)));
+      updated = patchFolderIcons(patchLibraryViews(themePicker(patchNotePerformance(updated))));
       break;
     case richEditorPath:
       updated = patchNotesEditMenuRich(patchTaskCompletionRich(patchDateTool(patchRichStarterHeading(updateFormattingEditor(source)))));
@@ -2322,7 +2323,7 @@ async function notesAsset(req, env, path) {
     case notesStylesPath:
       updated = source + '\n' + formattingStyles + '\n' + untitledPlaceholderStyles + '\n' +
         pullSyncStyles + '\n' + dateFormatStyles + '\n' + taskCompletionStyles + '\n' + notesEditMenuStyles +
-        '\n.typography-preview .prose p { font-size: inherit; line-height: inherit; margin-block: var(--notes-spacing); }' + appIconStyles + tagIconStyles + themeStyles + libraryViewStyles;
+        '\n.typography-preview .prose p { font-size: inherit; line-height: inherit; margin-block: var(--notes-spacing); }' + appIconStyles + tagIconStyles + themeStyles + libraryViewStyles + folderIconStyles;
       break;
     default:
       updated = patchAppIconPrecache(
