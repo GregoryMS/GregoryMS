@@ -97,6 +97,16 @@ function TodaySymbol({size=18}) {
     children:M.jsx('path',{d:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18m-13 5h2v2H8Z'})});
 }
 
+export function withUntagged(groups,tagIndex) {
+  return {...groups,untagged:groups.all.filter(note=>!tagIndex.get(note.id)?.length)};
+}
+
+function UntaggedSymbol({size=18}) {
+  return M.jsx('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',
+    strokeWidth:1.8,strokeLinejoin:'round',strokeLinecap:'round','aria-hidden':true,
+    children:M.jsx('path',{d:'M3 3l18 18M9 3h2l10 10-3 3M3 7v4l10 10 2-2M7 7h.01'})});
+}
+
 function NotesFilterGroup({current,select,groups}) {
   const [expanded,setExpanded]=Ce.useState(()=>{
     try { return localStorage.getItem('notes-filters-expanded') !== '0'; }
@@ -124,7 +134,7 @@ function NotesFilterGroup({current,select,groups}) {
       row('all','All Notes',J1)
     ]}),
     M.jsxs('div',{id:'notes-filter-list',role:'group','aria-label':'Note filters',hidden:!expanded,
-      children:[row('todo','Todo',gT),row('today','Today',TodaySymbol),row('pinned','Pinned',tp)]})
+      children:[row('untagged','Untagged',UntaggedSymbol),row('todo','Todo',gT),row('today','Today',TodaySymbol),row('pinned','Pinned',tp)]})
   ]});
 }
 
@@ -172,7 +182,8 @@ export const libraryViewStyles = `
 .notes-filter-header { display:flex; align-items:center; margin-bottom:3px; border-radius:7px; }
 .notes-filter-header:has(.nav-item.active) { background:var(--sidebar-selected); }
 .notes-filter-header:has(.nav-item.active) .notes-filter-toggle { color:var(--sidebar-selected-ink); background:transparent; }
-/* Align Archive and Bin with the 34px disclosure button plus the note icon inset. */
+/* Align the filters, Archive and Bin with the 34px disclosure button plus the note icon inset. */
+#notes-filter-list .nav-item,
 #notes-filter-list + .nav-item,
 #notes-filter-list + .nav-item + .nav-item { padding-inline-start:38px; }
 .notes-filter-header .nav-item { flex:1; margin:0; padding-left:4px; }
@@ -181,7 +192,6 @@ export const libraryViewStyles = `
 .notes-filter-toggle:focus-visible { outline:2px solid var(--sidebar-ink); outline-offset:-3px; }
 .notes-filter-toggle[aria-expanded="true"] svg { transform:rotate(90deg); }
 #notes-filter-list[hidden] { display:none; }
-#notes-filter-list .nav-item { padding-inline-start:62px; }
 @media (prefers-reduced-motion:no-preference) { .notes-filter-toggle svg { transition:transform .15s ease; } }
 `;
 
@@ -190,12 +200,12 @@ export function patchLibraryViews(source) {
     ['M.jsxs("nav",{"aria-label":"Library",','M.jsxs("nav",{"aria-label":"Library",onScroll:showLibraryScrollbar,'],
     ['className:"notes-list-scroll",','className:"notes-list-scroll",onScroll:showLibraryScrollbar,'],
     ['const tagCache=Ce.useRef(new Map())',
-      'const libraryDay=useLibraryDay(),groups=Ce.useMemo(()=>libraryGroups(d,libraryDay),[d,libraryDay]),tagCache=Ce.useRef(new Map())'],
-    ['indexNoteTags(d,tagCache.current,ZP),[d]', 'indexNoteTags(groups.all,tagCache.current,ZP),[groups.all]'],
+      'const libraryDay=useLibraryDay(),baseGroups=Ce.useMemo(()=>libraryGroups(d,libraryDay),[d,libraryDay]),tagCache=Ce.useRef(new Map())'],
+    ['indexNoteTags(d,tagCache.current,ZP),[d]', 'indexNoteTags(baseGroups.all,tagCache.current,ZP),[baseGroups.all]),groups=Ce.useMemo(()=>withUntagged(baseGroups,tagIndex),[baseGroups,tagIndex]'],
     ['const Ti=d.filter(Z=>E==="trash"?Z.deleted:!Z.deleted)', 'const Ti=(Object.hasOwn(groups,E)?groups[E]:groups.all)'],
     ['Ia=[...new Set(d.filter(Z=>!Z.deleted&&Z.path.includes("/"))','Ia=[...new Set(groups.all.filter(Z=>Z.path.includes("/"))'],
     ['ea=[...new Set(d.filter(Z=>!Z.deleted).flatMap','ea=[...new Set(groups.all.flatMap'],
-    ['Fa=d.filter(Z=>!Z.deleted).length,Ga=E==="all"?"All notes"', 'Fa=groups.all.length,Ga=E==="archive"?"Archive":E==="today"?"Today":E==="todo"?"Todo":E==="all"?"All Notes"'],
+    ['Fa=d.filter(Z=>!Z.deleted).length,Ga=E==="all"?"All notes"', 'Fa=groups.all.length,Ga=E==="untagged"?"Untagged":E==="archive"?"Archive":E==="today"?"Today":E==="todo"?"Todo":E==="all"?"All Notes"'],
     ['[["all",J1,"All notes",Fa],["pinned",tp,"Pinned",d.filter(Z=>Z.pinned&&!Z.deleted).length],["trash",hh,"Bin",d.filter(Z=>Z.deleted).length]',
       'M.jsx(NotesFilterGroup,{current:E,groups,select:id=>{R(id);Ue(!1);ut(!1)}}),[["archive",ArchiveSymbol,"Archive",groups.archive.length],["trash",hh,"Bin",groups.trash.length]'],
     ['(E==="trash"||E==="pinned"||E.startsWith("tag:"))', '(["archive","todo","trash","pinned"].includes(E)||E.startsWith("tag:"))'],
@@ -224,6 +234,6 @@ export function patchLibraryViews(source) {
     if (!source.includes(marker)) throw new Error('Library view integration changed: '+marker);
     source=source.replace(marker,()=>replacement);
   }
-  return [isArchived,containsChecklist,libraryGroups,useLibraryDay,moveArchiveNote,ArchiveSymbol,TodaySymbol,NotesFilterGroup,showLibraryScrollbar]
+  return [isArchived,containsChecklist,libraryGroups,useLibraryDay,moveArchiveNote,ArchiveSymbol,TodaySymbol,withUntagged,UntaggedSymbol,NotesFilterGroup,showLibraryScrollbar]
     .map(fn=>fn.toString()).join('\n')+'\n'+source;
 }

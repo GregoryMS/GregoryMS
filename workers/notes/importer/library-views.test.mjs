@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
-import {containsChecklist,libraryGroups,moveArchiveNote} from '../library-views.mjs';
+import {containsChecklist,libraryGroups,withUntagged,moveArchiveNote} from '../library-views.mjs';
 
 test('Todo recognises completed, open, quoted and nested checkbox items but skips code samples', () => {
   for (const item of ['- [ ] open',' * [X] done','> 1. [x] done','+ [ ]','  - [x] nested'])
@@ -63,4 +63,15 @@ test('library scrollbars hide independently after the last scroll', async t => {
   assert.equal(list.hasAttribute('data-scrolling'),true);
   t.mock.timers.tick(500);
   assert.equal(list.hasAttribute('data-scrolling'),false);
+});
+
+test('Untagged follows the tag index and only includes active notes', () => {
+  const notes = ['plain','nested','archived','deleted'].map(id=>({id,body:'# Heading',path:id+'.md'}));
+  notes[2].path='Archive/Old.md';
+  notes[3].deleted=true;
+  const groups=libraryGroups(notes,0);
+  const tags=new Map([['plain',[]],['nested',['work/project']]]);
+  assert.deepEqual(withUntagged(groups,tags).untagged,[notes[0]]);
+  tags.set('nested',[]);
+  assert.deepEqual(withUntagged(groups,tags).untagged,notes.slice(0,2));
 });
