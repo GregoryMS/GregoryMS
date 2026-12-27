@@ -40,7 +40,10 @@ export function createVault({React,db,live,refs,read}) {
       <label>After inactivity <select defaultValue={minutes()} onChange={e=>localStorage.setItem('notes-lock-minutes',e.target.value)}>
         {[1,5,15,30].map(n=><option key={n} value={n}>{n} minute{n===1?'':'s'}</option>)}
       </select></label>
-      <label><input type="checkbox" defaultChecked={onLeave()} onChange={e=>localStorage.setItem('notes-lock-leave',e.target.checked?'yes':'no')}/> Lock when the app is hidden</label>
+      <label className="gn-lock-option">
+        <input type="checkbox" defaultChecked={onLeave()} onChange={e=>localStorage.setItem('notes-lock-leave',e.target.checked?'yes':'no')}/>
+        <span>Lock when the app is hidden</span>
+      </label>
       <p>Closing Locked always locks it. Enable Face ID, Touch ID or a compatible security key separately on each device. Your device may offer its PIN instead.</p>
       <p>Sync before clearing site data. Ordinary Markdown backups exclude locked notes. Back up the entire Gregle Locked folder in Nextcloud and keep your recovery key separately.</p>
     </section>;

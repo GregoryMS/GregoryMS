@@ -2337,7 +2337,7 @@ async function notesAsset(req, env, path) {
       );
       updated = patchTextBundlePrecache(updated, notesBundlePath);
       const vaultMarker = '{url:"' + notesBundlePath.slice(1) + '",revision:"';
-      updated = updated.replace(vaultMarker, '{url:"vault.js",revision:"vault-v1"},' + vaultMarker + 'vault-v1-');
+      updated = updated.replace(vaultMarker, '{url:"vault.js",revision:"vault-v2"},' + vaultMarker + 'vault-v2-');
       for (const asset of ['themes.js',notesBundlePath.slice(1),notesStylesPath.slice(1)]) {
         const marker = '{url:' + JSON.stringify(asset) + ',revision:"';
         updated = updated.replace(marker, marker + 'palettes-v1-');

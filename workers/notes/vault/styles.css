@@ -28,3 +28,9 @@
 .gn-vault footer { margin-top:18px; font-size:.82em; opacity:.8 }
 .gn-privacy { max-width:540px; line-height:1.5 }
 .gn-privacy h3 { margin-top:10px }
+.gn-privacy .gn-lock-option {
+  display:flex; align-items:center; gap:10px; min-height:44px; margin:0; cursor:pointer;
+}
+.gn-privacy .gn-lock-option input[type="checkbox"] {
+  flex:none; width:18px; height:18px; margin:0; padding:0; accent-color:var(--accent); cursor:pointer;
+}
