@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-26T23:02:45.671354+00:00",
+      "checkedAt": "2026-12-27T02:34:40.026667+00:00",
       "listings": [
         {
           "home": "Coventry City",
@@ -94,12 +94,22 @@
             "Sky Sports Cricket",
             "Sky Sports+ app"
           ]
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Manchester United",
+          "start": "2027-01-02T12:30:00+00:00",
+          "channels": [
+            "HBO Max (UK)",
+            "TNT Sports 1",
+            "TNT Sports Ultimate"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-26T23:02:45.671354+00:00",
+      "checkedAt": "2026-12-27T02:34:40.026667+00:00",
       "listings": [
         {
           "home": "Coventry City",
@@ -172,12 +182,39 @@
             "DAZN Canada",
             "Fubo Sports CA"
           ]
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Manchester United",
+          "start": "2027-01-02T12:30:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
+        },
+        {
+          "home": "Arsenal",
+          "away": "Ipswich Town",
+          "start": "2027-01-02T15:00:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
+        },
+        {
+          "home": "Sunderland",
+          "away": "Hull City",
+          "start": "2027-01-02T15:00:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-26T23:02:45.671354+00:00",
+      "checkedAt": "2026-12-27T02:34:40.026667+00:00",
       "listings": [
         {
           "home": "Coventry City",
@@ -251,12 +288,39 @@
             "TV3+ NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Manchester United",
+          "start": "2027-01-02T12:30:00+00:00",
+          "channels": [
+            "V sport Premier League NO",
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "Arsenal",
+          "away": "Ipswich Town",
+          "start": "2027-01-02T15:00:00+00:00",
+          "channels": [
+            "V sport Premier League 1 NO",
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "Sunderland",
+          "away": "Hull City",
+          "start": "2027-01-02T15:00:00+00:00",
+          "channels": [
+            "V sport Premier League 4 NO",
+            "Viaplay NO"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-26T23:02:45.671354+00:00",
+      "checkedAt": "2026-12-27T02:34:40.026667+00:00",
       "listings": [
         {
           "home": "Coventry City",
@@ -331,12 +395,38 @@
             "V Sport 1",
             "Viaplay SE"
           ]
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Manchester United",
+          "start": "2027-01-02T12:30:00+00:00",
+          "channels": [
+            "Prime Video (SE)"
+          ]
+        },
+        {
+          "home": "Arsenal",
+          "away": "Ipswich Town",
+          "start": "2027-01-02T15:00:00+00:00",
+          "channels": [
+            "V Sport Premium",
+            "Viaplay SE"
+          ]
+        },
+        {
+          "home": "Sunderland",
+          "away": "Hull City",
+          "start": "2027-01-02T15:00:00+00:00",
+          "channels": [
+            "V Sport 1",
+            "Viaplay SE"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-26T23:02:45.671354+00:00",
+      "checkedAt": "2026-12-27T02:34:40.026667+00:00",
       "listings": [
         {
           "home": "Coventry City",
@@ -413,6 +503,35 @@
           "start": "2026-12-30T20:15:00+00:00",
           "channels": [
             "Sky Sport 7",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Manchester United",
+          "start": "2027-01-02T12:30:00+00:00",
+          "channels": [
+            "Sky Sport Premier League",
+            "Sky Top Event",
+            "Sky Ultra HD",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Arsenal",
+          "away": "Ipswich Town",
+          "start": "2027-01-02T15:00:00+00:00",
+          "channels": [
+            "Sky Sport 1",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Sunderland",
+          "away": "Hull City",
+          "start": "2027-01-02T15:00:00+00:00",
+          "channels": [
+            "Sky Sport 4",
             "WOW"
           ]
         }
