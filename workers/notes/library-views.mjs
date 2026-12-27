@@ -128,13 +128,22 @@ function NotesFilterGroup({current,select,groups}) {
   ]});
 }
 
+export function showLibraryScrollbar({currentTarget: panel}) {
+  if (!panel.hasAttribute('data-scrolling')) panel.setAttribute('data-scrolling','');
+  clearTimeout(panel.notesScrollTimer);
+  panel.notesScrollTimer = setTimeout(() => {
+    panel.removeAttribute('data-scrolling');
+    delete panel.notesScrollTimer;
+  }, 800);
+}
+
 export const libraryViewStyles = `
 /* Keep native touch scrolling and system high-contrast controls. */
 @media (any-hover:hover) and (forced-colors:none) {
   :is(.sidebar nav,.notes-panel .notes-list-scroll) {
-    --scroll-thumb:color-mix(in srgb,var(--ink) 19%,transparent);
+    --scroll-thumb:transparent;
   }
-  :is(.sidebar nav,.notes-panel .notes-list-scroll):is(:hover,:focus-within) {
+  :is(.sidebar nav,.notes-panel .notes-list-scroll)[data-scrolling] {
     --scroll-thumb:color-mix(in srgb,var(--ink) 36%,transparent);
   }
   @supports selector(::-webkit-scrollbar) {
@@ -149,7 +158,8 @@ export const libraryViewStyles = `
       background:var(--scroll-thumb); background-clip:padding-box;
       border:3px solid transparent; border-radius:999px; min-height:32px;
     }
-    :is(.sidebar nav,.notes-panel .notes-list-scroll)::-webkit-scrollbar-thumb:hover {
+    :is(.sidebar nav,.notes-panel .notes-list-scroll)::-webkit-scrollbar-thumb:hover,
+  :is(.sidebar nav,.notes-panel .notes-list-scroll)::-webkit-scrollbar-thumb:active {
       background-color:color-mix(in srgb,var(--ink) 55%,transparent); border-width:2px;
     }
   }
@@ -177,6 +187,8 @@ export const libraryViewStyles = `
 
 export function patchLibraryViews(source) {
   const changes = [
+    ['M.jsxs("nav",{"aria-label":"Library",','M.jsxs("nav",{"aria-label":"Library",onScroll:showLibraryScrollbar,'],
+    ['className:"notes-list-scroll",','className:"notes-list-scroll",onScroll:showLibraryScrollbar,'],
     ['const tagCache=Ce.useRef(new Map())',
       'const libraryDay=useLibraryDay(),groups=Ce.useMemo(()=>libraryGroups(d,libraryDay),[d,libraryDay]),tagCache=Ce.useRef(new Map())'],
     ['indexNoteTags(d,tagCache.current,ZP),[d]', 'indexNoteTags(groups.all,tagCache.current,ZP),[groups.all]'],
@@ -212,6 +224,6 @@ export function patchLibraryViews(source) {
     if (!source.includes(marker)) throw new Error('Library view integration changed: '+marker);
     source=source.replace(marker,()=>replacement);
   }
-  return [isArchived,containsChecklist,libraryGroups,useLibraryDay,moveArchiveNote,ArchiveSymbol,TodaySymbol,NotesFilterGroup]
+  return [isArchived,containsChecklist,libraryGroups,useLibraryDay,moveArchiveNote,ArchiveSymbol,TodaySymbol,NotesFilterGroup,showLibraryScrollbar]
     .map(fn=>fn.toString()).join('\n')+'\n'+source;
 }

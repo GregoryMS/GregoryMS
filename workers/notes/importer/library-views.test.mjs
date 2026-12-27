@@ -47,3 +47,20 @@ test('archive and immediate offline restore preserve the source revision and nev
   await assert.rejects(moveArchiveNote(db,'1',rewrite,original.path),/already in use/);
   assert.equal((await db.notes.get('1')).deleted,false);
 });
+
+test('library scrollbars hide independently after the last scroll', async t => {
+  const {showLibraryScrollbar} = await import('../library-views.mjs');
+  const {JSDOM} = await import('jsdom');
+  const doc = new JSDOM('<nav></nav><main></main>').window.document;
+  const [nav,list] = doc.body.children;
+  t.mock.timers.enable({apis:['setTimeout']});
+  showLibraryScrollbar({currentTarget:nav});
+  showLibraryScrollbar({currentTarget:list});
+  t.mock.timers.tick(500);
+  showLibraryScrollbar({currentTarget:list});
+  t.mock.timers.tick(300);
+  assert.equal(nav.hasAttribute('data-scrolling'),false);
+  assert.equal(list.hasAttribute('data-scrolling'),true);
+  t.mock.timers.tick(500);
+  assert.equal(list.hasAttribute('data-scrolling'),false);
+});
