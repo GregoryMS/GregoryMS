@@ -134,7 +134,7 @@ function NotesFilterGroup({current,select,groups}) {
       row('all','All Notes',J1)
     ]}),
     M.jsxs('div',{id:'notes-filter-list',role:'group','aria-label':'Note filters',hidden:!expanded,
-      children:[row('untagged','Untagged',UntaggedSymbol),row('todo','Todo',gT),row('today','Today',TodaySymbol),row('pinned','Pinned',tp)]})
+      children:[row('untagged','Untagged',UntaggedSymbol),row('todo','Todo',gT),row('today','Today',TodaySymbol),row('pinned','Pinned',tp),row('archive','Archive',ArchiveSymbol)]})
   ]});
 }
 
@@ -182,10 +182,9 @@ export const libraryViewStyles = `
 .notes-filter-header { display:flex; align-items:center; margin-bottom:3px; border-radius:7px; }
 .notes-filter-header:has(.nav-item.active) { background:var(--sidebar-selected); }
 .notes-filter-header:has(.nav-item.active) .notes-filter-toggle { color:var(--sidebar-selected-ink); background:transparent; }
-/* Align the filters, Archive and Bin with the 34px disclosure button plus the note icon inset. */
+/* Align the filters and Bin with the 34px disclosure button plus the note icon inset. */
 #notes-filter-list .nav-item,
-#notes-filter-list + .nav-item,
-#notes-filter-list + .nav-item + .nav-item { padding-inline-start:38px; }
+#notes-filter-list + .nav-item { padding-inline-start:38px; }
 .notes-filter-header .nav-item { flex:1; margin:0; padding-left:4px; }
 .notes-filter-toggle { display:grid; place-items:center; flex:0 0 34px; min-height:42px; border-radius:8px; color:var(--sidebar-icon); }
 .notes-filter-toggle:hover { background:var(--sidebar-line); }
@@ -207,7 +206,7 @@ export function patchLibraryViews(source) {
     ['ea=[...new Set(d.filter(Z=>!Z.deleted).flatMap','ea=[...new Set(groups.all.flatMap'],
     ['Fa=d.filter(Z=>!Z.deleted).length,Ga=E==="all"?"All notes"', 'Fa=groups.all.length,Ga=E==="untagged"?"Untagged":E==="archive"?"Archive":E==="today"?"Today":E==="todo"?"Todo":E==="all"?"All Notes"'],
     ['[["all",J1,"All notes",Fa],["pinned",tp,"Pinned",d.filter(Z=>Z.pinned&&!Z.deleted).length],["trash",hh,"Bin",d.filter(Z=>Z.deleted).length]',
-      'M.jsx(NotesFilterGroup,{current:E,groups,select:id=>{R(id);Ue(!1);ut(!1)}}),[["archive",ArchiveSymbol,"Archive",groups.archive.length],["trash",hh,"Bin",groups.trash.length]'],
+      'M.jsx(NotesFilterGroup,{current:E,groups,select:id=>{R(id);Ue(!1);ut(!1)}}),[["trash",hh,"Bin",groups.trash.length]'],
     ['(E==="trash"||E==="pinned"||E.startsWith("tag:"))', '(["archive","todo","trash","pinned"].includes(E)||E.startsWith("tag:"))'],
     ['async function kc(Z){',`async function toggleArchive(note){
       ft(false);
