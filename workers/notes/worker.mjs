@@ -1,3 +1,4 @@
+import {patchLibraryViews} from './library-views.mjs';
 import {extendThemes, themePicker, themeStyles} from './themes.mjs';
 import {patchNotePerformance} from './performance.mjs';
 import textBundleClient from './generated/textbundle-source.mjs';
@@ -293,7 +294,7 @@ function updateFormattingEditor(source) {
 function updateOfflineFormatting(source) {
   return source.replace(/(\{url:"index\.html",revision:")([^"]+)("\})/, '$1$2-nextcloud-frame-v1$3')
     .replace(/(\{url:"typography\.js",revision:")([^"]+)("\})/, '$1$2-tight-lines-v1$3')
-    .replace(precacheEntry, '{url:"assets/index-DhCJPDTI.js",revision:"notes-light-editor-v1"}')
+    .replace(precacheEntry, '{url:"assets/index-DhCJPDTI.js",revision:"notes-library-views-v1"}')
     .replace('{url:"assets/RichEditor-B0XbVvDo.js",revision:null}', '{url:"assets/RichEditor-B0XbVvDo.js",revision:"notes-edit-menu-v1"}')
     .replace('{url:"assets/index-C6Hoo68F.css",revision:null}', '{url:"assets/index-C6Hoo68F.css",revision:"notes-edit-menu-v1-tight-lines-v1"}');
 }
@@ -1127,7 +1128,7 @@ function rewriteAttachmentLinks(note, path, from, to) {
 
 function davMetadataRequest() {
   return '<d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns" xmlns:nc="http://nextcloud.org/ns"><d:prop>' +
-    '<d:getetag/><d:resourcetype/><d:getcontentlength/><oc:id/><oc:fileid/>' +
+    '<d:getetag/><d:getlastmodified/><d:resourcetype/><d:getcontentlength/><oc:id/><oc:fileid/>' +
     '<nc:lock/><nc:lock-owner-type/><nc:lock-owner-editor/><nc:lock-owner-displayname/></d:prop></d:propfind>';
 }
 
@@ -1220,6 +1221,7 @@ async function readDavProperties(response, resource) {
       absolute: decodeURIComponent(new URL(href, location.origin).pathname).replace(/\/$/, ''),
       directory: successful.some(stat => stat.getElementsByTagNameNS('DAV:', 'collection').length),
       etag: property('getetag'),
+      modified: Date.parse(property('getlastmodified')) || undefined,
       fileId: property('id', 'http://owncloud.org/ns') ?? property('fileid', 'http://owncloud.org/ns'),
       size: Number(property('getcontentlength'))
     };
@@ -1510,7 +1512,7 @@ async function pullSyncNotes(context, listing) {
     if (remote === undefined) unverified.add(entry.path);
     if (!remote) continue;
     const changes = { body: remote.body, etag: remote.etag, baseBody: remote.body, deleted: false, dirty: false,
-      mergePending: undefined, account, updated: Date.now(),
+      mergePending: undefined, account, updated: entry.modified ?? note?.updated ?? 0,
       remoteFileId: remote.fileId ?? (remote.etag === entry.etag ? entry.fileId : undefined) };
     if (note) {
       await updateSyncNote(context, note, { ...changes, rev: note.rev + 1,
@@ -1533,7 +1535,7 @@ async function pullSyncNotes(context, listing) {
     if (!response) continue;
     if (response.status === 404) {
       await updateSyncNote(context, note, { deleted: true, etag: undefined, baseBody: undefined,
-        remoteFileId: undefined, rev: note.rev + 1, updated: Date.now() });
+        remoteFileId: undefined, rev: note.rev + 1 });
     } else {
       await check(response);
     }
@@ -2306,7 +2308,7 @@ async function notesAsset(req, env, path) {
         .replace(previewSource, previewSource + normalisePreview)
         .replace(sidebarSettingsAvatar, '')))))));
       updated = patchTextBundle(patchAppIconBundle(patchWebClipper(patchNotesTagIcons(updated))));
-      updated = themePicker(patchNotePerformance(updated));
+      updated = patchLibraryViews(themePicker(patchNotePerformance(updated)));
       break;
     case richEditorPath:
       updated = patchNotesEditMenuRich(patchTaskCompletionRich(patchDateTool(patchRichStarterHeading(updateFormattingEditor(source)))));

@@ -1,0 +1,139 @@
+export function isArchived(note) {
+  return /^Archive\//i.test(note.path);
+}
+
+export function containsChecklist(body) {
+  if (!/\[[ xX]\]/.test(body)) return false;
+  let fence;
+  for (const match of body.matchAll(/[^\r\n]+/g)) {
+    const line = match[0].replace(/^\s*(?:>\s*)*/, '');
+    const marker = /^(`{3,}|~{3,})/.exec(line)?.[0];
+    if (fence) {
+      if (marker?.startsWith(fence) && !line.slice(marker.length).trim()) fence = undefined;
+    } else if (marker) fence = marker;
+    else if (/^(?:[-+*]|\d+[.)])\s+\[[ xX]\](?:\s|$)/.test(line)) return true;
+  }
+  return false;
+}
+
+export function libraryGroups(notes, day) {
+  const all = [], archive = [], trash = [], todo = [], today = [], pinned = [];
+  const end = new Date(day);
+  end.setDate(end.getDate()+1);
+  for (const note of notes) {
+    if (note.deleted) {
+      if (!note.moveTargetId) trash.push(note);
+    } else if (isArchived(note)) archive.push(note);
+    else {
+      all.push(note);
+      if (note.pinned) pinned.push(note);
+      if (note.updated >= day && note.updated < end) today.push(note);
+      if (containsChecklist(note.body)) todo.push(note);
+    }
+  }
+  return {all, archive, trash, todo, today, pinned};
+}
+
+function useLibraryDay() {
+  const midnight = () => new Date().setHours(0,0,0,0);
+  const [day, setDay] = Ce.useState(midnight);
+  Ce.useEffect(() => {
+    let timer;
+    function refresh() {
+      clearTimeout(timer);
+      setDay(midnight());
+      const next = new Date().setHours(24,0,0,0);
+      timer = setTimeout(refresh, Math.max(1000, next-Date.now()+50));
+    }
+    refresh();
+    window.addEventListener('focus',refresh);
+    document.addEventListener('visibilitychange',refresh);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('focus',refresh);
+      document.removeEventListener('visibilitychange',refresh);
+    };
+  }, []);
+  return day;
+}
+
+// Use the same upload-before-delete queue as a manual file rename. Reversing
+// an unsynced move reuses its source record including the original WebDAV ETag.
+export async function moveArchiveNote(db,id,rewrite,expectedPath) {
+  return db.transaction('rw',db.notes,async () => {
+    const note = await db.notes.get(id);
+    if (!note || note.deleted || note.titleMove || note.path !== expectedPath)
+      throw new Error('This note changed. Reopen it and try again.');
+    const restoring = isArchived(note);
+    const path = restoring ? note.path.slice(8) : 'Archive/' + note.path;
+    if (!path || /^attachments\//i.test(path) || (restoring && /^archive\//i.test(path)))
+      throw new Error('Choose a different folder using Rename first.');
+    const key = name => name.normalize('NFC').toLowerCase();
+    const target = key(path);
+    const matches = (await db.notes.toArray()).filter(item => key(item.path) === target || (item.titleMove && key(item.titleMove.path) === target));
+    const prior = matches.find(item => item.deleted && item.moveTargetId === id &&
+      item.path === path && !item.titleMove && (!item.account || item.account === note.account));
+    if (matches.some(item => item !== prior && (!item.deleted || item.dirty || item.titleMove)))
+      throw new Error('“' + path + '” is already in use. Rename the note first.');
+    const moved = {...note, path, id:prior?.id ?? crypto.randomUUID(),
+      body:rewrite(note,path), rev:(prior?.rev ?? 0)+1, dirty:true, deleted:false,
+      moveTargetId:undefined, explicitDelete:undefined, titleMove:undefined,
+      etag:prior?.etag, remoteFileId:prior?.remoteFileId, baseBody:prior?.baseBody,
+      mergePending:undefined};
+    await db.notes.put(moved);
+    await db.notes.update(id,{deleted:true,dirty:true,moveTargetId:moved.id,rev:note.rev+1});
+    return moved;
+  });
+}
+
+function ArchiveSymbol({size=18}) {
+  return M.jsx('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',
+    strokeWidth:1.8,strokeLinejoin:'round',strokeLinecap:'round','aria-hidden':true,
+    children:M.jsx('path',{d:'M3 4h18v5H3zM5 9v11h14V9m-9 4h4'})});
+}
+function TodaySymbol({size=18}) {
+  return M.jsx('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',
+    strokeWidth:1.8,strokeLinejoin:'round',strokeLinecap:'round','aria-hidden':true,
+    children:M.jsx('path',{d:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18m-13 5h2v2H8Z'})});
+}
+
+export function patchLibraryViews(source) {
+  const changes = [
+    ['const tagCache=Ce.useRef(new Map())',
+      'const libraryDay=useLibraryDay(),groups=Ce.useMemo(()=>libraryGroups(d,libraryDay),[d,libraryDay]),tagCache=Ce.useRef(new Map())'],
+    ['indexNoteTags(d,tagCache.current,ZP),[d]', 'indexNoteTags(groups.all,tagCache.current,ZP),[groups.all]'],
+    ['const Ti=d.filter(Z=>E==="trash"?Z.deleted:!Z.deleted)', 'const Ti=(Object.hasOwn(groups,E)?groups[E]:groups.all)'],
+    ['Ia=[...new Set(d.filter(Z=>!Z.deleted&&Z.path.includes("/"))','Ia=[...new Set(groups.all.filter(Z=>Z.path.includes("/"))'],
+    ['ea=[...new Set(d.filter(Z=>!Z.deleted).flatMap','ea=[...new Set(groups.all.flatMap'],
+    ['Fa=d.filter(Z=>!Z.deleted).length,Ga=E==="all"', 'Fa=groups.all.length,Ga=E==="archive"?"Archive":E==="today"?"Today":E==="todo"?"Todo":E==="all"'],
+    ['["pinned",tp,"Pinned",d.filter(Z=>Z.pinned&&!Z.deleted).length],["trash",hh,"Bin",d.filter(Z=>Z.deleted).length]',
+      '["todo",gT,"Todo",groups.todo.length],["today",TodaySymbol,"Today",groups.today.length],["pinned",tp,"Pinned",groups.pinned.length],["archive",ArchiveSymbol,"Archive",groups.archive.length],["trash",hh,"Bin",groups.trash.length]'],
+    ['(E==="trash"||E==="pinned"||E.startsWith("tag:"))', '(["archive","todo","trash","pinned"].includes(E)||E.startsWith("tag:"))'],
+    ['async function kc(Z){',`async function toggleArchive(note){
+      ft(false);
+      try {
+        if(i.current) await i.current;
+        await jn.current;
+        if(RS()) throw new Error("Device data cleared.");
+        const moved=await moveArchiveNote(We,note.id,rewriteAttachmentLinks,note.path);
+        if(Vn.current===note.id) xa();
+        Ot(isArchived(moved)?"Note archived":"Note restored from Archive");
+        if(ot&&Ct.connected) void An();
+      }catch(error){fe(String(error))}
+    }async function kc(Z){`],
+    ['Z==="pin"?await Ux(ge):Z==="open"', 'Z==="archive"?await toggleArchive(Mt):Z==="pin"?await Ux(ge):Z==="open"'],
+    ['M.jsxs("button",{type:"button",role:"menuitem",onClick:()=>t("trash")',
+      '!n.deleted&&M.jsxs("button",{type:"button",role:"menuitem",onClick:()=>t("archive"),children:[M.jsx(ArchiveSymbol,{size:16}),isArchived(n)?"Unarchive":"Archive"]}),M.jsxs("button",{type:"button",role:"menuitem",onClick:()=>t("trash")'],
+    ['M.jsxs("button",{disabled:!y,onClick:()=>void Ru()',
+      'y&&!y.deleted&&M.jsxs("button",{onClick:()=>void toggleArchive(y),children:[M.jsx(ArchiveSymbol,{size:16}),isArchived(y)?"Unarchive":"Archive"]}),M.jsxs("button",{disabled:!y,onClick:()=>void Ru()'],
+    ['moveTargetId:void 0,rev:ge.rev+1,updated:Date.now()', 'moveTargetId:void 0,rev:ge.rev+1'],
+    ['moveTargetId:void 0,rev:y.rev+1,updated:Date.now()', 'moveTargetId:void 0,rev:y.rev+1'],
+    ['moveTargetId:void 0,rev:Rt.rev+1,updated:Date.now()', 'moveTargetId:void 0,rev:Rt.rev+1']
+  ];
+  for (const [marker, replacement] of changes) {
+    if (!source.includes(marker)) throw new Error('Library view integration changed: '+marker);
+    source=source.replace(marker,()=>replacement);
+  }
+  return [isArchived,containsChecklist,libraryGroups,useLibraryDay,moveArchiveNote,ArchiveSymbol,TodaySymbol]
+    .map(fn=>fn.toString()).join('\n')+'\n'+source;
+}
