@@ -90,7 +90,7 @@
   <h3 id="widgetTitle" style="margin:0;font-size:1rem">Scriptable weather widget</h3>
   <ol class="weather-settings-note" style="padding-left:1.3em">
     <li>Copy the code and paste it into a new script in Scriptable.</li>
-    <li>Save it as Gregle Weather and run it once.</li>
+    <li>Save it as Gregle Weather and run it once while online.</li>
     <li>Add a Scriptable widget to your Home Screen. Choose Edit Widget and select Gregle Weather.</li>
   </ol>
   <div class="weather-settings-buttons">
@@ -113,9 +113,9 @@
     loading = copy.disabled = true;
     status.textContent = 'Loading widget code…';
     try {
-      const response = await fetch('/assets/gregle-weather-widget.js', {cache:'no-cache'});
+      const response = await fetch('/assets/gregle-weather-widget-loader.js', {cache:'no-cache'});
       const code = await response.text();
-      if (!response.ok || !code.startsWith('// Gregle Weather for Scriptable')) throw Error();
+      if (!response.ok || !code.startsWith('// Gregle Weather\n') || !code.includes('importModule(file)')) throw Error();
       source.value = code;
       show.disabled = false;
       copy.textContent = 'Copy widget code';
