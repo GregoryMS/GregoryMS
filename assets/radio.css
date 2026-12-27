@@ -224,3 +224,38 @@ time { font-size:12px }
   #nowLogo { display:none }
   .current { margin:0 }
 }
+
+/* Mini player, shared by Picture-in-Picture, popup windows and the floating view. */
+#popout[aria-pressed=true] { background:var(--selected); color:var(--accent) }
+.mini-window { display:grid; min-height:100dvh; align-content:center }
+.mini { width:100%; max-width:480px; margin:auto; padding:6px 16px 14px; background:var(--bg); color:var(--text) }
+.mini-heading,.mini-handle,.mini-station,.mini-controls,.mini .volume { display:flex; align-items:center }
+.mini-heading { justify-content:space-between; margin-right:-6px }
+.mini-handle { align-self:stretch; flex:1; gap:7px; color:var(--accent); font-size:13px; font-weight:650 }
+.mini-handle .icon { width:18px }
+.mini-station { gap:12px; margin:3px -6px 14px 0 }
+.mini .cover { width:60px; height:60px; border-radius:14px }
+.mini-copy { flex:1; min-width:0 }
+.mini-copy h2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; font-size:18px; margin:2px 0; letter-spacing:-.4px }
+.mini-state { color:var(--accent); text-transform:uppercase; font-size:10px; font-weight:700; letter-spacing:.12em }
+.mini[data-state=playing] .mini-state::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:#ed4663; margin-right:6px }
+.mini-country { text-overflow:ellipsis; overflow:hidden; white-space:nowrap; color:var(--muted); font-size:13px }
+.mini-controls { gap:4px; border-top:1px solid var(--line); padding-top:12px }
+.mini-play { color:white; background:#703ace; width:44px; height:44px }
+.mini-play:hover { color:white; background:#5626b1 }
+.mini-stop .icon { width:17px }
+.mini .volume { flex:1; margin:0; min-width:0 }
+.mini input { min-width:0; width:100%; cursor:pointer; accent-color:var(--accent) }
+.mini-controls a { margin-left:auto }
+.mini-message { color:var(--muted); font-size:13px; margin-top:8px }
+.mini.floating {
+  position:fixed; z-index:200; bottom:calc(12px + env(safe-area-inset-bottom)); right:12px; margin:0;
+  width:min(356px,100% - 24px); max-height:calc(100dvh - 24px); overflow:auto;
+  border:1px solid var(--line); border-radius:21px; box-shadow:0 6px 30px #10092c31;
+}
+.floating .mini-handle { touch-action:none; cursor:move; user-select:none; -webkit-user-select:none }
+@media(max-width:480px) {
+  #player #stationWebsite { display:none }
+  .mini-copy h2 { font-size:16px }
+  .mini .cover { width:52px; height:52px }
+}

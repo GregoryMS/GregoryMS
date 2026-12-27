@@ -79,6 +79,7 @@
       updateStar(get('playerStar'), current);
       updatePlay(get('togglePlayback'), current);
     }
+    syncMini();
     for (const node of grid.querySelectorAll('.station')) {
       const station = results[Number(node.dataset.index)];
       node.classList.toggle('active', current?.id === station.id && state !== 'error');
@@ -131,7 +132,7 @@
       state = update.state;
       current = state === 'stopped' ? null : update.station;
       refreshNowPlaying();
-      get('player').hidden = !current;
+      get('player').hidden = !current || !!(mini && !mini.host);
       if (current) {
         cover(get('nowLogo'), current);
         link(get('stationWebsite'), current);
@@ -170,6 +171,7 @@
     if (player.audio) player.audio.volume = player.volume;
     symbol(get('muteButton'), level ? 'sound' : 'mute');
     describe(get('muteButton'), level ? 'Mute' : 'Unmute');
+    syncMini();
   }
   // iOS uses device volume and may ignore or reject programmatic changes.
   try {
@@ -182,6 +184,149 @@
   new ResizeObserver(() => {
     document.documentElement.style.setProperty('--player-height', get('player').offsetHeight + 'px');
   }).observe(get('player'));
+
+  // The original page owns the only audio element. The mini player mirrors its
+  // controls, so opening, docking and changing windows never reload the stream.
+  const popout = get('popout');
+  let mini = null;
+  function syncMini() {
+    if (!mini) return;
+    if (!current) { dock(); return; }
+    if (mini.host?.closed) { windowClosed(mini.host); return; }
+    const { root, find, host } = mini;
+    if (host) host.document.title = current.name + ' · Gregle Radio';
+    if (root.dataset.station !== current.id) {
+      root.dataset.station = current.id;
+      cover(find('.cover'), current);
+      find('h2').textContent = current.name;
+      find('.mini-country').textContent = [countryName(current.country), current.tags].filter(Boolean).join(' · ');
+      link(find('a'), current);
+    }
+    root.dataset.state = state;
+    find('.mini-state').textContent = get('playState').textContent;
+    const message = find('.mini-message');
+    message.textContent = get('playerStatus').textContent;
+    message.hidden = !message.textContent;
+    updateStar(find('.star'), current);
+    updatePlay(find('.mini-play'), current);
+    find('input').value = volume.value;
+    symbol(find('.mini-mute'), Number(volume.value) ? 'sound' : 'mute');
+    describe(find('.mini-mute'), Number(volume.value) ? 'Mute' : 'Unmute');
+  }
+
+  // An embedded browser can accept a window request, then discard the window
+  // immediately. Treat that as a blocked popup, but respect normal user closes.
+  function windowClosed(host) {
+    if (mini?.host !== host) return;
+    const blocked = performance.now() - mini.opened < 450;
+    dock(false);
+    if (blocked && current) mountMini(null);
+  }
+
+  function dock(closeHost = true) {
+    if (!mini) return;
+    const { host, root, events, theme } = mini;
+    mini = null;
+    events.abort();
+    theme?.disconnect();
+    if (host) {
+      if (closeHost && !host.closed) host.close();
+    } else root.remove();
+    popout.setAttribute('aria-pressed', 'false');
+    describe(popout, 'Pop out player');
+    symbol(popout, 'pop');
+    get('player').hidden = !current;
+  }
+
+  function enableDrag(root, signal) {
+    const handle = root.querySelector('.mini-handle');
+    handle.title = 'Drag to move';
+    let dx, dy;
+    function position(x, y) {
+      root.style.left = Math.max(8, Math.min(x, innerWidth - root.offsetWidth - 8)) + 'px';
+      root.style.top = Math.max(8, Math.min(y, innerHeight - root.offsetHeight - 8)) + 'px';
+      root.style.bottom = root.style.right = 'auto';
+    }
+    handle.onpointerdown = event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      dx = event.clientX - root.offsetLeft;
+      dy = event.clientY - root.offsetTop;
+      handle.setPointerCapture(event.pointerId);
+    };
+    handle.onpointermove = event => {
+      if (handle.hasPointerCapture(event.pointerId)) position(event.clientX - dx, event.clientY - dy);
+    };
+    window.addEventListener('resize', () => position(root.offsetLeft, root.offsetTop), { signal });
+  }
+
+  function mountMini(host) {
+    const root = get('miniPlayer').content.firstElementChild.cloneNode(true);
+    const find = selector => root.querySelector(selector);
+    const events = new AbortController();
+    const { signal } = events;
+    const doc = host ? host.document : document;
+    mini = { host, root, find, events, opened: performance.now() };
+    if (host) {
+      doc.documentElement.lang = document.documentElement.lang;
+      const sheet = document.querySelector('link[href*="assets/radio.css"]');
+      const link = doc.createElement('link');
+      link.rel = 'stylesheet'; link.href = sheet.href;
+      doc.head.append(link);
+      doc.body.className = 'mini-window';
+      doc.body.append(document.querySelector('.symbols').cloneNode(true));
+      const matchTheme = () => doc.documentElement.classList.toggle('dark-mode', document.documentElement.classList.contains('dark-mode'));
+      matchTheme();
+      mini.theme = new MutationObserver(matchTheme);
+      mini.theme.observe(document.documentElement, { attributes:true, attributeFilter:['class'] });
+      host.addEventListener('pagehide', () => windowClosed(host), { once:true, signal });
+    } else {
+      root.classList.add('floating');
+      enableDrag(root, signal);
+      get('player').hidden = true;
+    }
+    doc.body.append(root);
+    find('.mini-dock').onclick = () => { dock(); popout.focus({ preventScroll:true }); };
+    find('.mini-play').onclick = () => listen(current);
+    find('.mini-stop').onclick = () => player.stop();
+    find('.star').onclick = () => toggleStar(current);
+    find('.volume').hidden = get('muteButton').parentElement.hidden;
+    find('.mini-mute').onclick = () => get('muteButton').click();
+    find('input').oninput = event => { volume.value = event.target.value; changeVolume(); };
+    doc.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !event.defaultPrevented) find('.mini-dock').click();
+    }, { signal });
+    popout.setAttribute('aria-pressed', 'true');
+    describe(popout, 'Return player to page');
+    symbol(popout, 'dock');
+    syncMini();
+    find('.mini-play').focus({ preventScroll:true });
+  }
+
+  popout.onclick = async () => {
+    if (mini) { dock(); return; }
+    popout.disabled = true;
+    let host = null;
+    try {
+      if (window.documentPictureInPicture?.requestWindow) {
+        try { host = await window.documentPictureInPicture.requestWindow({ width:360, height:212 }); }
+        catch { /* The browser may restrict Picture-in-Picture. */ }
+      }
+      if (!host && !matchMedia('(pointer: coarse)').matches) {
+        try { host = window.open('', '_blank', 'popup,width=360,height=212,resizable=yes'); }
+        catch { /* Fall through to the in-page view. */ }
+      }
+      if (!current) { host?.close(); return; }
+      try { mountMini(host?.closed ? null : host); }
+      catch (error) {
+        dock();
+        if (!host) throw error;
+        host.close();
+        mountMini(null);
+      }
+    } finally {
+      popout.disabled = false;
+    }
+  };
 
   function render() {
     const focused = document.activeElement;

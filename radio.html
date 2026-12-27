@@ -16,11 +16,11 @@
   <link rel="preload" href="assets/fonts/gregle-wordmark-300.woff" as="font" type="font/woff" crossorigin>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/radio-app/favicon-32.png?v=20261111-retro-radio">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/radio-app/icon.svg?v=20261111-retro-radio">
-  <link rel="stylesheet" href="assets/radio.css?v=20261227-radio2">
+  <link rel="stylesheet" href="assets/radio.css?v=20261227-popout1">
   <script src="assets/theme.js?v=20261113-shared-device1" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js" integrity="sha384-z+tuLqMWl1/cPv7O+39RO0EURSNvorimpcCaMgeNwU+qFBx+AlUIl7jaAwg0cYil" crossorigin="anonymous" defer></script>
   <script src="assets/radio-core.js?v=20261227-radio1" defer></script>
-  <script src="assets/radio.js?v=20261227-radio1" defer></script>
+  <script src="assets/radio.js?v=20261227-popout1" defer></script>
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
   <script src="assets/site-menu.js?v=20261117-app-theme2" defer></script>
   <link rel="canonical" href="https://radio.gregle.uk/">
@@ -42,6 +42,8 @@
     <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
     <symbol id="link" viewBox="0 0 24 24"><path d="M13 4h7v7m-9 2 9-9m-11 1H5q-2 0-2 2v12q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+    <symbol id="pop" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="dock" viewBox="0 0 24 24"><path d="M4 14v6h6m10-10V4h-6M4 20l6-6m10-10-6 6"/></symbol>
     <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></symbol>
     <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5"/></symbol>
   </svg>
@@ -142,6 +144,7 @@
     </section>
     <noscript>Turn on JavaScript to use the player or listen at <a href="https://www.bbc.co.uk/sounds/play/live:bbc_radio_one">BBC Radio 1</a> and <a href="https://radio.nrk.no/direkte/p3">NRK P3</a>.</noscript>
     <details class="about"><summary>About Gregle Radio</summary>
+      <p>Choose Pop out player beside the playback button to open a mini player. Keep this tab open while listening. If a separate window is unavailable, drag the mini player by its heading.</p>
       <p>Favourites and your last 50 different stations are saved in this browser. Clearing history leaves your favourites in place.</p>
       <p>Search and station selections use the <a href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer">Radio Browser</a> directory. Audio streams directly from broadcasters. Availability varies by country and browser.</p>
     </details>
@@ -156,12 +159,40 @@
         <button class="round" id="muteButton" aria-label="Mute"><svg class="icon" aria-hidden="true"><use href="#sound"/></svg></button>
         <input type="range" min="0" max="100" value="80" id="volume" aria-label="Volume">
       </div>
+      <button id="popout" class="round" aria-label="Pop out player" aria-pressed="false" title="Pop out player"><svg class="icon" aria-hidden="true"><use href="#pop"/></svg></button>
       <button id="togglePlayback" class="round" aria-label="Pause"><svg class="icon" aria-hidden="true"><use href="#pause"/></svg></button>
       <button id="stopPlayback" class="round" aria-label="Stop and close player"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
       <p id="playerStatus" role="status" hidden></p>
       <div id="audioHost" hidden></div>
     </div>
   </section>
+  <template id="miniPlayer">
+    <section class="mini" aria-label="Gregle Radio mini player">
+      <div class="mini-heading">
+        <div class="mini-handle"><svg class="icon" aria-hidden="true"><use href="#signal"/></svg>Gregle Radio</div>
+        <button class="round mini-dock" aria-label="Return player to page" title="Return player to page"><svg class="icon" aria-hidden="true"><use href="#dock"/></svg></button>
+      </div>
+      <div class="mini-station">
+        <div class="cover" aria-hidden="true"></div>
+        <div class="mini-copy">
+          <p class="mini-state" role="status"></p>
+          <h2></h2>
+          <p class="mini-country"></p>
+        </div>
+        <button class="round star" aria-label="Favourite station"><svg class="icon" aria-hidden="true"><use href="#star"/></svg></button>
+      </div>
+      <div class="mini-controls">
+        <button class="round mini-play" aria-label="Play"><svg class="icon" aria-hidden="true"><use href="#play"/></svg></button>
+        <button class="round mini-stop" aria-label="Stop and close player" title="Stop and close player"><svg class="icon" aria-hidden="true"><use href="#stop"/></svg></button>
+        <div class="volume">
+          <button class="round mini-mute" aria-label="Mute"><svg class="icon" aria-hidden="true"><use href="#sound"/></svg></button>
+          <input type="range" min="0" max="100" aria-label="Volume">
+        </div>
+        <a class="round" target="_blank" rel="noopener noreferrer" aria-label="Station website"><svg class="icon" aria-hidden="true"><use href="#link"/></svg></a>
+      </div>
+      <p class="mini-message" role="status" hidden></p>
+    </section>
+  </template>
   <template id="stationCard">
     <article class="station">
       <button class="listen">
