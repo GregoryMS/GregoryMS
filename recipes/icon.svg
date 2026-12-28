@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>Gregle Recipes</title>
+<rect width="512" height="512" fill="#232323"/>
+<g fill="none" stroke="#faf9f6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M114 252h284v95c0 42-26 64-67 64H181c-41 0-67-22-67-64zM75 280h39m284 0h39" stroke-width="24"/>
+<path d="M162 300v38q0 26 24 26" stroke-width="17"/>
+<path d="M117 210h278M133 210c15-70 229-70 246 0M224 151v-14q0-16 16-16h32q16 0 16 16v14" stroke="#9850ff" stroke-width="22"/>
+<path d="M148 126c-22-22 18-28 0-51m216 51c-22-22 18-28 0-51" stroke-width="16"/>
+</g></svg>
