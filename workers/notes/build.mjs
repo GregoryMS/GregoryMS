@@ -1,3 +1,4 @@
+import './spelling/build.mjs';
 import './vault/build.mjs';
 import {build} from 'esbuild';
 import {writeFile,readFile,mkdir} from 'node:fs/promises';

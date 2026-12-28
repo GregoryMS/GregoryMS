@@ -1,3 +1,5 @@
+import spellingClient, {spellingRevision} from './generated/spelling-source.mjs';
+import {spellingRange, richSpellingTarget, markdownSpellingTarget, spellingLookup} from './spelling/menu.mjs';
 import {patchVault} from './vault/patch.mjs';
 import vaultClient from './generated/vault-source.mjs';
 import {patchFolderIcons,folderIconStyles} from './folder-icons.mjs';
@@ -297,8 +299,8 @@ function updateFormattingEditor(source) {
 function updateOfflineFormatting(source) {
   return source.replace(/(\{url:"index\.html",revision:")([^"]+)("\})/, '$1$2-nextcloud-frame-v1$3')
     .replace(/(\{url:"typography\.js",revision:")([^"]+)("\})/, '$1$2-tight-lines-v1$3')
-    .replace(precacheEntry, '{url:"assets/index-DhCJPDTI.js",revision:"notes-spelling-v1"}')
-    .replace('{url:"assets/RichEditor-B0XbVvDo.js",revision:null}', '{url:"assets/RichEditor-B0XbVvDo.js",revision:"notes-spelling-v1"}')
+    .replace(precacheEntry, '{url:"assets/index-DhCJPDTI.js",revision:"notes-spelling-menu-v2"}')
+    .replace('{url:"assets/RichEditor-B0XbVvDo.js",revision:null}', '{url:"assets/RichEditor-B0XbVvDo.js",revision:"notes-spelling-menu-v2"}')
     .replace('{url:"assets/index-C6Hoo68F.css",revision:null}', '{url:"assets/index-C6Hoo68F.css",revision:"notes-edit-menu-v1-tight-lines-v1-filters-v9"}');
 }
 
@@ -656,9 +658,9 @@ function NotesSpellCheckSetting() {
       M.jsx('input', { type: 'checkbox', checked: enabled, onChange: update }),
       M.jsx('span', { children: 'Spell check' })
     ] }),
-    M.jsx('p', { children: 'Uses your device’s spelling settings in Edit and Write modes. Locked notes and large notes in Write mode are excluded.' }),
+    M.jsx('p', { children: 'Right-click a word for offline British English suggestions. Underlines follow your device’s spelling settings. Locked notes and large notes in Write mode are excluded.' }),
     enabled && matchMedia('(pointer: fine)').matches && M.jsx('p', {
-      children: 'Hold ' + (/Mac/.test(navigator.platform) ? 'Option' : 'Alt') + ' and right-click a word for spelling suggestions.'
+      children: 'Hold ' + (/Mac/.test(navigator.platform) ? 'Option' : 'Alt') + ' and right-click for your device’s menu.'
     }),
     error && M.jsx('p', { role: 'alert', children: error })
   ] });
@@ -1976,10 +1978,12 @@ function notesDateMenuItems(insertDate) {
   ];
 }
 
-function bindNotesEditMenu(owner, { prepare, focus, actions, allowSpelling = true }) {
+function bindNotesEditMenu(owner, { prepare, focus, actions, spellingTarget, allowSpelling = true }) {
+  const spelling = spellingLookup();
   // Update the active contenteditable in place to keep selection and undo history.
   function refreshSpelling() {
     owner.spellcheck = allowSpelling && notesSpellCheckEnabled();
+    if (!owner.spellcheck) spelling.stop();
   }
   refreshSpelling();
   const unsubscribe = subscribeNotesSpelling(refreshSpelling);
@@ -2030,6 +2034,8 @@ function bindNotesEditMenu(owner, { prepare, focus, actions, allowSpelling = tru
     const { x, y, context } = target;
     const rootLabel = context === 'image' ? 'Image actions' : context === 'table' ? 'Table and editing actions' : 'Editing actions';
     const root = actions(context, announce);
+    const currentPanel = panel;
+    const word = owner.spellcheck && context !== 'image' && spellingTarget(target.position);
     let inSubmenu = false;
     const available = () => [...panel.querySelectorAll('button:not(:disabled)')];
     function position() {
@@ -2062,6 +2068,12 @@ function bindNotesEditMenu(owner, { prepare, focus, actions, allowSpelling = tru
           button.setAttribute('role', item.checked === undefined ? 'menuitem' : 'menuitemcheckbox');
           if (item.checked !== undefined) button.setAttribute('aria-checked', String(item.checked));
           button.textContent = item.label;
+          if (item.correction) {
+            button.dataset.spelling = '';
+            button.style.color = 'var(--accent)';
+            button.style.fontWeight = '600';
+            button.setAttribute('aria-label', 'Replace ' + word.word + ' with ' + item.label);
+          }
           if (item.submenu || item.back || item.checked) {
             const mark = document.createElement('span');
             mark.className = 'notes-edit-submenu-arrow';
@@ -2124,6 +2136,16 @@ function bindNotesEditMenu(owner, { prepare, focus, actions, allowSpelling = tru
     document.body.append(panel);
     render(root);
     available()[0]?.focus({ preventScroll: true });
+    if (word) spelling.lookup(word.word, choices => {
+      if (!choices.length || panel !== currentPanel || !owner.spellcheck) return;
+      root.unshift(choices.map(label => ({
+        label, correction: true, run: () => { if (owner.spellcheck) word.replace(label); }
+      })));
+      if (inSubmenu) return;
+      const index = available().indexOf(document.activeElement);
+      render(root);
+      available()[index > 0 ? index + choices.length : 0]?.focus({preventScroll: true});
+    });
     document.addEventListener('pointerdown', outside, true);
     document.addEventListener('contextmenu', outside, true);
     document.addEventListener('scroll', outside, true);
@@ -2140,6 +2162,7 @@ function bindNotesEditMenu(owner, { prepare, focus, actions, allowSpelling = tru
     close();
     clearNotice();
     unsubscribe();
+    spelling.stop();
     owner.removeEventListener('contextmenu', open);
     owner.removeEventListener('keydown', keydown, true);
   } };
@@ -2191,7 +2214,7 @@ function bindRichNotesEditMenu(editor, openLink, openEquation) {
     const { selection, doc } = view.state;
     if (keyboard) {
       const bounds = view.coordsAtPos(selection.from);
-      return { x: bounds.left, y: bounds.bottom, context: selection.node?.type.name === 'image' ? 'image' :
+      return { x: bounds.left, y: bounds.bottom, position: selection.from, context: selection.node?.type.name === 'image' ? 'image' :
         editor.isActive('table') ? 'table' : 'text' };
     }
     const x = event.clientX, y = event.clientY;
@@ -2216,7 +2239,7 @@ function bindRichNotesEditMenu(editor, openLink, openEquation) {
     } else if (hit && (selection.empty || selection.node || hit.pos < selection.from || hit.pos > selection.to || editor.isActive('table'))) {
       view.dispatch(view.state.tr.setSelection(O.near(doc.resolve(hit.pos))));
     }
-    return { x, y, context: cell ? 'table' : 'text' };
+    return { x, y, position: hit?.pos, context: cell ? 'table' : 'text' };
   }
   function actions(context, announce) {
     const item = notesEditMenuItem;
@@ -2266,7 +2289,8 @@ function bindRichNotesEditMenu(editor, openLink, openEquation) {
     insert.push(item('Insert table', () => editor.commands.insertTable({ rows: 3, cols: 3, withHeaderRow: true })));
     return [insert, clipboard, formatting, history];
   }
-  const binding = bindNotesEditMenu(owner, { prepare, focus, actions });
+  const binding = bindNotesEditMenu(owner, { prepare, focus, actions,
+    spellingTarget: position => richSpellingTarget(editor, position) });
   editor.on('update', binding.close);
   return () => { editor.off('update', binding.close); binding.destroy(); };
 }
@@ -2278,12 +2302,12 @@ function bindSourceNotesEditMenu(view, undo, redo) {
     const { main } = view.state.selection;
     if (keyboard) {
       const bounds = view.coordsAtPos(main.head) ?? owner.getBoundingClientRect();
-      return { x: bounds.left, y: bounds.bottom };
+      return { x: bounds.left, y: bounds.bottom, position: main.head };
     }
     const position = view.posAtCoords({ x: event.clientX, y: event.clientY });
     if (position !== null && (main.empty || position < main.from || position > main.to))
       view.dispatch({ selection: { anchor: position } });
-    return { x: event.clientX, y: event.clientY };
+    return { x: event.clientX, y: event.clientY, position };
   }
   function actions(context, announce) {
     const item = notesEditMenuItem;
@@ -2305,12 +2329,14 @@ function bindSourceNotesEditMenu(view, undo, redo) {
     ], [item('Undo', () => undo(view)), item('Redo', () => redo(view))]];
   }
   // CodeMirror starts with spelling disabled for the lightweight large-note editor.
-  return bindNotesEditMenu(owner, { prepare, focus, actions, allowSpelling: owner.spellcheck });
+  return bindNotesEditMenu(owner, { prepare, focus, actions, allowSpelling: owner.spellcheck,
+    spellingTarget: position => markdownSpellingTarget(view, position) });
 }
 
 function sharedNotesEditMenuClient() {
   return [
     noteDateFormats, noteDateFormatChoices, defaultNoteDateFormat, notesEditMenuItem, notesDateMenuItems,
+    spellingRange, spellingLookup, richSpellingTarget, markdownSpellingTarget,
     notesSpellCheckEnabled, subscribeNotesSpelling, bindNotesEditMenu, notesClipboardMenuItems
   ].map(fn => fn.toString()).join('\n');
 }
@@ -2340,6 +2366,9 @@ async function notesAsset(req, env, path) {
   if(path==='/clipper/install')return new Response(req.method==='HEAD'?null:installHTML,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
   if(path==='/clipper/licenses.txt')return new Response(req.method==='HEAD'?null:licenses,{headers:{'Content-Type':'text/plain; charset=utf-8'}});
 
+  if (path === '/spelling-en-gb.js') return new Response(req.method === 'HEAD' ? null : spellingClient, {headers: {
+    'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache'
+  }});
   if (path === '/vault.js') return new Response(req.method === 'HEAD' ? null : vaultClient, {headers: {
     'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache'
   }});
@@ -2392,6 +2421,7 @@ async function notesAsset(req, env, path) {
       );
       updated = patchTextBundlePrecache(updated, notesBundlePath);
       const vaultMarker = '{url:"' + notesBundlePath.slice(1) + '",revision:"';
+      updated = updated.replace(vaultMarker, '{url:"spelling-en-gb.js",revision:"' + spellingRevision + '"},' + vaultMarker);
       updated = updated.replace(vaultMarker, '{url:"vault.js",revision:"vault-v2"},' + vaultMarker + 'vault-v2-');
       for (const asset of ['themes.js',notesBundlePath.slice(1),notesStylesPath.slice(1)]) {
         const marker = '{url:' + JSON.stringify(asset) + ',revision:"';

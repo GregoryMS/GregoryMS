@@ -63,6 +63,12 @@ Todo includes ticked and unticked Markdown checklists. Today uses the local day 
 
 Archive and Unarchive are available from Note actions and the note context menu. The Archive view uses the top-level Archive folder, including any notes already stored there. Archiving Work/Plan.md creates Archive/Work/Plan.md and adjusts relative attachment links. The sync queue verifies the new upload before removing the previous file. Existing active destination names are never overwritten.
 
+## Spelling
+
+Settings → Editing → Spell check controls the browser’s underlines and the Notes context menu. Right-click a word for up to three British English suggestions. Option or Alt + right-click opens the native menu. The device dictionary may flag different words. The locked editor and lightweight large-note editor keep spelling disabled.
+
+The PWA precaches /spelling-en-gb.js. A local Web Worker checks only the word under the pointer with nspell and the bundled en-GB dictionary. Run node spelling/build.mjs to regenerate the script and its licence notices. Include spelling/menu.mjs and generated/spelling-source.mjs when uploading the Notes Worker.
+
 ## Large notes
 
 On opening a large note (60,000 characters, 800 line breaks, a 12,000-character line, 800 pipe characters or 32 image markers), Notes uses Write mode without live syntax highlighting or spellcheck. Read mode and deleted notes show plain Markdown until a formatted mode is manually selected. The automatic choice leaves the saved default unchanged. Use the mode menu to opt into formatting for that note.
