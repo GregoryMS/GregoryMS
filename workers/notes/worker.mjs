@@ -816,7 +816,7 @@ function patchTaskCompletionMain(source) {
     .map(fn => fn.toString()).join('\n');
   return helpers + '\n' + source
     .replace(settingsTab, '["typography","Typography",wT],["editing","Editing",gT],["sync","Sync",pp]')
-    .replace(settingsPanel, 'panels:{typography:M.jsx(iq,{}),editing:M.jsxs(Ce.Fragment,{children:[M.jsx(NotesSpellCheckSetting,{}),M.jsx(NotesDateFormatSetting,{}),M.jsx(TaskCompletionSetting,{})]}),appearance:')
+    .replace(settingsPanel, 'panels:{typography:M.jsx(iq,{}),editing:M.jsxs(Ce.Fragment,{children:[M.jsx(NotesDateFormatSetting,{}),M.jsx(TaskCompletionSetting,{})]}),appearance:')
     .replace(preview, preview + 'Ln.inline.ruler.before("strikethrough","task_completion_stamp",renderTaskCompletionPreview);');
 }
 
@@ -2368,7 +2368,9 @@ async function notesAsset(req, env, path) {
         .replace(sidebarSettingsAvatar, '')))))));
       updated = patchTextBundle(patchAppIconBundle(patchWebClipper(patchNotesTagIcons(updated))));
       updated = patchFolderIcons(patchLibraryViews(themePicker(patchNotePerformance(updated))));
-      updated = patchVault(updated);
+      // The vault uses the first Editing control as its insertion point.
+      updated = patchVault(updated).replace('M.jsx(NotesDateFormatSetting,{}),',
+        'M.jsx(NotesSpellCheckSetting,{}),M.jsx(NotesDateFormatSetting,{}),');
       break;
     case richEditorPath:
       updated = patchNotesEditMenuRich(patchTaskCompletionRich(patchDateTool(patchRichStarterHeading(updateFormattingEditor(source)))));
