@@ -100,3 +100,16 @@ test('every European card can be found by its symbol or company name',()=>{
   assert.match(search('zloty')[0].description,/Polish/);
   assert.equal(search('Rolls Royce')[0].name,'Rolls-Royce');
 });
+
+test('ECB refresh recovers from a temporary failure with the compact euro series',async()=>{
+  const dates=[3,2].map(days=>new Date(Date.now()-days*86400000).toISOString().slice(0,10));
+  const row=Object.fromEntries(context.GregleFinance.currencies.filter(([c])=>c!=='EUR').map(([c])=>[c,c==='DKK'?7.5:1.5]));
+  const result=await rates.feeds.ECB.refresh({rows:[],time:0},async url=>{
+    if(url.includes('/v2/')) return {ok:false};
+    assert.match(url,/\/v1\/.*symbols=/);
+    return {ok:true,json:async()=>({base:'EUR',rates:Object.fromEntries(dates.map(date=>[date,row]))})};
+  });
+  assert.equal(result.rows.length,2);
+  assert.equal(rates.history(result.rows,'EUR','DKK')[0].value,7.5);
+  assert.equal(rates.history(result.rows,'CAD','DKK')[1].value,5);
+});

@@ -46,6 +46,12 @@
           date:row.d,...Object.fromEntries(quotes.map(c=>[c,Number(row['FX'+c+'CAD']?.v)]))
         })),now);
       }
+      // The compact ECB time series uses one object per publication date.
+      if(provider==='ECB' && data?.base===base && data.rates) {
+        return clean(Object.entries(data.rates).map(([date,row])=>({
+          date,...Object.fromEntries(quotes.map(c=>[c,1/Number(row?.[c])]))
+        })),now);
+      }
       const days=new Map();
       if(Array.isArray(data)) for(const row of data) {
         if(row?.base!==base||!quotes.includes(row.quote)||!(Number(row.rate)>0)) continue;
@@ -68,10 +74,12 @@
       if(provider==='BOC') {
         const series=quotes.map(c=>'FX'+c+'CAD').join(',');
         sources.push('https://www.bankofcanada.ca/valet/observations/'+series+'/json?start_date='+from);
+      } else {
+        sources.push('https://api.frankfurter.dev/v1/'+from+'..?symbols='+quotes.join(','));
       }
       for(const url of sources) {
         const controller=new AbortController();
-        const timer=setTimeout(()=>controller.abort(),12000);
+        const timer=setTimeout(()=>controller.abort(),16000);
         try {
           const response=await request(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
           if(!response.ok) continue;

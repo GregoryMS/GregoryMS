@@ -264,6 +264,7 @@ test('European market switch, regional clocks, favourite and chart navigation',(
   assert.equal(n.europeClocks.hidden,false);
   assert.match(n.oslo.textContent,/\d\d:\d\d/);
   assert.match(n.marketWidget.textContent,/DAX/);
+  assert.equal(n.marketWidget.children[2].querySelector('tv-mini-chart').getAttribute('time-frame'),'6M');
   click('europeFilters','UK');
   assert.match(n.marketWidget.textContent,/HSBC/);
   click('europeFilters','Eurozone');

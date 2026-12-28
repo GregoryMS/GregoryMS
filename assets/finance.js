@@ -383,11 +383,15 @@
       setStar(saveButton,item);
       saveButton.addEventListener('click',()=>{ toggleSaved(item); setStar(saveButton,item); });
       const head=element('div','security-head');
-      head.append(open,saveButton);
+      head.append(open);
+      if(item.symbol.startsWith('XETR:')) head.append(element('small','','6M · Daily'));
+      head.append(saveButton);
       card.append(head);
       if(!unavailable) {
         const component=element('tv-mini-chart','',item.symbol+' · Loading…');
         component.setAttribute('symbol',item.symbol);
+        // Public Xetra quotes are end-of-day only. Avoid intraday intervals.
+        if(item.symbol.startsWith('XETR:')) component.setAttribute('time-frame','6M');
         component.setAttribute('symbol-url',localChartURL+'?symbol={tvprosymbol}#explore');
         component.addEventListener('tv-link-open',event=>{
           if(event.detail?.context?.symbol) { event.preventDefault(); choose(item); }
