@@ -17,11 +17,11 @@
   <link rel="manifest" href="/finance.webmanifest?v=20261002-radio">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/finance-app/favicon-32.png?v=20261002-radio">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/finance-app/icon-192.png?v=20261002-radio">
-  <link rel="stylesheet" href="assets/finance.css?v=20261227-native2">
+  <link rel="stylesheet" href="assets/finance.css?v=20261227-europe1">
   <script src="assets/theme.js?v=20261113-shared-device1" defer></script>
-  <script src="assets/finance-core.js?v=20261227-native2" defer></script>
-  <script src="assets/finance-rates.js?v=20261227-native2" defer></script>
-  <script src="assets/finance.js?v=20261227-native2" defer></script>
+  <script src="assets/finance-core.js?v=20261227-europe1" defer></script>
+  <script src="assets/finance-rates.js?v=20261227-europe1" defer></script>
+  <script src="assets/finance.js?v=20261227-europe1" defer></script>
   <script src="assets/finance-calculator.js?v=20261029-graphing-resize" defer></script>
   <link rel="stylesheet" href="assets/installed-app.css?v=20261002-radio">
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
@@ -95,11 +95,17 @@
     </nav>
     <section id="clocks" aria-labelledby="clockTitle" hidden>
       <h2 id="clockTitle"><svg class="icon" aria-hidden="true"><use href="#world"/></svg>Market clocks</h2>
-      <dl>
+      <dl id="worldClocks">
         <div><dt>Toronto</dt><dd id="toronto"></dd></div>
         <div><dt>London</dt><dd id="london"></dd></div>
         <div><dt>Tokyo</dt><dd id="tokyo"></dd></div>
         <div><dt>Sydney</dt><dd id="sydney"></dd></div>
+      </dl>
+      <dl id="europeClocks" hidden>
+        <div><dt>London</dt><dd id="londonEU"></dd></div>
+        <div><dt>Oslo</dt><dd id="oslo"></dd></div>
+        <div><dt>Frankfurt</dt><dd id="frankfurt"></dd></div>
+        <div><dt>Helsinki</dt><dd id="helsinki"></dd></div>
       </dl>
     </section>
     <p id="favouriteNotice" role="status"></p>
@@ -119,12 +125,14 @@
           <a class="round" href="https://www.tradingview.com/markets/indices/" aria-label="View markets on TradingView" title="View markets on TradingView" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
         </div>
         <div id="marketFilters" class="segments" role="group" aria-label="Market group"></div>
+        <div id="europeFilters" role="group" aria-label="European markets" hidden></div>
+        <p id="europeNote" class="widget-help" hidden></p>
         <div id="quoteModule" hidden></div>
         <div class="market-grid" id="marketWidget"></div>
         <p id="marketStatus" class="widget-help" role="status"></p>
         <div id="backupQuotes" class="panel widget" hidden></div>
         <div class="heading rates-heading">
-          <h3>Canadian dollar</h3><button id="allRates" type="button" class="text-link">All rates →</button>
+          <h3 id="summaryTitle">Canadian dollar</h3><button id="allRates" type="button" class="text-link">All rates →</button>
         </div>
         <div id="cadSummary" class="summary-grid"></div>
         <p id="summaryDate" class="widget-help"></p>
@@ -182,14 +190,14 @@
         <div id="rateFilters" class="segments" role="group" aria-label="Currency group"></div>
         <p id="ratesStatus" role="status" class="widget-help"></p>
         <div id="ratesList" class="panel"></div>
-        <p class="widget-help">Indicative daily averages. Your bank or card provider may use a different rate.</p>
+        <p class="widget-help">Indicative daily rates. Your bank or card provider may use a different rate.</p>
       </section>
     </div>
     <noscript><p class="panel-note">Enable JavaScript to load charts and search. You can also <a href="https://www.tradingview.com/markets/">view markets on TradingView</a>.</p></noscript>
-    <footer class="finance-footer"><p>Bank of Canada · TradingView · Quotes may be delayed</p>
+    <footer class="finance-footer"><p>Bank of Canada · ECB · TradingView · Quotes may be delayed</p>
       <details><summary>About data &amp; favourites</summary>
-        <p>Gregle calculates cross rates, daily changes and charts from <a href="https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/">Bank of Canada</a> business-day averages, via <a href="https://frankfurter.dev/">Frankfurter</a> or the Bank’s Valet API. Changes compare the last two available dates. Small currency charts cover one month. The converter uses unrounded rates.</p>
-        <p><a href="https://www.tradingview.com/widget/">TradingView</a> supplies stock, index, CFD and ETF quotes and advanced charts online. Prices may be delayed or unavailable depending on the exchange. Advanced currency charts use market quotes, which can differ from daily averages. Favourites and the last downloaded daily rates stay on this device.</p>
+        <p>Gregle calculates cross rates, daily changes and charts from <a href="https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/">Bank of Canada</a> business-day averages or <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html">European Central Bank</a> reference rates. Each pair uses a single source via <a href="https://frankfurter.dev/">Frankfurter</a> or the Bank’s Valet API. Changes compare the last two available dates. Small currency charts cover one month. The converter uses unrounded rates.</p>
+        <p><a href="https://www.tradingview.com/widget/">TradingView</a> supplies stock, index, CFD and ETF quotes and advanced charts online. Prices may be delayed or unavailable depending on the exchange. Advanced currency charts use market quotes, which can differ from daily rates. Favourites and the last downloaded daily rates stay on this device.</p>
       </details>
     </footer>
   </main>

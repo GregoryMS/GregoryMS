@@ -31,8 +31,21 @@ function inspectLayout() {
           const saved = bounds(byId('favouritesRow')), panel = bounds(byId(view));
           check(width>850 ? saved.left>=panel.right :
             (saved.bottom<=panel.top || saved.top>=panel.bottom),'favourites');
-          if (view==='markets') check(bounds(byId('clocks')).height>0,'market clocks');
-          if (view==='currencies') check(bounds(byId('quoteCurrency')).right<=width,'currency pair');
+          const select=(id,label)=>[...byId(id).children].find(b=>b.textContent===label).click();
+          if (view==='markets') {
+            check(bounds(byId('clocks')).height>0,'market clocks');
+            select('marketFilters','Europe');
+            select('europeFilters','Nordics');
+            check(bounds(byId('europeClocks')).height>0,'regional clocks');
+            check(doc.documentElement.scrollWidth<=width,'Nordic layout');
+            check(bounds(byId('europeFilters').lastElementChild).right<=width,'regional buttons');
+            select('marketFilters','Indices');
+          }
+          if (view==='currencies') {
+            select('rateFilters','Europe');
+            check(bounds(byId('quoteCurrency')).right<=width,'currency pair');
+            check(doc.documentElement.scrollWidth<=width,'European rates');
+          }
         }
       }
     }

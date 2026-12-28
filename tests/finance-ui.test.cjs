@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const root=path.join(__dirname,'..');
 
 // DOM and provider doubles exercise the page's own interactions without fetching quotes.
-function page({url='https://finance.gregle.uk/',saved=null,cache=null,blocked=false,dark=false}={}) {
+function page({url='https://finance.gregle.uk/',saved=null,ecbCache=null,cache=null,blocked=false,dark=false}={}) {
   let focused;
   class Element {
     constructor(tag='div') { this.tagName=tag.toUpperCase(); this.children=[]; this.attrs={}; this.listeners={}; this.dataset={}; this.className=''; this.hidden=false; this.value=''; this._text=''; }
@@ -47,7 +47,7 @@ function page({url='https://finance.gregle.uk/',saved=null,cache=null,blocked=fa
   let timerID=0,stored=saved;
   const context=vm.createContext({document,window,location,URL,URLSearchParams,
     history:{replaceState(_state,_title,url){location.href=String(url);}},
-    localStorage:{getItem(key){ if(blocked) throw Error('Storage unavailable'); return key==='gregle-finance-favourites' ? stored : cache; },setItem(key,value){ if(blocked) throw Error('Storage unavailable'); if(key==='gregle-finance-favourites') stored=value; }},
+    localStorage:{getItem(key){ if(blocked) throw Error('Storage unavailable'); return key==='gregle-finance-favourites' ? stored : key==='gregle-finance-ecb-v1'?ecbCache:cache; },setItem(key,value){ if(blocked) throw Error('Storage unavailable'); if(key==='gregle-finance-favourites') stored=value; }},
     setTimeout(fn){timers.set(++timerID,fn);return timerID;},clearTimeout(id){timers.delete(id);},
     MutationObserver:class { constructor(fn){this.fn=fn;observers.push(this);} observe(target){this.target=target;} disconnect(){this.disconnected=true;} }
   });
@@ -66,7 +66,7 @@ test('finance initially shows only Markets and defers the other provider widgets
   assert.equal(n.financeViews.attrs.role,'tablist');
   assert.equal(p.tabs[0].attrs['aria-selected'],'true'); assert.equal(p.tabs[1].tabIndex,-1);
   for(const tab of p.tabs) { const id=tab.dataset.financeView; assert.equal(tab.attrs['aria-controls'],id); assert.equal(n[id].attrs['aria-labelledby'],tab.id); assert.equal(n[id].attrs.role,'tabpanel'); }
-  assert.equal(n.baseCurrency.children.length,10); assert.equal(n.quoteCurrency.value,'CAD');
+  assert.equal(n.baseCurrency.children.length,16); assert.equal(n.quoteCurrency.value,'CAD');
 });
 
 test('view switches preserve advanced charts and keep currencies native',()=>{
@@ -246,7 +246,7 @@ test('saving a Canadian stock updates the Saved group and preserves the exact ex
   const p=page(),n=p.nodes;
   n.marketFilters.children[2].fire('click');
   n.marketWidget.querySelector('.chart-star').fire('click');
-  n.marketFilters.children[3].fire('click');
+  n.marketFilters.children[4].fire('click');
   assert.equal(n.marketWidget.children.length,5);
   const card=n.marketWidget.children[4];
   assert.equal(card.querySelector('tv-mini-chart').attrs.symbol,'TSX:RY');
@@ -254,4 +254,50 @@ test('saving a Canadian stock updates the Saved group and preserves the exact ex
   assert.equal(p.config('chartWidget').symbol,'TSX:RY');
   n.starChart.fire('click');
   assert.equal(JSON.parse(p.stored()).length,4);
+});
+
+test('European market switch, regional clocks, favourite and chart navigation',()=>{
+  const p=page(),n=p.nodes;
+  const click=(id,text)=>n[id].children.find(c=>c.textContent===text).fire('click');
+  click('marketFilters','Europe');
+  assert.equal(n.worldClocks.hidden,true);
+  assert.equal(n.europeClocks.hidden,false);
+  assert.match(n.oslo.textContent,/\d\d:\d\d/);
+  assert.match(n.marketWidget.textContent,/DAX/);
+  click('europeFilters','UK');
+  assert.match(n.marketWidget.textContent,/HSBC/);
+  click('europeFilters','Eurozone');
+  assert.match(n.marketWidget.textContent,/Siemens/);
+  click('europeFilters','Nordics');
+  assert.equal(p.location.searchParams.get('europe'),'nordics');
+  assert.match(n.cadSummary.textContent,/EUR\/DKK/);
+  const card=n.marketWidget.children.find(c=>c.textContent.includes('Equinor'));
+  card.querySelector('.chart-star').fire('click');
+  assert.match(n.favourites.textContent,/Equinor/);
+  card.querySelector('.security-name').fire('click');
+  assert.equal(p.config('chartWidget').symbol,card.querySelector('tv-mini-chart').getAttribute('symbol'));
+  n.marketsTab.fire('click');
+  n.allRates.fire('click');
+  assert.match(n.ratesList.textContent,/NOK\/SEK/);
+  n.marketsTab.fire('click');
+  click('marketFilters','Canada');
+  assert.equal(n.europeFilters.hidden,true);
+  assert.equal(n.worldClocks.hidden,false);
+  assert.equal(p.location.searchParams.has('europe'),false);
+  assert.match(n.cadSummary.textContent,/USD\/CAD/);
+});
+
+test('Nordic deep links, converter and charts work from the separate ECB cache',()=>{
+  const rows=[7.4,7.5].map((rate,i)=>({DKK:1/rate,CAD:1/1.5,date:new Date(Date.now()-(2-i)*86400000).toISOString().slice(0,10)}));
+  const p=page({url:'https://finance.gregle.uk/?europe=nordics#markets',ecbCache:JSON.stringify({rows,time:1})}),n=p.nodes;
+  assert.match(n.marketWidget.textContent,/Volvo/);
+  assert.match(n.summaryDate.textContent,/European Central Bank/);
+  n.allRates.fire('click');
+  n.baseCurrency.value='CAD'; n.quoteCurrency.value='DKK';
+  n.amount.value='10'; n.amount.fire('input');
+  assert.equal(n.converted.textContent,'50.00');
+  n.ratesList.children[2].fire('click');
+  assert.equal(n.rateValue.textContent,'7.5000');
+  assert.equal(p.script('chartWidget'),null);
+  assert.match(n.rateSource.textContent,/Saved rates/);
 });

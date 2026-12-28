@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const {currencies,search,normalizeSymbol,cleanFavourites}=GregleFinance;
+  const {currencies,europeanMarkets,search,normalizeSymbol,cleanFavourites}=GregleFinance;
   const $=id=>document.getElementById(id);
   const storageKey='gregle-finance-favourites';
   let favourites=[{symbol:'NASDAQ:AAPL',name:'Apple'},{symbol:'NASDAQ:MSFT',name:'Microsoft'},{symbol:'FX_IDC:USDCAD',name:'USD/CAD'},{symbol:'FX_IDC:GBPCAD',name:'GBP/CAD'}];
@@ -20,7 +20,9 @@
   // Use the exchange cities' time zones, including their independent daylight saving transitions.
   const clocks = [
     ['toronto','America/Toronto'], ['london','Europe/London'],
-    ['tokyo','Asia/Tokyo'], ['sydney','Australia/Sydney']
+    ['tokyo','Asia/Tokyo'], ['sydney','Australia/Sydney'],
+    ['londonEU','Europe/London'], ['oslo','Europe/Oslo'],
+    ['frankfurt','Europe/Berlin'], ['helsinki','Europe/Helsinki']
   ].map(([id,timeZone]) => {
     const time = new Intl.DateTimeFormat('en-GB',{timeZone,hour:'2-digit',minute:'2-digit'});
     const day = new Intl.DateTimeFormat('en-GB',{timeZone,weekday:'short',day:'numeric',month:'short'});
@@ -98,8 +100,20 @@
     },'Interactive stock and currency chart',chartURL());
   }
   const rates=GregleRates;
-  let table=rates.cache();
-  let loading=false,failed=false,advanced=false,period=3,marketGroup='Indices',rateGroup='CAD';
+  const data=Object.fromEntries(Object.entries(rates.feeds).map(([id,feed])=>
+    [id,{...feed.cache(),loading:false,failed:false}]));
+  const providers={BOC:'Bank of Canada',ECB:'European Central Bank'};
+  let advanced=false,period=3;
+  let euroGroup=Object.keys(europeanMarkets).find(key=>key.toLowerCase()===params.get('europe'))||'Benchmarks';
+  let marketGroup=params.has('europe')?'Europe':'Indices';
+  const regionalRates=()=>marketGroup!=='Europe'?'CAD':euroGroup==='Nordics'?'Nordics':'Europe';
+  let rateGroup=regionalRates();
+  const europeNotes={
+    Benchmarks:'CFDs track an index and can differ from its published value.',
+    UK:'UK shares on Turquoise · Prices in pence (GBX)',
+    Eurozone:'Euro prices from Xetra, Turquoise and Madrid.',
+    Nordics:'Norwegian shares use their Stockholm listings.'
+  };
   const markets={
     Indices:['TSX:TSX','FOREXCOM:SPXUSD','FOREXCOM:NSXUSD','FOREXCOM:DJI','FOREXCOM:UKXGBP','TSX:XIU'],
     Stocks:['NASDAQ:AAPL','NASDAQ:MSFT','NASDAQ:NVDA','NASDAQ:GOOGL','NASDAQ:AMZN','NASDAQ:TSLA'],
@@ -108,11 +122,13 @@
   const groups={
     CAD:['USDCAD','GBPCAD','EURCAD','NOKCAD','SEKCAD','AUDCAD','NZDCAD','CHFCAD','JPYCAD','CADJPY'],
     Major:['USDCAD','EURUSD','GBPUSD','USDJPY','AUDUSD','USDCHF'],
-    Europe:['EURGBP','EURCHF','EURNOK','EURSEK','GBPNOK','GBPSEK']
+    Europe:['EURGBP','EURCHF','EURNOK','EURSEK','EURDKK','EURISK','EURPLN','EURCZK','EURHUF','EURRON','GBPCHF','GBPNOK','GBPSEK'],
+    Nordics:['EURNOK','EURSEK','EURDKK','EURISK','NOKSEK','NOKDKK','SEKDKK','NOKISK','GBPNOK','GBPSEK']
   };
   const formatDate=date=>new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
   const price=value=>value.toFixed(value<0.1?6:4);
-  const historyFor=code=>rates.history(table.rows,code.slice(0,3),code.slice(3));
+  const sourceFor=code=>rates.source(code.slice(0,3),code.slice(3));
+  const historyFor=code=>rates.history(data[sourceFor(code)].rows,code.slice(0,3),code.slice(3));
   const itemFor=code=>search(code).find(item=>item.symbol===code) || {symbol:code,name:code};
   const currentItem=()=>favourites.find(f=>f.symbol===symbol)||itemFor(symbol);
   function element(tag,css,value) {
@@ -137,11 +153,12 @@
     node.className='change '+(diff>0?'positive':diff<0?'negative':'');
     node.textContent=diff.toLocaleString('en-GB',{maximumFractionDigits:2,minimumFractionDigits:2,signDisplay:'exceptZero'})+'%';
   }
-  function rateStatus() {
+  function rateStatus(id) {
+    const table=data[id], {loading,failed}=table;
     if(!table.rows.length) return failed?'Rates unavailable. Reconnect and refresh to try again.':'Loading daily rates…';
     const date=table.rows.at(-1).date;
     const saved=failed || window.navigator?.onLine===false || Date.now()-table.time>86400000;
-    return (saved?'Saved rates':'Bank of Canada')+' · '+formatDate(date)+(loading?' · Updating…':failed?' · Update failed':'');
+    return (saved?'Saved rates · ':'')+providers[id]+' · '+formatDate(date)+(loading?' · Updating…':failed?' · Update failed':'');
   }
   function svgNode(tag,attrs) {
     const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -203,7 +220,7 @@
     }
     return svg;
   }
-  function addQuote(node,points) {
+  function addQuote(node,points,id) {
     if(!points.length) return;
     const end=points.at(-1),copy=element('span','rate-numbers');
     copy.append(element('strong','',price(end.value)));
@@ -217,7 +234,7 @@
       node.append(graph);
     }
     node.append(copy);
-    node.title=formatDate(end.date)+' · Bank of Canada daily rate';
+    node.title=formatDate(end.date)+' · '+providers[id]+' daily rate';
   }
   function rateRow(code,compact=false) {
     const item=itemFor('FX_IDC:'+code);
@@ -226,8 +243,9 @@
     if(compact) row.append(element('span','rate-name',item.name));
     else row.append(...symbolLabel(item));
     const points=historyFor(code);
-    addQuote(row,points);
-    if(!points.length) row.append(element('span','no-rate',loading?'…':'—'));
+    const id=sourceFor(code),table=data[id];
+    addQuote(row,points,id);
+    if(!points.length) row.append(element('span','no-rate',table.loading?'…':'—'));
     else if(points.at(-1).date!==table.rows.at(-1).date) row.append(element('small','older',formatDate(points.at(-1).date)));
     row.addEventListener('click',()=>choose(item));
     return row;
@@ -243,44 +261,55 @@
       minimumFractionDigits:2,maximumFractionDigits:Number(raw)*value<1?6:2
     }) : '—';
     $('unitRate').textContent=!valid && raw?'Enter a positive amount or zero.':base===quote?'Choose two different currencies.':
-      point?'1 '+base+' = '+price(value)+' '+quote+' · '+formatDate(point.date):rateStatus();
+      point?'1 '+base+' = '+price(value)+' '+quote+' · '+formatDate(point.date)+' · '+providers[rates.source(base,quote)]:rateStatus(rates.source(base,quote));
   }
   function renderRates() {
     activeFilter('rateFilters',rateGroup);
-    $('ratesStatus').textContent=rateStatus();
-    $('refreshRates').disabled=loading;
+    $('ratesStatus').textContent=rateStatus(sourceFor(groups[rateGroup][0]));
+    $('refreshRates').disabled=Object.values(data).some(table=>table.loading);
     $('ratesList').replaceChildren(...groups[rateGroup].map(code=>rateRow(code)));
     convert();
   }
   function dailyChart() {
-    const points=rates.lastMonths(rates.history(table.rows,...rates.pair(symbol)),period);
+    const code=rates.pair(symbol).join(''),id=sourceFor(code);
+    const points=rates.lastMonths(historyFor(code),period);
     activeFilter('periods',period+'M');
     $('ratePlot').hidden=$('axisLabels').hidden=points.length<2;
-    $('rateSource').textContent=rateStatus()+(points.length>=2?' · Change since start of period':' · Insufficient history');
+    $('rateSource').textContent=rateStatus(id)+(points.length>=2?' · Change since start of period':' · Insufficient history');
     if(points.length<2) {
       $('rateValue').textContent=points.length?price(points[0].value):'—';
-      $('rateDelta').textContent=loading?'':'Use Advanced for market quotes.';
+      $('rateDelta').textContent=data[id].loading?'':'Use Advanced for market quotes.';
       return;
     }
     $('ratePlot').replaceChildren(plot(points,true));
   }
+  function renderSummary() {
+    const region=regionalRates();
+    $('summaryTitle').textContent={CAD:'Canadian dollar',Europe:'European rates',Nordics:'Nordic rates'}[region];
+    const codes=region==='CAD'?groups.CAD.slice(0,3):region==='Nordics'?groups.Nordics.slice(0,3):['EURGBP','EURNOK','EURSEK'];
+    $('summaryDate').textContent=rateStatus(sourceFor(codes[0]));
+    $('cadSummary').replaceChildren(...codes.map(c=>rateRow(c,true)));
+  }
   function refreshDisplay() {
-    $('summaryDate').textContent=rateStatus();
-    $('cadSummary').replaceChildren(...['USDCAD','GBPCAD','EURCAD'].map(c=>rateRow(c,true)));
+    renderSummary();
     renderRates();
     renderFavourites();
     if(marketGroup==='Saved') renderBoard();
     if(loadedViews.has('explore') && rates.pair(symbol) && !advanced) dailyChart();
   }
-  async function updateRates(force=false) {
-    if(loading || (!force && Date.now()-table.time<4*3600000)) return;
-    if(window.navigator?.onLine===false) { failed=true; refreshDisplay(); return; }
-    loading=true; failed=false;
-    $('refreshRates').disabled=true;
-    $('ratesStatus').textContent=rateStatus();
-    try { table=await rates.refresh(table); }
-    catch { failed=true; }
-    finally { loading=false; refreshDisplay(); }
+  function updateRates(force=false) {
+    return Promise.all(Object.entries(rates.feeds).map(async ([id,feed])=>{
+      const table=data[id];
+      if(table.loading || (!force && Date.now()-table.time<4*3600000)) return;
+      if(window.navigator?.onLine===false) { table.failed=true; refreshDisplay(); return; }
+      table.loading=true;
+      table.failed=false;
+      $('refreshRates').disabled=true;
+      $('ratesStatus').textContent=rateStatus(sourceFor(groups[rateGroup][0]));
+      try { Object.assign(table,await feed.refresh(table)); }
+      catch { table.failed=true; }
+      finally { table.loading=false; refreshDisplay(); }
+    }));
   }
 
   // One shared Web Component module handles exchange quotes. No iframe or
@@ -313,7 +342,12 @@
     $('backupQuotes').replaceChildren();
     $('backupQuotes').hidden=true;
     activeFilter('marketFilters',marketGroup);
-    const items=marketGroup==='Saved'?favourites:markets[marketGroup].map(itemFor);
+    const european=marketGroup==='Europe';
+    $('worldClocks').hidden=european;
+    $('europeClocks').hidden=$('europeFilters').hidden=$('europeNote').hidden=!european;
+    $('europeNote').textContent=europeNotes[euroGroup];
+    activeFilter('europeFilters',euroGroup);
+    const items=marketGroup==='Saved'?favourites:(european?europeanMarkets[euroGroup]:markets[marketGroup]).map(itemFor);
     const offline=window.navigator?.onLine===false;
     const unavailable=offline||moduleState==='failed';
     $('marketStatus').textContent='';
@@ -474,14 +508,15 @@
   }
   function renderFavourites() {
     $('favourites').replaceChildren();
-    $('favouriteDate').textContent=favourites.some(f=>rates.pair(f.symbol)) && table.rows.length?rateStatus():'';
+    const sources=new Set(favourites.map(f=>rates.pair(f.symbol)).filter(Boolean).map(pair=>rates.source(...pair)));
+    $('favouriteDate').textContent=[...sources].filter(id=>data[id].rows.length).map(rateStatus).join(' · ');
     $('favouriteNotice').textContent=$('saveStatus').textContent;
     if(!favourites.length) { const empty=document.createElement('span'); empty.className='hint'; empty.textContent='Search above and save a symbol to keep it here.'; $('favourites').append(empty); }
     favourites.forEach((item,index)=>{
       const chip=document.createElement('span'); chip.className='favourite';
       const open=document.createElement('button'); open.type='button'; open.append(...symbolLabel(item)); open.title=item.symbol;
       const fx=rates.pair(item.symbol);
-      if(fx) addQuote(open,rates.history(table.rows,...fx));
+      if(fx) addQuote(open,historyFor(fx.join('')),rates.source(...fx));
       if(activeView==='explore' && item.symbol===symbol) open.setAttribute('aria-current','true');
       open.addEventListener('click',()=>choose(item));
       const remove=document.createElement('button'); remove.type='button'; remove.className='remove-favourite'; remove.textContent='×'; remove.setAttribute('aria-label',`Remove ${item.name} from favourites`);
@@ -582,11 +617,24 @@
     $('editFavourites').textContent=editingFavourites ? 'Done' : 'Edit';
     $('editFavourites').setAttribute('aria-label',editingFavourites ? 'Finish editing favourites' : 'Edit favourites');
   });
-  filters('marketFilters',[...Object.keys(markets),'Saved'],name=>{ marketGroup=name; renderBoard(); });
+  function selectMarket(name,region=euroGroup) {
+    marketGroup=name;
+    euroGroup=region;
+    const url=new URL(location.href);
+    if(name==='Europe') url.searchParams.set('europe',region.toLowerCase());
+    else url.searchParams.delete('europe');
+    history.replaceState(null,'',url);
+    rateGroup=regionalRates();
+    renderBoard();
+    renderSummary();
+    renderRates();
+  }
+  filters('marketFilters',[...Object.keys(markets),'Europe','Saved'],name=>selectMarket(name));
+  filters('europeFilters',Object.keys(europeanMarkets),name=>selectMarket('Europe',name));
   filters('rateFilters',Object.keys(groups),name=>{ rateGroup=name; renderRates(); });
   filters('periods',['1M','3M','6M','12M'],name=>{ period=parseInt(name,10); dailyChart(); });
   $('amount').addEventListener('input',convert);
-  $('allRates').addEventListener('click',()=>{ showView('currencies'); $('financeViews').scrollIntoView(); });
+  $('allRates').addEventListener('click',()=>{ rateGroup=regionalRates(); renderRates(); showView('currencies'); $('financeViews').scrollIntoView(); });
   $('starChart').addEventListener('click',()=>toggleSaved(currentItem()));
   $('advancedMode').addEventListener('click',()=>{ advanced=true; renderChart(); });
   $('dailyMode').addEventListener('click',()=>{ advanced=false; renderChart(); });

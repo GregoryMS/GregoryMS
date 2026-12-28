@@ -354,3 +354,18 @@ tv-mini-chart:not(:defined) { padding:12px 6px }
 }
 
 #backupQuotes { height:480px; margin-top:14px }
+
+#europeFilters { display:flex; gap:22px; border-bottom:1px solid var(--line); margin:-6px 0 10px }
+#europeFilters button { min-height:42px; font-weight:550; font-size:14px; border-bottom:2px solid transparent }
+#europeFilters button:is(:hover,[aria-pressed=true]) { color:var(--accent); border-color:currentColor }
+#europeNote { margin:0 0 14px; text-align:left }
+@media(max-width:520px) {
+  #marketFilters,#rateFilters { gap:4px }
+  #marketFilters button,#rateFilters button { flex:1 0 auto; padding-inline:4px }
+  #europeFilters { justify-content:space-between; gap:6px }
+  #europeFilters button { font-size:13px }
+}
+@media(max-width:374px) {
+  #marketFilters button,#rateFilters button,#europeFilters button { font-size:12px; padding-inline:2px }
+  #europeClocks dt { font-size:12px }
+}
