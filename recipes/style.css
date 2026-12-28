@@ -52,7 +52,7 @@ textarea{resize:vertical;display:block}.search{color:var(--muted);gap:12px;flex-
 .check{display:flex;align-items:center;gap:10px;min-height:42px;font-size:16px;font-weight:400}.check:has(:checked){text-decoration:line-through;color:var(--muted)}
 .step{display:flex;gap:14px;align-items:flex-start}.num{background:var(--tint);color:var(--accent);padding:5px;text-align:center;border-radius:50%;min-width:34px;font-weight:650}
 .step img{width:130px;max-width:100%;border-radius:12px}.warn{color:#c65717;background:#fff0da;padding:12px;border-radius:12px}
-details{padding:17px}summary{font-weight:600;justify-content:space-between}summary:not(.gregle-menu-toggle):after{content:'+'}details[open]>summary:not(.gregle-menu-toggle){margin-bottom:16px}details[open]>summary:not(.gregle-menu-toggle):after{content:'−'}
+details{padding:17px}summary:not(.gregle-menu-toggle){font-weight:600;justify-content:space-between}summary:not(.gregle-menu-toggle):after{content:'+'}details[open]>summary:not(.gregle-menu-toggle){margin-bottom:16px}details[open]>summary:not(.gregle-menu-toggle):after{content:'−'}
 dialog{width:min(620px,95%);max-height:90dvh;border:none;color:inherit;background:var(--panel);border-radius:24px;padding:24px;overscroll-behavior:contain}
 dialog::backdrop{background:#14102788;backdrop-filter:blur(4px)}body:has(dialog[open]){overflow:hidden}
 dialog input,dialog select,dialog textarea,.panel input,.panel select{background:var(--bg)}
