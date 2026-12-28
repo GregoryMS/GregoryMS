@@ -153,11 +153,13 @@
       link.title += ' — import the HTML file to use this in your browser';
     }
     logo.textContent = (item.host || item.title)[0].toUpperCase();
-    if (item.icon) {
+    if (item.icon || item.host) {
       const image = new Image();
       image.alt = '';
       image.onerror = () => image.remove();
-      image.src = item.icon;
+      image.loading = 'lazy';
+      image.referrerPolicy = 'no-referrer';
+      image.src = item.icon || 'https://www.google.com/s2/favicons?sz=64&domain=' + encodeURIComponent(item.host);
       logo.append(image);
     }
     el.querySelector('strong').textContent = item.title;
