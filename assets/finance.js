@@ -17,6 +17,34 @@
   const localChartURL=new URL(location.href).origin + new URL(location.href).pathname;
   const theme=()=>document.documentElement.classList.contains('dark-mode') ? 'dark' : 'light';
 
+  // Use the exchange cities' time zones, including their independent daylight saving transitions.
+  const clocks = [
+    ['toronto','America/Toronto'], ['london','Europe/London'],
+    ['tokyo','Asia/Tokyo'], ['sydney','Australia/Sydney']
+  ].map(([id,timeZone]) => {
+    const time = new Intl.DateTimeFormat('en-GB',{timeZone,hour:'2-digit',minute:'2-digit'});
+    const day = new Intl.DateTimeFormat('en-GB',{timeZone,weekday:'short',day:'numeric',month:'short'});
+    const date = document.createElement('small');
+    const value = document.createElement('strong');
+    $(id).append(value,date);
+    return now => {
+      const stamp = time.format(now);
+      const today = day.format(now);
+      if (value.textContent !== stamp || date.textContent !== today) {
+        value.textContent = stamp;
+        date.textContent = today;
+        date.dataset.weekday = date.textContent.slice(0,3);
+      }
+    };
+  });
+  function updateClocks() {
+    if (document.hidden || $('clocks').hidden) return;
+    const now = new Date();
+    clocks.forEach(update => update(now));
+  }
+  window.setInterval?.(updateClocks,10000);
+  document.addEventListener('visibilitychange',updateClocks);
+
   function embed(id,kind,config,label,fallback) {
     disposers.get(id)?.();
     const host=$(id);
@@ -57,7 +85,29 @@
       const text=document.createElement('p'); text.textContent=`${label} could not load. Check your connection or open TradingView.`;
       const retry=document.createElement('button'); retry.className='pill'; retry.type='button'; retry.textContent='Try again';
       retry.addEventListener('click',()=>embed(id,kind,config,label,fallback));
-      message.append(text,retry,link); host.replaceChildren(message);
+      message.append(text,retry,link);
+      if (config.tabs) {
+        // Keep the directory usable even if the provider script is blocked.
+        const list=document.createElement('div');
+        list.className='fallback-list';
+        for (const tab of config.tabs) {
+          const group=document.createElement('details');
+          const heading=document.createElement('summary');
+          heading.textContent=tab.title;
+          group.open=tab===config.tabs[0];
+          group.append(heading);
+          for (const {s,d} of tab.symbols) {
+            const button=document.createElement('button');
+            button.type='button';
+            button.textContent=d;
+            button.addEventListener('click',()=>choose({symbol:s,name:d}));
+            group.append(button);
+          }
+          list.append(group);
+        }
+        message.append(list);
+      }
+      host.replaceChildren(message);
     };
     const timer=setTimeout(fail,20000);
     script.onerror=fail;
@@ -71,12 +121,12 @@
       autosize:true,symbol,interval:'D',timezone:'Etc/UTC',theme:theme(),style:'3',locale:'en',
       allow_symbol_change:true,hide_top_toolbar:false,hide_side_toolbar:true,hide_volume:false,
       withdateranges:true,save_image:false,calendar:false,details:false,hotlist:false,
-      backgroundColor:theme()==='dark' ? '#23232c' : '#ffffff',support_host:'https://www.tradingview.com'
+      backgroundColor:theme()==='dark' ? '#2c2c2c' : '#ffffff',support_host:'https://www.tradingview.com'
     },'Interactive stock and currency chart',chartURL());
   }
   function renderDashboards(view) {
-    const accent=theme()==='dark' ? '#bf9bff' : '#7044c7';
-    const accentRGB=theme()==='dark' ? '191,155,255' : '112,68,199';
+    const accent=theme()==='dark' ? '#c3aaff' : '#6a39ce';
+    const accentRGB=theme()==='dark' ? '195,170,255' : '106,57,206';
     if(view==='currencies') embed('cadTickerWidget','ticker-tape',{
       symbols:['GBP','EUR','SEK','NOK','AUD','NZD','USD','CHF','JPY'].map(currency=>({
         proName:`FX_IDC:${currency}CAD`,title:`${currency} / CAD`
@@ -124,10 +174,13 @@
   }
   function dismissResults() {
     $('searchResults').hidden=true;
+    $('saveStatus').textContent='';
   }
   function showView(view,updateURL=true) {
     if(!views.includes(view)) return;
     activeView=view;
+    $('clocks').hidden=view!=='markets';
+    updateClocks();
     tabs.forEach(tab=>{
       const selected=tab.dataset.financeView===view;
       tab.setAttribute('aria-selected',String(selected));
@@ -143,7 +196,7 @@
     symbol=item.symbol;
     const url=new URL(location.href); url.searchParams.delete('tvwidgetsymbol'); url.searchParams.set('symbol',symbol); url.hash='explore';
     history.replaceState(null,'',url);
-    dismissResults(); $('symbolSearch').value='';
+    dismissResults(); $('symbolSearch').value=''; $('clearSearch').hidden=true;
     $('searchStatus').textContent=`Opening ${item.name} in the chart.`;
     loadedViews.delete('explore');
     showView('explore',false);
@@ -159,48 +212,104 @@
     catch (_) { $('saveStatus').textContent='Favourites work for this visit, but this browser cannot save them.'; }
     renderFavourites();
   }
+  function symbolLabel(item) {
+    const [market,ticker]=item.symbol.split(':');
+    const pair=market==='FX_IDC' && ticker?.length===6;
+    const badge=document.createElement('span');
+    badge.className='badge';
+    badge.dataset.market=market;
+    badge.setAttribute('aria-hidden','true');
+    badge.textContent=pair ? ticker.slice(0,3) : item.name.slice(0,1).toUpperCase();
+    if(item.symbol==='NASDAQ:MSFT') { badge.className+=' msft'; badge.textContent=''; }
+    if(item.symbol==='NASDAQ:AAPL') badge.className+=' apple';
+    if(pair) badge.dataset.base=ticker.slice(0,3);
+    const label=document.createElement('span');
+    label.className='symbol-label';
+    const name=document.createElement('strong');
+    name.textContent=item.name;
+    const info=document.createElement('small');
+    info.textContent=pair ? (search(item.symbol)[0]?.description || 'Currency pair') :
+      ticker ? ticker+' · '+market : item.symbol;
+    label.append(name,info);
+    return [badge,label];
+  }
   function renderFavourites() {
     $('favourites').replaceChildren();
     if(!favourites.length) { const empty=document.createElement('span'); empty.className='hint'; empty.textContent='Search above and save a symbol to keep it here.'; $('favourites').append(empty); }
     favourites.forEach((item,index)=>{
       const chip=document.createElement('span'); chip.className='favourite';
-      const open=document.createElement('button'); open.type='button'; open.textContent=item.name; open.title=item.symbol;
+      const open=document.createElement('button'); open.type='button'; open.append(...symbolLabel(item)); open.title=item.symbol;
+      if(activeView==='explore' && item.symbol===symbol) open.setAttribute('aria-current','true');
       open.addEventListener('click',()=>choose(item));
       const remove=document.createElement('button'); remove.type='button'; remove.className='remove-favourite'; remove.textContent='×'; remove.setAttribute('aria-label',`Remove ${item.name} from favourites`);
       remove.addEventListener('click',()=>{
-        favourites=favourites.filter(f=>f.symbol!==item.symbol); save(); renderResults();
+        favourites=favourites.filter(f=>f.symbol!==item.symbol); save(); dismissResults();
         const next=$('favourites').children[Math.min(index,favourites.length-1)];
         (next?.querySelector('.remove-favourite') || $('editFavourites')).focus();
       });
       chip.append(open,remove); $('favourites').append(chip);
     });
   }
-  function renderResults() {
+  function renderResults(suggest=false) {
     const query=$('symbolSearch').value.trim();
-    const result=search(query); $('searchResults').replaceChildren(); $('searchResults').hidden=!query;
-    if(!query) { $('searchStatus').textContent=''; return; }
+    $('clearSearch').hidden=!$('symbolSearch').value;
+    const result=query ? search(query) : ['TSX:TSX','TSX:RY','NASDAQ:NVDA','FOREXCOM:SPXUSD','EUR/CAD','NOK/CAD'].map(code=>search(code)[0]);
+    $('searchResults').replaceChildren(); $('searchResults').hidden=!query && !suggest;
+    if(!query && !suggest) { $('searchStatus').textContent=''; return; }
     $('searchStatus').textContent=result.length ? `${result.length} suggestions. Select one to view its chart.` : 'No quick-search match. Use the chart’s symbol search for all listings.';
     if(!result.length) { const empty=document.createElement('p'); empty.className='lookup-empty'; empty.textContent='No quick-search match. Try an exchange:ticker, or click the symbol at the top left of the chart to search all listings.'; $('searchResults').append(empty); }
     result.forEach((item,index)=>{
       const row=document.createElement('div'); row.className='lookup-result';
       const open=document.createElement('button'); open.type='button'; open.className='choose-symbol';
-      const title=document.createElement('strong'); title.textContent=item.name;
-      const info=document.createElement('small'); info.textContent=`${item.symbol} · ${item.description || item.type}`;
-      open.append(title,info); open.addEventListener('click',()=>choose(item));
-      const add=document.createElement('button'); add.className='pill save-symbol'; add.type='button';
-      const saved=favourites.some(f=>f.symbol===item.symbol); add.textContent=saved ? 'Saved' : '☆ Save'; add.disabled=saved;
+      open.append(...symbolLabel(item)); open.addEventListener('click',()=>choose(item));
+      const add=document.createElement('button'); add.className='round save-symbol'; add.type='button';
+      const saved=favourites.some(f=>f.symbol===item.symbol); add.textContent=saved ? '★' : '☆'; add.title=saved ? 'Saved' : 'Add to favourites'; add.disabled=saved;
       add.setAttribute('aria-label',saved ? `${item.name} is saved` : `Save ${item.name} to favourites`);
       add.addEventListener('click',()=>{
-        addFavourite(item); renderResults();
+        addFavourite(item); renderResults(true);
         $('searchResults').children[index]?.querySelector('.choose-symbol')?.focus();
       });
       row.append(open,add); $('searchResults').append(row);
     });
   }
-  $('symbolSearch').addEventListener('input',renderResults);
-  $('symbolSearch').addEventListener('keydown',event=>{ if(event.key==='Escape') dismissResults(); });
+  const input=$('symbolSearch');
+  function startSearch() {
+    input.focus();
+    input.select();
+    input.scrollIntoView({block:"nearest"});
+    renderResults(true);
+  }
+  $('addFavourite').addEventListener('click',startSearch);
+  $('clearSearch').addEventListener('click',()=>{ input.value=''; startSearch(); });
+  input.addEventListener('input',()=>{ $('saveStatus').textContent=''; renderResults(); });
+  input.addEventListener('focus',()=>renderResults(true));
+  input.addEventListener('click',()=>{ if($('searchResults').hidden) renderResults(true); });
+  input.addEventListener('keydown',event=>{
+    if(event.key==='Escape') { event.preventDefault(); dismissResults(); }
+    if(event.key==='ArrowDown') {
+      event.preventDefault();
+      if($('searchResults').hidden) renderResults(true);
+      $('searchResults').querySelector('.choose-symbol')?.focus();
+    }
+  });
+  $('searchResults').addEventListener('keydown',event=>{
+    if(event.key==='Escape') { input.focus(); dismissResults(); return; }
+    if(!['ArrowDown','ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    const row=event.target.closest('.lookup-result');
+    const next=event.key==='ArrowDown' ? row.nextElementSibling : row.previousElementSibling;
+    (next?.querySelector('.choose-symbol') || input).focus();
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='/' && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.altKey &&
+      event.target!==input && !$('financeCalculator').contains(event.target)) {
+      event.preventDefault();
+      startSearch();
+    }
+  });
   for(const type of ['click','focusin']) document.addEventListener(type,event=>{
-    if(!document.querySelector('.lookup-panel').contains(event.target)) dismissResults();
+    if(!event.composedPath?.().includes($('addFavourite')) && !event.composedPath?.().includes($('searchResults')) &&
+       !document.querySelector('.lookup-panel').contains(event.target)) dismissResults();
   });
   $('symbolForm').addEventListener('submit',event=>{
     event.preventDefault(); const result=search($('symbolSearch').value);
@@ -210,8 +319,13 @@
     const option=document.createElement('option'); option.value=code; option.textContent=`${code} · ${name}`; $(id).append(option);
   });
   $('baseCurrency').value='USD'; $('quoteCurrency').value='CAD';
-  const validatePair=()=>{ $('viewPair').disabled=$('baseCurrency').value===$('quoteCurrency').value; $('viewPair').textContent=$('viewPair').disabled ? 'Choose different currencies' : 'Explore pair ↗'; };
+  const validatePair=()=>{ $('viewPair').disabled=$('baseCurrency').value===$('quoteCurrency').value; $('viewPair').textContent=$('viewPair').disabled ? 'Choose different currencies' : 'View chart'; };
   $('baseCurrency').addEventListener('change',validatePair); $('quoteCurrency').addEventListener('change',validatePair);
+  $('swapPair').addEventListener('click',()=>{
+    const base=$('baseCurrency'), quote=$('quoteCurrency');
+    [base.value,quote.value]=[quote.value,base.value];
+    validatePair();
+  });
   $('pairForm').addEventListener('submit',event=>{
     event.preventDefault();
     const base=$('baseCurrency').value,quote=$('quoteCurrency').value;
@@ -226,12 +340,18 @@
     $('editFavourites').setAttribute('aria-label',editingFavourites ? 'Finish editing favourites' : 'Edit favourites');
   });
   $('reloadChart').addEventListener('click',renderChart);
-  $('themeToggle').addEventListener('click',()=>{
+  let previousTheme=theme();
+  function syncTheme() {
+    if(previousTheme===theme()) return;
+    previousTheme=theme();
     for(const id of ['chartWidget','marketWidget','currencyWidget','cadTickerWidget']) {
       disposers.get(id)?.(); $(id).replaceChildren();
     }
     loadedViews.clear(); renderActiveView();
-  });
+  }
+  window.GreglePreferences?.subscribe(syncTheme);
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',syncTheme);
+  $('themeToggle').addEventListener('click',syncTheme);
   $('financeViews').setAttribute('role','tablist');
   tabs.forEach((tab,index)=>{
     const view=tab.dataset.financeView;

@@ -24,6 +24,7 @@
   const pairs = currencies.flatMap(([a,an]) => currencies.filter(([b]) => b!==a).map(([b,bn]) =>
     ({symbol:`FX_IDC:${a}${b}`,name:`${a}/${b}`,description:`${an} / ${bn}`,type:'Currency'})));
   const markets = [
+    ['TSX:TSX','S&P/TSX Composite'],
     ['FOREXCOM:SPXUSD','S&P 500 CFD'],['FOREXCOM:NSXUSD','Nasdaq 100 CFD'],
     ['FOREXCOM:DJI','Dow 30 CFD'],['FOREXCOM:UKXGBP','FTSE 100 CFD'],
     ['AMEX:SPY','S&P 500 · SPDR ETF'],['NASDAQ:QQQ','Nasdaq 100 · Invesco ETF'],

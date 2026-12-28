@@ -23,6 +23,7 @@ function page({url='https://finance.gregle.uk/',saved=null,blocked=false,dark=fa
     querySelector(selector) { const match=node=>selector.startsWith('.') ? node.classList.contains(selector.slice(1)) : node.tagName===selector.toUpperCase(); for(const node of this.children) { if(match(node)) return node; const result=node.querySelector(selector); if(result) return result; } return null; }
     contains(node) { return this===node || this.children.some(child=>child.contains(node)); }
     focus() { focused=this; }
+    select() { this.selected=true; }
     scrollIntoView() { this.scrolled=true; }
   }
   const document=new Element('document'),window=new Element('window'),nodes={};
@@ -143,7 +144,7 @@ test('theme changes refresh only the visible view and later views use the new th
   const oldObservers=[...p.observers]; n.themeToggle.fire('click');
   assert.equal(p.config('marketWidget').colorTheme,'dark'); assert.equal(p.script('chartWidget'),null); assert.equal(p.script('currencyWidget'),null); assert.equal(p.script('cadTickerWidget'),null);
   assert(oldObservers.every(observer=>observer.disconnected)); assert.equal(p.timers.size,1);
-  n.exploreTab.fire('click'); assert.equal(p.config('chartWidget').theme,'dark'); assert.equal(p.config('chartWidget').backgroundColor,'#23232c');
+  n.exploreTab.fire('click'); assert.equal(p.config('chartWidget').theme,'dark'); assert.equal(p.config('chartWidget').backgroundColor,'#2c2c2c');
   n.currenciesTab.fire('click'); assert.equal(p.config('currencyWidget').colorTheme,'dark');
 });
 
@@ -170,4 +171,49 @@ test('unavailable storage still permits favourites for the visit and the twelve-
   const full=page({saved}); full.nodes.symbolSearch.value='NVIDIA'; full.nodes.symbolSearch.fire('input'); full.nodes.searchResults.children[0].children[1].fire('click');
   assert.equal(full.nodes.favourites.children.length,12); assert.match(full.nodes.saveStatus.textContent,/Use Edit/);
   assert.equal(page({saved:'{broken'}).nodes.favourites.children.length,4);
+});
+
+test('market clocks give local 24-hour times on Markets only',()=>{
+  const {nodes:n}=page();
+  assert.equal(n.clocks.hidden,false);
+  for(const city of ['toronto','london','tokyo','sydney']) {
+    assert.match(n[city].querySelector('strong').textContent,/^\d\d:\d\d$/);
+    assert.match(n[city].querySelector('small').dataset.weekday,/^[A-Z][a-z]{2}$/);
+  }
+  n.exploreTab.fire('click'); assert.equal(n.clocks.hidden,true);
+  n.marketsTab.fire('click'); assert.equal(n.clocks.hidden,false);
+});
+
+test('swap reverses a currency pair and opens its new chart',()=>{
+  const p=page(),n=p.nodes;
+  n.currenciesTab.fire('click');
+  n.swapPair.fire('click');
+  assert.equal(n.baseCurrency.value,'CAD');
+  assert.equal(n.quoteCurrency.value,'USD');
+  n.pairForm.fire('submit');
+  assert.equal(p.config('chartWidget').symbol,'FX_IDC:CADUSD');
+});
+
+test('favourite picker, clear and keyboard selection use the same quick search',()=>{
+  const p=page(),n=p.nodes;
+  n.addFavourite.fire('click');
+  assert.equal(p.focused(),n.symbolSearch);
+  assert.equal(n.searchResults.hidden,false);
+  assert.match(n.searchResults.textContent,/S&P\/TSX Composite/);
+  n.symbolSearch.value='Apple'; n.symbolSearch.fire('input');
+  assert.equal(n.clearSearch.hidden,false);
+  n.clearSearch.fire('click'); assert.equal(n.symbolSearch.value,'');
+  n.symbolSearch.fire('keydown',{key:'ArrowDown'});
+  assert.equal(p.focused(),n.searchResults.querySelector('.choose-symbol'));
+  p.focused().fire('click');
+  assert.equal(p.config('chartWidget').symbol,'TSX:TSX');
+});
+
+test('a failed market widget leaves its market directory available',()=>{
+  const p=page();
+  p.script('marketWidget').onerror();
+  const list=p.nodes.marketWidget.querySelector('.fallback-list');
+  assert.equal(list.children.length,3);
+  list.children[2].querySelector('button').fire('click');
+  assert.equal(p.config('chartWidget').symbol,'TSX:RY');
 });
