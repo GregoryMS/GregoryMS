@@ -40,6 +40,7 @@ h1,.brand,#symbolForm,.top-actions,.finance-views,.finance-views a,.heading,h2,.
 h1 { gap:12px; font-size:15px; font-weight:500; color:var(--muted) }
 h1 span { padding:2px 0 2px 12px; border-left:1px solid var(--line) }
 .brand { gap:9px; text-decoration:none; color:var(--text); font:300 32px/1.15 Montserrat,sans-serif; letter-spacing:-1.5px }
+.brand img { border-radius:25%; flex:none }
 .top-actions { justify-self:end; gap:10px }
 .calculator-launcher { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:var(--panel); border:1px solid var(--line) }
 .calculator-launcher:hover,.calculator-launcher[aria-expanded=true] { color:var(--accent); background:var(--selected) }
@@ -224,7 +225,7 @@ h2 { font-size:25px; letter-spacing:-.7px; font-weight:660; line-height:1.2; gap
   :root { --pad:16px }
   .topbar { height:auto; padding:12px 0 14px; grid-template-columns:1fr auto; gap:12px }
   .brand { font-size:29px; gap:6px }
-  .brand svg { width:31px; height:31px }
+  .brand img { width:31px; height:31px }
   .lookup-panel { grid-column:1/-1; grid-row:2 }
   #symbolForm { height:44px }
   kbd { display:none }
