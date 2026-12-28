@@ -148,6 +148,14 @@ export function showLibraryScrollbar({currentTarget: panel}) {
 }
 
 export const libraryViewStyles = `
+@media (max-width:800px) {
+  .note-swipe-pin {
+    position:absolute; inset:0 auto 0 0; width:84px; border-radius:8px 0 0 8px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+    background:var(--button); color:var(--button-ink); font-size:12px; font-weight:600;
+  }
+  .note-swipe-pin:is(:hover,:focus-visible) { outline:2px solid currentColor; outline-offset:-5px; }
+}
 /* Keep native touch scrolling and system high-contrast controls. */
 @media (any-hover:hover) and (forced-colors:none) {
   :is(.sidebar nav,.notes-panel .notes-list-scroll) {
@@ -194,7 +202,44 @@ export const libraryViewStyles = `
 @media (prefers-reduced-motion:no-preference) { .notes-filter-toggle svg { transition:transform .15s ease; } }
 `;
 
+// The existing swipe row owns touch tracking, cancellation and dismissal. Store
+// its signed open offset so there's still only one exposed action in the list.
+export function patchNoteSwipes(source) {
+  const changes = [
+    ['function lq({children:n,open:e,onOpen:t,onDelete:r,enabled:i,label:l})',
+     'function lq({children:n,open:e,onOpen:t,onDelete:r,enabled:i,label:l,pinned,onPin})'],
+    ['open:Ya===Z.id,onOpen:ge=>Rl(lt=>ge?Z.id:lt===Z.id?null:lt)',
+     `open:Ya?.id===Z.id?Ya.offset:0,
+      onOpen:offset=>Rl(prev=>offset?{id:Z.id,offset}:prev?.id===Z.id?null:prev),
+      pinned:Z.pinned,onPin:()=>{Rl(null);Ux(Z.id).catch(error=>fe(String(error)))}`],
+    // Only a new touch on an action can bypass the post-swipe click guard.
+    ['ee.target.closest(".note-swipe-delete"))return;',
+     'ee.target.closest(".note-swipe-delete,.note-swipe-pin")&&(d.current=0,true))return;'],
+    ['start:p.current.open?-84:0', 'start:p.current.open'],
+    // Reserve the left edge for the library drawer. A closing drag can only
+    // dismiss the current action, never expose the opposite one.
+    ['if(!S.start&&te>0){Q();return}S.locked=!0',
+     'if(!S.start&&te>0&&S.x<=32){Q();return}S.side=Math.sign(S.start||te);S.locked=!0'],
+    ['f(Math.max(-84,Math.min(0,S.start+te)))',
+     'f(S.side*Math.max(0,Math.min(84,S.side*(S.start+te))))'],
+    ['p.current.onOpen(te===0?se<-32:se<32)',
+     'p.current.onOpen((te===0?S.side*se>32:S.side*se>-32)?S.side*84:0)'],
+    ['const g=i?o??(e?-84:0):0;', 'const g=i?o??e:0,pinLabel=pinned?"Unpin":"Pin";'],
+    ['i&&M.jsxs("button",{type:"button",className:"note-swipe-delete"',
+     `i&&(e>0||g>0)?M.jsxs("button",{type:"button",className:"note-swipe-pin",
+       "aria-label":pinLabel+" "+l,disabled:e<=0,tabIndex:e>0?0:-1,"aria-hidden":e<=0,
+       onClick:onPin,children:[M.jsx(tp,{size:22,fill:pinned?"currentColor":"none"}),M.jsx("span",{children:pinLabel})]
+     }):i&&M.jsxs("button",{type:"button",className:"note-swipe-delete"`]
+  ];
+  for (const [marker,replacement] of changes) {
+    if (!source.includes(marker)) throw new Error('Note swipe integration changed: '+marker);
+    source=source.replace(marker,()=>replacement);
+  }
+  return source;
+}
+
 export function patchLibraryViews(source) {
+  source=patchNoteSwipes(source);
   const changes = [
     ['M.jsxs("nav",{"aria-label":"Library",','M.jsxs("nav",{"aria-label":"Library",onScroll:showLibraryScrollbar,'],
     ['className:"notes-list-scroll",','className:"notes-list-scroll",onScroll:showLibraryScrollbar,'],
