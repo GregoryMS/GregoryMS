@@ -1,8 +1,41 @@
 <!doctype html><html lang="en-CA"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#6a39ce"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Gregle Recipes</title><link rel="icon" href="/icon.svg?v=pot2"><link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png?v=pot2"><link rel="manifest" href="/app.webmanifest?v=pot2"><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+<script src="/assets/preferences.js"></script>
+<title>Gregle Recipes</title><link rel="icon" href="/icon.svg?v=pot2"><link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png?v=pot2"><link rel="manifest" href="/app.webmanifest?v=pot2"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/assets/site-menu.css">
+<script src="/assets/theme.js" defer></script>
+<script src="/assets/site-menu.js" defer></script>
+<script src="/app.js" defer></script>
 </head><body>
-<header><a href="https://gregle.uk"><img width="36" height="36" src="/icon.svg?v=pot2" alt="">Gregle</a><nav></nav><div id="tools"></div></header>
+<header class="gregle-menu-header"><a class="brand" href="https://gregle.uk"><img width="36" height="36" src="/icon.svg?v=pot2" alt="">Gregle</a><nav id="kitchenTabs" aria-label="Kitchen"></nav>
+<div class="gregle-menu-actions"><div id="tools"></div>
+<!-- Gregle app menu -->
+<details class="gregle-app-menu" id="gregleAppMenu" data-gregle-menu>
+<summary class="gregle-menu-toggle" aria-label="Gregle apps" aria-controls="gregleMenuPanel" aria-expanded="false" title="Gregle apps"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/></svg></summary>
+<nav class="gregle-menu-panel" id="gregleMenuPanel" aria-label="Gregle apps"><div class="gregle-menu-heading"><h2>Gregle apps</h2><button class="gregle-theme-switch" id="themeToggle" type="button" role="switch" aria-label="Dark mode" aria-checked="false" title="Dark mode"></button></div>
+<p class="gregle-menu-sr-only" id="gregleAppHelp">Drag apps to rearrange them. On a touch screen, hold an app before dragging. With an app focused, use Alt and the arrow keys to move it.</p>
+<div class="gregle-app-grid" aria-describedby="gregleAppHelp"><a class="gregle-app" href="https://gregle.uk/" data-gregle-app-id="/"><img src="/favicons/favicon.svg" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Gregle</span></a>
+<a class="gregle-app" href="https://maps.gregle.uk/" data-gregle-app-id="/maps.html"><img src="/assets/maps-app/icon.svg" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Maps</span></a>
+<a class="gregle-app" href="https://weather.gregle.uk/" data-gregle-app-id="/weather.html"><img src="/assets/weather-app/icon-192.png" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Weather</span></a>
+<a class="gregle-app" href="https://sports.gregle.uk/" data-gregle-app-id="/sports.html"><img src="/assets/sports-app/icon-192.png?v=20261029-football-v2" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Sports</span></a>
+<a class="gregle-app" href="https://astro.gregle.uk/" data-gregle-app-id="/astro.html"><img src="/assets/astro-app/icon-192.png" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Astronomy</span></a>
+<a class="gregle-app" href="https://finance.gregle.uk/" data-gregle-app-id="/finance.html"><img src="/assets/finance-app/icon-192.png" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Finance</span></a>
+<a class="gregle-app" href="https://news.gregle.uk/" data-gregle-app-id="/news.html"><img src="/assets/news-app/icon-192.png" width="44" height="44" alt="" loading="lazy" decoding="async"><span>News</span></a>
+<a class="gregle-app" href="https://cloud.gregle.uk" data-gregle-app-id="https://cloud.gregle.uk"><img src="/assets/cloud-app/icon.svg" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Cloud</span></a>
+<a class="gregle-app" href="https://notes.gregle.uk/" data-gregle-app-id="https://notes.gregle.uk/"><img src="/assets/notes-app/icon.svg?v=20261121-notes" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Notes</span></a>
+<a class="gregle-app" href="https://cloud.gregle.uk/apps/calendar/" data-gregle-app-id="calendar"><img src="/assets/calendar-app/icon.svg" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Calendar</span></a>
+<a class="gregle-app" href="https://earthquakes.gregle.uk/" data-gregle-app-id="/earthquakes.html"><img src="/assets/earthquakes-app/icon-192.png" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Earthquakes</span></a>
+<a class="gregle-app" href="https://satellites.gregle.uk/" data-gregle-app-id="https://satellites.gregle.uk/"><img src="/assets/satellites-app/icon.svg" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Satellites</span></a>
+<a class="gregle-app" href="https://radio.gregle.uk/" data-gregle-app-id="/radio.html"><img src="/assets/radio-app/icon-192.png?v=20261111-retro-radio" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Radio</span></a>
+<a class="gregle-app" href="https://recipes.gregle.uk/" aria-current="page" data-gregle-app-id="https://recipes.gregle.uk/"><img src="/recipes/icon-192.png?v=pot2" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Recipes</span></a>
+<a class="gregle-app" href="https://dictionary.gregle.uk/" data-gregle-app-id="/dictionary.html"><img src="/assets/dictionary-app/icon-192.png" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Dictionary</span></a>
+<a class="gregle-app" href="https://translate.gregle.uk/" data-gregle-app-id="/translate.html"><img src="/assets/translate-app/icon-192.png" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Translate</span></a>
+<a class="gregle-app" href="https://calc.gregle.uk/" data-gregle-app-id="/calc.html"><img src="/assets/calc-app/icon-192.png" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Calculator</span></a>
+<a class="gregle-app" href="https://cloud.gregle.uk/apps/files/files" data-gregle-app-id="docs"><img src="/assets/docs-app/icon.svg" width="44" height="44" alt="" loading="lazy" decoding="async"><span>Docs</span></a>
+<a class="gregle-app" href="https://links.gregle.uk/" data-gregle-app-id="/links.html"><img src="/assets/tools-app.svg" width="44" height="44" alt="" loading="lazy" decoding="async"><span>More</span></a></div>
+<div class="gregle-menu-sr-only" role="status" aria-live="polite" data-gregle-app-status></div>
+</nav></details>
+<!-- /Gregle app menu -->
+</div></header>
 <main>Opening your kitchen…</main><aside aria-live="polite"></aside><dialog></dialog><output role="status"></output>
 </body></html>

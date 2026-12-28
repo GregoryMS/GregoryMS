@@ -45,3 +45,14 @@ const imported=await (await worker.fetch(request())).json()
 assert.equal(imported.steps,'Steep')
 assert.equal(imported.ing,'1 tea bag')
 console.log('Library, scaling, imports, meal plan, pantry and all offline assets passed.')
+const html=read('index.html')
+const menu=html.split('<!-- Gregle app menu -->')[1].split('<!-- /Gregle app menu -->')[0]
+assert.equal((menu.match(/aria-current="page"/g)||[]).length,1)
+assert.match(menu,/href="https:\/\/recipes\.gregle\.uk\/" aria-current="page"/)
+const sw=await (await worker.fetch(new Request(origin+'/sw.js'))).text()
+for(const [,path] of html.matchAll(/(?:src|href)="(\/[^"?]+)/g)){
+ const response=await worker.fetch(new Request(origin+path))
+ assert.equal(response.status,200,path)
+ if(path.startsWith('/assets/')||menu.includes('src="'+path))assert.ok(sw.includes(path),path)
+}
+console.log('Shared launcher, active page and offline menu assets passed.')

@@ -12,9 +12,7 @@ const icons={
  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2',
  settings:'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
- theme:'M21 14a9 9 0 1 1-11-11 9 9 0 0 0 11 11Z',
  back:'M20 12H4m7-7-7 7 7 7',cook:'M4 13h16v5q0 3-3 3H7q-3 0-3-3zM2 15h2m16 0h2M4 10l16-4M10 8l-1-3 4-1 1 3',
- menu:'M4 5h.5m7 0h.5m7 0h.5M4 12h.5m7 0h.5m7 0h.5M4 19h.5m7 0h.5m7 0h.5'
 }
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>'
 const btn=(a,label,cls='',i='',title='')=>'<button type="button" data-a="'+esc(a)+'" class="'+cls+'" '+(title?'aria-label="'+esc(title)+'" title="'+esc(title)+'"':'')+'>'+(i?icon(i):'')+esc(label)+'</button>'
@@ -53,7 +51,6 @@ function persist(){
  tx.onabort=()=>alert('Changes could not be saved. Another window may have made changes or storage is full. Export a backup in Settings before reloading.')
 }
 function update(){persist();closeModal();render()}
-function theme(){document.documentElement.classList.toggle('dark',localStorage.mode?localStorage.mode==='dark':matchMedia('(prefers-color-scheme: dark)').matches)}
 function photo(r){
  if(/^data:image\/(jpeg|png|webp);base64,[a-zA-Z0-9+/=]+$/.test(r.cover))return '<div class="photo" style="background-image:url('+r.cover+')"></div>'
  if(Number.isInteger(r.pic))return '<div class="photo food" style="background-position:'+r.pic%3*50+'% '+(r.pic>2?100:0)+'%"></div>'
@@ -82,8 +79,8 @@ function library(){
  $('#q').oninput=e=>{query=e.target.value;results()};results();$('.tabs .active')?.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 function render(){
- $('nav').innerHTML=['Recipes','Plan','Shopping','Pantry','History'].map(x=>btn('tab:'+x,x,x===tab?'active':'',x)).join('')
- $('#tools').innerHTML=circle('theme','theme','Toggle dark mode')+circle('settings','settings','Settings')+circle('menu','menu','Gregle apps')
+ $('#kitchenTabs').innerHTML=['Recipes','Plan','Shopping','Pantry','History'].map(x=>btn('tab:'+x,x,x===tab?'active':'',x)).join('')
+ $('#tools').innerHTML=circle('settings','settings','Settings')
  if(current&&find(current))return detail(find(current))
  current=null;({Recipes:library,Plan:planner,Shopping:shopping,Pantry:pantry,History:log})[tab]()
 }
@@ -367,8 +364,6 @@ document.onclick=async e=>{
  try{switch(cmd){
  case 'tab':stop();tab=k;current=null;scrollTo(0,0);break
  case 'back':if(cooking>=0)stop();else current=null;scrollTo(0,0);break
- case 'theme':localStorage.mode=document.documentElement.classList.contains('dark')?'light':'dark';return theme()
- case 'menu':return modal('Gregle',stack('<a href="https://gregle.uk/">Gregle home</a><a href="https://links.gregle.uk/">All apps & links</a><a href="https://notes.gregle.uk/">Notes</a><a href="https://weather.gregle.uk/">Weather</a>'))
  case 'settings':return settings()
  case 'close':return closeModal()
  case 'filter':filter=k;return library()
@@ -422,7 +417,6 @@ document.onclick=async e=>{
  }catch(error){note(error.message)}
 }
 function start(){
- theme()
  let request=indexedDB.open('GregleKitchen',1)
  request.onupgradeneeded=()=>request.result.createObjectStore('state')
  request.onerror=()=>main.textContent='Allow site storage to open your library.'

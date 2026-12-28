@@ -30,6 +30,7 @@ APPS = [
     ('Earthquakes', '/earthquakes.html', 'assets/earthquakes-app/icon-192.png'),
     ('Satellites', 'https://satellites.gregle.uk/', 'assets/satellites-app/icon.svg'),
     ('Radio', '/radio.html', 'assets/radio-app/icon-192.png?v=20261111-retro-radio'),
+    ('Recipes', 'https://recipes.gregle.uk/', 'recipes/icon-192.png?v=pot2'),
     ('Dictionary', '/dictionary.html', 'assets/dictionary-app/icon-192.png'),
     ('Translate', '/translate.html', 'assets/translate-app/icon-192.png'),
     ('Calculator', '/calc.html', 'assets/calc-app/icon-192.png'),
@@ -58,9 +59,10 @@ PATTERN = r'<!-- Gregle app menu -->.*?<!-- /Gregle app menu -->'
 
 def menu(page):
     circles = ''.join(f'<circle cx="{x}" cy="{y}" r="1.8"/>' for y in (5, 12, 19) for x in (5, 12, 19))
+    current_id = 'https://recipes.gregle.uk/' if page == 'recipes/index.html' else ('/' if page == 'index.html' else '/' + page)
     links = []
     for label, href, icon in APPS:
-        current = ' aria-current="page"' if href == ('/' if page == 'index.html' else '/' + page) else ''
+        current = ' aria-current="page"' if href == current_id else ''
         app_id = {'Docs': 'docs', 'Calendar': 'calendar'}.get(label, href)
         identity = f' data-gregle-app-id="{app_id}"'
         href = canonical(href)
@@ -102,14 +104,14 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     outdated = []
-    for path in sorted(ROOT.glob('*.html')):
+    for path in [*sorted(ROOT.glob('*.html')), ROOT / 'recipes/index.html']:
         if path.name == 'environment-canada.html':
             continue  # This URL immediately redirects to weather.html.
         source = path.read_text()
         if not re.search(PATTERN, source, re.S):
             outdated.append(path.name)
             continue
-        updated = re.sub(PATTERN, lambda _: menu(path.name), source, flags=re.S)
+        updated = re.sub(PATTERN, lambda _: menu(path.relative_to(ROOT).as_posix()), source, flags=re.S)
         if updated != source:
             outdated.append(path.name)
             if not args.check:
