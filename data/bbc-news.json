@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-28T10:26:20+00:00",
-  "fetchedAt": "2026-12-28T10:26:32.320652+00:00",
+  "feedUpdatedAt": "2026-12-28T21:02:46+00:00",
+  "fetchedAt": "2026-12-28T21:02:48.898913+00:00",
   "items": [
     {
-      "title": "Why has the US struck Cuba and what do we know so far?",
+      "title": "Trump chose a limited strike on Cuba - but what comes next is unclear",
+      "link": "https://www.bbc.co.uk/news/articles/c3lyyerrvewqo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'It's bombs, not thunder': Cubans at home and abroad react",
+      "link": "https://www.bbc.co.uk/news/articles/ckn88ye6e4v5o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "What we know so far about US attack on Cuba",
       "link": "https://www.bbc.co.uk/news/articles/ckz66p2x3lzeo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Frank Gardner: Cuba strike 'hasn't come out of nowhere'",
-      "link": "https://www.bbc.co.uk/news/videos/cm0llzyw4p6wo?at_medium=RSS&at_campaign=rss"
+      "title": "Macron and UN say US strikes on Cuba violated international law",
+      "link": "https://www.bbc.co.uk/news/articles/ckeddn7gq3d1o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Putin admits Russian cruise missile entered Finnish airspace",
+      "link": "https://www.bbc.co.uk/news/articles/c9m223jg817po?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Sir Tony Robinson to join EastEnders for special appearance",
+      "link": "https://www.bbc.co.uk/news/articles/c65yyv74y2vqo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Alcohol-related liver disease surges in over-60s in England, requiring more hospital care",
       "link": "https://www.bbc.co.uk/news/articles/ckgee7gjp3j9o?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "Ousted PM Sheikh Hasina vows to try again after failed attempt to return to Bangladesh",
+      "link": "https://www.bbc.co.uk/news/articles/cm755z9y31plo?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "Why the pressure on Burnham to deliver will ratchet up in 2027",
       "link": "https://www.bbc.co.uk/news/articles/c6702ldj0r45o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Public sector workers can't afford pay cuts, TUC leader warns",
-      "link": "https://www.bbc.co.uk/news/articles/c9n77mk86jr7o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Trump says he will not sign bill that puts tight limits on AI chip exports",
-      "link": "https://www.bbc.co.uk/news/articles/cr4ggw79p2qvo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Singapore becomes first country to charge Megaspeed in Nvidia chip scandal",
-      "link": "https://www.bbc.co.uk/news/articles/c6wyy9080x2mo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Beau Greaves makes history as first woman to reach last 16 of World Darts Championship",
-      "link": "https://www.bbc.co.uk/sport/darts/articles/cvj665rwz70wo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Zelensky hails strike on Russia using only Ukrainian ballistic and cruise missiles",
-      "link": "https://www.bbc.co.uk/news/articles/cx2447z85m8do?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Astronauts complete six-hour spacewalk to fix faulty pump on ISS",
-      "link": "https://www.bbc.co.uk/news/videos/cm700qxlwqylo?at_medium=RSS&at_campaign=rss"
+      "title": "'Fireball' meteor shower to end the year and start 2027",
+      "link": "https://www.bbc.co.uk/weather/articles/cmewvj7g5k0xo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
