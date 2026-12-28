@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-28T08:06:43.205143+00:00",
+      "checkedAt": "2026-12-28T19:01:18.158193+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -88,6 +88,7 @@
             "Sky Sports Main Event",
             "Sky Sports Main Event UHD",
             "Sky Sports Premier League",
+            "Sky Sports UHD 1",
             "Sky Sports+ app"
           ]
         },
@@ -100,6 +101,7 @@
             "Sky Sports Main Event",
             "Sky Sports Main Event UHD",
             "Sky Sports Premier League",
+            "Sky Sports UHD 1",
             "Sky Sports+ app"
           ]
         }
@@ -107,7 +109,7 @@
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-28T08:06:43.205143+00:00",
+      "checkedAt": "2026-12-28T19:01:18.158193+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -212,7 +214,7 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-28T08:06:43.205143+00:00",
+      "checkedAt": "2026-12-28T19:01:18.158193+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -318,7 +320,7 @@
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-28T08:06:43.205143+00:00",
+      "checkedAt": "2026-12-28T19:01:18.158193+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -425,7 +427,7 @@
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-28T08:06:43.205143+00:00",
+      "checkedAt": "2026-12-28T19:01:18.158193+00:00",
       "listings": [
         {
           "home": "Hull City",
