@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-27T21:02:49.882872+00:00",
+      "checkedAt": "2026-12-28T01:05:54.944666+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -78,12 +78,36 @@
             "TNT Sports 1",
             "TNT Sports Ultimate"
           ]
+        },
+        {
+          "home": "Chelsea",
+          "away": "Newcastle United",
+          "start": "2027-01-03T14:00:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Main Event",
+            "Sky Sports Main Event UHD",
+            "Sky Sports Premier League",
+            "Sky Sports+ app"
+          ]
+        },
+        {
+          "home": "Manchester City",
+          "away": "Tottenham Hotspur",
+          "start": "2027-01-03T16:30:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Main Event",
+            "Sky Sports Main Event UHD",
+            "Sky Sports Premier League",
+            "Sky Sports+ app"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-27T21:02:49.882872+00:00",
+      "checkedAt": "2026-12-28T01:05:54.944666+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -165,12 +189,30 @@
             "DAZN Canada",
             "Fubo Sports CA"
           ]
+        },
+        {
+          "home": "Chelsea",
+          "away": "Newcastle United",
+          "start": "2027-01-03T14:00:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
+        },
+        {
+          "home": "Manchester City",
+          "away": "Tottenham Hotspur",
+          "start": "2027-01-03T16:30:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-27T21:02:49.882872+00:00",
+      "checkedAt": "2026-12-28T01:05:54.944666+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -252,12 +294,31 @@
             "V sport Premier League 4 NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Chelsea",
+          "away": "Newcastle United",
+          "start": "2027-01-03T14:00:00+00:00",
+          "channels": [
+            "TV3+ NO",
+            "V sport Premier League NO",
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "Manchester City",
+          "away": "Tottenham Hotspur",
+          "start": "2027-01-03T16:30:00+00:00",
+          "channels": [
+            "V sport Premier League NO",
+            "Viaplay NO"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-27T21:02:49.882872+00:00",
+      "checkedAt": "2026-12-28T01:05:54.944666+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -339,12 +400,32 @@
             "V Sport 1",
             "Viaplay SE"
           ]
+        },
+        {
+          "home": "Chelsea",
+          "away": "Newcastle United",
+          "start": "2027-01-03T14:00:00+00:00",
+          "channels": [
+            "V Sport Premium",
+            "V Ultra HD",
+            "Viaplay SE"
+          ]
+        },
+        {
+          "home": "Manchester City",
+          "away": "Tottenham Hotspur",
+          "start": "2027-01-03T16:30:00+00:00",
+          "channels": [
+            "V Sport Premium",
+            "V Ultra HD",
+            "Viaplay SE"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-27T21:02:49.882872+00:00",
+      "checkedAt": "2026-12-28T01:05:54.944666+00:00",
       "listings": [
         {
           "home": "Hull City",
@@ -421,6 +502,28 @@
           "start": "2027-01-02T15:00:00+00:00",
           "channels": [
             "Sky Sport 4",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Chelsea",
+          "away": "Newcastle United",
+          "start": "2027-01-03T14:00:00+00:00",
+          "channels": [
+            "Sky Sport Premier League",
+            "Sky Top Event",
+            "Sky Ultra HD",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Manchester City",
+          "away": "Tottenham Hotspur",
+          "start": "2027-01-03T16:30:00+00:00",
+          "channels": [
+            "Sky Sport Premier League",
+            "Sky Top Event",
+            "Sky Ultra HD",
             "WOW"
           ]
         }
