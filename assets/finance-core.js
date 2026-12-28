@@ -1,4 +1,4 @@
-/* Quick lookup is a convenience directory, not a quote feed. All prices come from TradingView. */
+/* Quick lookup is a convenience directory. See finance-rates.js for Bank of Canada daily rates. */
 (function (root) {
   'use strict';
   const stocks = [

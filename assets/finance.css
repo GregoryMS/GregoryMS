@@ -122,9 +122,7 @@ h2 { font-size:25px; letter-spacing:-.7px; font-weight:660; line-height:1.2; gap
 
 .widget { position:relative; min-width:0 }
 .widget.panel { padding:14px; overflow:hidden }
-.market-widget { height:620px }
 .chart-widget { height:clamp(490px,72vh,790px) }
-.currency-widget { height:455px }
 .tradingview-widget-container { width:100%; height:100% }
 .tradingview-widget-container__widget { height:calc(100% - 32px); width:100%; color:var(--muted); font-size:14px }
 .tradingview-widget-copyright { text-align:center; font-size:12px; line-height:28px }
@@ -136,24 +134,6 @@ h2 { font-size:25px; letter-spacing:-.7px; font-weight:660; line-height:1.2; gap
 .widget-error p { flex-basis:100% }
 .widget:has(>.widget-error) { height:auto }
 .chart-widget .widget-error { min-height:240px }
-.fallback-list { flex-basis:100%; text-align:left; margin-top:12px }
-.fallback-list details { border-top:1px solid var(--line) }
-.fallback-list summary { font-size:15px; padding:14px 0; font-weight:600; color:var(--text) }
-.fallback-list button { color:var(--accent); min-height:44px; padding:0 14px; margin:0 8px 8px 0; border-radius:24px; background:var(--selected) }
-.fallback-list button:hover { text-decoration:underline }
-#pairForm { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto; gap:12px; padding:20px; align-items:end }
-#pairForm label { font-size:13px; font-weight:500; color:var(--muted) }
-#pairForm select { display:block; width:100%; margin-top:6px; height:46px; border:1px solid var(--line); background:var(--bg); font-size:14px; border-radius:12px; padding:0 10px; color:var(--text); text-overflow:ellipsis }
-#swapPair { color:var(--accent); height:46px }
-#viewPair { min-height:46px }
-.cad-ticker { margin:24px 0 14px }
-.cad-ticker h3 { display:inline-block; font-size:17px; margin:0 12px 12px 0; letter-spacing:-.35px }
-.cad-ticker span { color:var(--muted); font-size:12px }
-.cad-ticker-widget { min-height:92px }
-.cad-ticker-widget .tradingview-widget-container { height:auto !important }
-.cad-ticker-widget .tradingview-widget-container__widget { height:auto }
-.cad-ticker-frame { height:60px; border:1px solid var(--line); border-radius:14px; overflow:hidden; isolation:isolate }
-.cad-ticker-frame iframe { display:block; width:calc(100% + 2px) !important; height:calc(100% + 2px) !important; max-width:none; margin:-1px }
 .finance-footer { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:10px; border-top:1px solid var(--line); padding:16px 0 36px; margin-top:26px }
 .finance-footer details[open] { flex-basis:100% }
 .finance-footer details p { margin:8px 0; max-width:720px }
@@ -200,10 +180,9 @@ h2 { font-size:25px; letter-spacing:-.7px; font-weight:660; line-height:1.2; gap
   .dashboard { gap:20px }
   dl { max-width:64% }
   #clocks::after { width:39% }
-  #pairForm { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) }
-  #viewPair { grid-column:1/-1 }
 }
 @media(max-width:850px) {
+  #symbolSearch { font-size:16px }
   .dashboard { display:flex; flex-direction:column; gap:15px }
   #favourites { display:flex; gap:10px; background:none; border:none; padding:4px; margin:-4px; overflow-x:auto; box-shadow:none; scrollbar-width:thin; scroll-snap-type:x proximity; scroll-padding:4px }
   #favourites .hint { padding:6px 0 }
@@ -219,7 +198,6 @@ h2 { font-size:25px; letter-spacing:-.7px; font-weight:660; line-height:1.2; gap
   #favouritesTitle { font-size:18px }
   h2 { font-size:22px }
   .dashboard:has(#markets[hidden]) #favouritesRow { order:1 }
-  #pairForm select,#symbolSearch { font-size:16px }
 }
 @media(max-width:740px) {
   :root { --pad:16px }
@@ -243,16 +221,13 @@ h2 { font-size:25px; letter-spacing:-.7px; font-weight:660; line-height:1.2; gap
   dd small { font-size:11px }
   .widget.panel { padding:7px; border-radius:15px }
   .widget-error { padding:16px 8px }
-  .market-widget { height:590px }
   .chart-widget { height:clamp(450px,64vh,610px) }
-  #pairForm { padding:14px; gap:10px 6px }
   .finance-footer { font-size:12px }
 }
 @media(max-width:450px) {
   dd small { font-size:0 }
   dd small::before { content:attr(data-weekday); font-size:12px }
   #symbolForm { gap:8px; padding-left:12px }
-  #pairForm label { min-width:0 }
 }
 @media(max-width:374px) {
   :root { --pad:12px }
@@ -262,6 +237,118 @@ h2 { font-size:25px; letter-spacing:-.7px; font-weight:660; line-height:1.2; gap
   .finance-views a { gap:4px; font-size:13px }
   #clocks { padding:14px 12px }
   h2 { font-size:20px }
-  #pairForm select { padding:0 4px }
 }
 @media(prefers-reduced-motion:reduce) { button,a { transition:none } }
+/* The app owns layout and navigation. Only securities use a quote component. */
+:root { --up:#08765a; --down:#b63450 }
+:root.dark-mode { --up:#55d8ab; --down:#ff8fa1 }
+.positive { color:var(--up) }
+.negative { color:var(--down) }
+.segments { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:14px }
+.segments button { min-height:38px; padding:0 16px; border-radius:22px; background:var(--panel); border:1px solid var(--line); font-size:14px; font-weight:550 }
+.segments button:is(:hover,[aria-pressed=true]) { color:var(--accent); border-color:var(--accent); background:var(--selected) }
+.market-grid,.summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+.security { min-width:0; padding:6px 10px 10px }
+.security-head { display:flex; align-items:center; gap:4px }
+.security-name { min-height:42px; text-align:left; flex:1; padding:4px 6px; font-size:15px; font-weight:650; letter-spacing:-.2px; overflow-wrap:anywhere }
+.security-name:hover,.text-link { color:var(--accent) }
+.security small { display:block; padding:0 6px 4px; color:var(--muted) }
+.chart-star { font-size:23px; line-height:1 }
+.chart-star[aria-pressed=true] { color:var(--star) }
+#exploreTitle { min-width:0; overflow-wrap:anywhere }
+tv-mini-chart {
+  display:block; width:100%; height:145px; min-width:0; font-size:13px; color:var(--muted);
+  --tv-widget-accent-color:var(--accent); --tv-widget-text-color:var(--text);
+  --tv-widget-price-text-color:var(--text); --tv-widget-background-color:var(--panel);
+  --tv-widget-positive-color:var(--up); --tv-widget-negative-color:var(--down);
+  --tv-widget-font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+}
+tv-mini-chart:not(:defined) { padding:12px 6px }
+.text-link { min-height:42px; font-weight:550; font-size:14px }
+.text-link:hover { text-decoration:underline }
+.rates-heading { justify-content:space-between; margin-top:18px; margin-bottom:8px }
+.rates-heading h3 { margin:0; font-size:20px; letter-spacing:-.5px }
+.summary-grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.summary-rate { display:grid; grid-template-columns:1fr minmax(36px,42%); gap:4px 8px; padding:14px; text-align:left }
+.rate-name { font-size:14px; font-weight:600; color:var(--muted); grid-column:1/-1 }
+.summary-rate .rate-numbers { grid-area:2/1; text-align:left; font-size:19px }
+.summary-rate .spark { grid-area:2/2; width:100% }
+.summary-rate:hover { border-color:var(--accent) }
+.rate-numbers { display:grid; text-align:right; font-size:16px; letter-spacing:-.3px; font-variant-numeric:tabular-nums }
+.rate-numbers strong { font-weight:640 }
+.change { font-size:13px; font-weight:580; letter-spacing:0 }
+.spark { display:block; width:100px; height:35px; align-self:center; pointer-events:none }
+.spark svg,#ratePlot svg { display:block; width:100%; height:100% }
+#ratesList { margin-top:12px; padding:0 16px }
+.rate-row { display:flex; align-items:center; width:100%; gap:14px; padding:14px 0; text-align:left }
+.rate-row+.rate-row { border-top:1px solid var(--line) }
+.rate-row .symbol-label { flex:1 }
+.rate-row:hover .symbol-label { color:var(--accent) }
+.rate-row .rate-numbers { min-width:106px }
+.no-rate,.older { color:var(--muted); font-size:12px }
+#marketStatus:empty,#favouriteDate:empty { display:none }
+#favouriteDate { font-size:12px }
+#favouriteNotice:not(:empty) { padding:12px; border-radius:14px; background:var(--selected); margin-bottom:12px }
+.favourite:has(.rate-numbers) button:first-child::after { display:none }
+.favourite .rate-numbers { margin-left:auto; font-size:14px }
+.favourite .spark { width:48px; height:28px }
+.favourite:has(.rate-numbers) .symbol-label small,.is-editing .favourite .spark { display:none }
+.favourite .symbol-label { flex:1 }
+#pairForm { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:14px; padding:20px; align-items:center }
+.currency-field { background:var(--bg); padding:14px; border-radius:15px; border:1px solid var(--line); min-width:0 }
+.currency-field:focus-within { border-color:var(--accent) }
+.currency-field label { display:block; font-size:13px; color:var(--muted) }
+.currency-field input,.currency-field output { display:block; width:100%; height:48px; line-height:48px; font-weight:630; font-size:clamp(22px,2.3vw,29px); letter-spacing:-.6px; font-variant-numeric:tabular-nums; overflow-x:auto; scrollbar-width:thin }
+.currency-field input { outline:none }
+.currency-field output { color:var(--accent) }
+.currency-field select { display:block; min-width:0; width:100%; height:40px; text-overflow:ellipsis; font-size:16px; background:var(--bg); border-top:1px solid var(--line); border-radius:0; padding:4px 0 0 }
+#swapPair { color:var(--accent); background:var(--selected) }
+.pair-foot { grid-column:1/-1; display:flex; gap:12px; align-items:center; justify-content:space-between }
+#unitRate { margin:0 }
+#viewPair { flex:none }
+#dailyChart { padding:22px; font-variant-numeric:tabular-nums }
+.quote-head,#axisLabels { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap }
+#periods { margin:0 }
+#periods button { padding:0 12px; font-size:13px }
+#rateValue { font-size:32px; letter-spacing:-1px }
+#ratePlot { height:clamp(180px,28vh,300px); margin:18px 0 6px; cursor:crosshair; touch-action:pan-y; color:var(--accent); background:linear-gradient(to top,var(--line) 1px,transparent 1px) 0 0 / 100% 25% }
+#axisLabels { font-size:12px; color:var(--muted) }
+@media(max-width:1100px) {
+  .favourite .spark { display:none }
+  .summary-grid { gap:8px }
+  .summary-rate { padding:10px }
+  .summary-rate .rate-numbers { font-size:16px }
+}
+@media(max-width:670px) {
+  .market-grid { grid-template-columns:minmax(0,1fr); gap:10px }
+  .summary-rate { grid-template-columns:minmax(0,1fr) }
+  .summary-rate .spark { grid-area:3/1; height:26px }
+  .summary-rate .rate-name { font-size:12px }
+  .summary-rate .rate-numbers { font-size:15px }
+  #pairForm { gap:12px 6px; padding:12px }
+  .currency-field { padding:10px }
+  .currency-field output,.currency-field input { font-size:20px }
+  .pair-foot { flex-wrap:wrap; gap:8px }
+  #viewPair { flex:1 0 100% }
+  #ratesList { padding:0 12px }
+  .rate-row { gap:9px }
+  .rate-row .symbol-label small { display:none }
+  .rate-row .rate-numbers { min-width:78px; font-size:15px }
+  .rate-row .spark { width:20% }
+  .rate-row .badge { width:35px; height:35px }
+  #dailyChart { padding:14px }
+  #periods { justify-content:space-between; width:100% }
+  .segments { gap:5px }
+  .segments button { padding:0 11px; font-size:13px }
+  #marketFilters button { flex:1; padding:0 6px }
+  .heading:has(#exploreTitle) { gap:2px }
+}
+@media(max-width:370px) {
+  .rate-row .badge { display:none }
+  .summary-rate { padding:6px }
+  .summary-grid { gap:5px }
+  .summary-rate .rate-numbers { font-size:13px }
+  #pairForm { padding:9px; gap:8px 3px }
+  .currency-field { padding:7px }
+  #marketFilters button { font-size:12px }
+}

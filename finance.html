@@ -17,10 +17,11 @@
   <link rel="manifest" href="/finance.webmanifest?v=20261002-radio">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/finance-app/favicon-32.png?v=20261002-radio">
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/finance-app/icon-192.png?v=20261002-radio">
-  <link rel="stylesheet" href="assets/finance.css?v=20261227-icon1">
+  <link rel="stylesheet" href="assets/finance.css?v=20261227-native1">
   <script src="assets/theme.js?v=20261113-shared-device1" defer></script>
-  <script src="assets/finance-core.js?v=20261227-markets1" defer></script>
-  <script src="assets/finance.js?v=20261227-markets1" defer></script>
+  <script src="assets/finance-core.js?v=20261227-native1" defer></script>
+  <script src="assets/finance-rates.js?v=20261227-native1" defer></script>
+  <script src="assets/finance.js?v=20261227-native1" defer></script>
   <script src="assets/finance-calculator.js?v=20261029-graphing-resize" defer></script>
   <link rel="stylesheet" href="assets/installed-app.css?v=20261002-radio">
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
@@ -101,6 +102,7 @@
         <div><dt>Sydney</dt><dd id="sydney"></dd></div>
       </dl>
     </section>
+    <p id="favouriteNotice" role="status"></p>
     <div class="dashboard">
       <aside id="favouritesRow" aria-labelledby="favouritesTitle">
         <div class="heading">
@@ -109,44 +111,86 @@
           <button id="addFavourite" class="round" type="button" aria-label="Find a favourite" title="Find a favourite"><svg class="icon" aria-hidden="true"><use href="#add"/></svg></button>
         </div>
         <div id="favourites" role="group" aria-label="Favourite symbols"></div>
+        <p id="favouriteDate" class="widget-help"></p>
       </aside>
       <section class="finance-view" id="markets" aria-labelledby="marketsTitle" data-finance-panel>
         <div class="heading">
           <h2 id="marketsTitle">Market overview</h2>
           <a class="round" href="https://www.tradingview.com/markets/indices/" aria-label="View markets on TradingView" title="View markets on TradingView" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
         </div>
-        <div id="marketWidget" class="widget market-widget panel"></div>
+        <div id="marketFilters" class="segments" role="group" aria-label="Market group"></div>
+        <div id="quoteModule" hidden></div>
+        <div class="market-grid" id="marketWidget"></div>
+        <p id="marketStatus" class="widget-help" role="status"></p>
+        <div class="heading rates-heading">
+          <h3>Canadian dollar</h3><button id="allRates" type="button" class="text-link">All rates →</button>
+        </div>
+        <div id="cadSummary" class="summary-grid"></div>
+        <p id="summaryDate" class="widget-help"></p>
       </section>
       <section class="finance-view" id="explore" aria-labelledby="exploreTitle" data-finance-panel hidden>
         <div class="heading">
           <h2 id="exploreTitle" tabindex="-1">Interactive chart</h2>
+          <button id="starChart" type="button" class="round chart-star" aria-label="Save symbol" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#star"/></svg></button>
           <button id="reloadChart" class="round" type="button" aria-label="Reload chart" title="Reload chart"><svg class="icon" aria-hidden="true"><use href="#reload"/></svg></button>
           <a id="chartFallback" class="round" href="https://www.tradingview.com/chart/?symbol=NASDAQ%3AAAPL" aria-label="Open chart on TradingView" title="Open chart on TradingView" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
         </div>
+
+        <div id="chartModes" class="segments" role="group" aria-label="Chart type" hidden>
+          <button id="dailyMode" type="button">Daily rates</button>
+          <button id="advancedMode" type="button">Advanced</button>
+        </div>
+        <section id="dailyChart" class="panel" aria-label="Daily exchange rate chart" hidden>
+          <div class="quote-head">
+            <div><strong id="rateValue"></strong><div id="rateDelta"></div></div>
+            <div id="periods" class="segments" role="group" aria-label="Chart period"></div>
+          </div>
+          <div id="ratePlot"></div>
+          <div id="axisLabels"></div>
+          <p id="rateSource" class="widget-help"></p>
+        </section>
         <div id="chartWidget" class="widget chart-widget panel"></div>
-        <p class="widget-help">Select the symbol inside the chart to search all TradingView listings.</p>
+        <p class="widget-help" id="chartHelp">The star saves the symbol in the heading. Changes inside TradingView apply only to its chart.</p>
       </section>
       <section class="finance-view" id="currencies" aria-labelledby="currenciesTitle" data-finance-panel hidden>
         <div class="heading">
-          <h2 id="currenciesTitle">Currency pairs</h2>
+          <h2 id="currenciesTitle">Currency converter</h2>
           <a class="round" href="https://www.tradingview.com/markets/currencies/rates-major/" aria-label="View currencies on TradingView" title="View currencies on TradingView" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
         </div>
         <form id="pairForm" class="panel">
-          <label>From<select id="baseCurrency"></select></label>
+          <div class="currency-field">
+            <label for="amount">Amount</label>
+            <input id="amount" inputmode="decimal" type="text" maxlength="18" autocomplete="off" value="1">
+            <select aria-label="From" id="baseCurrency"></select>
+          </div>
           <button class="round" type="button" id="swapPair" aria-label="Swap currencies" title="Swap currencies"><svg class="icon" aria-hidden="true"><use href="#swap"/></svg></button>
-          <label>To<select id="quoteCurrency"></select></label>
-          <button id="viewPair" class="pill" type="submit">View chart</button>
+          <div class="currency-field">
+            <label for="converted">Converted</label>
+            <output id="converted" for="amount baseCurrency quoteCurrency">—</output>
+            <select aria-label="To" id="quoteCurrency"></select>
+          </div>
+          <div class="pair-foot">
+            <p id="unitRate" class="widget-help"></p>
+            <button id="viewPair" class="pill" type="submit">View chart</button>
+          </div>
         </form>
-        <section class="cad-ticker" aria-labelledby="cadTickerTitle">
-          <h3 id="cadTickerTitle">In Canadian dollars</h3><span>CAD per unit</span>
-          <div id="cadTickerWidget" class="widget cad-ticker-widget"></div>
-        </section>
-        <div id="currencyWidget" class="widget currency-widget panel"></div>
-        <p class="widget-help">Rates show the second currency per unit of the first. Your bank or card provider may use a different rate.</p>
+        <div class="heading rates-heading">
+          <h3>Exchange rates</h3>
+          <button id="refreshRates" type="button" class="round" aria-label="Refresh exchange rates" title="Refresh exchange rates"><svg class="icon" aria-hidden="true"><use href="#reload"/></svg></button>
+        </div>
+        <div id="rateFilters" class="segments" role="group" aria-label="Currency group"></div>
+        <p id="ratesStatus" role="status" class="widget-help"></p>
+        <div id="ratesList" class="panel"></div>
+        <p class="widget-help">Indicative daily averages. Your bank or card provider may use a different rate.</p>
       </section>
     </div>
     <noscript><p class="panel-note">Enable JavaScript to load charts and search. You can also <a href="https://www.tradingview.com/markets/">view markets on TradingView</a>.</p></noscript>
-    <footer class="finance-footer"><p>Data by TradingView · Quotes may be delayed.</p><details><summary>About data &amp; favourites</summary><p>Charts and quotes are supplied by <a href="https://www.tradingview.com/widget/" target="_blank" rel="noopener noreferrer">TradingView</a>. Availability and delays depend on the exchange and data feed. Check each widget’s timestamps and market status. A closed market can show its last traded price. Index CFDs and ETFs are labelled separately from indices. Favourites are saved only in this browser. Quick-search suggestions cover a small built-in directory. The chart’s own symbol search covers TradingView’s available listings. An internet connection and access to TradingView are required.</p></details></footer>
+    <footer class="finance-footer"><p>Bank of Canada · TradingView · Quotes may be delayed</p>
+      <details><summary>About data &amp; favourites</summary>
+        <p>Gregle calculates cross rates, daily changes and charts from <a href="https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/">Bank of Canada</a> business-day averages, via <a href="https://frankfurter.dev/">Frankfurter</a> or the Bank’s Valet API. Changes compare the last two available dates. Small currency charts cover one month. The converter uses unrounded rates.</p>
+        <p><a href="https://www.tradingview.com/widget/">TradingView</a> supplies stock, index, CFD and ETF quotes and advanced charts online. Prices may be delayed or unavailable depending on the exchange. Advanced currency charts use market quotes, which can differ from daily averages. Favourites and the last downloaded daily rates stay on this device.</p>
+      </details>
+    </footer>
   </main>
   <section id="financeCalculator" class="finance-calculator" role="dialog" aria-labelledby="calculatorTitle" aria-describedby="calculatorHelp" tabindex="-1" hidden>
     <div class="calculator-header">

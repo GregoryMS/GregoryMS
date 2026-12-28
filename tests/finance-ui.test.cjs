@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const root=path.join(__dirname,'..');
 
 // DOM and provider doubles exercise the page's own interactions without fetching quotes.
-function page({url='https://finance.gregle.uk/',saved=null,blocked=false,dark=false}={}) {
+function page({url='https://finance.gregle.uk/',saved=null,cache=null,blocked=false,dark=false}={}) {
   let focused;
   class Element {
     constructor(tag='div') { this.tagName=tag.toUpperCase(); this.children=[]; this.attrs={}; this.listeners={}; this.dataset={}; this.className=''; this.hidden=false; this.value=''; this._text=''; }
@@ -40,17 +40,18 @@ function page({url='https://finance.gregle.uk/',saved=null,blocked=false,dark=fa
   document.documentElement=new Element('html');
   document.getElementById=id=>{ assert(nodes[id],`Missing page element: ${id}`); return nodes[id]; };
   document.createElement=tag=>new Element(tag);
+  document.createElementNS=(_,tag)=>new Element(tag);
   document.querySelectorAll=selector=>{ assert.equal(selector,'[data-finance-view]'); return tabs; };
   window.matchMedia=()=>({matches:dark});
   const location=new URL(url),timers=new Map(),observers=[];
   let timerID=0,stored=saved;
   const context=vm.createContext({document,window,location,URL,URLSearchParams,
     history:{replaceState(_state,_title,url){location.href=String(url);}},
-    localStorage:{getItem(key){ if(blocked) throw Error('Storage unavailable'); return key==='gregle-finance-favourites' ? stored : null; },setItem(key,value){ if(blocked) throw Error('Storage unavailable'); if(key==='gregle-finance-favourites') stored=value; }},
+    localStorage:{getItem(key){ if(blocked) throw Error('Storage unavailable'); return key==='gregle-finance-favourites' ? stored : cache; },setItem(key,value){ if(blocked) throw Error('Storage unavailable'); if(key==='gregle-finance-favourites') stored=value; }},
     setTimeout(fn){timers.set(++timerID,fn);return timerID;},clearTimeout(id){timers.delete(id);},
     MutationObserver:class { constructor(fn){this.fn=fn;observers.push(this);} observe(target){this.target=target;} disconnect(){this.disconnected=true;} }
   });
-  for(const file of ['theme.js','finance-core.js','finance.js']) vm.runInContext(fs.readFileSync(path.join(root,'assets',file),'utf8'),context);
+  for(const file of ['theme.js','finance-core.js','finance-rates.js','finance.js']) vm.runInContext(fs.readFileSync(path.join(root,'assets',file),'utf8'),context);
   const script=id=>nodes[id].querySelector('script');
   return {nodes,tabs,document,window,location,timers,observers,script,config:id=>JSON.parse(script(id).textContent),focused:()=>focused,stored:()=>stored,Element};
 }
@@ -58,21 +59,24 @@ function page({url='https://finance.gregle.uk/',saved=null,blocked=false,dark=fa
 test('finance initially shows only Markets and defers the other provider widgets',()=>{
   const p=page(),n=p.nodes;
   assert.equal(n.markets.hidden,false); assert.equal(n.explore.hidden,true); assert.equal(n.currencies.hidden,true);
-  assert(p.script('marketWidget')); assert.equal(p.script('chartWidget'),null); assert.equal(p.script('currencyWidget'),null); assert.equal(p.script('cadTickerWidget'),null);
+  assert(p.script('quoteModule')); assert.equal(p.script('chartWidget'),null);
+  assert.equal(n.marketWidget.children.length,6);
+  assert.equal(n.marketWidget.querySelector('tv-mini-chart').attrs.symbol,'TSX:TSX');
+  assert.equal(n.marketWidget.querySelector('iframe'),null);
   assert.equal(n.financeViews.attrs.role,'tablist');
   assert.equal(p.tabs[0].attrs['aria-selected'],'true'); assert.equal(p.tabs[1].tabIndex,-1);
   for(const tab of p.tabs) { const id=tab.dataset.financeView; assert.equal(tab.attrs['aria-controls'],id); assert.equal(n[id].attrs['aria-labelledby'],tab.id); assert.equal(n[id].attrs.role,'tabpanel'); }
   assert.equal(n.baseCurrency.children.length,10); assert.equal(n.quoteCurrency.value,'CAD');
 });
 
-test('view switches preserve existing widgets and load currencies only when opened',()=>{
+test('view switches preserve advanced charts and keep currencies native',()=>{
   const p=page(),n=p.nodes,market=n.marketWidget.children[0];
   n.exploreTab.fire('click'); const chart=n.chartWidget.children[0];
   assert.equal(n.explore.hidden,false); assert.equal(p.location.hash,'#explore');
   n.marketsTab.fire('click'); assert.equal(n.marketWidget.children[0],market);
   n.exploreTab.fire('click'); assert.equal(n.chartWidget.children[0],chart);
-  n.currenciesTab.fire('click'); assert.equal(n.currencies.hidden,false); assert(p.script('currencyWidget')); assert(p.script('cadTickerWidget'));
-  assert.equal(p.config('cadTickerWidget').symbols.length,9);
+  n.currenciesTab.fire('click'); assert.equal(n.currencies.hidden,false); assert.equal(n.ratesList.children.length,10);
+  assert.equal(p.script('ratesList'),null);
   const event=n.marketsTab.fire('click',{metaKey:true}); assert.equal(event.prevented,undefined); assert.equal(n.currencies.hidden,false);
 });
 
@@ -119,7 +123,7 @@ test('search submission, Escape, outside clicks and leaving the search dismiss r
   n.symbolSearch.fire('input'); p.document.fire('click',{target:n.symbolSearch}); assert.equal(n.searchResults.hidden,false);
   p.document.fire('focusin',{target:n.marketsTab}); assert.equal(n.searchResults.hidden,true);
   n.symbolSearch.fire('input'); p.document.fire('click',{target:n.marketsTab}); assert.equal(n.searchResults.hidden,true);
-  n.symbolForm.fire('submit'); assert.equal(p.config('chartWidget').symbol,'FX_IDC:GBPCAD');
+  n.symbolForm.fire('submit'); assert.equal(p.script('chartWidget'),null); assert.equal(n.dailyChart.hidden,false); assert.equal(p.location.searchParams.get('symbol'),'FX_IDC:GBPCAD');
 });
 
 test('editing favourites preserves storage and keyboard focus, including the last removal',()=>{
@@ -135,32 +139,32 @@ test('currency form prevents identical pairs and opens the selected directed pai
   n.baseCurrency.value='CAD'; n.baseCurrency.fire('change'); assert.equal(n.viewPair.disabled,true);
   n.pairForm.fire('submit'); assert.equal(p.script('chartWidget'),null);
   n.baseCurrency.value='EUR'; n.baseCurrency.fire('change'); assert.equal(n.viewPair.disabled,false);
-  n.pairForm.fire('submit'); assert.equal(p.config('chartWidget').symbol,'FX_IDC:EURCAD'); assert.equal(n.explore.hidden,false);
+  n.pairForm.fire('submit'); assert.equal(p.script('chartWidget'),null); assert.equal(n.dailyChart.hidden,false); assert.equal(p.location.searchParams.get('symbol'),'FX_IDC:EURCAD'); assert.equal(n.explore.hidden,false);
 });
 
 test('theme changes refresh only the visible view and later views use the new theme',()=>{
   const p=page(),n=p.nodes;
   n.exploreTab.fire('click'); n.currenciesTab.fire('click'); n.marketsTab.fire('click');
   const oldObservers=[...p.observers]; n.themeToggle.fire('click');
-  assert.equal(p.config('marketWidget').colorTheme,'dark'); assert.equal(p.script('chartWidget'),null); assert.equal(p.script('currencyWidget'),null); assert.equal(p.script('cadTickerWidget'),null);
+  assert.equal(p.document.documentElement.classList.contains('dark-mode'),true); assert.equal(p.script('chartWidget'),null);
   assert(oldObservers.every(observer=>observer.disconnected)); assert.equal(p.timers.size,1);
   n.exploreTab.fire('click'); assert.equal(p.config('chartWidget').theme,'dark'); assert.equal(p.config('chartWidget').backgroundColor,'#2c2c2c');
-  n.currenciesTab.fire('click'); assert.equal(p.config('currencyWidget').colorTheme,'dark');
+  n.currenciesTab.fire('click'); assert.equal(p.script('ratesList'),null);
 });
 
 test('provider errors and timeouts retain retry controls and direct fallback links',()=>{
-  const p=page(),n=p.nodes,old=p.script('marketWidget');
-  old.onerror(); const error=n.marketWidget.children[0];
-  assert.equal(error.className,'widget-error'); assert.match(error.textContent,/could not load/); assert.equal(error.children[2].href,'https://www.tradingview.com/markets/');
-  error.children[1].fire('click'); assert(p.script('marketWidget')); assert.notEqual(p.script('marketWidget'),old);
-  [...p.timers.values()][0](); assert.equal(n.marketWidget.children[0].className,'widget-error');
+  const p=page({url:'https://finance.gregle.uk/#explore'}),n=p.nodes,old=p.script('chartWidget');
+  old.onerror(); const error=n.chartWidget.children[0];
+  assert.equal(error.className,'widget-error'); assert.match(error.textContent,/could not load/); assert.equal(error.children[2].href,'https://www.tradingview.com/chart/?symbol=NASDAQ%3AAAPL');
+  error.children[1].fire('click'); assert(p.script('chartWidget')); assert.notEqual(p.script('chartWidget'),old);
+  [...p.timers.values()][0](); assert.equal(n.chartWidget.children[0].className,'widget-error');
 });
 
-test('ticker frames receive accessible titles and dispose their loading timer',()=>{
-  const p=page({url:'https://finance.gregle.uk/#currencies'}),n=p.nodes;
-  const observer=p.observers.find(o=>o.target===n.cadTickerWidget.children[0]);
+test('advanced chart frames get titles and clear the timeout',()=>{
+  const p=page({url:'https://finance.gregle.uk/#explore'}),n=p.nodes;
+  const observer=p.observers.find(o=>o.target===n.chartWidget.children[0]);
   const frame=new p.Element('iframe'); observer.target.append(frame); observer.fn();
-  assert.equal(frame.title,'CAD currency ticker'); assert.equal(frame.parentElement.className,'cad-ticker-frame'); assert.equal(observer.disconnected,true); assert.equal(p.timers.size,1);
+  assert.match(frame.title,/Interactive/); assert.equal(observer.disconnected,true); assert.equal(p.timers.size,0);
 });
 
 test('unavailable storage still permits favourites for the visit and the twelve-symbol limit is enforced',()=>{
@@ -191,7 +195,7 @@ test('swap reverses a currency pair and opens its new chart',()=>{
   assert.equal(n.baseCurrency.value,'CAD');
   assert.equal(n.quoteCurrency.value,'USD');
   n.pairForm.fire('submit');
-  assert.equal(p.config('chartWidget').symbol,'FX_IDC:CADUSD');
+  assert.equal(p.script('chartWidget'),null); assert.equal(n.dailyChart.hidden,false); assert.equal(p.location.searchParams.get('symbol'),'FX_IDC:CADUSD');
 });
 
 test('favourite picker, clear and keyboard selection use the same quick search',()=>{
@@ -211,9 +215,42 @@ test('favourite picker, clear and keyboard selection use the same quick search',
 
 test('a failed market widget leaves its market directory available',()=>{
   const p=page();
-  p.script('marketWidget').onerror();
-  const list=p.nodes.marketWidget.querySelector('.fallback-list');
-  assert.equal(list.children.length,3);
-  list.children[2].querySelector('button').fire('click');
+  p.script('quoteModule').onerror();
+  assert.match(p.nodes.marketStatus.textContent,/Try again/);
+  p.nodes.marketFilters.children[2].fire('click');
+  p.nodes.marketWidget.querySelector('.security-name').fire('click');
   assert.equal(p.config('chartWidget').symbol,'TSX:RY');
+});
+
+test('cached conversion and daily charts work without an external provider script',()=>{
+  const rows=[1.30,1.35,1.40].map((USD,i)=>({USD,date:new Date(Date.now()-(3-i)*86400000).toISOString().slice(0,10)}));
+  const p=page({url:'https://finance.gregle.uk/#currencies',cache:JSON.stringify({rows,time:1})}),n=p.nodes;
+  assert.equal(p.script('quoteModule'),null);
+  n.amount.value='10,50'; n.amount.fire('input');
+  assert.equal(n.converted.textContent,'14.70');
+  assert.match(n.ratesStatus.textContent,/Saved rates/);
+  n.amount.value='-9'; n.amount.fire('input'); assert.equal(n.converted.textContent,'—');
+  n.pairForm.fire('submit');
+  assert.equal(n.rateValue.textContent,'1.4000');
+  n.ratePlot.onkeydown({key:'Home',preventDefault(){}});
+  assert.equal(n.rateValue.textContent,'1.3000');
+  n.advancedMode.fire('click');
+  assert.equal(p.config('chartWidget').symbol,'FX_IDC:USDCAD');
+  n.dailyMode.fire('click');
+  assert.equal(p.script('chartWidget'),null);
+  assert.equal(n.rateValue.textContent,'1.4000');
+});
+
+test('saving a Canadian stock updates the Saved group and preserves the exact exchange',()=>{
+  const p=page(),n=p.nodes;
+  n.marketFilters.children[2].fire('click');
+  n.marketWidget.querySelector('.chart-star').fire('click');
+  n.marketFilters.children[3].fire('click');
+  assert.equal(n.marketWidget.children.length,5);
+  const card=n.marketWidget.children[4];
+  assert.equal(card.querySelector('tv-mini-chart').attrs.symbol,'TSX:RY');
+  card.querySelector('.security-name').fire('click');
+  assert.equal(p.config('chartWidget').symbol,'TSX:RY');
+  n.starChart.fire('click');
+  assert.equal(JSON.parse(p.stored()).length,4);
 });
