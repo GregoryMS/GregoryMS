@@ -297,8 +297,8 @@ function updateFormattingEditor(source) {
 function updateOfflineFormatting(source) {
   return source.replace(/(\{url:"index\.html",revision:")([^"]+)("\})/, '$1$2-nextcloud-frame-v1$3')
     .replace(/(\{url:"typography\.js",revision:")([^"]+)("\})/, '$1$2-tight-lines-v1$3')
-    .replace(precacheEntry, '{url:"assets/index-DhCJPDTI.js",revision:"notes-library-views-v8"}')
-    .replace('{url:"assets/RichEditor-B0XbVvDo.js",revision:null}', '{url:"assets/RichEditor-B0XbVvDo.js",revision:"notes-edit-menu-v1"}')
+    .replace(precacheEntry, '{url:"assets/index-DhCJPDTI.js",revision:"notes-spelling-v1"}')
+    .replace('{url:"assets/RichEditor-B0XbVvDo.js",revision:null}', '{url:"assets/RichEditor-B0XbVvDo.js",revision:"notes-spelling-v1"}')
     .replace('{url:"assets/index-C6Hoo68F.css",revision:null}', '{url:"assets/index-C6Hoo68F.css",revision:"notes-edit-menu-v1-tight-lines-v1-filters-v9"}');
 }
 
@@ -621,6 +621,49 @@ function taskCompletionEnabled() {
   }
 }
 
+function notesSpellCheckEnabled() {
+  try { return localStorage.getItem('notes-spellcheck') !== '0'; }
+  catch { return true; }
+}
+
+function subscribeNotesSpelling(refresh) {
+  function storage(event) {
+    if (event.key === 'notes-spellcheck' || event.key === null) refresh();
+  }
+  window.addEventListener('notes-spellcheck-change', refresh);
+  window.addEventListener('storage', storage);
+  return () => {
+    window.removeEventListener('notes-spellcheck-change', refresh);
+    window.removeEventListener('storage', storage);
+  };
+}
+
+function NotesSpellCheckSetting() {
+  const enabled = Ce.useSyncExternalStore(subscribeNotesSpelling, notesSpellCheckEnabled);
+  const [error, setError] = Ce.useState('');
+  function update(event) {
+    try {
+      localStorage.setItem('notes-spellcheck', event.currentTarget.checked ? '1' : '0');
+      window.dispatchEvent(new Event('notes-spellcheck-change'));
+      setError('');
+    } catch {
+      setError('Could not save the spell check setting on this device.');
+    }
+  }
+  return M.jsxs('div', { className: 'settings-section', children: [
+    M.jsx('h3', { children: 'Spelling' }),
+    M.jsxs('label', { className: 'task-completion-option', children: [
+      M.jsx('input', { type: 'checkbox', checked: enabled, onChange: update }),
+      M.jsx('span', { children: 'Spell check' })
+    ] }),
+    M.jsx('p', { children: 'Uses your device’s spelling settings in Edit and Write modes. Locked notes and large notes in Write mode are excluded.' }),
+    enabled && matchMedia('(pointer: fine)').matches && M.jsx('p', {
+      children: 'Hold ' + (/Mac/.test(navigator.platform) ? 'Option' : 'Alt') + ' and right-click a word for spelling suggestions.'
+    }),
+    error && M.jsx('p', { role: 'alert', children: error })
+  ] });
+}
+
 function TaskCompletionSetting() {
   const [enabled, setEnabled] = Ce.useState(taskCompletionEnabled);
   const [error, setError] = Ce.useState('');
@@ -769,11 +812,11 @@ function patchTaskCompletionMain(source) {
   const settingsPanel = 'panels:{typography:M.jsx(iq,{}),appearance:';
   const preview = 'Ln=new ma({html:!1,linkify:!0,breaks:!1});';
   if (![settingsTab, settingsPanel, preview].every(marker => source.includes(marker))) return source;
-  const helpers = [taskCompletionEnabled, TaskCompletionSetting, NotesDateFormatSetting, readTaskCompletionMarkup, renderTaskCompletionPreview]
+  const helpers = [taskCompletionEnabled, TaskCompletionSetting, NotesSpellCheckSetting, NotesDateFormatSetting, readTaskCompletionMarkup, renderTaskCompletionPreview]
     .map(fn => fn.toString()).join('\n');
   return helpers + '\n' + source
     .replace(settingsTab, '["typography","Typography",wT],["editing","Editing",gT],["sync","Sync",pp]')
-    .replace(settingsPanel, 'panels:{typography:M.jsx(iq,{}),editing:M.jsxs(Ce.Fragment,{children:[M.jsx(NotesDateFormatSetting,{}),M.jsx(TaskCompletionSetting,{})]}),appearance:')
+    .replace(settingsPanel, 'panels:{typography:M.jsx(iq,{}),editing:M.jsxs(Ce.Fragment,{children:[M.jsx(NotesSpellCheckSetting,{}),M.jsx(NotesDateFormatSetting,{}),M.jsx(TaskCompletionSetting,{})]}),appearance:')
     .replace(preview, preview + 'Ln.inline.ruler.before("strikethrough","task_completion_stamp",renderTaskCompletionPreview);');
 }
 
@@ -1933,7 +1976,13 @@ function notesDateMenuItems(insertDate) {
   ];
 }
 
-function bindNotesEditMenu(owner, { prepare, focus, actions }) {
+function bindNotesEditMenu(owner, { prepare, focus, actions, allowSpelling = true }) {
+  // Update the active contenteditable in place to keep selection and undo history.
+  function refreshSpelling() {
+    owner.spellcheck = allowSpelling && notesSpellCheckEnabled();
+  }
+  refreshSpelling();
+  const unsubscribe = subscribeNotesSpelling(refreshSpelling);
   let panel, notice, noticeTimer;
   const viewport = window.visualViewport;
   function close() {
@@ -1967,6 +2016,8 @@ function bindNotesEditMenu(owner, { prepare, focus, actions }) {
   }
   function open(event, keyboard = false) {
     if (event.defaultPrevented || event.target.closest?.('input, textarea, select')) return;
+    // Leave the native correction menu available without moving the selection.
+    if (!keyboard && owner.spellcheck && (event.altKey || event.pointerType === 'touch')) return;
     const target = prepare(event, keyboard);
     if (!target) return;
     event.preventDefault();
@@ -2088,6 +2139,7 @@ function bindNotesEditMenu(owner, { prepare, focus, actions }) {
   return { close, destroy() {
     close();
     clearNotice();
+    unsubscribe();
     owner.removeEventListener('contextmenu', open);
     owner.removeEventListener('keydown', keydown, true);
   } };
@@ -2252,13 +2304,14 @@ function bindSourceNotesEditMenu(view, undo, redo) {
       item('Italic', () => replace('*' + selected + '*'), !!selected)
     ], [item('Undo', () => undo(view)), item('Redo', () => redo(view))]];
   }
-  return bindNotesEditMenu(owner, { prepare, focus, actions });
+  // CodeMirror starts with spelling disabled for the lightweight large-note editor.
+  return bindNotesEditMenu(owner, { prepare, focus, actions, allowSpelling: owner.spellcheck });
 }
 
 function sharedNotesEditMenuClient() {
   return [
     noteDateFormats, noteDateFormatChoices, defaultNoteDateFormat, notesEditMenuItem, notesDateMenuItems,
-    bindNotesEditMenu, notesClipboardMenuItems
+    notesSpellCheckEnabled, subscribeNotesSpelling, bindNotesEditMenu, notesClipboardMenuItems
   ].map(fn => fn.toString()).join('\n');
 }
 
