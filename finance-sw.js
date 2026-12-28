@@ -1,9 +1,9 @@
 // Only the Finance origin registers this worker. Keep other apps and third-party data out.
-const VERSION='gregle-finance-shell-native1';
+const VERSION='gregle-finance-shell-native2';
 const FILES=[
   '/', '/assets/preferences.js?v=20261113-shared-device1', '/assets/theme.js?v=20261113-shared-device1',
-  '/assets/finance-core.js?v=20261227-native1', '/assets/finance-rates.js?v=20261227-native1',
-  '/assets/finance.js?v=20261227-native1', '/assets/finance.css?v=20261227-native1',
+  '/assets/finance-core.js?v=20261227-native2', '/assets/finance-rates.js?v=20261227-native2',
+  '/assets/finance.js?v=20261227-native2', '/assets/finance.css?v=20261227-native2',
   '/assets/finance-calculator.js?v=20261029-graphing-resize', '/assets/finance-world.svg',
   '/assets/site-menu.css?v=20261117-app-theme2', '/assets/site-menu.js?v=20261117-app-theme2',
   '/assets/installed-app.css?v=20261002-radio', '/assets/fonts/gregle-wordmark-300.woff',

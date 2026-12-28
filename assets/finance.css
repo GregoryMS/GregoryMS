@@ -352,3 +352,5 @@ tv-mini-chart:not(:defined) { padding:12px 6px }
   .currency-field { padding:7px }
   #marketFilters button { font-size:12px }
 }
+
+#backupQuotes { height:480px; margin-top:14px }

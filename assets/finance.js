@@ -212,7 +212,7 @@
       change(delta,points.at(-2).value,end.value);
       copy.append(delta);
       const month=rates.lastMonths(points,1);
-      const graph=element('span','spark '+(end.value>=month[0].value?'positive':'negative'));
+      const graph=element('span','spark '+(end.value>=points.at(-2).value?'positive':'negative'));
       graph.append(plot(month));
       node.append(graph);
     }
@@ -291,7 +291,7 @@
     moduleState='loading';
     const script=document.createElement('script');
     script.type='module';
-    script.src='https://www.tradingview-widget.com/w/en/tv-mini-chart.js';
+    script.src='https://widgets.tradingview-widget.com/w/en/tv-mini-chart.js';
     const fail=()=>{
       if(moduleState!=='loading') return;
       clearTimeout(timeout);
@@ -300,15 +300,18 @@
     };
     const timeout=setTimeout(fail,18000);
     script.onerror=fail;
-    script.onload=()=>{
-      if(!window.customElements.get('tv-mini-chart')) { fail(); return; }
+    window.customElements?.whenDefined('tv-mini-chart').then(()=>{
+      if(moduleState!=='loading') return;
       clearTimeout(timeout);
       moduleState='ready';
       $('marketStatus').textContent='';
-    };
+    });
     $('quoteModule').replaceChildren(script);
   }
   function renderBoard() {
+    disposers.get('backupQuotes')?.();
+    $('backupQuotes').replaceChildren();
+    $('backupQuotes').hidden=true;
     activeFilter('marketFilters',marketGroup);
     const items=marketGroup==='Saved'?favourites:markets[marketGroup].map(itemFor);
     const offline=window.navigator?.onLine===false;
@@ -323,6 +326,14 @@
           const retry=element('button','text-link','Try again');
           retry.addEventListener('click',()=>{ moduleState='idle'; renderBoard(); });
           $('marketStatus').append(retry);
+          // Keep the previously supported watchlist available if modules cannot load.
+          $('backupQuotes').hidden=false;
+          embed('backupQuotes','market-overview',{
+            width:'100%',height:'100%',colorTheme:theme(),locale:'en',isTransparent:true,
+            showChart:false,showSymbolLogo:true,largeChartUrl:localChartURL,
+            tabs:[{title:marketGroup,symbols:items.filter(item=>!rates.pair(item.symbol))
+              .map(item=>({s:item.symbol,d:item.name}))}]
+          },'Market quotes','https://www.tradingview.com/markets/');
         }
       }
     }
@@ -585,6 +596,7 @@
   function syncTheme() {
     if(previousTheme===theme()) return;
     previousTheme=theme();
+    if(moduleState==='failed') renderBoard();
     disposers.get('chartWidget')?.();
     $('chartWidget').replaceChildren();
     loadedViews.delete('explore');

@@ -217,6 +217,7 @@ test('a failed market widget leaves its market directory available',()=>{
   const p=page();
   p.script('quoteModule').onerror();
   assert.match(p.nodes.marketStatus.textContent,/Try again/);
+  assert.equal(p.config('backupQuotes').tabs[0].symbols[0].s,'TSX:TSX');
   p.nodes.marketFilters.children[2].fire('click');
   p.nodes.marketWidget.querySelector('.security-name').fire('click');
   assert.equal(p.config('chartWidget').symbol,'TSX:RY');
