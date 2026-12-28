@@ -1,7 +1,7 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-28T00:18:40+00:00",
-  "fetchedAt": "2026-12-28T00:18:43.083204+00:00",
+  "feedUpdatedAt": "2026-12-28T07:08:30+00:00",
+  "fetchedAt": "2026-12-28T07:08:45.612163+00:00",
   "items": [
     {
       "title": "Disasi header earns Palace deserved draw against Arsenal",
@@ -24,24 +24,24 @@
       "link": "https://www.bbc.co.uk/sport/football/videos/cmn00ygz8y07o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Two wins and no clean sheets in nine - Arsenal keep giving other clubs hope",
-      "link": "https://www.bbc.co.uk/sport/football/articles/ck86634eg437o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "'VAR needs more cameras' - Frank unhappy but was Havertz goal handball?",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cqrkkej1kjmro?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "Greaves makes history with win to reach last 16",
       "link": "https://www.bbc.co.uk/sport/darts/articles/cvj665rwz70wo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Two wins and no clean sheets in nine - Arsenal keep giving other clubs hope",
+      "link": "https://www.bbc.co.uk/sport/football/articles/ck86634eg437o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Rashford ends two-year wait for Man Utd goal - but no corner turned yet",
       "link": "https://www.bbc.co.uk/sport/football/articles/cqn44m149vjro?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Woods wants to play majors in 2027 after 'long journey'",
-      "link": "https://www.bbc.co.uk/sport/golf/articles/c6wyy7rp4x9yo?at_medium=RSS&at_campaign=rss"
+      "title": "Tigers ransack Bath to storm back to top of Prem",
+      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/c6x2e9emj5deo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Who has made Troy's Premier League team of the week?",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c9kggrzydz8ko?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
