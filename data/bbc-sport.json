@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-29T16:54:02+00:00",
-  "fetchedAt": "2026-12-29T16:54:11.462112+00:00",
+  "feedUpdatedAt": "2026-12-29T22:36:40+00:00",
+  "fetchedAt": "2026-12-29T22:36:50.692022+00:00",
   "items": [
+    {
+      "title": "Fleming is a coach, not a magician - he needs time to fix England's top seven",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/cmy44l71k8ezo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Electric Cross ends Greaves' dream run",
+      "link": "https://www.bbc.co.uk/sport/darts/articles/c9zrrnp8zl7yo?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Well-known English cricket figure linked to spiking and sexual assault allegations",
       "link": "https://www.bbc.co.uk/sport/cricket/articles/cwvgge0d2jvpo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "England crumble to huge defeat in second Test",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/cq2dd4551l01o?at_medium=RSS&at_campaign=rss"
+      "title": "Five star Leeds thrash Hull to move into top four",
+      "link": "https://www.bbc.co.uk/sport/football/videos/ck879wwwl4gpo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Pogba urges legends to stop 'killing' Man Utd in media",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c3lyyd8g4v44o?at_medium=RSS&at_campaign=rss"
+      "title": "Marmoush scores but Tottenham held at home by Brighton",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cr0jx666v1yjo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "'Mistake to stay quiet' - Fofana apologises to Chelsea fans",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c90kkgz05eg3o?at_medium=RSS&at_campaign=rss"
+      "title": "'She's world class' - Greaves' historic run is just the start",
+      "link": "https://www.bbc.co.uk/sport/darts/articles/c8lyywrkxzz3o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Arsenal must use 'special talent' Dowman - Arteta",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cm3vvwn7z75wo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Man City's Donnarumma dropped for Everton game",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cw2334r01velo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Chelsea open to selling Fofana - Wednesday's gossip",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cw800ygnnkzlo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Fleming 'learning a lot' from 'different' Brook",
       "link": "https://www.bbc.co.uk/sport/cricket/articles/cvgll0125xnxo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Australian rules player Impey dies in boat accident",
-      "link": "https://www.bbc.co.uk/sport/articles/c64gg0rjjzjzo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Konate on Liverpool exit and wanting to become best in the world",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c9vggeynkmn2o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "The potential striker signings that could save a club's season",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cq9vvm2yjp9yo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Smith keeps Australia afloat against NZ - third Test scorecard",
-      "link": "https://www.bbc.co.uk/sport/cricket/scorecard/e-237191?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Balogun World Cup ban row backfired on USA - Pochettino",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c3dxx25428v0o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
