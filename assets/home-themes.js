@@ -5,8 +5,53 @@
   const autoKey = 'gregle-home-theme-auto';
   const skipKey = 'gregle-home-theme-skip';
   const root = document.documentElement;
+  // Both palettes are available before first paint. Save the requested colours,
+  // deriving readable text independently so editing one swatch never destroys another.
+  const paletteKey = 'gregle-home-colours';
+  const defaults = {
+    'day-bg': '#e2eafa', 'day-logo': '#27366a', 'day-accent': '#4159a1',
+    'night-bg': '#10152d', 'night-logo': '#c4d5ff', 'night-accent': '#93afff'
+  };
+  const valid = hex => typeof hex === 'string' && /^#[0-9a-f]{6}$/i.test(hex);
+  let palette = {...defaults};
+  function luminance(hex) {
+    const rgb = hex.slice(1).match(/../g).map(pair => {
+      const v = parseInt(pair, 16) / 255;
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+  }
+  function readable(hex) {
+    return luminance(hex) > 0.179 ? '#000000' : '#ffffff';
+  }
+  function paintPalette() {
+    const adjusted = [];
+    for (const mode of ['day', 'night']) {
+      const bg = palette[mode + '-bg'], accent = palette[mode + '-accent'];
+      const logo = palette[mode + '-logo'];
+      const ratio = (luminance(bg) + 0.05) / (luminance(logo) + 0.05);
+      const low = Math.max(ratio, 1 / ratio) < 3;
+      if (low) adjusted.push(mode === 'day' ? 'light' : 'dark');
+      const set = (part, value) => root.style.setProperty('--custom-' + mode + '-' + part, value);
+      set('bg', bg);
+      set('logo', low ? readable(bg) : logo);
+      set('accent', accent);
+      set('button', readable(accent));
+    }
+    return adjusted;
+  }
+  function readPalette() {
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(paletteKey)); } catch { /* Defaults work without storage. */ }
+    for (const name of Object.keys(defaults)) palette[name] = valid(saved?.[name]) ? saved[name] : defaults[name];
+    paintPalette();
+  }
+  readPalette();
+
   const scenes = ['original', 'village', 'lights', 'northern', 'space', 'pacific', 'alpine',
     'blossom', 'city', 'synth', 'london', 'melbourne', 'victoria', 'vancouver', 'tofino',
+    'city-oslo', 'city-berlin', 'city-stockholm', 'city-edinburgh', 'city-paris', 'city-montreal', 'city-geneva',
+    'colour-ocean', 'colour-sage', 'colour-lilac', 'colour-rose', 'colour-sand', 'colour-slate', 'colour-teal', 'colour-custom',
     'holiday-new-year', 'holiday-valentine', 'holiday-patrick', 'holiday-norway',
     'holiday-victoria-day', 'holiday-king', 'holiday-canada', 'holiday-halloween',
     'holiday-remembrance', 'holiday-sunday'];
@@ -83,12 +128,49 @@
     }
     for (const item of filters) item.addEventListener('click', () => filterBy(item.dataset.filter));
     const radios = dialog.querySelectorAll('input[name="homeTheme"]');
+    const editor = document.getElementById('paletteEditor');
+    const paletteNote = document.getElementById('paletteNote');
+    const fields = editor.querySelectorAll('input');
+    function updateEditor(editing, save = false) {
+      let message = 'Changes are saved on this device.';
+      if (save) {
+        try { localStorage.setItem(paletteKey, JSON.stringify(palette)); }
+        catch { message = 'Storage is unavailable. Changes apply to this page only.'; }
+      }
+      const adjusted = paintPalette();
+      for (const field of fields) {
+        const name = field.dataset.colour || field.dataset.hex;
+        if (field !== editing) field.value = palette[name];
+      }
+      paletteNote.textContent = message + (adjusted.length
+        ? ' The ' + adjusted.join(' and ') + ' mode wordmark uses a contrasting colour for readability.' : '');
+      document.dispatchEvent(new Event('homepalettechange'));
+    }
+    editor.addEventListener('input', event => {
+      const field = event.target;
+      const name = field.dataset.colour || field.dataset.hex;
+      const hex = '#' + field.value.trim().replace(/^#/, '');
+      if (Object.hasOwn(defaults, name) && valid(hex)) {
+        palette[name] = hex.toLowerCase();
+        updateEditor(field, true);
+      }
+    });
+    editor.addEventListener('focusout', event => {
+      const field = event.target;
+      if (field.dataset.hex) field.value = palette[field.dataset.hex];
+    });
+    document.getElementById('resetPalette').addEventListener('click', () => {
+      palette = {...defaults};
+      updateEditor(null, true);
+    });
+    updateEditor();
     let timer;
     function apply() {
       const now = new Date();
       const dates = datesFor(now.getFullYear());
       const active = render(now, dates);
       toggle.checked = automatic;
+      editor.hidden = selected !== 'colour-custom';
       // Show the next occurrence in Settings, even when it falls next year.
       const next = datesFor(now.getFullYear() + 1);
       function upcoming(key, month) {
@@ -124,6 +206,10 @@
     window.addEventListener('pageshow', apply);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) apply(); });
     window.addEventListener('storage', event => {
+      if (event.key === paletteKey || event.key === null) {
+        readPalette();
+        updateEditor();
+      }
       if (![key, autoKey, skipKey, null].includes(event.key)) return;
       readPreferences();
       apply();
@@ -165,6 +251,7 @@
         if (input !== toggle) localStorage.setItem(key, selected);
       } catch { /* Keep the choice for this page when storage is disabled. */ }
       apply();
+      if (input.value === 'colour-custom') editor.scrollIntoView({block: 'nearest'});
     }
   });
 })();

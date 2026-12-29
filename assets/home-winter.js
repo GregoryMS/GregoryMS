@@ -154,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // on phones while allowing the waterfront between them to grow on desktop.
   function paintWaterfront(kind, { c, w, h, horizon, preview, dark, rand, disc, poly, line, glow,
     gradient, citySky, water, reflection, fireworks = false }) {
-    const smallLandscape = !preview && w < 790 && w / h >= 1.45 && h <= 480 && (kind === 'london' || kind === 'vancouver' || kind === 'melbourne');
+    const smallLandscape = !preview && w < 790 && w / h >= 1.45 && h <= 480 && (kind.startsWith('city-') || ['london', 'vancouver', 'melbourne'].includes(kind));
     const scale = Math.min(w / 830, h / (preview ? 440 : smallLandscape ? 1000 : 760));
     const width = w / scale;
     const depth = (h - horizon) / scale;
@@ -163,10 +163,11 @@ document.addEventListener('DOMContentLoaded', () => {
       london: dark ? '#916482' : '#8cb8bd',
       victoria: dark ? '#785784' : '#76c6cf',
       vancouver: dark ? '#447694' : '#97d3df',
-    }[kind];
+    }[kind] || (dark ? '#576d99' : '#9ed4dc');
     citySky();
-    water(sea);
-    for (let i = 0; i < width / 34; i++) {
+    const land = kind === 'city-edinburgh';
+    if (!land) water(sea);
+    for (let i = 0; !land && i < width / 34; i++) {
       const colour = dark ? ['#ffc8707a', '#ff978b52', '#7cdaf85e'][i % 3] : '#d4f6ff70';
       reflection(rand() * w, scale * (14 + rand() * 28), colour, 32);
     }
@@ -218,6 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const room = field && field.left < w * 0.24 ? (horizon - field.bottom - window.scrollY - 12) / scale : 322;
         paintLondon(scene, Math.min(1, Math.max(0.72, room / 322)));
       }
+      if (kind.startsWith('city-')) window.paintHomeCity(kind.slice(5), scene);
       if (kind === 'melbourne') paintMelbourne(scene);
       if (kind === 'victoria') paintVictoria(scene);
       if (kind === 'vancouver') paintVancouver(scene, fireworks);
@@ -1325,7 +1327,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       return paintTofino({ c, w, h, preview, dark, waterEdge, rand, disc, poly, line, glow, gradient });
     }
-    if (['london', 'victoria', 'vancouver', 'melbourne'].includes(kind)) {
+    if (kind.startsWith('city-') || ['london', 'victoria', 'vancouver', 'melbourne'].includes(kind)) {
       return paintWaterfront(kind, { c, w, h, horizon, preview, dark, rand, disc, poly, line, glow,
         gradient, citySky, water, reflection });
     }
@@ -1913,13 +1915,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function render() {
     const kind = root.dataset.scene;
-    if (!kind || root.classList.contains('bat-signal')) {
+    if (!kind || kind.startsWith('colour-') || root.classList.contains('bat-signal')) {
       if (landscape.width) landscape.width = logo.width = 0;
       return;
     }
     paint(landscape, kind);
     decorate(logo, kind);
   }
+  document.addEventListener('homepalettechange', syncBrowserColour);
   syncBrowserColour();
   const size = new ResizeObserver(render);
   for (const el of [landscape, logo.parentElement, ticker, document.querySelector('.topbar')]) size.observe(el);

@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(require.resolve('../assets/home-themes.js'), 'utf8');
 const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
 
-function home(day, saved, automatic, blocked = false, skipped) {
+function home(day, saved, automatic, blocked = false, skipped, palette) {
   let now = day instanceof Date ? day : new Date(2026, 11, day, 23, 59, 59), timer;
   const events = {}, dataset = {};
   const radios = [...html.matchAll(/name="homeTheme" value="([^"]+)"/g)]
@@ -21,7 +21,13 @@ function home(day, saved, automatic, blocked = false, skipped) {
   const filters = [...html.matchAll(/data-filter="([^"]+)"/g)]
     .map(([,filter]) => ({dataset: {filter}, addEventListener(name, handler) {this[name] = handler;},
       setAttribute(name, value) {this[name] = value;}}));
+  const styles = {}, paletteEvents = {};
+  const fields = [...html.matchAll(/<input [^>]*data-(colour|hex)="([^"]+)"/g)].map(([,type,name]) => ({dataset: {[type]:name}}));
   const elements = {
+    paletteEditor: {querySelectorAll: () => fields, scrollIntoView() {},
+      addEventListener(name, handler) {paletteEvents[name] = handler;}},
+    paletteNote: {},
+    resetPalette: {addEventListener(name, handler) {paletteEvents.reset = handler;}},
     themeGallery: {scrollTop: 0},
     currentHomeTheme: {textContent: ''},
     gregleAppMenu: {open:true},
@@ -32,13 +38,17 @@ function home(day, saved, automatic, blocked = false, skipped) {
       selector === '[data-filter]' ? filters : selector === '[data-category]' ? categories : radios, showModal() {this.open = true;}}
   };
   const storage = new Map([['gregle-theme', 'dark']]);
+  if (palette) storage.set('gregle-home-colours', palette);
   if (skipped) storage.set('gregle-home-theme-skip', skipped);
   if (saved) storage.set('gregle-home-theme', saved);
   if (automatic !== undefined) storage.set('gregle-home-theme-auto', String(automatic));
   vm.runInNewContext(source, {
     Date: class extends Date { constructor(...args) { super(...(args.length ? args : [now])); } },
+    Event,
     document: {
+      dispatchEvent() {},
       documentElement: {
+        style: {setProperty(key, value) {styles[key] = value;}},
         dataset,
         setAttribute(key, value) { assert.equal(key, 'data-scene'); dataset.scene = value; },
         removeAttribute(key) { assert.equal(key, 'data-scene'); delete dataset.scene; }
@@ -58,7 +68,7 @@ function home(day, saved, automatic, blocked = false, skipped) {
   const initial = dataset.scene;
   events.DOMContentLoaded();
   return {
-    initial, dataset, events, storage, radios, filters, categories,
+    initial, dataset, events, storage, radios, filters, categories, styles, elements, paletteEvents, fields,
     get note() { return elements.homeThemeAutoNote.textContent; },
     checked: () => radios.filter(r => r.checked).map(r => r.value),
     choose(value) { events.change({target: radios.find(r => r.value === value)}); },
@@ -241,11 +251,11 @@ test('Melbourne follows the city preference through a holiday and the year bound
   }
 });
 
-test('the gallery filters all 25 choices without changing the saved theme or schedule', () => {
+test('the gallery filters all 40 choices without changing the saved theme or schedule', () => {
   const h = home(28, 'melbourne', true);
-  assert.equal(h.radios.length, 25);
-  assert.equal(new Set(h.radios.map(r => r.value)).size, 25);
-  assert.deepEqual(h.filters.map(b => b.dataset.filter), ['all', 'classic', 'cities', 'nature', 'holidays']);
+  assert.equal(h.radios.length, 40);
+  assert.equal(new Set(h.radios.map(r => r.value)).size, 40);
+  assert.deepEqual(h.filters.map(b => b.dataset.filter), ['all', 'classic', 'cities', 'colours', 'nature', 'holidays']);
   for (const button of h.filters) {
     button.click();
     assert.deepEqual(h.filters.filter(b => b['aria-pressed'] === 'true'), [button]);
@@ -284,4 +294,69 @@ test('all holiday cards are selectable year-round, even during a different autom
   jan.toggle(false);
   jan.toggle(true);
   assert.equal(jan.dataset.scene, 'holiday-new-year');
+});
+
+
+test('new city and colour themes persist and return after an automatic holiday', () => {
+  const h = home(28);
+  const cities = ['oslo', 'berlin', 'stockholm', 'edinburgh', 'paris', 'montreal', 'geneva'];
+  const colours = ['ocean', 'sage', 'lilac', 'rose', 'sand', 'slate', 'teal', 'custom'];
+  for (const name of [...cities.map(s => 'city-' + s), ...colours.map(s => 'colour-' + s)]) {
+    h.choose(name);
+    assert.equal(h.dataset.scene, name);
+    assert.equal(h.elements.paletteEditor.hidden, name !== 'colour-custom');
+    assert.equal(home(28, name, true).initial, name);
+    assert.ok(html.includes('data-scene="' + name + '"'));
+    h.date(2026, 11, 31);
+    h.timer.fn();
+    assert.equal(h.dataset.scene, 'holiday-new-year');
+    h.date(2027, 0, 2);
+    h.timer.fn();
+    assert.equal(h.dataset.scene, name);
+  }
+});
+
+test('custom palette pairs swatches with hex values, preserves contrast, syncs and resets', () => {
+  const h = home(28, 'colour-custom', false);
+  const field = (type, name) => h.fields.find(f => f.dataset[type] === name);
+  function edit(type, name, value) {
+    const target = field(type, name);
+    target.value = value;
+    h.paletteEvents.input({target});
+    h.paletteEvents.focusout({target});
+  }
+  assert.equal(h.fields.length, 12);
+  edit('hex', 'day-bg', '32AbCd');
+  assert.equal(field('colour','day-bg').value, '#32abcd');
+  edit('colour', 'night-accent', '#112233');
+  assert.equal(field('hex','night-accent').value, '#112233');
+  assert.equal(h.styles['--custom-night-button'], '#ffffff');
+  edit('hex', 'day-logo', '#32abcd');
+  assert.equal(h.styles['--custom-day-logo'], '#000000');
+  assert.match(h.elements.paletteNote.textContent, /contrasting/);
+  edit('hex', 'day-bg', 'oops');
+  assert.equal(field('hex','day-bg').value, '#32abcd');
+  const stored = h.storage.get('gregle-home-colours');
+  const reload = home(28, 'colour-custom', true, false, null, stored);
+  assert.deepEqual(h.styles, reload.styles);
+  edit('hex', 'day-bg', '000000');
+  assert.equal(h.styles['--custom-day-logo'], '#32abcd');
+  h.paletteEvents.reset();
+  reload.storage.set('gregle-home-colours', h.storage.get('gregle-home-colours'));
+  reload.events.storage({key: 'gregle-home-colours'});
+  assert.deepEqual(reload.styles, home(28).styles);
+  assert.equal(reload.dataset.scene, 'colour-custom');
+});
+
+test('invalid stored colours cannot be injected and private sessions can edit the palette', () => {
+  for (const raw of ['{', '{"day-bg":"url(example)","night-accent":123}']) {
+    assert.deepEqual(home(28, 'colour-custom', false, false, null, raw).styles, home(28).styles);
+  }
+  const h = home(28, null, true, true);
+  h.choose('colour-custom');
+  const target = h.fields.find(f => f.dataset.colour === 'night-bg');
+  target.value = '#172849';
+  h.paletteEvents.input({target});
+  assert.equal(h.styles['--custom-night-bg'], '#172849');
+  assert.match(h.elements.paletteNote.textContent, /unavailable/);
 });

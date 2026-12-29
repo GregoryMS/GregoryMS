@@ -217,6 +217,106 @@
   #homeSettings h3 { margin-top: 12px; }
 }
 
+/* City skies are shared by the full scene and the gallery thumbnail. */
+[data-scene^="city-"] {
+  --sky: linear-gradient(var(--sky-top), var(--sky-mid) 46%, var(--dusk) 81%);
+  --surface: color-mix(in srgb, var(--sky-mid) 32%, white);
+  --dim: color-mix(in srgb, var(--ink) 78%, white);
+  --on-highlight: white;
+  --shine: none;
+}
+:is(.dark-mode[data-scene^="city-"], .dark-mode [data-scene^="city-"]) {
+  --surface: color-mix(in srgb, var(--sky-top) 55%, var(--sky-mid));
+  --ink: #f6f9ff;
+  --dim: #cfddf0;
+  --on-highlight: var(--sky-top);
+  --shine: 0 0 24px #bbd7ff40;
+}
+[data-scene="city-berlin"] {
+  --sky-top: #99c7e6; --sky-mid: #ffecec; --dusk: #ffa653; --water-edge: #455271;
+  --ink: #41253b; --highlight: #992747;
+}
+:is(.dark-mode[data-scene="city-berlin"], .dark-mode [data-scene="city-berlin"]) {
+  --sky-top: #101331; --sky-mid: #283968; --dusk: #b54160; --water-edge: #101c36;
+  --highlight: #ffd080;
+}
+[data-scene="city-edinburgh"] {
+  --sky-top: #a4bfd2; --sky-mid: #e7edf2; --dusk: #ffd0ac; --water-edge: #203e38;
+  --ink: #302d4a; --highlight: #723960;
+}
+:is(.dark-mode[data-scene="city-edinburgh"], .dark-mode [data-scene="city-edinburgh"]) {
+  --sky-top: #111426; --sky-mid: #373256; --dusk: #b5646d; --water-edge: #0b2025;
+  --highlight: #ffd293;
+}
+[data-scene="city-geneva"] {
+  --sky-top: #67b2ec; --sky-mid: #abd8f7; --dusk: #fff1dc; --water-edge: #1e678d;
+  --ink: #153e65; --highlight: #006188;
+}
+:is(.dark-mode[data-scene="city-geneva"], .dark-mode [data-scene="city-geneva"]) {
+  --sky-top: #081530; --sky-mid: #1c4171; --dusk: #9f78a8; --water-edge: #092347;
+  --highlight: #8ce7ff;
+}
+[data-scene="city-montreal"] {
+  --sky-top: #93bdea; --sky-mid: #f7f2ff; --dusk: #ffc5aa; --water-edge: #3d4a7b;
+  --ink: #24274b; --highlight: #882443;
+}
+:is(.dark-mode[data-scene="city-montreal"], .dark-mode [data-scene="city-montreal"]) {
+  --sky-top: #131636; --sky-mid: #393c78; --dusk: #ec7487; --water-edge: #0b1c47;
+  --highlight: #ffacbb;
+}
+[data-scene="city-oslo"] {
+  --sky-top: #93c3d6; --sky-mid: #e4f7fb; --dusk: #ffdfce; --water-edge: #31607f;
+  --ink: #103d56; --highlight: #175974;
+}
+:is(.dark-mode[data-scene="city-oslo"], .dark-mode [data-scene="city-oslo"]) {
+  --sky-top: #071b34; --sky-mid: #173c52; --dusk: #42978e; --water-edge: #071e35;
+  --highlight: #82e4dd;
+}
+[data-scene="city-paris"] {
+  --sky-top: #e9c9de; --sky-mid: #fff0ed; --dusk: #ffbb87; --water-edge: #71496a;
+  --ink: #4e213d; --highlight: #982c56;
+}
+:is(.dark-mode[data-scene="city-paris"], .dark-mode [data-scene="city-paris"]) {
+  --sky-top: #150f2f; --sky-mid: #3a245c; --dusk: #b75b77; --water-edge: #231538;
+  --highlight: #ffce90;
+}
+[data-scene="city-stockholm"] {
+  --sky-top: #a1cae9; --sky-mid: #fff7e3; --dusk: #ffc378; --water-edge: #2b5b76;
+  --ink: #163c59; --highlight: #155b81;
+}
+:is(.dark-mode[data-scene="city-stockholm"], .dark-mode [data-scene="city-stockholm"]) {
+  --sky-top: #0d1d3a; --sky-mid: #25467a; --dusk: #c07567; --water-edge: #0a2442;
+  --highlight: #ffe28d;
+}
+[data-scene="colour-ocean"] {
+  --day-bg: #e1f1ff; --day-logo: #124378; --day-accent: #1465ad;
+  --night-bg: #091e34; --night-logo: #9ad7ff; --night-accent: #70caff;
+}
+[data-scene="colour-sage"] {
+  --day-bg: #e1eee3; --day-logo: #235346; --day-accent: #206754;
+  --night-bg: #102620; --night-logo: #b4e4c6; --night-accent: #88d8ae;
+}
+[data-scene="colour-lilac"] {
+  --day-bg: #efe8ff; --day-logo: #50367e; --day-accent: #6f48ab;
+  --night-bg: #231834; --night-logo: #dec8ff; --night-accent: #c6a4ff;
+}
+[data-scene="colour-rose"] {
+  --day-bg: #fbe6eb; --day-logo: #862b51; --day-accent: #a92859;
+  --night-bg: #301523; --night-logo: #ffc2d6; --night-accent: #ff9dba;
+}
+[data-scene="colour-sand"] {
+  --day-bg: #f5ebd7; --day-logo: #66412c; --day-accent: #884925;
+  --night-bg: #2b211a; --night-logo: #f5d9b4; --night-accent: #ecc08e;
+}
+[data-scene="colour-slate"] {
+  --day-bg: #e4e8ef; --day-logo: #323f58; --day-accent: #415272;
+  --night-bg: #111823; --night-logo: #ccd7ed; --night-accent: #aabfe9;
+}
+[data-scene="colour-teal"] {
+  --day-bg: #d6f4f3; --day-logo: #085457; --day-accent: #00696f;
+  --night-bg: #072829; --night-logo: #88e7e3; --night-accent: #65dad8;
+}
+
 /* Each holiday preview inherits the same palette as its full-size scene. */
 [data-scene^="holiday-"] {
   --sky: linear-gradient(var(--sky-top), var(--sky-mid) 46%, var(--dusk) 81%);
@@ -568,7 +668,7 @@ html[data-scene]:not(.bat-signal) .home-scenery {
 }
 /* Keep the sky and the canvas in the same viewport. Behind Safari's bars
    the page itself continues the colours at the two edges of the scene. */
-html:is([data-scene^="holiday-"], [data-scene="london"], [data-scene="melbourne"], [data-scene="victoria"], [data-scene="vancouver"], [data-scene="tofino"], [data-scene="city"]):not(.bat-signal) {
+html:is([data-scene^="city-"], [data-scene^="holiday-"], [data-scene="london"], [data-scene="melbourne"], [data-scene="victoria"], [data-scene="vancouver"], [data-scene="tofino"], [data-scene="city"]):not(.bat-signal) {
   background: var(--sky-top) linear-gradient(var(--sky-top) 30%, var(--water-edge) 70%) no-repeat;
   background-size: 100% 100lvh;
   & body { background: transparent; }
@@ -628,7 +728,7 @@ html[data-scene]:not(.bat-signal) .autocomplete-item:is(:hover,.active) { backgr
 }
 
 /* Leave room for the horizon on short and landscape displays. */
-html:is([data-scene^="holiday-"], [data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="london"], [data-scene="melbourne"], [data-scene="victoria"], [data-scene="alpine"], [data-scene="blossom"], [data-scene="vancouver"], [data-scene="tofino"]) {
+html:is([data-scene^="city-"], [data-scene^="holiday-"], [data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="london"], [data-scene="melbourne"], [data-scene="victoria"], [data-scene="alpine"], [data-scene="blossom"], [data-scene="vancouver"], [data-scene="tofino"]) {
   & .hero { padding-top: clamp(14px, 36vh - 200px, 12vh); }
   @media (max-height: 700px) {
     & .brand { margin-bottom: 20px; font-size: 3.6rem; }
@@ -646,7 +746,7 @@ html:is([data-scene^="holiday-"], [data-scene="pacific"], [data-scene="city"], [
 }
 
 /* Keep the landmarks beside the search field on short, wide screens. */
-html:is([data-scene^="holiday-"], [data-scene="london"], [data-scene="melbourne"], [data-scene="victoria"], [data-scene="vancouver"], [data-scene="tofino"]) {
+html:is([data-scene^="city-"], [data-scene^="holiday-"], [data-scene="london"], [data-scene="melbourne"], [data-scene="victoria"], [data-scene="vancouver"], [data-scene="tofino"]) {
   @media (max-height: 920px) and (min-width: 640px) {
     & .search-shell { width: clamp(360px, 49vw, 720px); }
   }
@@ -668,7 +768,7 @@ html:is([data-scene^="holiday-"], [data-scene="london"], [data-scene="melbourne"
 
 /* Keep the edges of both skylines visible on smaller phones in landscape. */
 @media (min-width: 550px) and (max-width: 789px) and (max-height: 480px) and (min-aspect-ratio: 145/100) {
-  html:is([data-scene="london"], [data-scene="melbourne"], [data-scene="vancouver"]) {
+  html:is([data-scene^="city-"], [data-scene="london"], [data-scene="melbourne"], [data-scene="vancouver"]) {
     & .search-shell { width: max(286px, 46vw); }
     & .search-button { min-width: 0; padding-inline: 10px; font-size: .875rem; }
   }
@@ -676,7 +776,7 @@ html:is([data-scene^="holiday-"], [data-scene="london"], [data-scene="melbourne"
 
 /* Keep a single toolbar row above the holiday artwork on smaller phones. */
 @media (max-width: 410px) {
-  html:is([data-scene^="holiday-"], [data-scene="melbourne"]) {
+  html:is([data-scene^="city-"], [data-scene^="holiday-"], [data-scene="melbourne"]) {
     & .topbar { gap: 5px; padding-inline: 8px; }
     & .left-tools { gap: 5px; flex-basis: 160px; min-width: min-content; }
     & .nav-tools { gap: 5px; }
@@ -690,9 +790,119 @@ html:is([data-scene^="holiday-"], [data-scene="london"], [data-scene="melbourne"
   }
 }
 @media (max-width: 640px) and (max-height: 765px) {
-  html:is([data-scene^="holiday-"], [data-scene="melbourne"]) {
+  html:is([data-scene^="city-"], [data-scene^="holiday-"], [data-scene="melbourne"]) {
     & .hero { padding-top: clamp(12px, 28vh - 166px, 52px); }
     & .brand { margin-bottom: 12px; font-size: 3rem; }
     & .search-shell { gap: 10px; }
   }
+}
+
+/* The original layout in flat colours, without a scenery canvas. */
+[data-scene="colour-custom"] {
+  --day-bg: var(--custom-day-bg);
+  --day-logo: var(--custom-day-logo);
+  --day-accent: var(--custom-day-accent);
+  --day-button: var(--custom-day-button);
+  --night-bg: var(--custom-night-bg);
+  --night-logo: var(--custom-night-logo);
+  --night-accent: var(--custom-night-accent);
+  --night-button: var(--custom-night-button);
+}
+[data-scene^="colour-"] {
+  --sky: var(--day-bg);
+  --sky-top: var(--day-bg);
+  --wordmark: var(--day-logo);
+  --highlight: var(--day-accent);
+  --on-highlight: var(--day-button, white);
+  --surface: #fff;
+  --ink: #152032;
+  --dim: #576173;
+  --shine: none;
+}
+:is(.dark-mode[data-scene^="colour-"], .dark-mode [data-scene^="colour-"]) {
+  --sky: var(--night-bg);
+  --sky-top: var(--night-bg);
+  --wordmark: var(--night-logo);
+  --highlight: var(--night-accent);
+  --on-highlight: var(--night-button, #101822);
+  --surface: #232934;
+  --ink: #f1f5fc;
+  --dim: #c1c9d5;
+}
+html[data-scene^="colour-"]:not(.bat-signal) :is(.home-scenery, #homeDecoration) { display: none; }
+html[data-scene^="colour-"]:not(.bat-signal) .logo-main { color: var(--wordmark); }
+.colour-preview {
+  place-content: center;
+  justify-items: center;
+  color: var(--wordmark);
+}
+.colour-preview::before { content: 'Gregle'; font: 300 1.4rem Montserrat, sans-serif; }
+.colour-preview::after {
+  content: "";
+  width: 100px;
+  height: 12px;
+  margin-top: 8px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 92% 50%, var(--highlight) 3.5px, transparent 4px), var(--surface);
+  box-shadow: 0 1px 4px #1112;
+}
+#paletteEditor {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 12px 14px 16px;
+  margin-top: 16px;
+  scroll-margin-top: 8px;
+}
+.palette-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.palette-heading h4 { margin: 0; font-size: .96rem; }
+#homeSettings #resetPalette {
+  background: var(--soft);
+  padding: 0 12px;
+  width: auto;
+  height: 34px;
+  font: inherit;
+  font-size: .8rem;
+  border-radius: 20px;
+}
+#homeSettings #resetPalette:hover { background: var(--border); }
+#paletteEditor fieldset { min-width: 0; border: 0; padding: 0; margin: 14px 0 0; }
+#paletteEditor legend { padding: 0; font-size: .87rem; font-weight: 600; }
+.palette-fields { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+#paletteEditor label { display: block; font-size: .8rem; color: var(--muted); font-weight: 450; margin: 6px 0; }
+.colour-field {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  padding: 4px;
+  gap: 6px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.colour-field:focus-within { outline: 2px solid var(--selection); }
+.colour-field input { border: 0; padding: 0; background: transparent; color: inherit; }
+.colour-field input[type=color] { width: 34px; height: 34px; border-radius: 8px; cursor: pointer; }
+.colour-field input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+.colour-field input[type=color]::-webkit-color-swatch { border: 1px solid var(--border); border-radius: 8px; }
+.colour-field input[type=color]::-moz-color-swatch { border: 1px solid var(--border); border-radius: 8px; }
+#paletteEditor input[type=text] {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  outline: none;
+  font: .95rem ui-monospace, monospace;
+  text-transform: uppercase;
+}
+#paletteNote { margin-top: 12px; }
+@media (max-width: 540px) {
+  .palette-fields { gap: 6px; }
+  #paletteEditor { padding: 10px; }
+  .colour-field { flex-direction: column; }
+  .colour-field input[type=color] { width: 100%; }
+  #paletteEditor input[type=text] { font-size: 16px; text-align: center; }
+  #paletteEditor label { font-size: .72rem; text-align: center; }
+}
+@media (max-width: 375px) {
+  #homeSettings .theme-filters { display: grid; grid-template-columns: repeat(3, 1fr); }
+  #homeSettings .theme-filters button { font-size: .8rem; height: 32px; }
+  #paletteEditor { border: 0; padding-inline: 0; }
 }

@@ -15,7 +15,7 @@
     // Restore the saved appearance before the first paint.
     globalThis.GreglePreferences?.applyTheme();
   </script>
-  <script src="assets/home-themes.js?v=20261228-gallery1"></script>
+  <script src="assets/home-themes.js?v=20261228-palettes1"></script>
   <link rel="icon" type="image/png" href="/favicons/favicon-96x96.png" sizes="96x96" />
   <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg" />
   <link rel="shortcut icon" href="/favicons/favicon.ico" />
@@ -1008,10 +1008,11 @@
     }
   </style>
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
-  <link rel="stylesheet" href="assets/home-themes.css?v=20261228-gallery1">
+  <link rel="stylesheet" href="assets/home-themes.css?v=20261228-palettes1">
   <script src="assets/site-menu.js?v=20261217-settings" defer></script>
   <script src="assets/home-holidays.js?v=20261228-holidays3" defer></script>
-  <script src="assets/home-winter.js?v=20261228-holidays3" defer></script>
+  <script src="assets/home-cities.js?v=20261228-palettes1" defer></script>
+  <script src="assets/home-winter.js?v=20261228-palettes1" defer></script>
   <script src="assets/sports-core.js?v=20261028-home-scores" defer></script>
   <script src="assets/home-scores.js?v=20261028-mobile-fit" defer></script>
   <link rel="canonical" href="https://gregle.uk/">
@@ -1137,6 +1138,7 @@
       <button type="button" data-filter="all" aria-pressed="true">All</button>
       <button type="button" data-filter="classic" aria-pressed="false">Classic</button>
       <button type="button" data-filter="cities" aria-pressed="false">Cities</button>
+      <button type="button" data-filter="colours" aria-pressed="false">Colours</button>
       <button type="button" data-filter="nature" aria-pressed="false">Nature</button>
       <button type="button" data-filter="holidays" aria-pressed="false">Holidays</button>
     </div>
@@ -1168,8 +1170,20 @@
           </div>
         </section>
         <section data-category="cities" aria-labelledby="group-cities">
-          <h3 id="group-cities">Cities <span>4</span></h3>
+          <h3 id="group-cities">Cities <span>11</span></h3>
           <div class="home-theme-grid">
+            <label>
+              <canvas class="home-preview" data-scene="city-berlin" aria-hidden="true"></canvas>
+              <span><input type="radio" name="homeTheme" value="city-berlin"><span>Berlin</span></span>
+            </label>
+            <label>
+              <canvas class="home-preview" data-scene="city-edinburgh" aria-hidden="true"></canvas>
+              <span><input type="radio" name="homeTheme" value="city-edinburgh"><span>Edinburgh</span></span>
+            </label>
+            <label>
+              <canvas class="home-preview" data-scene="city-geneva" aria-hidden="true"></canvas>
+              <span><input type="radio" name="homeTheme" value="city-geneva"><span>Geneva</span></span>
+            </label>
             <label>
               <canvas class="home-preview" data-scene="london" aria-hidden="true"></canvas>
               <span><input type="radio" name="homeTheme" value="london"><span>London</span></span>
@@ -1179,6 +1193,22 @@
               <span><input type="radio" name="homeTheme" value="melbourne"><span>Melbourne</span></span>
             </label>
             <label>
+              <canvas class="home-preview" data-scene="city-montreal" aria-hidden="true"></canvas>
+              <span><input type="radio" name="homeTheme" value="city-montreal"><span>Montréal</span></span>
+            </label>
+            <label>
+              <canvas class="home-preview" data-scene="city-oslo" aria-hidden="true"></canvas>
+              <span><input type="radio" name="homeTheme" value="city-oslo"><span>Oslo</span></span>
+            </label>
+            <label>
+              <canvas class="home-preview" data-scene="city-paris" aria-hidden="true"></canvas>
+              <span><input type="radio" name="homeTheme" value="city-paris"><span>Paris</span></span>
+            </label>
+            <label>
+              <canvas class="home-preview" data-scene="city-stockholm" aria-hidden="true"></canvas>
+              <span><input type="radio" name="homeTheme" value="city-stockholm"><span>Stockholm</span></span>
+            </label>
+            <label>
               <canvas class="home-preview" data-scene="vancouver" aria-hidden="true"></canvas>
               <span><input type="radio" name="homeTheme" value="vancouver"><span>Vancouver</span></span>
             </label>
@@ -1186,6 +1216,102 @@
               <canvas class="home-preview" data-scene="victoria" aria-hidden="true"></canvas>
               <span><input type="radio" name="homeTheme" value="victoria"><span>Victoria</span></span>
             </label>
+          </div>
+        </section>
+        <section data-category="colours" aria-labelledby="group-colours">
+          <h3 id="group-colours">Colours <span>8</span></h3>
+          <div class="home-theme-grid">
+            <label>
+              <span class="home-preview colour-preview" data-scene="colour-ocean" aria-hidden="true"></span>
+              <span><input type="radio" name="homeTheme" value="colour-ocean"><span>Ocean</span></span>
+            </label>
+            <label>
+              <span class="home-preview colour-preview" data-scene="colour-sage" aria-hidden="true"></span>
+              <span><input type="radio" name="homeTheme" value="colour-sage"><span>Sage</span></span>
+            </label>
+            <label>
+              <span class="home-preview colour-preview" data-scene="colour-lilac" aria-hidden="true"></span>
+              <span><input type="radio" name="homeTheme" value="colour-lilac"><span>Lilac</span></span>
+            </label>
+            <label>
+              <span class="home-preview colour-preview" data-scene="colour-rose" aria-hidden="true"></span>
+              <span><input type="radio" name="homeTheme" value="colour-rose"><span>Rose</span></span>
+            </label>
+            <label>
+              <span class="home-preview colour-preview" data-scene="colour-sand" aria-hidden="true"></span>
+              <span><input type="radio" name="homeTheme" value="colour-sand"><span>Sand</span></span>
+            </label>
+            <label>
+              <span class="home-preview colour-preview" data-scene="colour-slate" aria-hidden="true"></span>
+              <span><input type="radio" name="homeTheme" value="colour-slate"><span>Slate</span></span>
+            </label>
+            <label>
+              <span class="home-preview colour-preview" data-scene="colour-teal" aria-hidden="true"></span>
+              <span><input type="radio" name="homeTheme" value="colour-teal"><span>Lagoon</span></span>
+            </label>
+            <label>
+              <span class="home-preview colour-preview" data-scene="colour-custom" aria-hidden="true"></span>
+              <span><input type="radio" name="homeTheme" value="colour-custom"><span>Custom</span></span>
+            </label>
+          </div>
+          <div id="paletteEditor" hidden>
+            <div class="palette-heading">
+              <h4>Custom colours</h4>
+              <button type="button" id="resetPalette">Reset colours</button>
+            </div>
+            <fieldset>
+              <legend>Light mode</legend>
+              <div class="palette-fields">
+                <div>
+                  <label for="day-bg">Background</label>
+                  <div class="colour-field">
+                    <input type="color" id="day-bg" data-colour="day-bg">
+                    <input type="text" data-hex="day-bg" aria-label="Light background hex code" maxlength="7" spellcheck="false" autocomplete="off">
+                  </div>
+                </div>
+                <div>
+                  <label for="day-logo">Wordmark</label>
+                  <div class="colour-field">
+                    <input type="color" id="day-logo" data-colour="day-logo">
+                    <input type="text" data-hex="day-logo" aria-label="Light wordmark hex code" maxlength="7" spellcheck="false" autocomplete="off">
+                  </div>
+                </div>
+                <div>
+                  <label for="day-accent">Accent</label>
+                  <div class="colour-field">
+                    <input type="color" id="day-accent" data-colour="day-accent">
+                    <input type="text" data-hex="day-accent" aria-label="Light accent hex code" maxlength="7" spellcheck="false" autocomplete="off">
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Dark mode</legend>
+              <div class="palette-fields">
+                <div>
+                  <label for="night-bg">Background</label>
+                  <div class="colour-field">
+                    <input type="color" id="night-bg" data-colour="night-bg">
+                    <input type="text" data-hex="night-bg" aria-label="Dark background hex code" maxlength="7" spellcheck="false" autocomplete="off">
+                  </div>
+                </div>
+                <div>
+                  <label for="night-logo">Wordmark</label>
+                  <div class="colour-field">
+                    <input type="color" id="night-logo" data-colour="night-logo">
+                    <input type="text" data-hex="night-logo" aria-label="Dark wordmark hex code" maxlength="7" spellcheck="false" autocomplete="off">
+                  </div>
+                </div>
+                <div>
+                  <label for="night-accent">Accent</label>
+                  <div class="colour-field">
+                    <input type="color" id="night-accent" data-colour="night-accent">
+                    <input type="text" data-hex="night-accent" aria-label="Dark accent hex code" maxlength="7" spellcheck="false" autocomplete="off">
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+            <p id="paletteNote" aria-live="polite"></p>
           </div>
         </section>
         <section data-category="nature" aria-labelledby="group-nature">
