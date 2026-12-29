@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(require.resolve('../assets/home-themes.js'), 'utf8');
 const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
 
-function home(day, saved, automatic, blocked = false, skipped, palette) {
+function home(day, saved, automatic, blocked = false, skipped, palette, shuffle = false, rotation) {
   let now = day instanceof Date ? day : new Date(2026, 11, day, 23, 59, 59), timer;
   const events = {}, dataset = {};
   const radios = [...html.matchAll(/name="homeTheme" value="([^"]+)"/g)]
@@ -32,12 +32,16 @@ function home(day, saved, automatic, blocked = false, skipped, palette) {
     currentHomeTheme: {textContent: ''},
     gregleAppMenu: {open:true},
     homeThemeAuto: {checked:false},
+    homeThemeShuffle: {checked:false},
+    homeThemeShuffleNote: {textContent:'Pick a different non-holiday theme each day.'},
     homeThemeAutoNote: {textContent:'Show Christmas lights on 24–26 December.'},
     homeSettingsButton: {addEventListener: listen},
     homeSettings: {addEventListener: listen, querySelectorAll: selector =>
       selector === '[data-filter]' ? filters : selector === '[data-category]' ? categories : radios, showModal() {this.open = true;}}
   };
   const storage = new Map([['gregle-theme', 'dark']]);
+  if (shuffle) storage.set('gregle-home-theme-shuffle', 'true');
+  if (rotation) storage.set('gregle-home-theme-rotation', rotation);
   if (palette) storage.set('gregle-home-colours', palette);
   if (skipped) storage.set('gregle-home-theme-skip', skipped);
   if (saved) storage.set('gregle-home-theme', saved);
@@ -72,6 +76,11 @@ function home(day, saved, automatic, blocked = false, skipped, palette) {
     get note() { return elements.homeThemeAutoNote.textContent; },
     checked: () => radios.filter(r => r.checked).map(r => r.value),
     choose(value) { events.change({target: radios.find(r => r.value === value)}); },
+    get shuffling() { return elements.homeThemeShuffle.checked; },
+    shuffle(checked) {
+      elements.homeThemeShuffle.checked = checked;
+      events.change({target: elements.homeThemeShuffle});
+    },
     get automatic() { return elements.homeThemeAuto.checked; },
     toggle(checked) {
       elements.homeThemeAuto.checked = checked;
@@ -108,7 +117,7 @@ test('existing choices stay opted out until the switch is enabled', () => {
   const h = home(25, 'london');
   assert.equal(h.initial, 'london');
   assert.equal(h.automatic, false);
-  for (const value of ['original', 'lights', 'village', 'northern', 'space', 'pacific', 'alpine', 'blossom', 'city', 'synth', 'london', 'melbourne', 'victoria', 'vancouver', 'tofino']) {
+  for (const value of ['original', 'lights', 'village', 'northern', 'space', 'pacific', 'lighthouse', 'alpine', 'blossom', 'city', 'synth', 'london', 'melbourne', 'victoria', 'vancouver', 'tofino']) {
     h.choose(value);
     assert.deepEqual(h.checked(), [value]);
     assert.equal(h.timer, undefined);
@@ -251,10 +260,10 @@ test('Melbourne follows the city preference through a holiday and the year bound
   }
 });
 
-test('the gallery filters all 40 choices without changing the saved theme or schedule', () => {
+test('the gallery filters all 41 choices without changing the saved theme or schedule', () => {
   const h = home(28, 'melbourne', true);
-  assert.equal(h.radios.length, 40);
-  assert.equal(new Set(h.radios.map(r => r.value)).size, 40);
+  assert.equal(h.radios.length, 41);
+  assert.equal(new Set(h.radios.map(r => r.value)).size, 41);
   assert.deepEqual(h.filters.map(b => b.dataset.filter), ['all', 'classic', 'cities', 'colours', 'nature', 'holidays']);
   for (const button of h.filters) {
     button.click();
@@ -359,4 +368,110 @@ test('invalid stored colours cannot be injected and private sessions can edit th
   h.paletteEvents.input({target});
   assert.equal(h.styles['--custom-night-bg'], '#172849');
   assert.match(h.elements.paletteNote.textContent, /unavailable/);
+});
+
+const rotationKey = 'gregle-home-theme-rotation';
+const shuffleKey = 'gregle-home-theme-shuffle';
+const visible = h => h.dataset.scene || 'original';
+
+test('Shuffle uses every non-holiday card once per round, even in December with Automatic off', () => {
+  const h = home(22, 'lighthouse', false);
+  assert.equal(h.shuffling, false);
+  assert.equal(h.initial, 'lighthouse');
+  h.shuffle(true);
+  assert.equal(h.timer.delay, 1000);
+  const eligible = [...html.split('data-category="holidays"')[0].matchAll(/name="homeTheme" value="([^"]+)"/g)]
+    .map(([, value]) => value).sort();
+  assert.equal(eligible.length, 30);
+  let previous = 'lighthouse', day = 22;
+  for (let cycle = 0; cycle < 3; cycle++) {
+    const picks = [];
+    for (let i = 0; i < eligible.length; i++) {
+      const pick = visible(h);
+      assert.notEqual(pick, previous);
+      assert.deepEqual(h.checked(), [pick]);
+      assert.equal(h.elements.currentHomeTheme.textContent, pick);
+      assert.equal(h.elements.paletteEditor.hidden, pick !== 'colour-custom');
+      picks.push(pick);
+      previous = pick;
+      h.date(2026, 11, ++day);
+      h.timer.fn();
+    }
+    assert.deepEqual(picks.sort(), eligible);
+  }
+  h.shuffle(false);
+  assert.equal(visible(h), 'lighthouse');
+  assert.equal(h.timer, undefined);
+});
+
+test('Shuffle remembers today across reloads, tab changes and temporary manual mode', () => {
+  const h = home(29, 'london', true);
+  h.shuffle(true);
+  const pick = visible(h);
+  const rotation = h.storage.get(rotationKey);
+  assert.equal(h.storage.get(shuffleKey), 'true');
+  assert.equal(h.storage.get('gregle-home-theme'), 'london');
+  const other = home(29, 'london', true, false, null, null, true, rotation);
+  assert.equal(other.initial || 'original', pick);
+  other.shuffle(false);
+  other.shuffle(true);
+  assert.equal(visible(other), pick);
+  h.date(2026, 11, 30);
+  h.events.visibilitychange();
+  assert.notEqual(visible(h), pick);
+  other.date(2026, 11, 30);
+  other.storage.set(rotationKey, h.storage.get(rotationKey));
+  other.events.storage({key:rotationKey});
+  assert.equal(visible(other), visible(h));
+  other.events.click({target:other.radios.find(r => r.value === visible(other))});
+  assert.equal(other.shuffling, false);
+  assert.equal(other.storage.get('gregle-home-theme'), visible(h));
+  assert.equal(other.automatic, true);
+  other.shuffle(true);
+  other.choose('holiday-canada');
+  assert.equal(other.shuffling, false);
+  assert.equal(visible(other), 'holiday-canada');
+  h.storage.set(shuffleKey, 'false');
+  h.events.storage({key:shuffleKey});
+  assert.equal(visible(h), 'london');
+});
+
+test('Automatic pauses Shuffle across Christmas and New Year and resumes with the next pick', () => {
+  const h = home(23);
+  h.shuffle(true);
+  const {order} = JSON.parse(h.storage.get(rotationKey));
+  for (const day of [24,25,26,27,28,29,30,31,32,33]) {
+    h.date(2026, 11, day);
+    h.timer.fn();
+    const index = day < 27 ? 0 : day < 31 ? day - 26 : day === 33 ? 5 : 4;
+    assert.equal(JSON.parse(h.storage.get(rotationKey)).index, index);
+    assert.equal(visible(h), day < 27 ? 'lights' : [31,32].includes(day) ? 'holiday-new-year' : order[index]);
+    assert.equal(h.shuffling, true);
+  }
+  const holiday = home(31, 'lighthouse', true, false, null, null, true);
+  assert.equal(holiday.initial, 'holiday-new-year');
+  assert.equal(holiday.storage.has(rotationKey), false);
+  holiday.toggle(false);
+  const pick = visible(holiday);
+  assert.notEqual(pick, 'holiday-new-year');
+  holiday.toggle(true);
+  assert.equal(visible(holiday), 'holiday-new-year');
+  holiday.toggle(false);
+  assert.equal(visible(holiday), pick);
+  holiday.shuffle(false);
+  assert.equal(visible(holiday), 'lighthouse');
+});
+
+test('Shuffle recovers from a stale list or unavailable storage', () => {
+  const stale = JSON.stringify({day:'2026-12-28', index:0, order:['lights']});
+  const h = home(28, 'original', false, false, null, null, true, stale);
+  assert.equal(JSON.parse(h.storage.get(rotationKey)).order.length, 30);
+  const privatePage = home(28, null, false, true);
+  privatePage.shuffle(true);
+  const pick = visible(privatePage);
+  privatePage.events.pageshow();
+  assert.equal(visible(privatePage), pick);
+  privatePage.date(2026, 11, 29);
+  privatePage.timer.fn();
+  assert.notEqual(visible(privatePage), pick);
 });

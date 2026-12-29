@@ -15,7 +15,7 @@
     // Restore the saved appearance before the first paint.
     globalThis.GreglePreferences?.applyTheme();
   </script>
-  <script src="assets/home-themes.js?v=20261228-palettes1"></script>
+  <script src="assets/home-themes.js?v=20261228-shuffle1"></script>
   <link rel="icon" type="image/png" href="/favicons/favicon-96x96.png" sizes="96x96" />
   <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg" />
   <link rel="shortcut icon" href="/favicons/favicon.ico" />
@@ -1008,11 +1008,11 @@
     }
   </style>
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
-  <link rel="stylesheet" href="assets/home-themes.css?v=20261228-palettes1">
+  <link rel="stylesheet" href="assets/home-themes.css?v=20261228-shuffle1">
   <script src="assets/site-menu.js?v=20261217-settings" defer></script>
   <script src="assets/home-holidays.js?v=20261228-holidays3" defer></script>
   <script src="assets/home-cities.js?v=20261228-palettes1" defer></script>
-  <script src="assets/home-winter.js?v=20261228-palettes1" defer></script>
+  <script src="assets/home-winter.js?v=20261228-shuffle1" defer></script>
   <script src="assets/sports-core.js?v=20261028-home-scores" defer></script>
   <script src="assets/home-scores.js?v=20261028-mobile-fit" defer></script>
   <link rel="canonical" href="https://gregle.uk/">
@@ -1143,10 +1143,16 @@
       <button type="button" data-filter="holidays" aria-pressed="false">Holidays</button>
     </div>
     <div class="theme-gallery" id="themeGallery">
-      <label class="automatic-theme">
-        <span>Automatic<small id="homeThemeAutoNote">Switch on holidays, then return to your chosen theme.</small></span>
-        <input id="homeThemeAuto" type="checkbox" role="switch" aria-label="Automatic" aria-describedby="homeThemeAutoNote">
-      </label>
+      <div class="theme-modes">
+        <label class="automatic-theme">
+          <span>Automatic<small id="homeThemeAutoNote">Show holiday themes on their dates.</small></span>
+          <input id="homeThemeAuto" type="checkbox" role="switch" aria-label="Automatic" aria-describedby="homeThemeAutoNote">
+        </label>
+        <label class="automatic-theme">
+          <span>Shuffle<small id="homeThemeShuffleNote">Pick a different non-holiday theme each day.</small></span>
+          <input id="homeThemeShuffle" type="checkbox" role="switch" aria-label="Shuffle" aria-describedby="homeThemeShuffleNote">
+        </label>
+      </div>
       <div role="radiogroup" aria-label="Choose a theme">
         <section data-category="classic" aria-labelledby="group-classic">
           <h3 id="group-classic">Classic <span>4</span></h3>
@@ -1315,11 +1321,15 @@
           </div>
         </section>
         <section data-category="nature" aria-labelledby="group-nature">
-          <h3 id="group-nature">Nature <span>6</span></h3>
+          <h3 id="group-nature">Nature <span>7</span></h3>
           <div class="home-theme-grid">
             <label>
               <canvas class="home-preview" data-scene="tofino" aria-hidden="true"></canvas>
               <span><input type="radio" name="homeTheme" value="tofino"><span>Tofino</span></span>
+            </label>
+            <label>
+              <canvas class="home-preview" data-scene="lighthouse" aria-hidden="true"></canvas>
+              <span><input type="radio" name="homeTheme" value="lighthouse"><span>Lighthouse</span></span>
             </label>
             <label>
               <canvas class="home-preview" data-scene="alpine" aria-hidden="true"></canvas>

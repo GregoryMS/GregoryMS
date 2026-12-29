@@ -90,7 +90,16 @@
 #homeSettings label { cursor: pointer; font-weight: 580; font-size: .92rem; }
 #homeSettings input { margin: 0; flex-shrink: 0; }
 #homeSettings label:has(:focus-visible), #homeSettings button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.automatic-theme { padding: 4px 1px 15px; border-bottom: 1px solid var(--border); }
+.theme-modes {
+  display: grid;
+  gap: 12px;
+  padding: 3px 1px 14px;
+  border-bottom: 1px solid var(--border);
+}
+@media (min-width: 680px) {
+  .theme-modes { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .automatic-theme + .automatic-theme { padding-left: 20px; border-left: 1px solid var(--border); }
+}
 .automatic-theme small, .theme-gallery p, .home-theme-grid small {
   display: block;
   margin: 3px 0 0;
@@ -99,7 +108,7 @@
   font-weight: 400;
   line-height: 1.35;
 }
-#homeSettings #homeThemeAuto {
+#homeSettings .automatic-theme input[role="switch"] {
   appearance: none;
   width: 44px;
   height: 26px;
@@ -109,7 +118,7 @@
   background: var(--muted);
   cursor: pointer;
 }
-#homeThemeAuto::before {
+.automatic-theme input[role="switch"]::before {
   content: '';
   display: block;
   width: 20px;
@@ -118,8 +127,8 @@
   background: #fff;
   box-shadow: 0 1px 3px #0003;
 }
-#homeSettings #homeThemeAuto:checked { background: #7536c2; }
-#homeThemeAuto:checked::before { transform: translateX(18px); }
+#homeSettings .automatic-theme input[role="switch"]:checked { background: #7536c2; }
+.automatic-theme input[role="switch"]:checked::before { transform: translateX(18px); }
 #homeSettings h3 {
   display: flex;
   align-items: baseline;
@@ -192,11 +201,11 @@
 }
 .dark-mode .original-preview::after { background: #393939; }
 @media (prefers-reduced-motion: no-preference) {
-  #homeThemeAuto::before { transition: transform .16s ease; }
+  .automatic-theme input[role="switch"]::before { transition: transform .16s ease; }
 }
 @media (forced-colors: active) {
-  #homeSettings #homeThemeAuto, .home-theme-grid input { appearance: auto; }
-  .home-theme-grid input:checked::before, #homeThemeAuto::before { display: none; }
+  #homeSettings .automatic-theme input[role="switch"], .home-theme-grid input { appearance: auto; }
+  .home-theme-grid input:checked::before, .automatic-theme input[role="switch"]::before { display: none; }
 }
 @media (max-width: 760px) {
   .home-theme-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -572,6 +581,28 @@
   --on-highlight: #05343a;
 }
 
+[data-scene="lighthouse"] {
+  --sky-top: #73bce3;
+  --water-edge: #125d78;
+  --sky: linear-gradient(var(--sky-top), #c5e9fa 46%, #fff2cf 81%);
+  --surface: #f8fcff;
+  --ink: #103855;
+  --dim: #415d71;
+  --highlight: #b63036;
+  --on-highlight: #fff;
+  --shine: none;
+}
+:is(.dark-mode[data-scene="lighthouse"], .dark-mode [data-scene="lighthouse"]) {
+  --sky-top: #040f26;
+  --water-edge: #05132b;
+  --sky: linear-gradient(var(--sky-top), #122e58 45%, #48789c 81%);
+  --surface: #102543;
+  --ink: #f5fbff;
+  --dim: #bcd5ed;
+  --highlight: #ffd28a;
+  --on-highlight: #172440;
+}
+
 [data-scene="pacific"] {
   --sky: linear-gradient(#24264e, #673e70 43%, #dc6779 62%, #ffb678 73%, #ffdf98 80%);
   --surface: #382340;
@@ -668,7 +699,7 @@ html[data-scene]:not(.bat-signal) .home-scenery {
 }
 /* Keep the sky and the canvas in the same viewport. Behind Safari's bars
    the page itself continues the colours at the two edges of the scene. */
-html:is([data-scene^="city-"], [data-scene^="holiday-"], [data-scene="london"], [data-scene="melbourne"], [data-scene="victoria"], [data-scene="vancouver"], [data-scene="tofino"], [data-scene="city"]):not(.bat-signal) {
+html:is([data-scene^="city-"], [data-scene^="holiday-"], [data-scene="london"], [data-scene="melbourne"], [data-scene="victoria"], [data-scene="vancouver"], [data-scene="lighthouse"], [data-scene="tofino"], [data-scene="city"]):not(.bat-signal) {
   background: var(--sky-top) linear-gradient(var(--sky-top) 30%, var(--water-edge) 70%) no-repeat;
   background-size: 100% 100lvh;
   & body { background: transparent; }
@@ -728,7 +759,7 @@ html[data-scene]:not(.bat-signal) .autocomplete-item:is(:hover,.active) { backgr
 }
 
 /* Leave room for the horizon on short and landscape displays. */
-html:is([data-scene^="city-"], [data-scene^="holiday-"], [data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="london"], [data-scene="melbourne"], [data-scene="victoria"], [data-scene="alpine"], [data-scene="blossom"], [data-scene="vancouver"], [data-scene="tofino"]) {
+html:is([data-scene^="city-"], [data-scene^="holiday-"], [data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="london"], [data-scene="melbourne"], [data-scene="victoria"], [data-scene="alpine"], [data-scene="blossom"], [data-scene="vancouver"], [data-scene="lighthouse"], [data-scene="tofino"]) {
   & .hero { padding-top: clamp(14px, 36vh - 200px, 12vh); }
   @media (max-height: 700px) {
     & .brand { margin-bottom: 20px; font-size: 3.6rem; }
@@ -746,7 +777,7 @@ html:is([data-scene^="city-"], [data-scene^="holiday-"], [data-scene="pacific"],
 }
 
 /* Keep the landmarks beside the search field on short, wide screens. */
-html:is([data-scene^="city-"], [data-scene^="holiday-"], [data-scene="london"], [data-scene="melbourne"], [data-scene="victoria"], [data-scene="vancouver"], [data-scene="tofino"]) {
+html:is([data-scene^="city-"], [data-scene^="holiday-"], [data-scene="london"], [data-scene="melbourne"], [data-scene="victoria"], [data-scene="vancouver"], [data-scene="lighthouse"], [data-scene="tofino"]) {
   @media (max-height: 920px) and (min-width: 640px) {
     & .search-shell { width: clamp(360px, 49vw, 720px); }
   }

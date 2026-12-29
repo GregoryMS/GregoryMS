@@ -1164,6 +1164,107 @@ document.addEventListener('DOMContentLoaded', () => {
     c.restore();
   }
 
+  // A striped light and keeper’s cottage on the outer headland.
+  function paintLighthouse({ c, w, h, horizon, unit, dark, rand, disc, poly, line, glow,
+    citySky, water, reflection }) {
+    const x = w * 0.83, y = horizon + unit * 0.04;
+    const sun = w * 0.165, altitude = horizon - 0.39 * unit;
+    citySky();
+    glow(sun, altitude, unit * 0.61, dark ? '#acd8ff73' : '#ffe696ce', dark ? '#acd8ff00' : '#ffe69600');
+    disc(sun, altitude, unit * 0.105, dark ? '#ecf8ff' : '#fffdf1');
+    // Offshore ridges disappear into the haze towards the open channel.
+    for (let j = 0; j < 3; j++) {
+      const ridge = [[0, horizon]];
+      const span = w * (0.75 - j * 0.2);
+      for (let i = 0; i <= 110; i++) {
+        const t = i / 110;
+        const height = (1 - t) * (0.23 - j * 0.053 + 0.053 * Math.sin(17*t + j)
+          + 0.027 * Math.sin(37*t + j*5) + 0.024 * rand());
+        ridge.push([t * span, horizon - height * unit]);
+      }
+      poly(ridge, (dark ? ['#315579','#223f62','#122d4b'] : ['#abcacd','#729fa9','#487384'])[j]);
+    }
+    water(dark ? '#235177' : '#51b9cb');
+    reflection(sun, unit * 0.41, dark ? '#addfff8c' : '#fff8c6bd', 135);
+    reflection(x, unit * 0.31, dark ? '#ffd98368' : '#15394a42', 90);
+
+    // Draw the cliffs and buildings in the same coordinate system at every size.
+    c.save();
+    c.translate(x, y);
+    c.scale(unit / 200, unit / 200);
+    const right = (w - x) * 200 / unit + 2;
+    const ink = dark ? '#050e21' : '#20374a', roof = dark ? '#7e2837' : '#c83235';
+    const ivory = dark ? '#a8c9e2' : '#fff9e9', shade = dark ? '#466080' : '#aec7d3';
+    const pane = dark ? '#ffdc89' : ink;
+    if (dark) {
+      const beam = c.createLinearGradient(0, 0, -310, 0);
+      beam.addColorStop(0, '#fff6c3c9');
+      beam.addColorStop(1, '#fff6c300');
+      poly([[0,-127],[-310,-147],[-310,-63],[0,-118]], beam);
+    }
+    const rocks = [[-118,23],[-102,14],[-88,15],[-82,6],[-66,3],[-59,-10],
+      [-42,-14],[-18,-27],[18,-26],[51,-18],[right,-31],[right,31],[64,34],
+      [35,28],[24,30],[-9,22],[-38,26],[-75,21]];
+    poly(rocks, ink);
+    poly([[-87,14],[-67,3],[-58,-10],[-17,-25],[-35,-2],[-56,4],[-61,12]], dark ? '#254064' : '#68808a');
+    poly([[-40,17],[-13,-25],[16,-24],[2,-10],[-19,-6]], dark ? '#182d4c' : '#405665');
+    poly([[-67,0],[-58,-12],[-19,-28],[22,-28],[53,-21],[right,-35],[right,-18],[55,-8],
+      [15,-19],[-16,-19]], dark ? '#123345' : '#749449');
+    for (const [px,py] of [[-117,24],[-61,27],[-24,22],[36,34]]) {
+      line([[px-15,py],[px,py-1],[px+13,py+1],[px+39,py+1]], dark ? '#9bc8e58c' : '#e1ffffc9', 1.5);
+    }
+    // Keeper’s house.
+    c.fillStyle = shade;
+    c.fillRect(13,-43,47,18);
+    poly([[12,-25],[12,-43],[25,-55],[38,-43],[38,-25]], ivory);
+    poly([[24,-55],[49,-55],[63,-42],[37,-42]], roof);
+    line([[10,-42],[24,-55],[38,-42]], ink, 2);
+    c.fillStyle = pane;
+    for (const dx of [20,30,43,52]) c.fillRect(dx,-39,4,7);
+
+    // Taper the two red bands with the tower and shade its seaward face.
+    poly([[-18,-24],[-11,-108],[11,-108],[18,-24]], ivory);
+    for (const top of [-91,-57]) {
+      const a = 11 + (top + 108) / 12, b = a + 1.5;
+      poly([[-a,top],[a,top],[b,top+18],[-b,top+18]], roof);
+    }
+    poly([[2,-108],[11,-108],[18,-24],[1,-24],[6,-46],[6,-85]], '#00153455');
+    c.fillStyle = ink;
+    c.fillRect(-7,-39,10,15);
+    c.fillRect(-19,-27,38,4);
+    c.fillRect(-17,-112,34,5);
+    c.fillRect(-10,-132,20,20);
+    c.fillStyle = pane;
+    c.fillRect(-5,-68,4,8);
+    c.fillRect(-5,-101,4,7);
+    c.fillStyle = dark ? '#fff2b0' : '#91d7ea';
+    c.fillRect(-8,-130,16,15);
+    for (const dx of [-16,-11,-5,5,11,16]) {
+      line([[dx,-111],[dx,Math.abs(dx) === 5 ? -132 : -119]], ink, 1.3);
+    }
+    line([[-17,-119],[17,-119]], ink, 1.4);
+    poly([[-14,-131],[-7,-139],[0,-142],[7,-139],[14,-131]], roof);
+    line([[0,-141],[0,-150]], ink, 1.5);
+    disc(0,-143,2.3,ink);
+    if (dark) {
+      glow(-2,-123,34,'#ffbe42ea','#ffbe4200');
+      disc(-2,-123,5,'#fffce2');
+    }
+    c.restore();
+    if (!dark) {
+      for (const [dx,dy,size] of [[0.28,0.49,0.057],[0.34,0.58,0.04],[0.38,0.44,0.032]]) {
+        const bx = dx*w, by = horizon - dy*unit, r = size*unit;
+        c.beginPath();
+        c.moveTo(bx-r,by-r*0.24);
+        c.quadraticCurveTo(bx-r*0.4,by-r*0.37,bx,by+r*0.16);
+        c.quadraticCurveTo(bx+r*0.3,by-r*0.42,bx+r,by-r*0.4);
+        c.strokeStyle = ink;
+        c.lineWidth = Math.max(1, r*0.13);
+        c.stroke();
+      }
+    }
+  }
+
   // Render the same scene in the settings cards at a smaller scale.
   function paint(canvas, kind, preview = false) {
     if (!canvas.clientWidth || !canvas.clientHeight) return;
@@ -1330,6 +1431,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (kind.startsWith('city-') || ['london', 'victoria', 'vancouver', 'melbourne'].includes(kind)) {
       return paintWaterfront(kind, { c, w, h, horizon, preview, dark, rand, disc, poly, line, glow,
         gradient, citySky, water, reflection });
+    }
+    if (kind === 'lighthouse') {
+      return paintLighthouse({ c, w, h, horizon, unit, dark, rand, disc, poly, line, glow,
+        citySky, water, reflection });
     }
     if (kind === 'pacific') {
       const x = w * 0.75, y = horizon - unit * 0.22;
