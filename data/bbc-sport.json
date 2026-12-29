@@ -1,14 +1,14 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-28T17:51:56+00:00",
-  "fetchedAt": "2026-12-28T17:52:03.998181+00:00",
+  "feedUpdatedAt": "2026-12-29T01:28:09+00:00",
+  "fetchedAt": "2026-12-29T01:28:16.843497+00:00",
   "items": [
     {
-      "title": "Brilliant Bedingham leaves England needing history",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/cqx22p5z2161o?at_medium=RSS&at_campaign=rss"
+      "title": "Stokesian Sonny shows he can handle the heat",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/c61kkmd94lmmo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Anderson through but Self's dream run ends",
+      "title": "Second seed Van Veen out after superb Gurney comeback",
       "link": "https://www.bbc.co.uk/sport/darts/articles/crwyywd0p0d7o?at_medium=RSS&at_campaign=rss"
     },
     {
@@ -16,8 +16,24 @@
       "link": "https://www.bbc.co.uk/sport/formula1/articles/cqd00j2734pxo?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "Everton owners at heart of crisis - but Moyes must also take blame",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c6jrr8v1y9e5o?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "Sutton's predictions v superstar DJ Paul Oakenfold",
       "link": "https://www.bbc.co.uk/sport/football/articles/c6700jl72718o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "McParland hat-trick helps Northampton past Quins",
+      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/ckpqqlrnwdjgo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Brilliant Bedingham leaves England needing history",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/cqx22p5z2161o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Scoring 1,000 goals would top winning Ballon d'Or - Ronaldo",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c8kggyk2q14do?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Sunderland great Kerr dies aged 79",
@@ -26,22 +42,6 @@
     {
       "title": "Paul considering retirement after defeat by Doumbe",
       "link": "https://www.bbc.co.uk/sport/boxing/articles/cv0llzdjnlz5o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Scoring 1,000 goals would top winning Ballon d'Or - Ronaldo",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c8kggyk2q14do?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "The athlete who made history 11 seconds too late",
-      "link": "https://www.bbc.co.uk/sport/athletics/articles/cr868d6wg9w3o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "McNulty's Premier League half-term report: How have teams fared so far?",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c64gg9rz24pxo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Fishery Lane claims shock 33-1 Welsh Grand National win",
-      "link": "https://www.bbc.co.uk/sport/horse-racing/articles/cwvggevn3k6eo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
