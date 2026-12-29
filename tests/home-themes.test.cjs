@@ -6,10 +6,15 @@ const source = fs.readFileSync(require.resolve('../assets/home-themes.js'), 'utf
 const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
 
 function home(day, saved, automatic, blocked = false) {
-  let now = new Date(2026, 11, day, 23, 59, 59), timer;
+  let now = day instanceof Date ? day : new Date(2026, 11, day, 23, 59, 59), timer;
   const events = {}, dataset = {};
   const radios = [...html.matchAll(/name="homeTheme" value="([^"]+)"/g)]
-    .map(([,value]) => ({name:'homeTheme', value}));
+    .map(([,value]) => {
+      const small = {};
+      return {name: 'homeTheme', value, nextElementSibling: {
+        firstChild: {textContent: value}, querySelector: () => small
+      }};
+    });
   const listen = (event, handler) => { events[event] = handler; };
   const elements = {
     gregleAppMenu: {open:true},
@@ -44,7 +49,8 @@ function home(day, saved, automatic, blocked = false) {
   const initial = dataset.scene;
   events.DOMContentLoaded();
   return {
-    initial, dataset, events, storage,
+    initial, dataset, events, storage, radios,
+    get note() { return elements.homeThemeAutoNote.textContent; },
     checked: () => radios.filter(r => r.checked).map(r => r.value),
     choose(value) { events.change({target: radios.find(r => r.value === value)}); },
     get automatic() { return elements.homeThemeAuto.checked; },
@@ -83,7 +89,7 @@ test('existing choices stay opted out until the switch is enabled', () => {
   const h = home(25, 'london');
   assert.equal(h.initial, 'london');
   assert.equal(h.automatic, false);
-  for (const value of ['original', 'lights', 'village', 'northern', 'space', 'pacific', 'alpine', 'blossom', 'city', 'synth', 'london', 'victoria', 'vancouver', 'tofino']) {
+  for (const value of ['original', 'lights', 'village', 'northern', 'space', 'pacific', 'alpine', 'blossom', 'city', 'synth', 'london', 'melbourne', 'victoria', 'vancouver', 'tofino']) {
     h.choose(value);
     assert.deepEqual(h.checked(), [value]);
     assert.equal(h.timer, undefined);
@@ -152,4 +158,76 @@ test('invalid or unavailable storage still permits automatic and manual themes',
   h.toggle(true);
   assert.equal(h.dataset.scene, 'lights');
   assert.deepEqual(h.checked(), ['village']);
+});
+
+test('holiday overrides span local midnight, including New Year, and restore the selection', () => {
+  const h = home(30, 'tofino', true);
+  const expected = new Map([
+    ['1-1', 'new-year'], ['2-14', 'valentine'], ['3-17', 'patrick'],
+    ['5-17', 'norway'], ['5-24', 'victoria-day'], ['6-12', 'king'],
+    ['7-1', 'canada'], ['10-31', 'halloween'], ['11-11', 'remembrance'],
+    ['11-14', 'sunday'], ['12-31', 'new-year']
+  ]);
+  for (let d = new Date(2026, 11, 31); d.getFullYear() < 2028; d.setDate(d.getDate() + 1)) {
+    const m = d.getMonth() + 1, day = d.getDate();
+    h.date(d.getFullYear(), m - 1, day);
+    h.timer.fn();
+    const name = expected.get(m + '-' + day);
+    const fallback = m === 12 && day >= 24 && day <= 26 ? 'lights' : 'tofino';
+    assert.equal(h.dataset.scene, name ? 'holiday-' + name : fallback, d.toDateString());
+    assert.deepEqual(h.checked(), ['tofino']);
+    if (name) {
+      assert.equal(home(d, 'tofino', true).initial, h.dataset.scene);
+      assert.equal(home(d, 'tofino', false).initial, 'tofino');
+      assert.equal(home(20, h.dataset.scene, false).initial, h.dataset.scene);
+      assert.ok(html.includes('data-scene="' + h.dataset.scene + '"'));
+    }
+  }
+  assert.equal(h.storage.get('gregle-home-theme'), 'tofino');
+});
+
+test('moving dates use the local year, including early and late Mondays and overlapping commemorations', () => {
+  const h = home(28);
+  for (const [year, month, day, name] of [
+    [2026, 5, 18, 'victoria-day'], [2026, 11, 8, 'sunday'], [2027, 5, 24, 'victoria-day'],
+    [2024, 6, 15, 'king'], [2028, 6, 10, 'king'], [2029, 11, 11, 'remembrance']
+  ]) {
+    h.date(year, month - 1, day);
+    h.events.pageshow();
+    assert.equal(h.dataset.scene, 'holiday-' + name);
+  }
+  assert.match(h.note, /Remembrance Day and Remembrance Sunday/);
+  h.toggle(false);
+  assert.equal(h.dataset.scene, undefined);
+  for (const radio of h.radios.filter(r => r.value.startsWith('holiday-'))) {
+    h.choose(radio.value);
+    assert.equal(h.dataset.scene, radio.value);
+    assert.deepEqual(h.checked(), [radio.value]);
+  }
+});
+
+test('preview dates move forward only after the local observance', () => {
+  const h = home(28);
+  const label = name => h.radios.find(r => r.value === 'holiday-' + name)
+    .nextElementSibling.querySelector('small').textContent;
+  assert.equal(label('victoria-day'), '24 May');
+  assert.equal(label('sunday'), 'UK · 14 November');
+  assert.equal(label('king'), 'UK parade · 12 June');
+  h.date(2027, 5, 12, 23, 59);
+  h.events.pageshow();
+  assert.equal(label('king'), 'UK parade · 12 June');
+  h.date(2027, 5, 13);
+  h.timer.fn();
+  assert.equal(label('king'), 'UK parade · 10 June');
+});
+
+test('Melbourne follows the city preference through a holiday and the year boundary', () => {
+  const h = home(30, 'melbourne', true);
+  assert.equal(h.initial, 'melbourne');
+  for (const day of [31, 32, 33]) {
+    h.date(2026, 11, day);
+    h.timer.fn();
+    assert.equal(h.dataset.scene, day === 33 ? 'melbourne' : 'holiday-new-year');
+    assert.deepEqual(h.checked(), ['melbourne']);
+  }
 });

@@ -153,12 +153,13 @@ document.addEventListener('DOMContentLoaded', () => {
   // City coordinates use the waterline as y=0. Keep both landmarks visible
   // on phones while allowing the waterfront between them to grow on desktop.
   function paintWaterfront(kind, { c, w, h, horizon, preview, dark, rand, disc, poly, line, glow,
-    gradient, citySky, water, reflection }) {
-    const smallLandscape = !preview && w < 790 && w / h >= 1.45 && h <= 480 && (kind === 'london' || kind === 'vancouver');
+    gradient, citySky, water, reflection, fireworks = false }) {
+    const smallLandscape = !preview && w < 790 && w / h >= 1.45 && h <= 480 && (kind === 'london' || kind === 'vancouver' || kind === 'melbourne');
     const scale = Math.min(w / 830, h / (preview ? 440 : smallLandscape ? 1000 : 760));
     const width = w / scale;
     const depth = (h - horizon) / scale;
     const sea = {
+      melbourne: dark ? '#886695' : '#64b5c5',
       london: dark ? '#916482' : '#8cb8bd',
       victoria: dark ? '#785784' : '#76c6cf',
       vancouver: dark ? '#447694' : '#97d3df',
@@ -217,8 +218,164 @@ document.addEventListener('DOMContentLoaded', () => {
         const room = field && field.left < w * 0.24 ? (horizon - field.bottom - window.scrollY - 12) / scale : 322;
         paintLondon(scene, Math.min(1, Math.max(0.72, room / 322)));
       }
+      if (kind === 'melbourne') paintMelbourne(scene);
       if (kind === 'victoria') paintVictoria(scene);
-      if (kind === 'vancouver') paintVancouver(scene);
+      if (kind === 'vancouver') paintVancouver(scene, fireworks);
+    });
+  }
+
+  // Looking along the Yarra towards Princes Bridge, with Southbank to the left.
+  function paintMelbourne({ c, width, depth, dark, rand, disc, poly, line, glow, gradient,
+    rect, ring, at, bulbs, skyline, clearance }) {
+    const navy = dark ? '#0a1831' : '#264c63';
+    const blue = dark ? '#164268' : '#4c88a6';
+    const gold = dark ? '#ffd47e' : '#e7aa4e';
+    const glass = dark ? '#68ccee' : '#c5eef8';
+    const light = dark ? '#ffdf9b' : '#fff2d5';
+    const stone = dark ? '#875a44' : '#dea469';
+    const roof = dark ? '#163844' : '#247371';
+    const rim = dark ? '#76fcf7' : '#d8f8ef';
+    const size = Math.max(0.68, Math.min(1, clearance / 336));
+    const radius = Math.min(35, clearance * 0.14);
+    if (radius > 9) {
+      const x = width * 0.61, y = -Math.min(196, clearance * 0.72);
+      glow(x, y, radius * 3.5, '#ffe5a688', '#ffe5a600');
+      disc(x, y, radius, dark ? '#fff7d9' : '#fffde9');
+    }
+    skyline(dark ? '#394369' : '#899fac', 106, dark ? '#fed39877' : '#e5f4fc88');
+    function tower(x, height, span, face) {
+      rect(x, -height, span, height, face);
+      rect(x, -height, span * 0.32, height, '#07162b55');
+      for (let y = 6 - height; y < -35; y += 6) {
+        rect(x, y, span, 2, '#bcefff46');
+        if (dark && rand() > 0.32) rect(x + rand() * (span - 12), y, 10, 1.8, light);
+      }
+      rect(x + span - 3, -height, 2, height, glass);
+    }
+    for (const side of [0, 1]) at(width * side, 0, 1, () => {
+      if (side) c.scale(-1, 1);
+      for (let x = -20; x < width * 0.32;) {
+        const span = 20 + rand() * 36;
+        const height = 65 + (1 - x / (width * 0.34)) * (58 + rand() * 110);
+        tower(x, height, span, rand() > 0.5 ? blue : navy);
+        x += span - 6;
+      }
+    });
+    // Eureka Tower's stepped blue glass, red stripe and gold crown.
+    at(width * 0.101, 0, Math.max(size, width > 1150 ? 1 : 0.77), () => {
+      tower(-34, 247, 64, navy);
+      tower(-24, 293, 48, blue);
+      tower(-9, 330, 31, navy);
+      rect(-9, -330, 31, 44, gradient(-330, -286, '#ffed9e', '#d98d25'));
+      for (let y = -326; y < -286; y += 5) rect(-9, y, 31, 1.5, '#8c502d');
+      rect(-14, -307, 5, 239, '#ed3f36');
+      for (const x of [-24, -17, 18, 23]) rect(x, -291, 2, 244, glass);
+      disc(19, -332, 2, '#ff6960');
+    });
+    // The open lattice spire above the Arts Centre.
+    at(width * 0.224, 0, Math.max(size, 0.84), () => {
+      const cable = dark ? '#8dedff' : '#648394';
+      for (let i = -5; i <= 5; i++) {
+        line([[i * 10, -52], [i * 2.5, -149], [0, -258]], cable, 1.4);
+        line([[i * 10, -52], [-i * 2.5, -149], [0, -258]], cable, 0.9);
+      }
+      for (let y = 60; y < 214; y += 10) {
+        const span = Math.max(2, 50 - (y - 52) * 0.39);
+        line([[-span, -y], [span, -y]], cable, 1);
+      }
+      disc(0, -259, 2, '#f64447');
+      poly([[-70, -33], [0, -82], [70, -33]], roof);
+    });
+    // Flinders Street Station's ochre frontage and copper dome.
+    at(width * 0.838, 0, Math.min(1.2, width / 910), () => {
+      rect(-129, -100, 282, 70, stone);
+      rect(-130, -105, 285, 8, roof);
+      for (let x = -124; x < 148; x += 14) {
+        rect(x, -96, 8, 48, navy);
+        rect(x + 1, -93, 6, 15, light);
+        rect(x + 1, -71, 6, 19, light);
+      }
+      rect(-48, -120, 96, 89, stone);
+      rect(-38, -141, 76, 22, gold);
+      disc(0, -138, 38, roof);
+      rect(-44, -141, 88, 11, roof);
+      for (let j = -3; j <= 3; j++) {
+        c.beginPath();
+        c.moveTo(0, -176);
+        c.quadraticCurveTo(j * 12, -166, j * 12, -140);
+        c.strokeStyle = dark ? rim : '#6cacab';
+        c.lineWidth = 1.6;
+        c.stroke();
+      }
+      rect(-6, -188, 12, 14, roof);
+      rect(-1, -204, 2, 18, navy);
+      disc(0, -188, 5, gold);
+      for (const x of [-43, 43]) {
+        rect(x - 6, -137, 12, 90, gold);
+        disc(x, -137, 7, roof);
+      }
+      disc(0, -80, 32, navy);
+      rect(-32, -80, 64, 45, navy);
+      for (let x = -28; x <= 28; x += 7) rect(x, -81 - Math.sqrt(900 - x * x), 4, 34, light);
+      for (let i = -4; i <= 4; i++) disc(i * 7, -68, 2.9, '#fffbe6');
+      bulbs(-45, -126, 90);
+    });
+    for (let i = 0; i < width / 9; i++) {
+      const x = rand() * width;
+      if (x > width * 0.72 && x < width * 0.95) continue;
+      const y = -34 - rand() * 25;
+      disc(x, y, 22 + rand() * 12, dark ? '#092331' : '#23594c');
+      disc(x - 5, y - 10, 17, dark ? '#163546' : '#447455');
+    }
+    // Bridge arches, masonry piers and lamps reflected in the river.
+    const span = width / 3;
+    rect(0, -40, width, 12, navy);
+    for (let j = 0; j < 3; j++) {
+      const x = j * span;
+      for (let k = 0; k < 2; k++) {
+        c.beginPath();
+        c.moveTo(x, 7);
+        c.quadraticCurveTo(x + span / 2, -68, x + span, 7);
+        c.lineWidth = k ? 2 : 13;
+        c.strokeStyle = k ? gold : navy;
+        c.stroke();
+      }
+      for (let i = 0; i <= 36; i++) {
+        const t = i / 36;
+        rect(x + span * t, -30, 2, 37 - 150 * t * (1 - t), navy);
+      }
+      rect(x - 15, -42, 30, 57, stone);
+      rect(x - 19, 8, 38, 10, navy);
+    }
+    rect(0, -42, width, 3, gold);
+    bulbs(0, -39, width, 8);
+    for (let i = 0; i < 12; i++) {
+      const x = i * width / 12;
+      rect(x, -72, 2, 30, navy);
+      disc(x + 1, -73, 3, light);
+      if (dark) {
+        glow(x, -73, 14, '#ffd78c99', '#ffd78c00');
+        for (let j = 0; j < 20; j++) rect(x + rand() * 21 - 10, 19 + rand() * depth * 0.72, 7, 1.8, '#ffce718a');
+      }
+    }
+    // Green and cream tram with a diamond pantograph.
+    at(width * 0.47, -42, 1, () => {
+      line([[-7, -23], [6, -32], [-6, -40], [-18, -32], [-7, -23]], navy, 2);
+      rect(-52, -24, 104, 23, '#00845e');
+      rect(-51, -21, 102, 13, '#ffe7ac');
+      for (let x = -47; x <= 44; x += 10) rect(x, -20, 7, 10, dark ? '#ffc34f' : navy);
+      rect(-55, -26, 110, 3, navy);
+      rect(-49, -5, 98, 1, '#fff4ce');
+      disc(51, -5, 2.5, light);
+    });
+    at(width * 0.64, depth * 0.59, 0.9, () => {
+      poly([[-76, 0], [76, 0], [51, 5], [-64, 5]], '#fff5d9');
+      for (let x = -36; x <= 36; x += 24) {
+        disc(x, -10, 3.3, navy);
+        line([[x, -7], [x + 4, -1]], gold, 5);
+        line([[x - 3, -6], [x + 19, 10]], navy, 1.5);
+        rect(x + 14, 8, 8, 3, '#ffe5ba');
+      }
     });
   }
 
@@ -675,15 +832,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function paintVancouver({ smallLandscape, width, depth, compact, dark, rand, disc, poly, line, glow, gradient, rect, at, skyline }) {
+  function paintVancouver({ smallLandscape, width, depth, compact, dark, rand, disc, poly, line, glow, gradient, rect, at, skyline }, fireworks) {
     const skyLight = dark ? '#e6f9ff' : '#fff9d4';
     const glass = dark ? '#163956' : '#457c9b';
     const ink = dark ? '#071f37' : '#1c465e';
     const snow = dark ? '#b2d6ef' : '#fff';
     const light = dark ? '#ffdd91' : '#dbf7ff';
-    const sunX = width * 0.84;
-    glow(sunX, -280, 125, '#fff6bd99', '#fff6bd00');
-    disc(sunX, -280, 31, skyLight);
+    if (!fireworks) {
+      const sunX = width * 0.84;
+      glow(sunX, -280, 125, '#fff6bd99', '#fff6bd00');
+      disc(sunX, -280, 31, skyLight);
+    }
     // Snow line, shaded facets and foothills of the North Shore mountains.
     const peaks = [[-0.06, 192], [0.07, 268], [0.19, 151], [0.29, 221], [0.35, 179],
       [0.46, 245], [0.49, 229], [0.52, 250], [0.62, 146], [0.75, 208],
@@ -1152,6 +1311,12 @@ document.addEventListener('DOMContentLoaded', () => {
           span * (0.1 + rand() * 0.35), 0.6 + rand() * 1.7);
       }
     }
+    if (kind.startsWith('holiday-')) {
+      const tools = { c, w, h, horizon, preview, dark, rand, disc, poly, line, glow, fireworks: true,
+        gradient, citySky, water, reflection };
+      return window.paintHomeHoliday(kind.slice(8), { ...tools, star, tickerBottom,
+        waterfront: city => paintWaterfront(city, tools) });
+    }
     if (kind === 'tofino') {
       if (dark) {
         const coastSeed = seed;
@@ -1160,7 +1325,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       return paintTofino({ c, w, h, preview, dark, waterEdge, rand, disc, poly, line, glow, gradient });
     }
-    if (['london', 'victoria', 'vancouver'].includes(kind)) {
+    if (['london', 'victoria', 'vancouver', 'melbourne'].includes(kind)) {
       return paintWaterfront(kind, { c, w, h, horizon, preview, dark, rand, disc, poly, line, glow,
         gradient, citySky, water, reflection });
     }

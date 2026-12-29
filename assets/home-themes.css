@@ -124,6 +124,109 @@
   .home-theme-grid label > span:last-child { padding: 10px 5px; gap: 5px; }
 }
 
+#homeSettings h3 { font-size: 1rem; margin: 22px 0 12px; }
+.holiday-grid small { display: block; margin-top: 3px; font-weight: 400; color: var(--muted); }
+.holiday-grid label > span:last-child { overflow-wrap: anywhere; }
+@media (max-width: 350px) {
+  .holiday-grid { grid-template-columns: 1fr; }
+}
+
+/* Each holiday preview inherits the same palette as its full-size scene. */
+[data-scene^="holiday-"] {
+  --sky: linear-gradient(var(--sky-top), var(--sky-mid) 46%, var(--dusk) 81%);
+  --surface: color-mix(in srgb, var(--sky-mid) 27%, white);
+  --dim: color-mix(in srgb, var(--ink) 77%, white);
+  --on-highlight: white;
+  --shine: none;
+}
+:is(.dark-mode[data-scene^="holiday-"], .dark-mode [data-scene^="holiday-"]) {
+  --surface: var(--sky-mid);
+  --ink: #fffaf6;
+  --dim: color-mix(in srgb, var(--sky-mid) 20%, white);
+  --on-highlight: var(--sky-top);
+  --shine: 0 0 26px color-mix(in srgb, var(--highlight) 30%, transparent);
+}
+[data-scene="holiday-new-year"] {
+  --sky-top: #b2d9f9; --sky-mid: #eaf3ff; --dusk: #ffd6a8; --water-edge: #2860a1;
+  --ink: #192f60; --highlight: #804013;
+}
+:is(.dark-mode[data-scene="holiday-new-year"], .dark-mode [data-scene="holiday-new-year"]) {
+  --sky-top: #070e2b; --sky-mid: #172353; --dusk: #944c78; --water-edge: #091331;
+  --highlight: #ffd07f;
+}
+[data-scene="holiday-valentine"] {
+  --sky-top: #ffd7e2; --sky-mid: #fff1ee; --dusk: #ffa99a; --water-edge: #762348;
+  --ink: #70203d; --highlight: #a41b4d;
+}
+:is(.dark-mode[data-scene="holiday-valentine"], .dark-mode [data-scene="holiday-valentine"]) {
+  --sky-top: #270f29; --sky-mid: #491939; --dusk: #a54461; --water-edge: #310f27;
+  --highlight: #ffaac0;
+}
+[data-scene="holiday-patrick"] {
+  --sky-top: #b8e8d7; --sky-mid: #f4fbdc; --dusk: #ffdfa3; --water-edge: #174635;
+  --ink: #0c473a; --highlight: #08614b;
+}
+:is(.dark-mode[data-scene="holiday-patrick"], .dark-mode [data-scene="holiday-patrick"]) {
+  --sky-top: #061f2b; --sky-mid: #0d3934; --dusk: #458866; --water-edge: #072d28;
+  --highlight: #9cebc1;
+}
+[data-scene="holiday-norway"] {
+  --sky-top: #9acdee; --sky-mid: #e6f5ff; --dusk: #fff2dc; --water-edge: #1a5576;
+  --ink: #103852; --highlight: #a11735;
+}
+:is(.dark-mode[data-scene="holiday-norway"], .dark-mode [data-scene="holiday-norway"]) {
+  --sky-top: #071731; --sky-mid: #16355e; --dusk: #8d7396; --water-edge: #051b34;
+  --highlight: #ffa9b3;
+}
+[data-scene="holiday-victoria-day"] {
+  --sky-top: #d7cdf9; --sky-mid: #fff4fe; --dusk: #ffdcae; --water-edge: #4b608e;
+  --ink: #402354; --highlight: #7c326e;
+}
+:is(.dark-mode[data-scene="holiday-victoria-day"], .dark-mode [data-scene="holiday-victoria-day"]) {
+  --sky-top: #140d32; --sky-mid: #381d55; --dusk: #a65587; --water-edge: #160d37;
+  --highlight: #f5c77e;
+}
+[data-scene="holiday-king"] {
+  --sky-top: #aac9fa; --sky-mid: #f2f5ff; --dusk: #ffdeaf; --water-edge: #395478;
+  --ink: #142e59; --highlight: #9c163d;
+}
+:is(.dark-mode[data-scene="holiday-king"], .dark-mode [data-scene="holiday-king"]) {
+  --sky-top: #0e1436; --sky-mid: #1c2e5b; --dusk: #b45569; --water-edge: #0a1633;
+  --highlight: #ffce82;
+}
+[data-scene="holiday-canada"] {
+  --sky-top: #ffc5b8; --sky-mid: #fff5eb; --dusk: #ffac87; --water-edge: #943541;
+  --ink: #57132a; --highlight: #ab112f;
+}
+:is(.dark-mode[data-scene="holiday-canada"], .dark-mode [data-scene="holiday-canada"]) {
+  --sky-top: #250f2c; --sky-mid: #501532; --dusk: #d64c49; --water-edge: #310c25;
+  --highlight: #ffc2a4;
+}
+[data-scene="holiday-halloween"] {
+  --sky-top: #ffb568; --sky-mid: #ffe6b6; --dusk: #f78645; --water-edge: #321837;
+  --ink: #3c1638; --highlight: #832c10;
+}
+:is(.dark-mode[data-scene="holiday-halloween"], .dark-mode [data-scene="holiday-halloween"]) {
+  --sky-top: #140f2a; --sky-mid: #352150; --dusk: #ce593c; --water-edge: #160d29;
+  --highlight: #ffa65a;
+}
+[data-scene="holiday-remembrance"] {
+  --sky-top: #ced6da; --sky-mid: #f6f0e4; --dusk: #ffcaa0; --water-edge: #293739;
+  --ink: #333337; --highlight: #922336;
+}
+:is(.dark-mode[data-scene="holiday-remembrance"], .dark-mode [data-scene="holiday-remembrance"]) {
+  --sky-top: #101924; --sky-mid: #263443; --dusk: #906563; --water-edge: #111c25;
+  --highlight: #ffb4aa;
+}
+[data-scene="holiday-sunday"] {
+  --sky-top: #bbcad7; --sky-mid: #f0f3f5; --dusk: #ffd8b8; --water-edge: #27353b;
+  --ink: #243341; --highlight: #8f213c;
+}
+:is(.dark-mode[data-scene="holiday-sunday"], .dark-mode [data-scene="holiday-sunday"]) {
+  --sky-top: #121829; --sky-mid: #2b344e; --dusk: #885765; --water-edge: #131e2b;
+  --highlight: #ffb4aa;
+}
+
 /* The same sky colours are used behind the full scene and the preview canvases. */
 [data-scene="space"] {
   --sky: radial-gradient(ellipse at 90% 35%, #211642 0%, transparent 53%),
@@ -173,6 +276,28 @@
 .dark-mode[data-scene="village"] { --surface: #09162e; }
 .dark-mode[data-scene="northern"] { --surface: #041723; }
 
+[data-scene="melbourne"] {
+  --sky-top: #83c2ea;
+  --water-edge: #205578;
+  --sky: linear-gradient(var(--sky-top), #dbf1ff 47%, #ffdda8 80%);
+  --surface: #fffdf7;
+  --ink: #153951;
+  --dim: #4c6677;
+  --highlight: #006754;
+  --on-highlight: white;
+  --shine: none;
+}
+:is(.dark-mode[data-scene="melbourne"], .dark-mode [data-scene="melbourne"]) {
+  --sky-top: #0a142e;
+  --water-edge: #07172d;
+  --sky: linear-gradient(var(--sky-top), #1d365f 48%, #ac5471 72%, #ffad79 81%);
+  --surface: #132644;
+  --ink: #f2fbff;
+  --dim: #c4d5e5;
+  --highlight: #81ead5;
+  --on-highlight: #09293d;
+  --shine: 0 0 24px #85d6fa55;
+}
 [data-scene="london"] {
   --sky-top: #86b5d7;
   --water-edge: #42778a;
@@ -357,7 +482,7 @@ html[data-scene]:not(.bat-signal) .home-scenery {
 }
 /* Keep the sky and the canvas in the same viewport. Behind Safari's bars
    the page itself continues the colours at the two edges of the scene. */
-html:is([data-scene="london"], [data-scene="victoria"], [data-scene="vancouver"], [data-scene="tofino"], [data-scene="city"]):not(.bat-signal) {
+html:is([data-scene^="holiday-"], [data-scene="london"], [data-scene="melbourne"], [data-scene="victoria"], [data-scene="vancouver"], [data-scene="tofino"], [data-scene="city"]):not(.bat-signal) {
   background: var(--sky-top) linear-gradient(var(--sky-top) 30%, var(--water-edge) 70%) no-repeat;
   background-size: 100% 100lvh;
   & body { background: transparent; }
@@ -417,7 +542,7 @@ html[data-scene]:not(.bat-signal) .autocomplete-item:is(:hover,.active) { backgr
 }
 
 /* Leave room for the horizon on short and landscape displays. */
-html:is([data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="london"], [data-scene="victoria"], [data-scene="alpine"], [data-scene="blossom"], [data-scene="vancouver"], [data-scene="tofino"]) {
+html:is([data-scene^="holiday-"], [data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data-scene="london"], [data-scene="melbourne"], [data-scene="victoria"], [data-scene="alpine"], [data-scene="blossom"], [data-scene="vancouver"], [data-scene="tofino"]) {
   & .hero { padding-top: clamp(14px, 36vh - 200px, 12vh); }
   @media (max-height: 700px) {
     & .brand { margin-bottom: 20px; font-size: 3.6rem; }
@@ -435,7 +560,7 @@ html:is([data-scene="pacific"], [data-scene="city"], [data-scene="synth"], [data
 }
 
 /* Keep the landmarks beside the search field on short, wide screens. */
-html:is([data-scene="london"], [data-scene="victoria"], [data-scene="vancouver"], [data-scene="tofino"]) {
+html:is([data-scene^="holiday-"], [data-scene="london"], [data-scene="melbourne"], [data-scene="victoria"], [data-scene="vancouver"], [data-scene="tofino"]) {
   @media (max-height: 920px) and (min-width: 640px) {
     & .search-shell { width: clamp(360px, 49vw, 720px); }
   }
@@ -457,8 +582,31 @@ html:is([data-scene="london"], [data-scene="victoria"], [data-scene="vancouver"]
 
 /* Keep the edges of both skylines visible on smaller phones in landscape. */
 @media (min-width: 550px) and (max-width: 789px) and (max-height: 480px) and (min-aspect-ratio: 145/100) {
-  html:is([data-scene="london"], [data-scene="vancouver"]) {
+  html:is([data-scene="london"], [data-scene="melbourne"], [data-scene="vancouver"]) {
     & .search-shell { width: max(286px, 46vw); }
     & .search-button { min-width: 0; padding-inline: 10px; font-size: .875rem; }
+  }
+}
+
+/* Keep a single toolbar row above the holiday artwork on smaller phones. */
+@media (max-width: 410px) {
+  html:is([data-scene^="holiday-"], [data-scene="melbourne"]) {
+    & .topbar { gap: 5px; padding-inline: 8px; }
+    & .left-tools { gap: 5px; flex-basis: 160px; min-width: min-content; }
+    & .nav-tools { gap: 5px; }
+    & .weather-chip, & .utc-chip { padding-inline: 7px; font-size: .85rem; gap: 4px; }
+    & .login-button { padding-inline: 9px; }
+    @media (max-width: 345px) {
+      & .weather-chip-icon { width: 21px; height: 21px; }
+      & .weather-chip, & .utc-chip { padding-inline: 5px; font-size: .8rem; }
+      & .login-button { padding-inline: 7px; font-size: .85rem; }
+    }
+  }
+}
+@media (max-width: 640px) and (max-height: 765px) {
+  html:is([data-scene^="holiday-"], [data-scene="melbourne"]) {
+    & .hero { padding-top: clamp(12px, 28vh - 166px, 52px); }
+    & .brand { margin-bottom: 12px; font-size: 3rem; }
+    & .search-shell { gap: 10px; }
   }
 }

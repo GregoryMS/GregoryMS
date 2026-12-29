@@ -15,7 +15,7 @@
     // Restore the saved appearance before the first paint.
     globalThis.GreglePreferences?.applyTheme();
   </script>
-  <script src="assets/home-themes.js?v=20261222-auto-switch"></script>
+  <script src="assets/home-themes.js?v=20261228-holidays3"></script>
   <link rel="icon" type="image/png" href="/favicons/favicon-96x96.png" sizes="96x96" />
   <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg" />
   <link rel="shortcut icon" href="/favicons/favicon.ico" />
@@ -1008,9 +1008,10 @@
     }
   </style>
   <link rel="stylesheet" href="assets/site-menu.css?v=20261117-app-theme2">
-  <link rel="stylesheet" href="assets/home-themes.css?v=20261222-edges">
+  <link rel="stylesheet" href="assets/home-themes.css?v=20261228-holidays3">
   <script src="assets/site-menu.js?v=20261217-settings" defer></script>
-  <script src="assets/home-winter.js?v=20261222-edges" defer></script>
+  <script src="assets/home-holidays.js?v=20261228-holidays3" defer></script>
+  <script src="assets/home-winter.js?v=20261228-holidays3" defer></script>
   <script src="assets/sports-core.js?v=20261028-home-scores" defer></script>
   <script src="assets/home-scores.js?v=20261028-mobile-fit" defer></script>
   <link rel="canonical" href="https://gregle.uk/">
@@ -1132,7 +1133,7 @@
     <fieldset>
       <legend>Themes</legend>
       <label class="automatic-theme">
-        <span>Automatic<small id="homeThemeAutoNote">Show Christmas lights on 24–26 December, then return to your chosen theme.</small></span>
+        <span>Automatic<small id="homeThemeAutoNote">Show holiday themes on the dates below, then return to your chosen theme.</small></span>
         <input id="homeThemeAuto" type="checkbox" role="switch" aria-label="Automatic" aria-describedby="homeThemeAutoNote">
       </label>
       <div class="home-theme-grid">
@@ -1143,6 +1144,10 @@
         <label>
           <canvas class="home-preview" data-scene="london" aria-hidden="true"></canvas>
           <span><input type="radio" name="homeTheme" value="london">London</span>
+        </label>
+        <label>
+          <canvas class="home-preview" data-scene="melbourne" aria-hidden="true"></canvas>
+          <span><input type="radio" name="homeTheme" value="melbourne">Melbourne</span>
         </label>
         <label>
           <canvas class="home-preview" data-scene="victoria" aria-hidden="true"></canvas>
@@ -1159,10 +1164,6 @@
         <label>
           <canvas class="home-preview" data-scene="village" aria-hidden="true"></canvas>
           <span><input type="radio" name="homeTheme" value="village">Midnight village</span>
-        </label>
-        <label>
-          <canvas class="home-preview" data-scene="lights" aria-hidden="true"></canvas>
-          <span><input type="radio" name="homeTheme" value="lights">Christmas lights</span>
         </label>
         <label>
           <canvas class="home-preview" data-scene="northern" aria-hidden="true"></canvas>
@@ -1191,6 +1192,53 @@
         <label>
           <canvas class="home-preview" data-scene="synth" aria-hidden="true"></canvas>
           <span><input type="radio" name="homeTheme" value="synth">Synthwave</span>
+        </label>
+      </div>
+      <h3>Holidays</h3>
+      <div class="home-theme-grid holiday-grid">
+        <label>
+          <canvas class="home-preview" data-scene="holiday-new-year" aria-hidden="true"></canvas>
+          <span><input type="radio" name="homeTheme" value="holiday-new-year"><span>New Year<small>31 December – 1 January</small></span></span>
+        </label>
+        <label>
+          <canvas class="home-preview" data-scene="holiday-valentine" aria-hidden="true"></canvas>
+          <span><input type="radio" name="homeTheme" value="holiday-valentine"><span>Valentine’s Day<small>14 February</small></span></span>
+        </label>
+        <label>
+          <canvas class="home-preview" data-scene="holiday-patrick" aria-hidden="true"></canvas>
+          <span><input type="radio" name="homeTheme" value="holiday-patrick"><span>St Patrick’s Day<small>17 March</small></span></span>
+        </label>
+        <label>
+          <canvas class="home-preview" data-scene="holiday-norway" aria-hidden="true"></canvas>
+          <span><input type="radio" name="homeTheme" value="holiday-norway"><span>17. mai<small>Norway · 17 May</small></span></span>
+        </label>
+        <label>
+          <canvas class="home-preview" data-scene="holiday-victoria-day" aria-hidden="true"></canvas>
+          <span><input type="radio" name="homeTheme" value="holiday-victoria-day"><span>Victoria Day<small>May</small></span></span>
+        </label>
+        <label>
+          <canvas class="home-preview" data-scene="holiday-king" aria-hidden="true"></canvas>
+          <span><input type="radio" name="homeTheme" value="holiday-king"><span>King’s Birthday<small>UK parade · June</small></span></span>
+        </label>
+        <label>
+          <canvas class="home-preview" data-scene="holiday-canada" aria-hidden="true"></canvas>
+          <span><input type="radio" name="homeTheme" value="holiday-canada"><span>Canada Day<small>1 July</small></span></span>
+        </label>
+        <label>
+          <canvas class="home-preview" data-scene="holiday-halloween" aria-hidden="true"></canvas>
+          <span><input type="radio" name="homeTheme" value="holiday-halloween"><span>Halloween<small>31 October</small></span></span>
+        </label>
+        <label>
+          <canvas class="home-preview" data-scene="holiday-remembrance" aria-hidden="true"></canvas>
+          <span><input type="radio" name="homeTheme" value="holiday-remembrance"><span>Remembrance Day<small>11 November</small></span></span>
+        </label>
+        <label>
+          <canvas class="home-preview" data-scene="holiday-sunday" aria-hidden="true"></canvas>
+          <span><input type="radio" name="homeTheme" value="holiday-sunday"><span>Remembrance Sunday<small>UK · November</small></span></span>
+        </label>
+        <label>
+          <canvas class="home-preview" data-scene="lights" aria-hidden="true"></canvas>
+          <span><input type="radio" name="homeTheme" value="lights"><span>Christmas lights<small>24–26 December</small></span></span>
         </label>
       </div>
     </fieldset>
