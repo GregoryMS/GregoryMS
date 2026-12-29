@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-29T08:49:32+00:00",
-  "fetchedAt": "2026-12-29T08:49:41.542504+00:00",
+  "feedUpdatedAt": "2026-12-29T16:54:02+00:00",
+  "fetchedAt": "2026-12-29T16:54:11.462112+00:00",
   "items": [
+    {
+      "title": "Well-known English cricket figure linked to spiking and sexual assault allegations",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/cwvgge0d2jvpo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "England crumble to huge defeat in second Test",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/cq2dd4551l01o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Pogba urges legends to stop 'killing' Man Utd in media",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c3lyyd8g4v44o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'Mistake to stay quiet' - Fofana apologises to Chelsea fans",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c90kkgz05eg3o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Fleming 'learning a lot' from 'different' Brook",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/cvgll0125xnxo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Australian rules player Impey dies in boat accident",
+      "link": "https://www.bbc.co.uk/sport/articles/c64gg0rjjzjzo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Konate on Liverpool exit and wanting to become best in the world",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c9vggeynkmn2o?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "The potential striker signings that could save a club's season",
       "link": "https://www.bbc.co.uk/sport/football/articles/cq9vvm2yjp9yo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Smith keeps Australia afloat against New Zealand - third Test scorecard",
+      "title": "Smith keeps Australia afloat against NZ - third Test scorecard",
       "link": "https://www.bbc.co.uk/sport/cricket/scorecard/e-237191?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Second seed Van Veen out after superb Gurney comeback",
-      "link": "https://www.bbc.co.uk/sport/darts/articles/crwyywd0p0d7o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "The Welshman trying to improve world's second-worst team",
-      "link": "https://www.bbc.co.uk/sport/football/articles/ck240vvmr5dpo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Horner in the running to be Ferrari team boss",
-      "link": "https://www.bbc.co.uk/sport/formula1/articles/cqd00j2734pxo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "McParland hat-trick helps Northampton past Quins",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/ckpqqlrnwdjgo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "The amateur goalkeepers with millions of online fans",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cm4gn9xpngz9o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Paul considering retirement after defeat by Doumbe",
-      "link": "https://www.bbc.co.uk/sport/boxing/articles/cv0llzdjnlz5o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Youth, exits and a left-side issue - Arsenal's transfer dilemmas",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cqvggey73kp7o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Scoring 1,000 goals would top winning Ballon d'Or - Ronaldo",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c8kggyk2q14do?at_medium=RSS&at_campaign=rss"
+      "title": "Balogun World Cup ban row backfired on USA - Pochettino",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c3dxx25428v0o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
