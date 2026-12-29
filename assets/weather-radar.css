@@ -21,8 +21,15 @@
 }
 html:has(#weatherMapFullscreenDialog[open]) { overflow:hidden; }
 .radar-map .leaflet-control-attribution { font-size:10px; }
-.weather-map-viewport { --map-control-size:36px; }
+.weather-map-viewport {
+  --map-control-size:36px;
+  --map-button-size:calc(var(--map-control-size) + 2px);
+}
 @media(pointer:coarse) { .weather-map-viewport { --map-control-size:40px; } }
+/* Keep Leaflet's zoom and transparency controls below the fullscreen button. */
+.weather-map-viewport:has(.weather-map-tools:not([hidden])) .leaflet-top.leaflet-left {
+  top:calc(var(--map-button-size) + 8px);
+}
 .radar-map .leaflet-control-zoom.leaflet-bar,.weather-map-icon {
   border:1px solid color-mix(in srgb,var(--weather-accent-text) 25%,transparent);
   border-radius:14px; overflow:hidden;
@@ -315,16 +322,19 @@ html:has(#weatherMapFullscreenDialog[open]) { overflow:hidden; }
 .weather-map-tools {
   position:absolute;
   top:10px;
+  left:10px;
   right:10px;
   z-index:5;
   display:flex;
-  gap:8px;
+  justify-content:space-between;
+  pointer-events:none;
 }
+.weather-map-tools > * { pointer-events:auto; }
 .weather-map-icon {
   display:grid;
   place-items:center;
-  width:calc(var(--map-control-size) + 2px);
-  height:calc(var(--map-control-size) + 2px);
+  width:var(--map-button-size);
+  height:var(--map-button-size);
   padding:0;
   color:var(--weather-accent-text);
   background-image:linear-gradient(var(--map-control-tint),var(--map-control-tint));
@@ -397,6 +407,7 @@ html:has(#weatherMapFullscreenDialog[open]) { overflow:hidden; }
 .weather-map-viewport.is-fullscreen :is(.radar-map,.radar-forecast-map) { height:100%; }
 .weather-map-viewport.is-fullscreen .weather-map-tools {
   top:calc(10px + env(safe-area-inset-top));
+  left:calc(10px + env(safe-area-inset-left));
   right:calc(10px + env(safe-area-inset-right));
 }
 .weather-map-viewport.is-fullscreen #radarLayerStatus {

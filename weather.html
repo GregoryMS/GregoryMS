@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="assets/weather.css?v=20261211-wind-gusts2">
   <link rel="stylesheet" href="assets/tides.css">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="assets/weather-radar.css?v=forecast-hd2">
+  <link rel="stylesheet" href="assets/weather-radar.css?v=20261229-fullscreen">
   <script src="assets/vendor/leaflet/leaflet.js" defer></script>
   <link rel="stylesheet" href="assets/installed-app.css?v=20261002-radio">
   <script src="assets/vendor/suncalc.js" defer></script>
@@ -326,11 +326,11 @@
         <details class="radar-source-note"><summary>About this map</summary><p class="radar-meta">Wind, cloud and fog forecasts are provided by Windy using ECMWF. Satellite imagery is provided by NOAA's Earth in Real-Time viewer, using observations from weather satellites. The Clouds view also shows forecast rain. Use the map’s colour key and timeline to explore the forecast. Radar shows past precipitation observations. Windy receives the selected map coordinates when you open a forecast layer. The embedded map has its own pan, zoom and forecast controls; Recenter returns to your selected city.</p></details>
       </div>
       <div class="weather-map-tools" id="weatherMapTools" hidden>
-        <button class="weather-map-icon" id="weatherMapPickerToggle" type="button" aria-label="Map layers" aria-expanded="false" aria-controls="weatherMapPicker" title="Map layers" hidden>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
-        </button>
         <button class="weather-map-icon" id="weatherMapFullscreenToggle" type="button" aria-label="Full screen" title="Full screen">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg>
+        </button>
+        <button class="weather-map-icon" id="weatherMapPickerToggle" type="button" aria-label="Map layers" aria-expanded="false" aria-controls="weatherMapPicker" title="Map layers" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
         </button>
         <div class="weather-glass weather-map-picker" id="weatherMapPicker" role="group" aria-label="Map layers and radar options" hidden></div>
       </div>
