@@ -3,16 +3,18 @@
   'use strict';
   const key = 'gregle-home-theme';
   const autoKey = 'gregle-home-theme-auto';
+  const skipKey = 'gregle-home-theme-skip';
   const root = document.documentElement;
   const scenes = ['original', 'village', 'lights', 'northern', 'space', 'pacific', 'alpine',
     'blossom', 'city', 'synth', 'london', 'melbourne', 'victoria', 'vancouver', 'tofino',
     'holiday-new-year', 'holiday-valentine', 'holiday-patrick', 'holiday-norway',
     'holiday-victoria-day', 'holiday-king', 'holiday-canada', 'holiday-halloween',
     'holiday-remembrance', 'holiday-sunday'];
-  let selected = 'original', automatic = true;
+  let selected = 'original', automatic = true, skipped = null;
   function readPreferences() {
     try {
       const saved = localStorage.getItem(key);
+      skipped = localStorage.getItem(skipKey);
       const flag = localStorage.getItem(autoKey);
       const hasTheme = scenes.includes(saved);
       selected = hasTheme ? saved : 'original';
@@ -45,8 +47,15 @@
       1224: 'lights', 1225: 'lights', 1226: 'lights', 1231: 'holiday-new-year'
     }[month * 100 + day];
   }
+  // A manual holiday choice overrides only the current observance. Both
+  // halves of New Year share the January year, even across a reload.
+  function occurrence(now, scene) {
+    const year = now.getFullYear() + Number(now.getMonth() === 11 && now.getDate() === 31);
+    return year + '/' + scene;
+  }
   function render(now, dates = datesFor(now.getFullYear())) {
-    const active = automatic && holiday(now, dates);
+    const scheduled = automatic && holiday(now, dates);
+    const active = skipped === occurrence(now, scheduled) ? null : scheduled;
     const scene = active || selected;
     if (scene === 'original') root.removeAttribute('data-scene');
     else if (root.dataset?.scene !== scene) root.setAttribute('data-scene', scene);
@@ -63,6 +72,16 @@
     const toggle = document.getElementById('homeThemeAuto');
     const note = document.getElementById('homeThemeAutoNote');
     const schedule = note.textContent;
+    const current = document.getElementById('currentHomeTheme');
+    const gallery = document.getElementById('themeGallery');
+    const filters = dialog.querySelectorAll('[data-filter]');
+    const categories = dialog.querySelectorAll('[data-category]');
+    function filterBy(category) {
+      for (const item of filters) item.setAttribute('aria-pressed', String(item.dataset.filter === category));
+      for (const group of categories) group.hidden = category !== 'all' && group.dataset.category !== category;
+      gallery.scrollTop = 0;
+    }
+    for (const item of filters) item.addEventListener('click', () => filterBy(item.dataset.filter));
     const radios = dialog.querySelectorAll('input[name="homeTheme"]');
     let timer;
     function apply() {
@@ -85,6 +104,7 @@
       for (const radio of radios) {
         radio.checked = radio.value === selected;
         const caption = radio.nextElementSibling;
+        if (radio.checked) current.textContent = caption.firstChild.textContent;
         if (labels[radio.value]) caption.querySelector('small').textContent = labels[radio.value];
         if (active === radio.value && active !== selected) {
           const title = active === 'holiday-remembrance' && dates.sunday === 11
@@ -104,34 +124,47 @@
     window.addEventListener('pageshow', apply);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) apply(); });
     window.addEventListener('storage', event => {
-      if (event.key !== key && event.key !== autoKey && event.key !== null) return;
+      if (![key, autoKey, skipKey, null].includes(event.key)) return;
       readPreferences();
       apply();
     });
     button.addEventListener('click', () => {
       menu.open = false;
+      filterBy('all');
       dialog.showModal();
     });
     dialog.addEventListener('close', () => {
       (menu.hidden ? button : menu.querySelector('summary')).focus();
     });
     dialog.addEventListener('click', event => {
+      // A radio that is already selected does not fire change. Let the
+      // user reapply it while an automatic holiday is visible.
+      const input = event.target;
+      if (input.name === 'homeTheme' && input.value === selected && root.dataset.scene !== selected &&
+          isHolidayChoice(selected)) choose(input);
       if (event.target !== dialog) return;
       const box = dialog.getBoundingClientRect();
       if (event.clientX < box.left || event.clientX > box.right ||
           event.clientY < box.top || event.clientY > box.bottom) dialog.close();
     });
-    dialog.addEventListener('change', event => {
-      const input = event.target;
+    const isHolidayChoice = scene => scene === 'lights' || scene.startsWith('holiday-');
+    dialog.addEventListener('change', event => choose(event.target));
+    function choose(input) {
       if (input === toggle) automatic = toggle.checked;
       else if (input.name === 'homeTheme' && scenes.includes(input.value)) selected = input.value;
       else return;
+      const now = new Date();
+      const scheduled = automatic && holiday(now, datesFor(now.getFullYear()));
+      skipped = input !== toggle && scheduled && isHolidayChoice(selected) && selected !== scheduled
+        ? occurrence(now, scheduled) : null;
       try {
         // Persist the switch before the first radio choice so the old default survives reload.
+        if (skipped) localStorage.setItem(skipKey, skipped);
+        else localStorage.removeItem(skipKey);
         localStorage.setItem(autoKey, String(automatic));
         if (input !== toggle) localStorage.setItem(key, selected);
       } catch { /* Keep the choice for this page when storage is disabled. */ }
       apply();
-    });
+    }
   });
 })();

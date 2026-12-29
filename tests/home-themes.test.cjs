@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync(require.resolve('../assets/home-themes.js'), 'utf8');
 const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
 
-function home(day, saved, automatic, blocked = false) {
+function home(day, saved, automatic, blocked = false, skipped) {
   let now = day instanceof Date ? day : new Date(2026, 11, day, 23, 59, 59), timer;
   const events = {}, dataset = {};
   const radios = [...html.matchAll(/name="homeTheme" value="([^"]+)"/g)]
@@ -16,14 +16,23 @@ function home(day, saved, automatic, blocked = false) {
       }};
     });
   const listen = (event, handler) => { events[event] = handler; };
+  const categories = [...html.matchAll(/data-category="([^"]+)"/g)]
+    .map(([, category]) => ({dataset: {category}}));
+  const filters = [...html.matchAll(/data-filter="([^"]+)"/g)]
+    .map(([,filter]) => ({dataset: {filter}, addEventListener(name, handler) {this[name] = handler;},
+      setAttribute(name, value) {this[name] = value;}}));
   const elements = {
+    themeGallery: {scrollTop: 0},
+    currentHomeTheme: {textContent: ''},
     gregleAppMenu: {open:true},
     homeThemeAuto: {checked:false},
     homeThemeAutoNote: {textContent:'Show Christmas lights on 24–26 December.'},
     homeSettingsButton: {addEventListener: listen},
-    homeSettings: {addEventListener: listen, querySelectorAll: () => radios, showModal() {this.open = true;}}
+    homeSettings: {addEventListener: listen, querySelectorAll: selector =>
+      selector === '[data-filter]' ? filters : selector === '[data-category]' ? categories : radios, showModal() {this.open = true;}}
   };
   const storage = new Map([['gregle-theme', 'dark']]);
+  if (skipped) storage.set('gregle-home-theme-skip', skipped);
   if (saved) storage.set('gregle-home-theme', saved);
   if (automatic !== undefined) storage.set('gregle-home-theme-auto', String(automatic));
   vm.runInNewContext(source, {
@@ -49,7 +58,7 @@ function home(day, saved, automatic, blocked = false) {
   const initial = dataset.scene;
   events.DOMContentLoaded();
   return {
-    initial, dataset, events, storage, radios,
+    initial, dataset, events, storage, radios, filters, categories,
     get note() { return elements.homeThemeAutoNote.textContent; },
     checked: () => radios.filter(r => r.checked).map(r => r.value),
     choose(value) { events.change({target: radios.find(r => r.value === value)}); },
@@ -230,4 +239,49 @@ test('Melbourne follows the city preference through a holiday and the year bound
     assert.equal(h.dataset.scene, day === 33 ? 'melbourne' : 'holiday-new-year');
     assert.deepEqual(h.checked(), ['melbourne']);
   }
+});
+
+test('the gallery filters all 25 choices without changing the saved theme or schedule', () => {
+  const h = home(28, 'melbourne', true);
+  assert.equal(h.radios.length, 25);
+  assert.equal(new Set(h.radios.map(r => r.value)).size, 25);
+  assert.deepEqual(h.filters.map(b => b.dataset.filter), ['all', 'classic', 'cities', 'nature', 'holidays']);
+  for (const button of h.filters) {
+    button.click();
+    assert.deepEqual(h.filters.filter(b => b['aria-pressed'] === 'true'), [button]);
+    for (const group of h.categories) {
+      assert.equal(group.hidden, !['all', group.dataset.category].includes(button.dataset.filter));
+    }
+    assert.equal(h.dataset.scene, 'melbourne');
+    assert.equal(h.automatic, true);
+  }
+});
+
+test('all holiday cards are selectable year-round, even during a different automatic holiday', () => {
+  const h = home(31);
+  const choices = h.radios.map(r => r.value).filter(v => v === 'lights' || v.startsWith('holiday-'));
+  assert.equal(choices.length, 11);
+  for (const value of choices) {
+    h.choose(value);
+    assert.equal(h.dataset.scene, value);
+    assert.equal(h.automatic, true);
+    assert.equal(home(18, value, true).initial, value);
+  }
+  const saved = h.storage.get('gregle-home-theme-skip');
+  const jan = home(new Date(2027, 0, 1), 'lights', true, false, saved);
+  assert.equal(jan.initial, 'lights');
+  jan.date(2027, 1, 14);
+  jan.timer.fn();
+  assert.equal(jan.dataset.scene, 'holiday-valentine');
+  jan.date(2027, 1, 15);
+  jan.timer.fn();
+  assert.equal(jan.dataset.scene, 'lights');
+  jan.date(2027, 11, 31);
+  jan.timer.fn();
+  assert.equal(jan.dataset.scene, 'holiday-new-year');
+  jan.events.click({target: jan.radios.find(r => r.value === 'lights')});
+  assert.equal(jan.dataset.scene, 'lights');
+  jan.toggle(false);
+  jan.toggle(true);
+  assert.equal(jan.dataset.scene, 'holiday-new-year');
 });

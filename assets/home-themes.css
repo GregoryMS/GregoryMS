@@ -21,58 +21,84 @@
 #homeSettingsButton:hover { background: var(--gm-hover); color: var(--gm-accent); }
 #homeSettingsButton:focus-visible { outline: 2px solid var(--gm-accent); }
 #homeSettings {
-  --selection: #7536c2;
-  width: min(464px, calc(100% - 24px));
-  max-height: calc(100dvh - 32px - 2 * max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)));
-  padding: var(--inset);
+  --selection: #7133bc;
+  --on-selection: #fff;
+  --inset: clamp(14px, 3vw, 26px);
+  --soft: color-mix(in srgb, var(--text) 6%, transparent);
+  width: min(844px, calc(100% - 22px));
+  height: min(826px, calc(100dvh - 28px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  max-height: none;
+  max-width: none;
+  padding: 0;
   color: var(--text);
   background: var(--panel-strong);
   border: 1px solid var(--border);
   border-radius: 26px;
   box-shadow: 0 24px 80px #050d2b40;
-  overscroll-behavior: contain;
-  --inset: clamp(16px, 4vw, 24px);
-  scroll-padding-top: calc(48px + var(--inset));
+  overflow: hidden;
 }
+#homeSettings[open] { display: flex; flex-direction: column; }
 :is(.dark-mode, .bat-signal, [data-scene="village"], [data-scene="northern"], [data-scene="space"], [data-scene="pacific"], [data-scene="synth"]) #homeSettings {
-  --selection: #ceabff;
+  --selection: #d2b4ff;
+  --on-selection: #281344;
 }
-#homeSettings::backdrop { background: #060e2066; backdrop-filter: blur(5px); }
-#homeSettings header {
+#homeSettings::backdrop { background: #060e2066; backdrop-filter: blur(6px); }
+#homeSettings header, .theme-title, .automatic-theme {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  position: sticky;
-  top: calc(-1 * var(--inset));
-  z-index: 1;
-  background: var(--panel-strong);
-  margin: calc(-1 * var(--inset)) -7px 0 0;
-  padding: calc(var(--inset) - 6px) 0 14px;
+  gap: 12px;
 }
-#homeSettings h2 { font-size: 1.35rem; margin: 0; letter-spacing: -.025em; }
-#homeSettings button { color: var(--muted); }
-#homeSettings button:hover { background: var(--border); }
-#homeSettings fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
-#homeSettings legend { font-size: 1rem; font-weight: 600; margin-bottom: 12px; padding: 0; }
-#homeSettings label {
+#homeSettings header { padding: 16px var(--inset) 12px; }
+#homeSettings h2 { font-size: 1.55rem; margin: 0; letter-spacing: -.035em; }
+#currentHomeTheme { color: var(--muted); font-size: .87rem; overflow-wrap: anywhere; }
+#homeSettings header button { color: var(--muted); background: var(--soft); width: 36px; height: 36px; }
+#homeSettings header button:hover { background: var(--border); }
+#homeSettings .theme-filters {
   display: flex;
-  cursor: pointer;
-  border-radius: 16px;
-  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
-  font-size: clamp(.77rem, 3.6vw, .9rem);
-  font-weight: 550;
-  overflow: hidden;
+  gap: 3px;
+  margin: 0 var(--inset) 12px;
+  padding: 4px;
+  border-radius: 15px;
+  background: var(--soft);
 }
-#homeSettings label:hover { border-color: var(--muted); }
-#homeSettings .home-theme-grid label:has(:checked) {
-  background: color-mix(in srgb, var(--selection) 8%, transparent);
-  border-color: var(--selection);
-  box-shadow: 0 0 0 1px var(--selection);
+#homeSettings .theme-filters button {
+  flex: 1 1 auto;
+  width: auto;
+  font: inherit;
+  font-weight: 560;
+  font-size: .9rem;
+  height: 36px;
+  border-radius: 11px;
+  padding: 0 5px;
+  color: var(--muted);
 }
-#homeSettings label:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 3px; }
-#homeSettings input { accent-color: var(--selection); width: 16px; height: 16px; margin: 0; flex-shrink: 0; }
-.automatic-theme { align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; padding: 14px; }
-.automatic-theme small { display: block; margin-top: 4px; font-size: .8rem; color: var(--muted); font-weight: 400; line-height: 1.4; }
+#homeSettings .theme-filters button:hover { color: var(--text); background: var(--soft); }
+#homeSettings .theme-filters button[aria-pressed=true] {
+  color: var(--selection);
+  background: var(--panel-strong);
+  box-shadow: 0 1px 5px #02081721;
+}
+.theme-gallery {
+  padding: 4px var(--inset) 26px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text) 22%, transparent) transparent;
+}
+#homeSettings label { cursor: pointer; font-weight: 580; font-size: .92rem; }
+#homeSettings input { margin: 0; flex-shrink: 0; }
+#homeSettings label:has(:focus-visible), #homeSettings button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.automatic-theme { padding: 4px 1px 15px; border-bottom: 1px solid var(--border); }
+.automatic-theme small, .theme-gallery p, .home-theme-grid small {
+  display: block;
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: .81rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
 #homeSettings #homeThemeAuto {
   appearance: none;
   width: 44px;
@@ -94,18 +120,64 @@
 }
 #homeSettings #homeThemeAuto:checked { background: #7536c2; }
 #homeThemeAuto:checked::before { transform: translateX(18px); }
-@media (prefers-reduced-motion: no-preference) {
-  #homeThemeAuto::before { transition: transform .16s ease; }
+#homeSettings h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 1.08rem;
+  letter-spacing: -.015em;
+  margin: 22px 0 0;
 }
-@media (forced-colors: active) {
-  #homeSettings #homeThemeAuto { appearance: auto; }
-  #homeThemeAuto::before { display: none; }
+#homeSettings h3 span { color: var(--muted); font-size: .82rem; font-weight: 450; }
+.home-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 12px;
 }
-.home-theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.home-theme-grid label { flex-direction: column; }
-.home-theme-grid label:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.home-theme-grid label > span:last-child { display: flex; align-items: center; gap: 8px; padding: 12px 9px; flex: 1; }
-.home-preview { display: grid; width: 100%; height: clamp(56px, calc(18dvh - 90px), 90px); background: var(--sky); }
+#homeSettings .home-theme-grid label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  font-size: .88rem;
+  line-height: 1.25;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.home-theme-grid label:hover { background: var(--soft); }
+.home-theme-grid label:has(:checked) {
+  background: color-mix(in srgb, var(--selection) 8%, transparent);
+  outline: 2px solid var(--selection);
+}
+.home-theme-grid label > span:last-child { padding: 10px 11px 11px; }
+.home-theme-grid input {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  position: absolute;
+  right: 7px;
+  top: 7px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.home-theme-grid input:checked {
+  background: var(--selection);
+  border: 2px solid var(--panel-strong);
+  box-shadow: 0 1px 4px #050c3238;
+}
+.home-theme-grid input:checked::before {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 9px;
+  margin: 3px auto;
+  border: solid var(--on-selection);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.home-preview { display: grid; width: 100%; aspect-ratio: 1.85; height: auto; background: var(--sky); }
 .original-preview { place-content: center; justify-items: center; background: #f4f6f8; color: #0b1726; }
 .dark-mode .original-preview { background: #242424; color: #fff; }
 .original-preview::before { content: 'Gregle'; font: 300 1.4rem Montserrat, sans-serif; }
@@ -119,16 +191,30 @@
   box-shadow: 0 1px 4px #1112;
 }
 .dark-mode .original-preview::after { background: #393939; }
-@media (max-width: 370px) {
-  .home-theme-grid { gap: 8px; }
-  .home-theme-grid label > span:last-child { padding: 10px 5px; gap: 5px; }
+@media (prefers-reduced-motion: no-preference) {
+  #homeThemeAuto::before { transition: transform .16s ease; }
 }
-
-#homeSettings h3 { font-size: 1rem; margin: 22px 0 12px; }
-.holiday-grid small { display: block; margin-top: 3px; font-weight: 400; color: var(--muted); }
-.holiday-grid label > span:last-child { overflow-wrap: anywhere; }
-@media (max-width: 350px) {
-  .holiday-grid { grid-template-columns: 1fr; }
+@media (forced-colors: active) {
+  #homeSettings #homeThemeAuto, .home-theme-grid input { appearance: auto; }
+  .home-theme-grid input:checked::before, #homeThemeAuto::before { display: none; }
+}
+@media (max-width: 760px) {
+  .home-theme-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .home-theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #homeSettings .home-theme-grid label { font-size: .82rem; }
+  #homeSettings .theme-filters { gap: 1px; padding: 3px; }
+  #homeSettings .theme-filters button { font-size: clamp(.71rem, 3.32vw, .86rem); padding: 0 2px; }
+  .home-theme-grid label > span:last-child { padding: 9px 8px; }
+  .home-theme-grid small { font-size: .75rem; }
+  .theme-title { align-items: baseline; gap: 9px; }
+  #currentHomeTheme { font-size: .77rem; }
+}
+@media (max-height: 500px) {
+  #homeSettings header { padding-block: 5px; }
+  #homeSettings .theme-filters { margin-bottom: 4px; }
+  #homeSettings h3 { margin-top: 12px; }
 }
 
 /* Each holiday preview inherits the same palette as its full-size scene. */
