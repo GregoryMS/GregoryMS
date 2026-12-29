@@ -96,7 +96,11 @@ window.paintHomeHoliday = function (kind, { c, w, h, horizon: sea, preview, dark
     const city = { 'new-year': 'vancouver', 'victoria-day': 'victoria', king: 'london' }[kind];
     waterfront(city);
     if (kind !== 'king') {
+      // Keep the harbour flags and rooftops in front of the fireworks on short screens.
+      c.save();
+      if (kind === 'victoria-day') c.globalCompositeOperation = 'destination-over';
       fireworks();
+      c.restore();
       for (const [x, col] of [[0.14, '#ff8b89'], [0.84, '#ffcf78'], [0.93, '#78faff']]) {
         reflection(w * x, u * 0.25, col + '86', 54);
       }

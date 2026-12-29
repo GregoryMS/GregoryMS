@@ -717,8 +717,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const copper = dark ? '#287271' : '#37968a', light = dark ? '#ffeb9d' : '#a6d6d9';
     const wall = dark ? '#754a54' : '#d9c6a8', ink = dark ? '#213449' : '#374e59';
     const hills = dark ? ['#855c7d', '#483f63'] : ['#93b7bf', '#4d8289'];
-    const centre = Math.max(206, Math.min(width * 0.22, 252));
-    const orbX = width * 0.585;
+    const parliamentX = width - Math.max(206, Math.min(width * 0.22, 252));
+    const empressX = Math.max(154, Math.min(width * 0.17, 226));
+    const orbX = width * 0.415;
     glow(orbX, -107, 158, dark ? '#97cdff9c' : '#ffdd7eaa', dark ? '#97cdff00' : '#ffdd7e00');
     disc(orbX, -107, 32, dark ? '#f4f9ff' : '#fff9ce');
     for (let j = 0; j < 2; j++) {
@@ -761,7 +762,7 @@ document.addEventListener('DOMContentLoaded', () => {
       bulbs(-33, -9, 66, 4);
     }
     // The illuminated BC Parliament Buildings and verdigris domes.
-    at(centre, 0, 1, () => {
+    at(parliamentX, 0, 1, () => {
       rect(-199, -63, 398, 63, wall);
       rect(-199, -70, 398, 8, copper);
       windows(-192, -51, 32, 12);
@@ -777,6 +778,33 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       rect(-49, -105, 98, 105, wall);
       at(0, -108, 1.23, dome);
+      // BC flag above the central dome, on a staff matching the Empress.
+      rect(-1, -247, 2, 31, ink);
+      at(1, -247, 1, () => {
+        const blue = '#174993', white = '#fff9eb', red = '#d72c43', gold = '#ffca34';
+        c.beginPath();
+        c.rect(0, 0, 23, 14);
+        c.clip();
+        rect(0, 0, 23, 14, blue);
+        for (const colour of [white, red]) {
+          const outer = colour === white;
+          const cross = outer ? 3 : 1.6;
+          line([[0, 0], [23, 6]], colour, outer ? 1.7 : 0.7);
+          line([[0, 6], [23, 0]], colour, outer ? 1.7 : 0.7);
+          rect(11.5 - cross / 2, 0, cross, 6, colour);
+          rect(0, 3 - cross / 2, 23, cross, colour);
+        }
+        poly([[10, 2], [11, 3], [11.5, 1.5], [12, 3], [13, 2], [12.5, 4], [10.5, 4]], gold);
+        for (const y of [6.8, 9.1, 11.4]) {
+          line([[0, y], [3, y + 0.6], [7, y - 0.3], [16, y - 0.3], [20, y + 0.6], [23, y]], white, 1.1);
+        }
+        poly([[2, 14], [6, 12], [4, 10], [9, 11], [8, 8], [11.5, 10], [15, 8],
+          [14, 11], [19, 10], [17, 12], [21, 14]], gold);
+        c.beginPath();
+        c.arc(11.5, 14, 4.5, Math.PI, tau);
+        c.fillStyle = gold;
+        c.fill();
+      });
       windows(-38, -94, 7, 12.5);
       poly([[-57, -63], [0, -85], [57, -63]], ink);
       line([[-57, -63], [0, -85], [57, -63]], dark ? light : '#ffeed3', 2.5);
@@ -790,7 +818,7 @@ document.addEventListener('DOMContentLoaded', () => {
       bulbs(-50, -105, 100, 4);
     });
     // Steep château roofs of the Empress on the opposite side of the harbour.
-    at(width - Math.max(154, Math.min(width * 0.17, 226)), 0, 1, () => {
+    at(empressX, 0, 1, () => {
       rect(-134, -101, 284, 101, dark ? '#ad6656' : '#cc825a');
       poly([[-145, -100], [-115, -144], [130, -144], [159, -100]], ink);
       for (let i = 0; i < 5; i++) windows(-124, -92 + i * 18, 19, 14);
@@ -811,14 +839,14 @@ document.addEventListener('DOMContentLoaded', () => {
       disc(-3.5, -225, 3.2, '#d72c43');
     });
     for (let x = 0; x < width; x += 8) {
-      const height = Math.abs(x - centre) < 65 ? 0 : rand() * 22;
+      const height = Math.abs(x - parliamentX) < 65 ? 0 : rand() * 22;
       disc(x, -9 - height / 2, 8 + height / 2, dark ? ink : '#245e51');
     }
     rect(0, -9, width, 12, ink);
     bulbs(0, -7, width, 12);
     for (let i = 0; i < 140; i++) {
       const y = rand() * depth;
-      rect(centre + (rand() - 0.5) * 330, y, 2 + rand() * 18, 1.5, dark ? '#ffdd8577' : '#dbffff80');
+      rect(parliamentX + (rand() - 0.5) * 330, y, 2 + rand() * 18, 1.5, dark ? '#ffdd8577' : '#dbffff80');
     }
     // A little green harbour ferry with a rounded cabin and a trailing wake.
     at(width * 0.56, Math.min(88, depth * 0.54), 1, () => {
