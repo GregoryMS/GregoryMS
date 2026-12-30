@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-29T23:38:38.451393+00:00",
+      "checkedAt": "2026-12-30T03:44:56.833726+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -71,12 +71,43 @@
             "Sky Sports UHD 1",
             "Sky Sports+ app"
           ]
+        },
+        {
+          "home": "Arsenal",
+          "away": "Brentford",
+          "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Main Event",
+            "Sky Sports Main Event UHD",
+            "Sky Sports+ app"
+          ]
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "AFC Bournemouth",
+          "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports+ HD",
+            "Sky Sports+ app"
+          ]
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Hull City",
+          "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Cricket",
+            "Sky Sports+ app"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-29T23:38:38.451393+00:00",
+      "checkedAt": "2026-12-30T03:44:56.833726+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -149,12 +180,39 @@
             "DAZN Canada",
             "Fubo Sports CA"
           ]
+        },
+        {
+          "home": "Arsenal",
+          "away": "Brentford",
+          "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "AFC Bournemouth",
+          "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Hull City",
+          "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-29T23:38:38.451393+00:00",
+      "checkedAt": "2026-12-30T03:44:56.833726+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -228,12 +286,39 @@
             "V sport Premier League NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Arsenal",
+          "away": "Brentford",
+          "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "V sport Premier League 1 NO",
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "AFC Bournemouth",
+          "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "V sport Premier League 3 NO",
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Hull City",
+          "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "V sport Premier League 4 NO",
+            "Viaplay NO"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-29T23:38:38.451393+00:00",
+      "checkedAt": "2026-12-30T03:44:56.833726+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -307,12 +392,40 @@
             "V Ultra HD",
             "Viaplay SE"
           ]
+        },
+        {
+          "home": "Arsenal",
+          "away": "Brentford",
+          "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "V Sport Premium",
+            "V Ultra HD",
+            "Viaplay SE"
+          ]
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "AFC Bournemouth",
+          "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "V Sport 1",
+            "Viaplay SE"
+          ]
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Hull City",
+          "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "V Sport Extra",
+            "Viaplay SE"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-29T23:38:38.451393+00:00",
+      "checkedAt": "2026-12-30T03:44:56.833726+00:00",
       "listings": [
         {
           "home": "Fulham",
@@ -386,6 +499,34 @@
             "Sky Sport Premier League",
             "Sky Top Event",
             "Sky Ultra HD",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Arsenal",
+          "away": "Brentford",
+          "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "Sky Sport 1",
+            "Sky Ultra HD",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "AFC Bournemouth",
+          "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "Sky Sport 2",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Hull City",
+          "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "Sky Sport 4",
             "WOW"
           ]
         }
