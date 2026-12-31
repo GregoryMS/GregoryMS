@@ -3,39 +3,8 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2026-12-30T18:43:09.298438+00:00",
+      "checkedAt": "2026-12-31T00:05:04.773832+00:00",
       "listings": [
-        {
-          "home": "Fulham",
-          "away": "Arsenal",
-          "start": "2026-12-30T19:30:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky Sports Football",
-            "Sky Sports UHD 2",
-            "Sky Sports+ app"
-          ]
-        },
-        {
-          "home": "Newcastle United",
-          "away": "Nottingham Forest",
-          "start": "2026-12-30T19:30:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky Sports+ HD",
-            "Sky Sports+ app"
-          ]
-        },
-        {
-          "home": "Ipswich Town",
-          "away": "Chelsea",
-          "start": "2026-12-30T20:15:00+00:00",
-          "channels": [
-            "NOW",
-            "Sky Sports Cricket",
-            "Sky Sports+ app"
-          ]
-        },
         {
           "home": "Brighton & Hove Albion",
           "away": "Manchester United",
@@ -102,40 +71,35 @@
             "Sky Sports Cricket",
             "Sky Sports+ app"
           ]
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Chelsea",
+          "start": "2027-01-06T19:30:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Main Event",
+            "Sky Sports Main Event UHD",
+            "Sky Sports+ app"
+          ]
+        },
+        {
+          "home": "Leeds United",
+          "away": "Manchester City",
+          "start": "2027-01-06T20:15:00+00:00",
+          "channels": [
+            "NOW",
+            "Sky Sports Premier League",
+            "Sky Sports UHD 1",
+            "Sky Sports+ app"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2026-12-30T18:43:09.298438+00:00",
+      "checkedAt": "2026-12-31T00:05:04.773832+00:00",
       "listings": [
-        {
-          "home": "Fulham",
-          "away": "Arsenal",
-          "start": "2026-12-30T19:30:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "Fubo Sports CA"
-          ]
-        },
-        {
-          "home": "Newcastle United",
-          "away": "Nottingham Forest",
-          "start": "2026-12-30T19:30:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "Fubo Sports CA"
-          ]
-        },
-        {
-          "home": "Ipswich Town",
-          "away": "Chelsea",
-          "start": "2026-12-30T20:15:00+00:00",
-          "channels": [
-            "DAZN Canada",
-            "Fubo Sports CA"
-          ]
-        },
         {
           "home": "Brighton & Hove Albion",
           "away": "Manchester United",
@@ -203,6 +167,24 @@
           "home": "Nottingham Forest",
           "away": "Hull City",
           "start": "2027-01-05T19:30:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Chelsea",
+          "start": "2027-01-06T19:30:00+00:00",
+          "channels": [
+            "DAZN Canada",
+            "Fubo Sports CA"
+          ]
+        },
+        {
+          "home": "Leeds United",
+          "away": "Manchester City",
+          "start": "2027-01-06T20:15:00+00:00",
           "channels": [
             "DAZN Canada",
             "Fubo Sports CA"
@@ -212,35 +194,8 @@
       "error": false
     },
     "NO": {
-      "checkedAt": "2026-12-30T18:43:09.298438+00:00",
+      "checkedAt": "2026-12-31T00:05:04.773832+00:00",
       "listings": [
-        {
-          "home": "Fulham",
-          "away": "Arsenal",
-          "start": "2026-12-30T19:30:00+00:00",
-          "channels": [
-            "V sport Premier League 2 NO",
-            "Viaplay NO"
-          ]
-        },
-        {
-          "home": "Newcastle United",
-          "away": "Nottingham Forest",
-          "start": "2026-12-30T19:30:00+00:00",
-          "channels": [
-            "V sport Premier League 3 NO",
-            "Viaplay NO"
-          ]
-        },
-        {
-          "home": "Ipswich Town",
-          "away": "Chelsea",
-          "start": "2026-12-30T20:15:00+00:00",
-          "channels": [
-            "TV3+ NO",
-            "Viaplay NO"
-          ]
-        },
         {
           "home": "Brighton & Hove Albion",
           "away": "Manchester United",
@@ -313,40 +268,31 @@
             "V sport Premier League 4 NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Chelsea",
+          "start": "2027-01-06T19:30:00+00:00",
+          "channels": [
+            "V sport Premier League 2 NO",
+            "Viaplay NO"
+          ]
+        },
+        {
+          "home": "Leeds United",
+          "away": "Manchester City",
+          "start": "2027-01-06T20:15:00+00:00",
+          "channels": [
+            "V sport Premier League NO",
+            "Viaplay NO"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2026-12-30T18:43:09.298438+00:00",
+      "checkedAt": "2026-12-31T00:05:04.773832+00:00",
       "listings": [
-        {
-          "home": "Fulham",
-          "away": "Arsenal",
-          "start": "2026-12-30T19:30:00+00:00",
-          "channels": [
-            "V Sport Premium",
-            "Viaplay SE"
-          ]
-        },
-        {
-          "home": "Newcastle United",
-          "away": "Nottingham Forest",
-          "start": "2026-12-30T19:30:00+00:00",
-          "channels": [
-            "V Sport Extra",
-            "Viaplay SE"
-          ]
-        },
-        {
-          "home": "Ipswich Town",
-          "away": "Chelsea",
-          "start": "2026-12-30T20:15:00+00:00",
-          "channels": [
-            "V Sport 1",
-            "Viaplay SE"
-          ]
-        },
         {
           "home": "Brighton & Hove Albion",
           "away": "Manchester United",
@@ -420,37 +366,32 @@
             "V Sport Extra",
             "Viaplay SE"
           ]
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Chelsea",
+          "start": "2027-01-06T19:30:00+00:00",
+          "channels": [
+            "V Sport 1",
+            "Viaplay SE"
+          ]
+        },
+        {
+          "home": "Leeds United",
+          "away": "Manchester City",
+          "start": "2027-01-06T20:15:00+00:00",
+          "channels": [
+            "V Sport Premium",
+            "V Ultra HD",
+            "Viaplay SE"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2026-12-30T18:43:09.298438+00:00",
+      "checkedAt": "2026-12-31T00:05:04.773832+00:00",
       "listings": [
-        {
-          "home": "Fulham",
-          "away": "Arsenal",
-          "start": "2026-12-30T19:30:00+00:00",
-          "channels": [
-            "WOW"
-          ]
-        },
-        {
-          "home": "Newcastle United",
-          "away": "Nottingham Forest",
-          "start": "2026-12-30T19:30:00+00:00",
-          "channels": [
-            "WOW"
-          ]
-        },
-        {
-          "home": "Ipswich Town",
-          "away": "Chelsea",
-          "start": "2026-12-30T20:15:00+00:00",
-          "channels": [
-            "WOW"
-          ]
-        },
         {
           "home": "Brighton & Hove Albion",
           "away": "Manchester United",
@@ -536,6 +477,25 @@
           "start": "2027-01-05T19:30:00+00:00",
           "channels": [
             "Sky Sport 4",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Chelsea",
+          "start": "2027-01-06T19:30:00+00:00",
+          "channels": [
+            "Sky Sport 1",
+            "WOW"
+          ]
+        },
+        {
+          "home": "Leeds United",
+          "away": "Manchester City",
+          "start": "2027-01-06T20:15:00+00:00",
+          "channels": [
+            "Sky Sport Mix",
+            "Sky Ultra HD",
             "WOW"
           ]
         }
