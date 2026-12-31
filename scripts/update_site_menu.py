@@ -38,7 +38,7 @@ APPS = [
     ('More', '/links.html', 'assets/tools-app.svg'),
 ]
 EXTRAS = [
-    ('Portal', 'https://portal.gregle.uk'), ('Bear Notes', 'https://web.bear.app'),
+    ('Portal', 'https://portal.gregle.uk'), ('The Times', 'https://www.thetimes.com'),
     ('Apple Maps', 'https://maps.apple.com'), ('Dictionary', '/dictionary.html'),
     ('Music', 'https://music.apple.com'),
     ('iCloud', 'https://icloud.com'), ('SpaceWeather', 'https://spaceweather.com'),
