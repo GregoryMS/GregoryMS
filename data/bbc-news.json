@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2026-12-31T08:31:31+00:00",
-  "fetchedAt": "2026-12-31T08:31:39.358397+00:00",
+  "feedUpdatedAt": "2026-12-31T16:40:25+00:00",
+  "fetchedAt": "2026-12-31T16:40:27.124604+00:00",
   "items": [
     {
-      "title": "Wallace & Gromit's Nick Park, Strictly's Shirley Ballas and F1 star Lando Norris lead New Year Honours list",
-      "link": "https://www.bbc.co.uk/news/articles/cqx22g7npx1go?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "'I started a petition as a worried mum' - honours for social media campaigners",
-      "link": "https://www.bbc.co.uk/news/articles/c6qxx0z7x84xo?at_medium=RSS&at_campaign=rss"
+      "title": "At least 31 dead and dozens missing after avalanche buries Kashmir village",
+      "link": "https://www.bbc.co.uk/news/articles/cwlyy8dexke3o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Trump signs legislation to ban Chinese cars from US market",
       "link": "https://www.bbc.co.uk/news/articles/cr622xg3x9z9o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Rising costs and fears of blackouts: Inside the battle to keep Britain's lights on",
-      "link": "https://www.bbc.co.uk/news/articles/cwz0kze7zxjmo?at_medium=RSS&at_campaign=rss"
+      "title": "Cubans tell BBC in Havana they want lives to improve but question whether US strikes will help",
+      "link": "https://www.bbc.co.uk/news/articles/crvgg8qxqn5wo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Cold health alert as Storm Eric threatens to bring snow to some parts on New Year's Day",
-      "link": "https://www.bbc.co.uk/weather/articles/c5744kppl7l8o?at_medium=RSS&at_campaign=rss"
+      "title": "UK woman trafficked to Epstein ranch, New Mexico investigation alleges",
+      "link": "https://www.bbc.co.uk/news/articles/c39ww88kpjpro?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Storm Eric to bring snow and strong winds in new year as warnings issued for parts of UK",
+      "link": "https://www.bbc.co.uk/weather/articles/crvgg8jelg1xo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Iran warns it is 'locked and loaded', as Trump reportedly weighs major US strikes",
+      "link": "https://www.bbc.co.uk/news/articles/c6zjjnpp0nmko?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Mother found dead at Dulwich home helped women flee violence, family say",
+      "link": "https://www.bbc.co.uk/news/articles/cqvggpd251g3o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Russia and Ukraine swap hundreds more prisoners as new year ceasefire under way",
+      "link": "https://www.bbc.co.uk/news/articles/ckz66dxqwvqyo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Teen dies and eight in hospital after Dudley car and bus crash",
+      "link": "https://www.bbc.co.uk/news/articles/cw4gg93z1dvmo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Household energy bills forecast to fall in spring - but by just 1%",
       "link": "https://www.bbc.co.uk/news/articles/cr1eegddg6ewo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "England's record-breaking coastal path facing rerouting in battle with sea",
-      "link": "https://www.bbc.co.uk/news/articles/cmkggw51egl3o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "The dogs that survived a house of 'horror' and found loving homes",
-      "link": "https://www.bbc.co.uk/news/articles/c6lyy4qlpq10o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Watch: On the ground in Cuba after US strikes",
-      "link": "https://www.bbc.co.uk/news/videos/c83vv9ry3v1ro?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "New year ceasefire between Russia and Ukraine appears to be holding",
-      "link": "https://www.bbc.co.uk/news/articles/ckz66dxqwvqyo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
