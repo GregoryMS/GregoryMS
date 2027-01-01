@@ -110,9 +110,11 @@ async function canada(place, now) {
     number(rise) && number(set) ? now < rise || now >= set : undefined;
   const days = [];
   for (const f of p.forecastGroup?.forecasts || []) {
-    const raw = en(f.period?.value) || en(f.period?.textForecastName) || '';
-    const key = /^(today|tonight|this morning|this afternoon|this evening)$/i.test(raw)
-      ? 'Today' : raw.replace(/ night$/i, '');
+    // ECCC can name tonight both "Thursday night" and "Tonight".
+    const name = en(f.period?.textForecastName);
+    const raw = en(f.period?.value) || name || '';
+    const today = /^(today|tonight|this morning|this afternoon|this evening)$/i;
+    const key = today.test(name) || today.test(raw) ? 'Today' : raw.replace(/ night$/i, '');
     if (!key) continue;
     let day = days.find(d => d.key === key);
     if (!day) { day = {key}; days.push(day); }

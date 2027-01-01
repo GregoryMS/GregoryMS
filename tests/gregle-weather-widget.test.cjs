@@ -360,3 +360,16 @@ for (const family of ['medium','large']) {
     assert.equal(w.items.includes('Forecast'),family === 'large');
   });
 }
+
+test('ECCC named weeknight with a Tonight label stays out of the four-day outlook', async () => {
+  const forecasts = ca.forecastGroup.forecasts.slice(1);
+  forecasts[0] = {...forecasts[0],period:{value:{en:'Thursday night'},textForecastName:{en:'Tonight'}}};
+  const canada = {...ca,forecastGroup:{forecasts}};
+  const meteo = {...om,daily:{time:[now/1000],temperature_2m_max:[10],temperature_2m_min:[4]}};
+  for (const family of ['medium','large']) {
+    const w = await run({family,canada,meteo});
+    assert.ok(w.items.includes('H 10°   L 6°'));
+    assert.ok(!w.items.includes('Thu'));
+    if (family === 'large') assert.deepEqual(w.items.filter(x=>/^(Fri|Sat|Sun|Mon)$/.test(x)),['Fri','Sat','Sun','Mon']);
+  }
+});
