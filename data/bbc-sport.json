@@ -1,7 +1,7 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2027-01-01T01:05:11+00:00",
-  "fetchedAt": "2027-01-01T01:05:13.405702+00:00",
+  "feedUpdatedAt": "2027-01-01T08:10:57+00:00",
+  "fetchedAt": "2027-01-01T08:11:03.525765+00:00",
   "items": [
     {
       "title": "The men's footballers who could be on the move in January",
@@ -16,10 +16,6 @@
       "link": "https://www.bbc.co.uk/sport/football/articles/ckm225d7mn31o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Tribe could have lost some sight in right eye without Christmas operation",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/cjzxx150rrpwo?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "Sutton's predictions v singer-songwriter & Spurs fan Nippa",
       "link": "https://www.bbc.co.uk/sport/football/articles/cmx22eqvyr2do?at_medium=RSS&at_campaign=rss"
     },
@@ -32,16 +28,20 @@
       "link": "https://www.bbc.co.uk/sport/articles/c6jee25lejkwo?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "Arsenal to rival Chelsea for Scott - Friday's gossip",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c65yygw78387o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "The adventure of an unlikely GB team before the padel boom",
+      "link": "https://www.bbc.co.uk/sport/tennis/articles/cm4ggd1pexdno?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "Everton aiming to have new owners by summer 2027",
       "link": "https://www.bbc.co.uk/sport/football/articles/c6pwwzjvd2ddo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "'Ronnie O'Sullivan of racing' Loughnane caps record year with five-timer",
-      "link": "https://www.bbc.co.uk/sport/horse-racing/articles/c52eewygdg4wo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Who makes our pundits' Lions women XV?",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cwrkknyz7ypxo?at_medium=RSS&at_campaign=rss"
+      "title": "Who am I? Plus today's other quizzes",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cxj00292zr82o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
