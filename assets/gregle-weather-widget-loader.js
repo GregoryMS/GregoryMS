@@ -3,7 +3,7 @@
 // Adaptive weather backgrounds
 // Persistent offline caching
 
-const version = "73c4deecd6e4d15a5c334efc4c3a63ac46612950"
+const version = "aa877f2646b1a329e201d3b7a8f06f543f39f9b8"
 const fm = FileManager.local()
 
 const file = fm.joinPath(
