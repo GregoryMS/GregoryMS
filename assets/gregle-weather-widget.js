@@ -166,17 +166,20 @@ function precipitation(series, now) {
 async function openMeteo(place, now, large) {
   const coords = 'latitude=' + place.latitude + '&longitude=' + place.longitude;
   const data = await get('https://api.open-meteo.com/v1/forecast?' + coords +
-    '&current=temperature_2m,weather_code,is_day,wind_speed_10m,wind_gusts_10m' +
+    '&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_gusts_10m' +
     '&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=' +
     (large ? 5 : 1) + '&timeformat=unixtime&minutely_15=precipitation,snowfall&forecast_minutely_15=6');
   const c = data.current, d = data.daily;
+  // Match the freshness window for the current reading in weather-details.js.
+  const age = now - c?.time * 1000;
+  const feelsLike = age >= -5 * minute && age <= 180 * minute ? c?.apparent_temperature : null;
   const night = c?.is_day === 0;
   const days = (d?.time || []).map((seconds,i) => ({
     key:i ? new Date((seconds + (data.utc_offset_seconds || 0)) * 1000)
       .toLocaleDateString('en-GB', {weekday:'long', timeZone:'UTC'}) : 'Today',
     high:d.temperature_2m_max?.[i], low:d.temperature_2m_min?.[i], condition:describe(d.weather_code?.[i], false)
   }));
-  return {temp:c?.temperature_2m, condition:describe(c?.weather_code, night), night, days,
+  return {temp:c?.temperature_2m, feelsLike, condition:describe(c?.weather_code, night), night, days,
     wind:c?.wind_speed_10m, gust:c?.wind_gusts_10m, rain:precipitation(data.minutely_15, now)};
 }
 
@@ -222,7 +225,7 @@ async function weather(place, large, store) {
   const result = {time:now, source, temp:primary.temp, wind:primary.wind ?? om?.wind,
     gust:primary.gust, condition:sky?.condition || '', night:sky?.night ?? om?.night, days};
   store.save({...result, place});
-  return {...result, alerts, rain:om?.rain};
+  return {...result, alerts, rain:om?.rain, feelsLike:om?.feelsLike};
 }
 
 // Transparent weather artwork is embedded for offline use.
@@ -411,9 +414,24 @@ function render(place, data, family) {
     header.addSpacer();
     if (number(data.temp)) {
       conditions(header, kind, compact ? 26 : 31);
-      const size = data.cached ? 25 : warning ? 33 : 40;
-      const reading = text(widget, degrees(data.temp), size);
+      // Share the temperature row, leaving the condition and footer at full width.
+      const showFeels = !data.cached && number(data.feelsLike);
+      const temperatures = showFeels ? row(widget) : widget;
+      const wide = showFeels && Math.round(data.temp) <= -10;
+      const size = data.cached ? 25 : wide ? 31 : warning ? 33 : 40;
+      const reading = text(temperatures, degrees(data.temp), size);
       reading.font = Font.lightSystemFont(size);
+      if (showFeels) {
+        temperatures.addSpacer(6);
+        const estimate = temperatures.addStack();
+        estimate.layoutVertically();
+        const label = row(estimate);
+        label.addSpacer();
+        text(label, 'Feels like', 9.5, false, new Color('#FFFFFF', .86));
+        const value = row(estimate);
+        value.addSpacer();
+        text(value, degrees(data.feelsLike), 16, true, secondary);
+      }
       text(widget, condition, compact ? 12 : 13, true);
       if (data.cached) text(widget, 'Offline · ' + (dateLabel ? dateLabel + ' · ' : '') + time, 9, true, secondary);
     } else {

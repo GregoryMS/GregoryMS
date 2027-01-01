@@ -274,3 +274,37 @@ test('small cached reading still fits alongside a fresh alert when the temperatu
   assert.ok(w.items.includes('Coastal flooding statement'));
   assert.ok(w.height <= 148,w.height);
 });
+
+test('current feels like shares the temperature row without moving the condition or footer', async () => {
+  for (const [temp,feels] of [[9,6.8],[0,0],[22,22],[-12,-20.4]]) {
+    for (const warnings of [[],[warning('Freezing Rain Warning','orange'),coastal]]) {
+      const canada = {...ca,warnings,currentConditions:{temperature:metric(temp),condition:{en:'Mostly Cloudy'}}};
+      const meteo = {...om,current:{...om.current,time:now/1000,apparent_temperature:feels}};
+      const w = await run({family:'small',canada,meteo});
+      const temperatures = w.children[1];
+      assert.ok(temperatures.horizontal);
+      assert.deepEqual(temperatures.items,[temp+'°','Feels like',Math.round(feels)+'°']);
+      assert.equal(w.children[2].text,'Mostly Cloudy');
+      assert.ok(w.children.at(-1).items.includes(warnings.length ? '+1' : 'Rain expected now'));
+      assert.ok(w.height <= 148,w.height);
+    }
+  }
+});
+
+test('missing, old, future and offline estimates leave the small reading uncluttered', async () => {
+  const store = {};
+  for (const [age,value] of [[0,null],[181,4],[-6,4],[0,'6']]) {
+    const current = {...om.current,time:now/1000-age*60,apparent_temperature:value};
+    const w = await run({meteo:{...om,current}});
+    assert.equal(w.children[1].text,'7°');
+    assert.ok(!w.items.includes('Feels like'));
+  }
+  const meteo = {...om,current:{...om.current,time:now/1000,apparent_temperature:4}};
+  const fresh = await run({store,meteo,canada:null});
+  assert.deepEqual(fresh.children[1].items,['9°','Feels like','4°']);
+  const offline = await run({store,meteo:null,canada:null});
+  assert.ok(!offline.items.includes('Feels like'));
+  for (const family of ['medium','large']) {
+    assert.ok(!(await run({family,meteo})).items.includes('Feels like'));
+  }
+});
