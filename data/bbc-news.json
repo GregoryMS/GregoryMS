@@ -1,27 +1,27 @@
 {
   "source": "https://feeds.bbci.co.uk/news/rss.xml",
-  "feedUpdatedAt": "2027-01-01T02:46:00+00:00",
-  "fetchedAt": "2027-01-01T02:46:10.422038+00:00",
+  "feedUpdatedAt": "2027-01-01T10:18:07+00:00",
+  "fetchedAt": "2027-01-01T10:18:13.197248+00:00",
   "items": [
     {
       "title": "Watch: Fireworks, drones and bell tolling at new year celebrations across the world",
       "link": "https://www.bbc.co.uk/news/videos/c3qjj4x7vvjeo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Energy bills rise for millions as new price cap kicks in",
+      "title": "Storm Eric brings snow and strong wind warnings for parts of UK",
+      "link": "https://www.bbc.co.uk/news/articles/c9vgg7l80jjdo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Energy bills rise for millions as price cap jumps by 26%",
       "link": "https://www.bbc.co.uk/news/articles/cmlyy8yv9z7yo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "At least 60 dead after avalanche buries Kashmir village",
-      "link": "https://www.bbc.co.uk/news/articles/cw0778394981o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Child killer Mary Bell has died",
-      "link": "https://www.bbc.co.uk/news/articles/c5wyy0elmz9yo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Lifelong smoking ban for under-18s starts in UK",
       "link": "https://www.bbc.co.uk/news/articles/cvy0ee88rwpxo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Two arrested after man dies in Slough triple stabbing",
+      "link": "https://www.bbc.co.uk/news/articles/cm4gg7g9n3v7o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Poker player, pilot and part-time wrestler among new Traitors contestants",
@@ -32,16 +32,16 @@
       "link": "https://www.bbc.co.uk/news/articles/cxr556j571y1o?at_medium=RSS&at_campaign=rss"
     },
     {
+      "title": "Child killer Mary Bell has died",
+      "link": "https://www.bbc.co.uk/news/articles/c5wyy0elmz9yo?at_medium=RSS&at_campaign=rss"
+    },
+    {
       "title": "'They only want change' - One Cuban's hope for the future of the island",
       "link": "https://www.bbc.co.uk/news/videos/c6j99epwepd4o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Actor Kiefer Sutherland facing charges in alleged assault on Uber driver",
-      "link": "https://www.bbc.co.uk/news/articles/cmwyynz2qyvlo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Storm Eric to bring snow and strong winds in new year as warnings issued for parts of UK",
-      "link": "https://www.bbc.co.uk/weather/articles/crvgg8jelg1xo?at_medium=RSS&at_campaign=rss"
+      "title": "More than 40 dead and dozens missing in Kashmir avalanche that buried village",
+      "link": "https://www.bbc.co.uk/news/articles/cw0778394981o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
