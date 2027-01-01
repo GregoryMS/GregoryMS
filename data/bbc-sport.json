@@ -1,47 +1,47 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2026-12-31T19:48:02+00:00",
-  "fetchedAt": "2026-12-31T19:48:08.118510+00:00",
+  "feedUpdatedAt": "2027-01-01T01:05:11+00:00",
+  "fetchedAt": "2027-01-01T01:05:13.405702+00:00",
   "items": [
+    {
+      "title": "The men's footballers who could be on the move in January",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cmrllk63201no?at_medium=RSS&at_campaign=rss"
+    },
     {
       "title": "Real Madrid agree to sign Gabriel, 16, on three-year deal",
       "link": "https://www.bbc.co.uk/sport/football/articles/cjy566g6ggvro?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Everton aiming to have new owners by summer 2027",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c6pwwzjvd2ddo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "The men's footballers who could be on the move in January",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cmrllk63201no?at_medium=RSS&at_campaign=rss"
+      "title": "Everton to open talks with Espanyol striker Fernandez",
+      "link": "https://www.bbc.co.uk/sport/football/articles/ckm225d7mn31o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Tribe could have lost some sight in right eye without Christmas operation",
       "link": "https://www.bbc.co.uk/sport/cricket/articles/cjzxx150rrpwo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Can you beat BBC Sport's bumper sports quiz of 2026?",
-      "link": "https://www.bbc.co.uk/sport/articles/c6jee25lejkwo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Maguire penalty award at Arsenal was incorrect - panel",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cjlyyzd6nl5lo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Who makes our pundits' Lions women XV?",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cwrkknyz7ypxo?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "Sutton's predictions v singer-songwriter & Spurs fan Nippa",
       "link": "https://www.bbc.co.uk/sport/football/articles/cmx22eqvyr2do?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Farke signs new Leeds deal until 2029",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cw244qg6n9d2o?at_medium=RSS&at_campaign=rss"
+      "title": "Black football pioneer Stacey dies aged 82",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c9144x2p6jllo?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Transfer sagas and wonder kids - young players to watch in 2027",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cm2l5d5kkywxo?at_medium=RSS&at_campaign=rss"
+      "title": "Can you beat BBC Sport's bumper sports quiz of 2026?",
+      "link": "https://www.bbc.co.uk/sport/articles/c6jee25lejkwo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Everton aiming to have new owners by summer 2027",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c6pwwzjvd2ddo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'Ronnie O'Sullivan of racing' Loughnane caps record year with five-timer",
+      "link": "https://www.bbc.co.uk/sport/horse-racing/articles/c52eewygdg4wo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Who makes our pundits' Lions women XV?",
+      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cwrkknyz7ypxo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
