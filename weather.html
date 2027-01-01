@@ -115,7 +115,7 @@
     loading = copy.disabled = true;
     status.textContent = 'Loading widget code…';
     try {
-      const response = await fetch('/assets/gregle-weather-widget-loader.js?v=17397330', {cache:'no-cache'});
+      const response = await fetch('/assets/gregle-weather-widget-loader.js?v=f033b429', {cache:'no-cache'});
       const code = await response.text();
       if (!response.ok || !code.startsWith('// Gregle Weather\n') || !code.includes('importModule(file)')) throw Error();
       source.value = code;

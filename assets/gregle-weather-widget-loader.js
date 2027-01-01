@@ -3,7 +3,7 @@
 // For the in-app preview, choose "small", "medium" or "large".
 const preview = "small"
 
-const version = "17397330e25fe461796f32ba164b2119f198c485"
+const version = "f033b429e843955b8227c48155ed7094a20f7754"
 const fm = FileManager.local()
 
 const file = fm.joinPath(
