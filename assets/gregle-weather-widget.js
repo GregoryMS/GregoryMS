@@ -279,6 +279,14 @@ const nightSkies = {
   cloud: ['#232F44 #414D60', '#121A2A #303A4B']
 };
 
+// The small face uses a brighter lower sky under the inset footer.
+const smallSkies = {
+  sun: ['#0055CB #319EEB', '#064EB5 #288BD4'],
+  partly: ['#1161B8 #559BCE', '#105197 #427FB0'],
+  cloud: ['#405E81 #7593B3', '#324D70 #607E9F'],
+  cloudyNight: ['#09133E #38588F', '#070F36 #304C80']
+};
+
 function render(place, data, family) {
   const widget = new ListWidget();
   const small = family === 'small', large = family === 'large';
@@ -288,7 +296,8 @@ function render(place, data, family) {
   const accent = ink;
   const kind = iconKind(data.condition, data.night);
   const palette = data.night ? nightSkies[kind] || nightSkies.cloud : skies[kind];
-  const [light, dark] = palette.map(pair => pair.split(' '));
+  const smallPalette = small && smallSkies[data.night && kind === 'cloud' ? 'cloudyNight' : kind];
+  const [light, dark] = (smallPalette || palette).map(pair => pair.split(' '));
   const sky = new LinearGradient();
   sky.startPoint = new Point(0.5, 0);
   sky.endPoint = new Point(0.5, 1);
@@ -298,7 +307,6 @@ function render(place, data, family) {
   const runURL = URLScheme.forRunningScript();
   widget.url = runURL + (runURL.includes('?') ? '&' : '?') + 'gregleView=weather';
   widget.spacing = 0;
-  widget.setPadding(11, small ? 12 : 15, 11, small ? 12 : 15);
   widget.refreshAfterDate = new Date(Date.now() + (data.cached || !number(data.temp) ? 5 : 15) * minute);
 
   function text(parent, value, size, bold = false, color = ink, lines = 1) {
@@ -307,6 +315,7 @@ function render(place, data, family) {
     label.textColor = color;
     label.lineLimit = lines;
     label.minimumScaleFactor = .73;
+    return label;
   }
   function row(parent) {
     const stack = parent.addStack();
@@ -331,6 +340,93 @@ function render(place, data, family) {
       text(parent, symbols[key], size * .7);
     }
   }
+  // Reserve the bottom row for the most useful detail. Keep the sky and
+  // current condition visible even when the forecast or alert feed is down.
+  function symbol(parent, name, size, tint, fallback) {
+    const glyph = typeof SFSymbol !== 'undefined' && SFSymbol.named(name);
+    if (!glyph) return text(parent, fallback, size, true, tint);
+    const image = parent.addImage(glyph.image);
+    image.imageSize = new Size(size, size);
+    image.tintColor = tint;
+    image.applyFittingContentMode();
+  }
+  function alertTitle(title) {
+    return title === title.toUpperCase() ? title[0] + title.slice(1).toLowerCase() : title;
+  }
+  function smallFooter() {
+    const alert = data.alerts?.[0];
+    if (alert) {
+      // Uncoloured bulletins (including statements) have a neutral banner.
+      const tone = new Color(alert.level === 3 ? '#FFFFFF' : '#091B36');
+      const bar = row(widget);
+      bar.backgroundColor = new Color(['#D8E9FC','#FFD45A','#FFAA50','#C51E37'][alert.level]);
+      bar.cornerRadius = 7;
+      bar.setPadding(4, 6, 4, 6);
+      symbol(bar, 'exclamationmark.triangle.fill', 13, tone, '⚠︎');
+      bar.addSpacer(4);
+      text(bar, alertTitle(alert.title), 10, true, tone, 2);
+      bar.addSpacer();
+      if (data.alerts.length > 1) text(bar, '+' + (data.alerts.length - 1), 10, true, tone);
+      return;
+    }
+    const rule = row(widget);
+    rule.size = new Size(0, .6);
+    rule.backgroundColor = new Color('#FFFFFF', .48);
+    rule.addSpacer();
+    widget.addSpacer(6);
+    const footer = row(widget);
+    if (data.alerts === null) {
+      text(footer, 'Warnings unavailable', 9.5, false, secondary);
+    } else if (data.rain) {
+      const snow = data.rain.startsWith('Snow');
+      symbol(footer, snow ? 'snowflake' : 'drop.fill', 10,
+        new Color(snow ? '#F3FCFF' : data.night ? '#69D3FF' : '#BCF6FF'), snow ? '❄︎' : '💧');
+      footer.addSpacer(3);
+      text(footer, data.rain, 10, true);
+    } else if (number(data.wind)) {
+      symbol(footer, 'wind', 13, secondary, 'Wind');
+      footer.addSpacer(4);
+      text(footer, Math.round(data.wind) + ' km/h', 11, false, secondary);
+    } else {
+      text(footer, 'Wind unavailable', 10, false, secondary);
+    }
+    footer.addSpacer();
+    if (data.source && !data.cached) {
+      footer.addSpacer(3);
+      text(footer, time, 10, false, secondary);
+    }
+  }
+
+  const savedDate = new Date(data.time);
+  const time = clock(savedDate);
+  const older = data.cached && savedDate.toDateString() !== new Date(Date.now()).toDateString();
+  const dateLabel = older ? savedDate.toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'}) : '';
+  const condition = data.condition || 'Sky data unavailable';
+  if (small) {
+    widget.setPadding(14, 17, 15, 17);
+    const warning = !!data.alerts?.length;
+    const compact = warning || data.cached;
+    const header = row(widget);
+    text(header, place.name, 16, true);
+    header.addSpacer();
+    if (number(data.temp)) {
+      conditions(header, kind, compact ? 26 : 31);
+      const size = data.cached ? 25 : warning ? 33 : 40;
+      const reading = text(widget, degrees(data.temp), size);
+      reading.font = Font.lightSystemFont(size);
+      text(widget, condition, compact ? 12 : 13, true);
+      if (data.cached) text(widget, 'Offline · ' + (dateLabel ? dateLabel + ' · ' : '') + time, 9, true, secondary);
+    } else {
+      widget.addSpacer();
+      text(widget, 'Weather unavailable', 13, true);
+      text(widget, 'Tap to open Gregle', 11, false, secondary);
+    }
+    widget.addSpacer();
+    if (number(data.temp) || warning || data.alerts === null) smallFooter();
+    return widget;
+  }
+
+  widget.setPadding(11, 15, 11, 15);
   function status() {
     const alert = data.alerts?.[0];
     if (alert) {
@@ -341,34 +437,24 @@ function render(place, data, family) {
       ][Math.max(0, alert.level - 1)];
       const bar = row(widget);
       bar.backgroundColor = background;
-      bar.cornerRadius = small ? 7 : 9;
-      const padding = small ? 3 : 5;
-      bar.setPadding(padding, 6, padding, 6);
-      text(bar, '⚠︎', small ? 12 : 15, true, tone);
+      bar.cornerRadius = 9;
+      bar.setPadding(5, 6, 5, 6);
+      text(bar, '⚠︎', 15, true, tone);
       bar.addSpacer(4);
-      const title = alert.title === alert.title.toUpperCase() ?
-        alert.title[0] + alert.title.slice(1).toLowerCase() : alert.title;
-      text(bar, title + (data.alerts.length > 1 ? ' +' + (data.alerts.length - 1) : ''),
-        small ? 10 : 12, true, tone, 2);
+      text(bar, alertTitle(alert.title) + (data.alerts.length > 1 ? ' +' + (data.alerts.length - 1) : ''),
+        12, true, tone, 2);
     } else if (data.alerts === null) {
-      text(widget, 'Warnings unavailable', small ? 10 : 11, false, secondary);
+      text(widget, 'Warnings unavailable', 11, false, secondary);
     } else if (data.rain) {
-      text(widget, data.rain, small ? 11 : 12, true, accent);
-    } else if (small && number(data.wind)) {
-      text(widget, 'Wind ' + Math.round(data.wind) + ' km/h', 11, false, secondary);
-    } else if (!small) {
+      text(widget, data.rain, 12, true, accent);
+    } else {
       text(widget, 'Gregle Weather', 11, true, accent);
     }
   }
   const header = row(widget);
-  text(header, place.name, small ? 14 : 17, true, accent);
+  text(header, place.name, 17, true, accent);
   header.addSpacer();
-  const time = clock(new Date(data.time));
-  const savedDate = new Date(data.time);
-  const older = data.cached && savedDate.toDateString() !== new Date(Date.now()).toDateString();
-  const dateLabel = older ? savedDate.toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'}) : '';
   if (data.cached) text(header, 'Offline · ' + time, 10, true, accent);
-  else if (small && data.source) text(header, time, 10, false, secondary);
   else if (data.source) text(header, data.source + ' · ' + time, 10, false, secondary);
   if (!number(data.temp)) {
     widget.addSpacer();
@@ -382,27 +468,21 @@ function render(place, data, family) {
   const today = data.days[0]?.key === 'Today' ? data.days[0] : null;
   const range = dateLabel || [number(today?.high) ? 'H ' + degrees(today.high) : '',
     number(today?.low) ? 'L ' + degrees(today.low) : ''].filter(Boolean).join('   ');
-  const condition = data.condition || 'Sky data unavailable';
   widget.addSpacer();
   // Keep the icon directly on the panel, alongside the reading as on the site.
   const current = row(widget);
-  conditions(current, kind, small ? 41 : large ? 65 : 56);
-  current.addSpacer(small ? 5 : 9);
-  text(current, degrees(data.temp), small ? 36 : large ? 49 : 42, false);
+  conditions(current, kind, large ? 65 : 56);
+  current.addSpacer(9);
+  text(current, degrees(data.temp), large ? 49 : 42, false);
   current.addSpacer();
-  if (small) {
-    text(widget, condition, 12, true);
-    if (range) text(widget, range, 11, false, secondary);
-  } else {
-    const details = current.addStack();
-    details.layoutVertically();
-    details.spacing = 3;
-    text(details, condition, large ? 17 : 15, true);
-    if (range) text(details, range, 13, false, secondary);
-    if (number(data.wind)) {
-      const gust = number(data.gust) && data.gust > data.wind ? ' · Gust ' + Math.round(data.gust) : '';
-      text(details, 'Wind ' + Math.round(data.wind) + gust + ' km/h', 11, false, secondary);
-    }
+  const details = current.addStack();
+  details.layoutVertically();
+  details.spacing = 3;
+  text(details, condition, large ? 17 : 15, true);
+  if (range) text(details, range, 13, false, secondary);
+  if (number(data.wind)) {
+    const gust = number(data.gust) && data.gust > data.wind ? ' · Gust ' + Math.round(data.gust) : '';
+    text(details, 'Wind ' + Math.round(data.wind) + gust + ' km/h', 11, false, secondary);
   }
   widget.addSpacer();
   status();

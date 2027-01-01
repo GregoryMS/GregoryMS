@@ -28,13 +28,14 @@ class Stack {
   layoutHorizontally() { this.horizontal = true; }
   layoutVertically() { this.horizontal = false; }
   centerAlignContent() {}
-  setPadding(top,left,bottom) { this.padding = top + bottom; }
+  setPadding(top,left,bottom,right) { this.padding = top + bottom; this.insets = [top,left,bottom,right]; }
   append(child) { this.children.push(child); return child; }
   addStack() { return this.append(new Stack()); }
   addSpacer(height = 0) { this.append({height}); }
   addImage(image) { return this.append({image, applyFittingContentMode() {}}); }
   addText(text) { return this.append({text}); }
   get height() {
+    if (this.size?.height) return this.size.height;
     const sizes = this.children.map(c => c.font ? c.font * 1.25 * c.lineLimit : c.imageSize?.height ?? c.height);
     return (this.padding || 0) + (this.horizontal ? Math.max(0,...sizes) :
       sizes.reduce((a,b)=>a+b,0) + (this.spacing || 0) * (sizes.length - 1));
@@ -59,7 +60,8 @@ async function run({family, canada = ca, meteo = om, store = {}, noSymbols = fal
       static dynamic(light,dark) { return [light.hex,dark.hex]; }
     },
     Size:class { constructor(width,height) { this.height = height; } },
-    Font:{systemFont:s=>s, semiboldSystemFont:s=>s},
+    Font:{systemFont:s=>s, semiboldSystemFont:s=>s, lightSystemFont:s=>s},
+    SFSymbol:{named:name=>noSymbols ? null : {image:name}},
     Data:{fromBase64String(value) {
       currentArt ??= value;
       return Buffer.from(value,'base64');
@@ -85,10 +87,11 @@ async function run({family, canada = ca, meteo = om, store = {}, noSymbols = fal
 }
 
 for (const family of ['small','medium','large']) {
-  test(family + ' shows the current icon, range and warning within the height budget', async () => {
+  test(family + ' shows the current icon and warning within the height budget', async () => {
     const widget = await run({family});
-    for (const value of ['Victoria','7°','PNG','Rain','H 8°   L 6°','Coastal flooding statement'])
+    for (const value of ['Victoria','7°','PNG','Rain','Coastal flooding statement'])
       assert.ok(widget.items.includes(value), value);
+    assert.equal(widget.items.includes('H 8°   L 6°'), family !== 'small');
     assert.equal(widget.backgroundGradient.colors.length, 2);
     for (const [light, dark] of widget.backgroundGradient.colors) assert.notEqual(light, dark);
     assert.equal(widget.url, 'scriptable:///run?scriptName=Gregle%20Weather&gregleView=weather');
@@ -110,7 +113,8 @@ test('small preview, station night icon and no stale or cancelled warnings', asy
 test('alert severity, deduplication and symbol fallback', async () => {
   const red = warning('Wind warning','red');
   const widget = await run({canada:{...ca,warnings:[coastal,red,red]},noSymbols:true});
-  assert.ok(widget.items.includes('Wind warning +1'));
+  assert.ok(widget.items.includes('Wind warning'));
+  assert.ok(widget.items.includes('+1'));
   assert.ok(widget.items.includes('🌧️'));
 });
 
@@ -142,7 +146,7 @@ test('offline results are labelled, location-specific and never repeat cached wa
 
 test('after sunset the remaining low is paired with today’s high, never tomorrow’s', async () => {
   const meteo = {...om, daily:{time:[now/1000],temperature_2m_max:[13],temperature_2m_min:[4]}};
-  const widget = await run({canada:{...ca, forecastGroup:{forecasts:ca.forecastGroup.forecasts.slice(1)}},meteo});
+  const widget = await run({family:'medium',canada:{...ca, forecastGroup:{forecasts:ca.forecastGroup.forecasts.slice(1)}},meteo});
   assert.ok(widget.items.includes('H 13°   L 6°'));
 });
 
@@ -227,3 +231,46 @@ for (const offline of [false,true]) {
     assert.deepEqual(events,['https://weather.gregle.uk/', ...(offline ? ['retry'] : []), true, 'done']);
   });
 }
+
+test('small header and inset footer switch between wind, rain and snow', async () => {
+  const canada = {...ca, warnings:[]};
+  const clock = new Date(now).toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
+  for (const [minutes, snow, glyph, notice] of [
+    [65, 0, 'wind', '16 km/h'], [23, 0, 'drop.fill', 'Rain in 8–23 min'],
+    [10, 0, 'drop.fill', 'Rain expected now'], [30, 1, 'snowflake', 'Snow in 15–30 min'],
+    [5, 1, 'snowflake', 'Snow expected now']
+  ]) {
+    const meteo = {...om,minutely_15:{time:[now/1000+minutes*60],precipitation:[.3],snowfall:[snow]}};
+    const w = await run({family:'small',canada,meteo});
+    assert.deepEqual(w.insets,[14,17,15,17]);
+    assert.deepEqual(w.children[0].items,['Victoria','PNG']);
+    assert.equal(w.children[1].text,'7°');
+    assert.equal(w.children[2].text,'Rain');
+    assert.ok(w.children.some(c=>c.size?.height === .6));
+    assert.deepEqual(w.children.at(-1).items,[glyph,notice,clock]);
+    assert.ok(w.height <= 148,w.height);
+  }
+});
+
+test('small banners replace the forecast and reserve room for two lines and a count', async () => {
+  for (const [colour,hex] of [['yellow','#FFD45A'],['orange','#FFAA50'],['red','#C51E37']]) {
+    const alert = warning('Freezing Rain Warning',colour);
+    const canada = {...ca,warnings:[coastal,alert,alert,warning('Fog advisory','')]};
+    const w = await run({family:'small',canada});
+    const banner = w.children.at(-1);
+    assert.deepEqual(banner.items,['exclamationmark.triangle.fill','Freezing Rain Warning','+2']);
+    assert.equal(banner.backgroundColor.hex,hex);
+    assert.equal(banner.children.find(c=>c.text).lineLimit,2);
+    assert.ok(!w.items.includes('Rain expected now'));
+    assert.ok(w.height <= 148,w.height);
+  }
+});
+
+test('small cached reading still fits alongside a fresh alert when the temperature is unavailable', async () => {
+  const store = {};
+  await run({store});
+  const w = await run({store,canada:{...ca,currentConditions:null},meteo:null});
+  assert.ok(w.items.some(t=>t.startsWith('Offline · ')));
+  assert.ok(w.items.includes('Coastal flooding statement'));
+  assert.ok(w.height <= 148,w.height);
+});
