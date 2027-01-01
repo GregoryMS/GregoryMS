@@ -46,7 +46,7 @@ class Stack {
   presentLarge() { this.preview = 'large'; }
 }
 
-async function run({family, canada = ca, meteo = om, store = {}, noSymbols = false, parameter = '', at = now, gps = true, city = 'Victoria'} = {}) {
+async function run({family, preview, canada = ca, meteo = om, store = {}, noSymbols = false, parameter = '', at = now, gps = true, city = 'Victoria'} = {}) {
   let widget, currentArt;
   const context = {
     module:{}, args:{widgetParameter:parameter}, config:{widgetFamily:family, runsInWidget:!!family},
@@ -81,7 +81,7 @@ async function run({family, canada = ca, meteo = om, store = {}, noSymbols = fal
     }
   };
   vm.runInNewContext(source, context);
-  await context.module.exports();
+  await context.module.exports(preview);
   widget.currentArt = currentArt;
   return widget;
 }
@@ -305,6 +305,58 @@ test('missing, old, future and offline estimates leave the small reading unclutt
   const offline = await run({store,meteo:null,canada:null});
   assert.ok(!offline.items.includes('Feels like'));
   for (const family of ['medium','large']) {
-    assert.ok(!(await run({family,meteo})).items.includes('Feels like'));
+    assert.ok((await run({family,meteo})).items.includes('Feels like'));
   }
 });
+
+for (const family of ['medium','large']) {
+  const maxHeight = family === 'large' ? 300 : 148;
+  const meteo = {...om,current:{...om.current,time:now/1000,apparent_temperature:-19.6}};
+  const canada = {...ca,warnings:[],currentConditions:{...ca.currentConditions,
+    temperature:metric(-12),wind:{speed:metric(28),gust:metric(60)},condition:{en:'Mostly Cloudy'}}};
+  test(family + ' groups temperatures, keeps wind and uses the same sky as small', async () => {
+    const small = await run({family:'small',canada,meteo});
+    for (const [amount,snow,notice] of [[0,0,'wind'],[.2,0,'Rain in 8–23 min'],[.3,.1,'Snow in 8–23 min']]) {
+      const w = await run({family,canada,meteo:{...meteo,minutely_15:{
+        time:[now/1000+23*60],precipitation:[amount],snowfall:[snow]}}});
+      assert.deepEqual(w.insets,family === 'large' ? [19,19,19,19] : [14,19,14,19]);
+      assert.deepEqual(w.children[0].children[0].items,['Victoria','-12°','Feels like','-20°','Mostly Cloudy']);
+      const right = w.children[0].children.at(-1);
+      assert.ok(right.items.includes('PNG') && right.items.includes('H 8°   L 6°'));
+      assert.equal(right.items.includes('wind'),amount > 0);
+      assert.equal(w.items.filter(x=>x === '28 · Gust 60 km/h').length,1);
+      assert.ok(w.items.includes(notice));
+      assert.ok(w.items.some(x=>x.startsWith('ECCC · ')));
+      assert.equal(w.items.includes('Forecast'),family === 'large');
+      assert.equal(w.items.filter(x=>x === 'PNG').length, family === 'large' ? 5 : 1);
+      assert.equal(JSON.stringify(w.backgroundGradient.colors),JSON.stringify(small.backgroundGradient.colors));
+      assert.ok(w.height <= maxHeight,String(w.height));
+    }
+  });
+
+  test(family + ' fits two-line alerts, multiple warnings and cached conditions', async () => {
+    const store = {};
+    const warnings = [coastal,warning('Wind Warning','yellow'),warning('Freezing Rain Warning','red')];
+    const fresh = await run({family,store,canada:{...canada,warnings},meteo});
+    const cached = await run({family,store,canada:{...ca,warnings,currentConditions:null},meteo:null});
+    for (const w of [fresh,cached]) {
+      const bar = w.children.find(child=>child.cornerRadius);
+      assert.deepEqual(bar.items,['exclamationmark.triangle.fill','Freezing Rain Warning','+2']);
+      assert.equal(bar.backgroundColor.hex,'#C51E37');
+      assert.ok(w.items.includes('wind'));
+      assert.ok(!w.items.includes('Rain expected now'));
+      assert.ok(w.height <= maxHeight,String(w.height));
+    }
+    assert.ok(cached.items.some(t=>t.startsWith('Offline · ')));
+    assert.ok(!cached.items.includes('Feels like') && !cached.items.includes('Forecast'));
+    const missing = await run({family,canada:{...ca,warnings,currentConditions:null},meteo:null});
+    assert.ok(missing.items.includes('Weather unavailable') && missing.items.includes('+2'));
+  });
+
+  test(family + ' preview works and Home Screen size overrides the preview', async () => {
+    assert.equal((await run({preview:family})).preview,family);
+    const w = await run({family,preview:'small',meteo});
+    assert.ok(w.items.includes('H 8°   L 6°'));
+    assert.equal(w.items.includes('Forecast'),family === 'large');
+  });
+}
