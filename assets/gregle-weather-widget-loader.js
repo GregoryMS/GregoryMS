@@ -1,9 +1,9 @@
 // Gregle Weather
-// Full-screen WebView on tap
-// Adaptive weather backgrounds
-// Persistent offline caching
+// Home Screen widgets use their own size.
+// For the in-app preview, choose "small", "medium" or "large".
+const preview = "small"
 
-const version = "aa877f2646b1a329e201d3b7a8f06f543f39f9b8"
+const version = "17397330e25fe461796f32ba164b2119f198c485"
 const fm = FileManager.local()
 
 const file = fm.joinPath(
@@ -31,4 +31,4 @@ if (!fm.fileExists(file)) {
 }
 
 const runWeather = importModule(file)
-await runWeather("small")
+await runWeather(preview)
