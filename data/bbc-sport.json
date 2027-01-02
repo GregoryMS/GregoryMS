@@ -1,11 +1,27 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2027-01-01T22:30:39+00:00",
-  "fetchedAt": "2027-01-01T22:30:43.318783+00:00",
+  "feedUpdatedAt": "2027-01-02T02:55:23+00:00",
+  "fetchedAt": "2027-01-02T02:55:26.836090+00:00",
   "items": [
     {
-      "title": "Now not the time for Shaw and Maguire contract talks - Pochettino",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c6geenzn487zo?at_medium=RSS&at_campaign=rss"
+      "title": "Moyes 'knows Everton DNA' - but can he stop their slump?",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cv1jj5w51450o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "My family received death threats - Calvert-Lewin",
+      "link": "https://www.bbc.co.uk/sport/football/articles/crgqq3ny2q4no?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Littler to face Humphries in huge semi-final clash",
+      "link": "https://www.bbc.co.uk/sport/darts/articles/cqdjj9g7pgg3o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Leeds beat struggling Everton to jump into top four",
+      "link": "https://www.bbc.co.uk/sport/football/videos/cwkggnxm5n25o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Key man Rice is Arsenal's 'thermostat', says Arteta",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cm200xdy25yzo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Brazilian striker Sales, 24, dies after suffering head injury in training",
@@ -20,28 +36,12 @@
       "link": "https://www.bbc.co.uk/sport/football/articles/cmy88dpn8g7po?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Eyeing top six & facing relegation at same time - the Premiership paradox",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cmwyy7wlzd25o?at_medium=RSS&at_campaign=rss"
-    },
-    {
       "title": "Knight shines as Gloucester beat Bristol in snow",
       "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cmdxx248y7d0o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Is this really a 'weak ATP era'?",
-      "link": "https://www.bbc.co.uk/sport/tennis/articles/c6rmym3djmvpo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "No players, no money and four months to form a GB team",
-      "link": "https://www.bbc.co.uk/sport/tennis/articles/cm4ggd1pexdno?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Superb Smith dismantles Anderson to book Joyce semi-final",
-      "link": "https://www.bbc.co.uk/sport/darts/articles/cqdjj9g7pgg3o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "The surprise contenders in Europe's top leagues",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cw200zp08yl3o?at_medium=RSS&at_campaign=rss"
+      "title": "Now not the time for Shaw and Maguire contract talks - Pochettino",
+      "link": "https://www.bbc.co.uk/sport/football/articles/c6geenzn487zo?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
