@@ -1,7 +1,7 @@
 {
   "source": "https://feeds.bbci.co.uk/sport/rss.xml",
-  "feedUpdatedAt": "2027-01-02T02:55:23+00:00",
-  "fetchedAt": "2027-01-02T02:55:26.836090+00:00",
+  "feedUpdatedAt": "2027-01-02T10:15:21+00:00",
+  "fetchedAt": "2027-01-02T10:15:31.241350+00:00",
   "items": [
     {
       "title": "Moyes 'knows Everton DNA' - but can he stop their slump?",
@@ -12,36 +12,36 @@
       "link": "https://www.bbc.co.uk/sport/football/articles/crgqq3ny2q4no?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Littler to face Humphries in huge semi-final clash",
+      "title": "Littler to face Humphries in titanic semi-final tie",
       "link": "https://www.bbc.co.uk/sport/darts/articles/cqdjj9g7pgg3o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "'I'm a dreamer' - Fabregas' rise from Arsenal teenager to exciting coach",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cq9881xjl9l4o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "The sidearm men - meet England's secret weapons",
+      "link": "https://www.bbc.co.uk/sport/cricket/articles/ckpqqe77nnepo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "title": "Raducanu helps GB win on her return from injury",
+      "link": "https://www.bbc.co.uk/sport/tennis/articles/c9gkkd86ddmxo?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Leeds beat struggling Everton to jump into top four",
       "link": "https://www.bbc.co.uk/sport/football/videos/cwkggnxm5n25o?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Key man Rice is Arsenal's 'thermostat', says Arteta",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cm200xdy25yzo?at_medium=RSS&at_campaign=rss"
+      "title": "'He is encouraged to ask to leave' - the disruption when clubs target your star player",
+      "link": "https://www.bbc.co.uk/sport/football/articles/cvlyy45gxr77o?at_medium=RSS&at_campaign=rss"
     },
     {
       "title": "Brazilian striker Sales, 24, dies after suffering head injury in training",
       "link": "https://www.bbc.co.uk/sport/football/articles/cwm223yggr3no?at_medium=RSS&at_campaign=rss"
     },
     {
-      "title": "Patterson-White can handle decider - Atkinson",
-      "link": "https://www.bbc.co.uk/sport/cricket/articles/cqz00drllv9ro?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Man Utd's Quansah interest dismissed - Saturday's gossip",
-      "link": "https://www.bbc.co.uk/sport/football/articles/cmy88dpn8g7po?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Knight shines as Gloucester beat Bristol in snow",
-      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/cmdxx248y7d0o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "title": "Now not the time for Shaw and Maguire contract talks - Pochettino",
-      "link": "https://www.bbc.co.uk/sport/football/articles/c6geenzn487zo?at_medium=RSS&at_campaign=rss"
+      "title": "Babysitters & nappy-changing owner - England captain's rugby return",
+      "link": "https://www.bbc.co.uk/sport/rugby-union/articles/ck30gy7z12m9o?at_medium=RSS&at_campaign=rss"
     }
   ]
 }
