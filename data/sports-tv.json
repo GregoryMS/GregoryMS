@@ -3,7 +3,7 @@
   "source": "FotMob",
   "countries": {
     "GB": {
-      "checkedAt": "2027-01-01T22:55:23.398823+00:00",
+      "checkedAt": "2027-01-02T03:30:13.575000+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -106,12 +106,22 @@
             "Sky Sports UHD 1",
             "Sky Sports+ app"
           ]
+        },
+        {
+          "home": "Bradford City",
+          "away": "Arsenal",
+          "start": "2027-01-08T19:45:00+00:00",
+          "channels": [
+            "HBO Max (UK)",
+            "TNT Sports 1",
+            "TNT Sports Ultimate"
+          ]
         }
       ],
       "error": false
     },
     "CA": {
-      "checkedAt": "2027-01-01T22:55:23.398823+00:00",
+      "checkedAt": "2027-01-02T03:30:13.575000+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -211,12 +221,21 @@
             "DAZN Canada",
             "Fubo Sports CA"
           ]
+        },
+        {
+          "home": "Bradford City",
+          "away": "Arsenal",
+          "start": "2027-01-08T19:45:00+00:00",
+          "channels": [
+            "Sportsnet NOW",
+            "Sportsnet One"
+          ]
         }
       ],
       "error": false
     },
     "NO": {
-      "checkedAt": "2027-01-01T22:55:23.398823+00:00",
+      "checkedAt": "2027-01-02T03:30:13.575000+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -317,12 +336,21 @@
             "V sport Premier League NO",
             "Viaplay NO"
           ]
+        },
+        {
+          "home": "Bradford City",
+          "away": "Arsenal",
+          "start": "2027-01-08T19:45:00+00:00",
+          "channels": [
+            "V sport 1 NO",
+            "Viaplay NO"
+          ]
         }
       ],
       "error": false
     },
     "SE": {
-      "checkedAt": "2027-01-01T22:55:23.398823+00:00",
+      "checkedAt": "2027-01-02T03:30:13.575000+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -426,12 +454,21 @@
             "V Ultra HD",
             "Viaplay SE"
           ]
+        },
+        {
+          "home": "Bradford City",
+          "away": "Arsenal",
+          "start": "2027-01-08T19:45:00+00:00",
+          "channels": [
+            "Viaplay SE",
+            "Viaplay Sport"
+          ]
         }
       ],
       "error": false
     },
     "DE": {
-      "checkedAt": "2027-01-01T22:55:23.398823+00:00",
+      "checkedAt": "2027-01-02T03:30:13.575000+00:00",
       "listings": [
         {
           "home": "Brighton & Hove Albion",
@@ -549,6 +586,14 @@
             "Sky Top Event",
             "Sky Ultra HD",
             "WOW"
+          ]
+        },
+        {
+          "home": "Bradford City",
+          "away": "Arsenal",
+          "start": "2027-01-08T19:45:00+00:00",
+          "channels": [
+            "DAZN Deutschland"
           ]
         }
       ],
